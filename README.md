@@ -8,27 +8,147 @@ Welcome to **Element Clash**, a fast-paced 2D elemental card battler where you s
 
 ## 🃏 Game Features
 
-- Turn-based combat system between **Player** and **AI**
-- Each card has:
-  - `element` (Fire, Water, Earth, Air)
-  - `type` (Attack, Defense, Special)
-  - `cost`, `value`, and optional `special` effects
-- **Special effects** include:
-  - `damage-over-time`
-  - `block`
-  - `boost`
-  - `heal`
-  - `debuff`
-- Elemental advantage mechanics (e.g., Fire > Air)
-- Auras that recharge every round
-- Shield and HP tracking
-- Strategy-focused AI plays
+- **Seven AI rivals with personalities**: each has a name, an illustrated portrait, a bio, a favourite element, their own deck style, a play style that changes how the AI thinks, and lines of dialogue that react to the duel
+- **Journey (levels 1–15)**: win XP from duels; each level unlocks new rivals, features (Deck Builder, Card Packs, Crafting), deck slots, shards and free packs — all shown on a timeline
+- **Illustrated cards**: animated SVG art per element (flames, waves, mountains, wind) with sword / shield / heart emblems, rarity frames and gems, holographic shine on Epic and Legendary cards
+- **Animated battles**: cards are dealt in and slammed onto the field, 3D tilt on hover, floating damage numbers, hit shakes, round banners, speech bubbles, confetti and level-up celebrations
+- **Deck builder**, **collection** with packs and crafting, **stats** per rival
+- **100 unique cards** across four elements, five rarities and five special effects
+- **Elemental advantage**: Fire > Air > Earth > Water > Fire
+- Pause menu, forfeit, rematch, keyboard shortcuts (1–3 to play, Esc for the menu)
+- Progress is saved in your browser (localStorage)
+
+## 🧙 The Rivals
+
+| Level | Rival | Personality | Style |
+|---|---|---|---|
+| 1 | **Pip Emberwick**, the Eager Apprentice | Clumsy & cheerful | Common cards, frequent misplays |
+| 2 | **Mara Tidecaller**, Keeper of the Still Waters | Patient & defensive | Shields and heals, waits you out |
+| 4 | **Brakk Stonefist**, the Unmovable | Loud & aggressive | 14-attack deck, rarely defends |
+| 6 | **Zephyra Galewhisper**, the Laughing Wind | Tricky & playful | Debuffs and damage over time |
+| 8 | **Ignis**, the Ember Lord | Proud & relentless | Rare and Epic cards, constant pressure |
+| 10 | **Nyx**, the Void Archmage | Cold & calculating | Builds a deck that counters yours |
+| 12 | **The Elemental Sovereign** (boss) | Ancient & absolute | 110 HP, legendary deck, all four elements |
+
+Personalities are data in [`opponents.js`](src/scripts/opponents.js): the `ai.style` weights change what the AI values (damage, safety, shields, damage-over-time, saving aura), so Brakk really does play recklessly and Mara really does turtle.
+
+## 🗺️ Journey
+
+XP per level grows by 50 each level (100, 150, 200, …). Wins give more XP than losses, tougher rivals give more, and the first win against each rival gives +50 XP. Every level grants 💎50.
+
+| Level | Unlocks |
+|---|---|
+| 1 | Pip, two starter decks |
+| 2 | Mara, **Deck Builder**, 4 deck slots |
+| 3 | **Card Packs**, a free pack |
+| 4 | Brakk |
+| 5 | **Crafting**, +200 shards |
+| 6 | Zephyra |
+| 7 | 8 deck slots, 2 free packs |
+| 8 | Ignis |
+| 9 | +400 shards |
+| 10 | Nyx |
+| 11 | 12 deck slots, 3 free packs |
+| 12 | The Elemental Sovereign |
+| 13 / 15 | +600 / +1000 shards |
+
+## 📖 How to Play
+
+Each round, you play one card and then the AI plays one.
+
+| Card type | Effect |
+|---|---|
+| ⚔️ Attack | Deals its value as damage to the opponent |
+| 🛡️ Defend | Adds its value to your shield (max 50) |
+| ❤️ Heal | Restores its value in HP (max 100) |
+
+**Stance & elemental advantage.** The element of the last card someone played is their *stance*. Attacks against a stance your element beats deal **×1.5** damage; attacks against a stance that beats yours deal **×0.75**. Cards in your hand show a ▲/▼ badge and the real damage they would deal.
+
+**Aura & specials.** Both sides gain 🌟 2 aura at the start of every round (max 10). When you play a card and have at least its aura cost, its special triggers and the aura is spent. Otherwise only the main effect happens. Cards that will trigger their special glow.
+
+| Special | Effect |
+|---|---|
+| ❤️ heal | Heal yourself immediately |
+| 🛡️ block | Reduce the next hit you take |
+| ✨ buff | Your next attack deals extra damage |
+| ☠️ debuff | The opponent's next attack deals less damage |
+| 🔥 damage-over-time | The opponent loses HP over several rounds (ignores shield) |
+
+**Damage order.** Block is used first, then shield absorbs, then HP. Shield loses half its value at the start of your turn.
+
+**Ending.** Reduce the opponent to 0 HP to win. From round 15, *fatigue* deals increasing damage to both sides each round. After round 30, the side with more HP wins.
+
+You hold 3 cards; played cards go to a discard pile, which is reshuffled when the deck runs out.
+
+## 🧰 Decks, Collection & Progression
+
+**Deck rules.** A deck has exactly **20 cards** with at least **6 Attacks**, using only cards you own. Copy limits depend on rarity:
+
+| Rarity | Max copies | Craft cost |
+|---|---|---|
+| Common | 3 | 💎30 |
+| Uncommon | 3 | 💎60 |
+| Rare | 2 | 💎120 |
+| Epic | 2 | 💎240 |
+| Legendary | 1 | 💎480 |
+
+**Starting out.** New players get every Common card ×2, two ready-made decks (*Ember & Gale*, *Tide & Stone*) and 💎150.
+
+**Shards.** Every duel earns shards, from 💎30 for beating Pip to 💎200 for beating the Sovereign. Forfeits earn nothing.
+
+**Packs.** 💎100 buys 3 random cards; the last is always Uncommon or better. Copies above the limit are converted back into shards.
+
+**Card pool.** [`src/cards.json`](src/cards.json) is generated by [`cardFactory.js`](src/scripts/cardFactory.js) from a fixed seed: 25 cards per element (9 Attack, 8 Defend, 8 Heal), with power and aura cost rising with rarity. Preview other seeds on the `#/gen` page.
+
+## 🧭 Pages
+
+| Route | Page |
+|---|---|
+| `#/` | Main menu |
+| `#/play` | Choose a rival and a deck |
+| `#/journey` | Level timeline and unlocks |
+| `#/battle` | The match |
+| `#/decks`, `#/decks/:id` | Deck list and deck builder |
+| `#/collection` | Collection, packs and crafting |
+| `#/stats` | Record and match history |
+| `#/how-to-play` | Full rules |
+| `#/settings` | AI speed, reset progress, developer tools |
+| `#/dev` | Debug battle: both hands visible, AI card scores, "auto-play my turn" |
+| `#/gen` | Card pool generator (preview seeds, copy JSON) |
+| `#/demo` | Showcase: card art, rarities, states, card back, portraits |
+
+## 🗂️ Code Structure
+
+```
+src/
+  scripts/                # game logic — plain JS, no React
+    rules.js              # constants, elemental advantage, resolveCard()
+    Entity.js             # HP, shield, aura, effects, deck/hand/discard
+    Player.js, Ai.js      # Ai.js scores each card by simulating it
+    GameEngine.js         # turn order, rounds, fatigue, winner, battle log
+    cardFactory.js        # seeded card-pool generator (produces cards.json)
+    cardPool.js           # card lookup, copy limits, filtering/sorting
+    deckRules.js          # deck validation, themed decks, auto-fill
+    opponents.js          # rivals: personality, portrait, dialogue, deck & play style
+    journey.js            # XP curve, levels, unlocks and level rewards
+    progression.js        # profile, XP, packs, crafting, rewards, stats
+  state/ProfileContext.jsx  # profile in React + localStorage persistence
+  hooks/useGame.js        # connects the engine to React, runs AI turns
+  components/             # Card + CardArt (SVG card art), Portrait (SVG characters),
+                          # OpponentCard, CardFilters, GameUI (panels, log), ui (buttons, modal, XP bar)
+  pages/                  # MainMenu, Journey, MatchSetup, Battle, DeckList, DeckBuilder,
+                          # Collection, Stats, HowToPlay, Settings + dev tools
+  Card.css, Battle.css    # card design and all animations (respects reduced motion)
+```
+
+Game logic is unit-tested in [`src/scripts/`](src/scripts/) and the menus are tested end-to-end in [`src/App.test.js`](src/App.test.js).
 
 ## 🧑‍💻 Built With
 
 - ⚛️ **React** - UI framework
-- 🎨 **CSS3** - Styling
-- 🧠 Custom JavaScript classes for game logic (Player, AI, Card, etc.)
+- 🎨 **Tailwind CSS** + **CSS3** - Styling
+- 🧠 Plain JavaScript modules for game logic
+- 🧭 **React Router** (hash routing for GitHub Pages)
 
 ## 🚀 Getting Started (Local Dev)
 
@@ -43,4 +163,11 @@ cd ELEMENT-CLASH
 npm install
 
 # 4. Start local dev server
-npm run dev
+npm start
+
+# Run tests
+npm test
+
+# Deploy to GitHub Pages
+npm run deploy
+```

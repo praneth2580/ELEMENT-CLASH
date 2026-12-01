@@ -1,0 +1,291 @@
+import { CARDS, COPY_LIMITS, getCard } from "./cardPool";
+import { generateCardPool, seededRandom } from "./cardFactory";
+import {
+  buildThemedDeck,
+  autoFillDeck,
+  canAddCard,
+  counterElement,
+  validateDeck,
+  DECK_SIZE,
+} from "./deckRules";
+import { buildOpponentDeck, getOpponent, OPPONENTS } from "./opponents";
+import {
+  FIRST_WIN_XP,
+  MILESTONES,
+  SHARDS_PER_LEVEL,
+  deckSlots,
+  levelForXp,
+  levelProgress,
+  levelUpRewards,
+  xpForLevel,
+} from "./journey";
+import {
+  CRAFT_COST,
+  DUPLICATE_REFUND,
+  PACK_COST,
+  PACK_SIZE,
+  STARTING_SHARDS,
+  addCards,
+  craftCard,
+  canCreateDeck,
+  createDeck,
+  createProfile,
+  deleteDeck,
+  nextChallenge,
+  unlockedOpponents,
+  openPack,
+  recordMatch,
+  sanitizeProfile,
+} from "./progression";
+
+const allCards = Object.fromEntries(CARDS.map((c) => [c.id, COPY_LIMITS[c.rarity]]));
+
+describe("card pool", () => {
+  test("is generated deterministically from the seed and matches cards.json", () => {
+    expect(generateCardPool(2580)).toEqual(CARDS);
+    expect(generateCardPool(1)).not.toEqual(CARDS);
+  });
+
+  test("has 100 unique cards, balanced across elements, stronger at higher rarity", () => {
+    expect(new Set(CARDS.map((c) => c.id)).size).toBe(100);
+    for (const el of ["Fire", "Water", "Earth", "Air"]) {
+      expect(CARDS.filter((c) => c.element === el)).toHaveLength(25);
+    }
+    const avg = (rarity) => {
+      const list = CARDS.filter((c) => c.rarity === rarity && c.type === "Attack");
+      return list.reduce((s, c) => s + c.value, 0) / list.length;
+    };
+    expect(avg("Legendary")).toBeGreaterThan(avg("Rare"));
+    expect(avg("Rare")).toBeGreaterThan(avg("Common"));
+  });
+});
+
+describe("deck rules", () => {
+  test("validates size, attacks, copy limits and ownership", () => {
+    const legendary = CARDS.find((c) => c.rarity === "Legendary");
+    const attacks = CARDS.filter((c) => c.type === "Attack" && c.rarity === "Common").slice(0, 6);
+    const deck = [...attacks.flatMap((c) => [c.id, c.id, c.id]), legendary.id, legendary.id];
+    const { valid, errors } = validateDeck(deck);
+    expect(deck).toHaveLength(20);
+    expect(valid).toBe(false);
+    expect(errors.join(" ")).toMatch(/max 1 copy/);
+
+    expect(validateDeck(deck.slice(0, 18)).errors.join(" ")).toMatch(/Add 2 more cards/);
+    expect(validateDeck(deck, {}).errors.join(" ")).toMatch(/you only own 0/);
+  });
+
+  test("themed decks are always valid and lean towards their elements", () => {
+    const random = seededRandom(7);
+    for (let i = 0; i < 50; i++) {
+      const deck = buildThemedDeck({ elements: ["Water"], random });
+      expect(validateDeck(deck).valid).toBe(true);
+    }
+    const deck = buildThemedDeck({ elements: ["Water"], random });
+    expect(deck.filter((id) => getCard(id).element === "Water").length).toBeGreaterThan(8);
+  });
+
+  test("canAddCard respects deck size, copy limits and ownership", () => {
+    const card = CARDS.find((c) => c.rarity === "Rare");
+    expect(canAddCard([card.id, card.id], card).ok).toBe(false);
+    expect(canAddCard([], card, {}).reason).toBe("Not owned");
+    expect(canAddCard([], card, { [card.id]: 1 }).ok).toBe(true);
+  });
+
+  test("auto-fill completes a deck using only owned cards", () => {
+    const profile = createProfile();
+    const filled = autoFillDeck([], profile.collection);
+    expect(filled).toHaveLength(DECK_SIZE);
+    expect(validateDeck(filled, profile.collection).valid).toBe(true);
+  });
+
+  test("Nyx counters your main element", () => {
+    const fireDeck = buildThemedDeck({ elements: ["Fire"], random: seededRandom(3) });
+    expect(counterElement("Fire")).toBe("Water");
+    const ai = buildOpponentDeck("nyx", fireDeck, seededRandom(4));
+    const water = ai.filter((id) => getCard(id).element === "Water").length;
+    expect(water).toBeGreaterThan(5);
+  });
+
+  test("every opponent builds a valid deck in their style", () => {
+    const fireDeck = buildThemedDeck({ elements: ["Fire"], random: seededRandom(3) });
+    for (const o of OPPONENTS) {
+      const deck = buildOpponentDeck(o, fireDeck);
+      expect(validateDeck(deck).valid).toBe(true);
+      expect(deck.every((id) => o.deck.rarities.includes(getCard(id).rarity))).toBe(true);
+    }
+    const brakk = buildOpponentDeck("brakk");
+    expect(brakk.filter((id) => getCard(id).type === "Attack").length).toBe(14);
+  });
+
+  test("Pip only uses Common cards", () => {
+    const deck = buildOpponentDeck("pip");
+    expect(deck.every((id) => getCard(id).rarity === "Common")).toBe(true);
+  });
+});
+
+describe("journey", () => {
+  test("XP curve: each level costs 50 XP more than the last", () => {
+    expect(xpForLevel(1)).toBe(0);
+    expect(xpForLevel(2)).toBe(100);
+    expect(xpForLevel(3)).toBe(250);
+    expect(xpForLevel(4)).toBe(450);
+    expect(levelForXp(0)).toBe(1);
+    expect(levelForXp(249)).toBe(2);
+    expect(levelForXp(250)).toBe(3);
+    expect(levelForXp(10 ** 9)).toBe(15);
+    expect(levelProgress(175)).toMatchObject({ level: 2, xpIntoLevel: 75, xpForNext: 150 });
+  });
+
+  test("every opponent appears on the timeline, in increasing difficulty", () => {
+    const rivals = MILESTONES.filter((m) => m.kind === "opponent");
+    expect(rivals.map((m) => m.opponentId)).toEqual(OPPONENTS.map((o) => o.id));
+    const tiers = OPPONENTS.map((o) => o.tier);
+    expect([...tiers].sort((a, b) => a - b)).toEqual(tiers);
+  });
+
+  test("level-up rewards add up shards, packs and milestones", () => {
+    const r = levelUpRewards(2, 3);
+    expect(r.shards).toBe(SHARDS_PER_LEVEL);
+    expect(r.packs).toBe(1);
+    expect(r.milestones.map((m) => m.id)).toEqual(expect.arrayContaining(["feature-packs", "reward-3"]));
+    expect(deckSlots(1)).toBe(2);
+    expect(deckSlots(7)).toBe(8);
+  });
+});
+
+describe("progression", () => {
+  test("a new profile has shards and two playable starter decks", () => {
+    const profile = createProfile();
+    expect(profile.shards).toBe(STARTING_SHARDS);
+    expect(profile.decks).toHaveLength(2);
+    for (const deck of profile.decks) expect(validateDeck(deck.cards, profile.collection).valid).toBe(true);
+  });
+
+  test("packs are locked until level 3", () => {
+    expect(() => openPack(createProfile())).toThrow(/locked/);
+  });
+
+  test("opening a pack costs shards and adds cards", () => {
+    const profile = { ...createProfile(), xp: xpForLevel(3) };
+    const { profile: next, results } = openPack(profile, seededRandom(1));
+    expect(results).toHaveLength(PACK_SIZE);
+    const refunds = results.reduce((s, r) => s + r.refund, 0);
+    expect(next.shards).toBe(profile.shards - PACK_COST + refunds);
+    expect(getCard(results[PACK_SIZE - 1].id).rarity).not.toBe("Common");
+    expect(() => openPack({ ...profile, shards: 0 })).toThrow();
+  });
+
+  test("copies above the limit become shards", () => {
+    const card = CARDS.find((c) => c.rarity === "Legendary");
+    const profile = { ...createProfile(), shards: 0, collection: { [card.id]: 1 } };
+    const { profile: next, results } = addCards(profile, [card.id]);
+    expect(results[0].refund).toBe(DUPLICATE_REFUND.Legendary);
+    expect(next.shards).toBe(DUPLICATE_REFUND.Legendary);
+    expect(next.collection[card.id]).toBe(1);
+  });
+
+  test("crafting spends shards and respects the copy limit", () => {
+    const card = CARDS.find((c) => c.rarity === "Epic");
+    let profile = { ...createProfile(), shards: CRAFT_COST.Epic * 3 };
+    expect(() => craftCard(profile, card.id)).toThrow(); // crafting is locked at level 1
+    profile = { ...profile, xp: xpForLevel(5) };
+    profile = craftCard(profile, card.id);
+    profile = craftCard(profile, card.id);
+    expect(profile.collection[card.id]).toBe(2);
+    expect(profile.shards).toBe(CRAFT_COST.Epic);
+    expect(() => craftCard(profile, card.id)).toThrow();
+  });
+
+  test("free packs are used before shards", () => {
+    const profile = { ...createProfile(), xp: xpForLevel(3), freePacks: 1, shards: 0 };
+    const { profile: next } = openPack(profile, seededRandom(2));
+    expect(next.freePacks).toBe(0);
+    expect(() => openPack(next)).toThrow(/shards/);
+  });
+
+  test("recording matches updates rewards, XP, streaks and history", () => {
+    let profile = createProfile();
+    const pip = getOpponent("pip");
+    let result = recordMatch(profile, { result: "win", opponentId: "pip", rounds: 9, deckName: "A" });
+    expect(result.reward).toMatchObject({ shards: pip.reward.win, xp: pip.reward.xpWin + FIRST_WIN_XP, firstWin: true });
+    profile = result.profile;
+    result = recordMatch(profile, { result: "win", opponentId: "pip", rounds: 9, deckName: "A" });
+    expect(result.reward.firstWin).toBe(false);
+    profile = result.profile;
+    expect(profile.stats.streak).toBe(2);
+    profile = recordMatch(profile, { result: "loss", opponentId: "pip", rounds: 9, deckName: "A", forfeit: true }).profile;
+    expect(profile.stats).toMatchObject({ played: 3, wins: 2, losses: 1, streak: 0, bestStreak: 2 });
+    expect(profile.stats.byOpponent.pip).toMatchObject({ played: 3, wins: 2, losses: 1 });
+    expect(profile.history[0]).toMatchObject({ forfeit: true, xp: 0, shards: 0, opponentId: "pip" });
+  });
+
+  test("levelling up grants shards, packs and unlocks rivals", () => {
+    const profile = { ...createProfile(), xp: xpForLevel(3) - 10 };
+    const before = profile.shards;
+    const { profile: next, reward } = recordMatch(profile, { result: "loss", opponentId: "pip", rounds: 5, deckName: "A" });
+    expect(reward.levelBefore).toBe(2);
+    expect(reward.levelAfter).toBe(3);
+    expect(reward.levelUp.packs).toBe(1);
+    expect(next.freePacks).toBe(1);
+    expect(next.shards).toBe(before + reward.shards + reward.levelUp.shards);
+  });
+
+  test("opponents unlock with level and the next challenge is the first unbeaten one", () => {
+    const profile = createProfile();
+    expect(unlockedOpponents(profile).map((o) => o.id)).toEqual(["pip"]);
+    expect(nextChallenge(profile).id).toBe("pip");
+    const lvl4 = { ...profile, xp: xpForLevel(4) };
+    lvl4.stats = { ...profile.stats, byOpponent: { ...profile.stats.byOpponent, pip: { played: 1, wins: 1, losses: 0, draws: 0 } } };
+    expect(unlockedOpponents(lvl4).map((o) => o.id)).toEqual(["pip", "mara", "brakk"]);
+    expect(nextChallenge(lvl4).id).toBe("mara");
+  });
+
+  test("deck building needs level 2 and a free slot", () => {
+    const profile = createProfile();
+    expect(canCreateDeck(profile)).toBe(false);
+    const lvl2 = { ...profile, xp: xpForLevel(2) };
+    expect(canCreateDeck(lvl2)).toBe(true);
+    const { profile: three } = createDeck(lvl2);
+    const { profile: four } = createDeck(three);
+    expect(canCreateDeck(four)).toBe(false); // 4 slots at level 2
+  });
+
+  test("deleting the active deck picks another", () => {
+    const profile = createProfile();
+    const next = deleteDeck(profile, profile.activeDeckId);
+    expect(next.decks).toHaveLength(1);
+    expect(next.activeDeckId).toBe(next.decks[0].id);
+  });
+
+  test("sanitizeProfile repairs bad saves and migrates version 1", () => {
+    expect(sanitizeProfile(null).decks).toHaveLength(2);
+    expect(sanitizeProfile({ version: 0 }).shards).toBe(STARTING_SHARDS);
+    const good = createProfile();
+    const messy = {
+      ...good,
+      shards: "lots",
+      collection: { ...good.collection, "not-a-card": 3 },
+      decks: [{ id: "d1", name: "Old", cards: ["not-a-card", CARDS[0].id] }, { bad: true }],
+      activeDeckId: "missing",
+    };
+    const fixed = sanitizeProfile(messy);
+    expect(fixed.shards).toBe(STARTING_SHARDS);
+    expect(fixed.collection["not-a-card"]).toBeUndefined();
+    expect(fixed.decks).toEqual([{ id: "d1", name: "Old", cards: [CARDS[0].id] }]);
+    expect(fixed.activeDeckId).toBe("d1");
+    expect(sanitizeProfile(JSON.parse(JSON.stringify(good)))).toEqual(good);
+
+    const v1 = { version: 1, shards: 500, collection: good.collection, decks: good.decks, stats: { played: 5, wins: 3, losses: 2, draws: 0 } };
+    const migrated = sanitizeProfile(v1);
+    expect(migrated.version).toBe(2);
+    expect(migrated.shards).toBe(500);
+    expect(migrated.xp).toBe(3 * 60 + 2 * 20);
+    expect(migrated.stats.wins).toBe(3);
+  });
+
+  test("full collection can build a deck for every element", () => {
+    for (const el of ["Fire", "Water", "Earth", "Air"]) {
+      expect(validateDeck(buildThemedDeck({ elements: [el], collection: allCards }), allCards).valid).toBe(true);
+    }
+  });
+});

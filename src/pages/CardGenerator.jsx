@@ -1,111 +1,24 @@
-import React, { useState, useEffect } from "react";
-import clsx from "clsx"; // Optional but useful for conditional classNames
+import React, { useMemo, useState } from "react";
+import Card from "../components/Card";
+import { Button, Screen } from "../components/ui";
+import { generateCardPool } from "../scripts/cardFactory";
+import "../Card.css";
 
-const elements = ["Fire", "Earth", "Air", "Water"];
-const types = ["Attack", "Defend", "Heal"];
-const specialTypes = ["block", "heal", "damage-over-time", "buff", "debuff"];
-const rarities = ["Common", "Uncommon", "Rare", "Epic", "Legendary"];
+const DEFAULT_SEED = 2580; // the seed used for src/cards.json
 
-const specialPrefixes = {
-  block: ["Shielded", "Guarded", "Fortified"],
-  heal: ["Restoring", "Healing", "Mending"],
-  "damage-over-time": ["Burning", "Venomous", "Lingering"],
-  buff: ["Empowered", "Energized", "Blessed"],
-  debuff: ["Cursed", "Weakened", "Corrupting"],
-};
-
-const elementKeywords = {
-  Fire: {
-    Attack: ["Flame Strike", "Inferno Slash", "Blazing Jab"],
-    Defend: ["Ember Wall", "Flare Guard", "Ashen Shield"],
-    Heal: ["Smoldering Spirit", "Ash Revival", "Flame Mender"],
-  },
-  Earth: {
-    Attack: ["Stone Slam", "Boulder Bash", "Terra Punch"],
-    Defend: ["Rock Shield", "Earth Wall", "Granite Guard"],
-    Heal: ["Earthen Embrace", "Nature's Touch", "Soil Healing"],
-  },
-  Air: {
-    Attack: ["Gale Slash", "Wind Cutter", "Cyclone Shot"],
-    Defend: ["Wind Cloak", "Breeze Barrier", "Feather Guard"],
-    Heal: ["Breath of Life", "Sky Restoration", "Airborne Heal"],
-  },
-  Water: {
-    Attack: ["Wave Crash", "Tide Jab", "Frosted Strike"],
-    Defend: ["Tide Barrier", "Ice Shell", "Mist Guard"],
-    Heal: ["Soothing Stream", "Rainfall Blessing", "Aqua Recovery"],
-  },
-};
-
-const elementColors = {
-  Fire: "bg-red-100 border-red-500 text-red-800",
-  Earth: "bg-green-100 border-green-500 text-green-800",
-  Air: "bg-blue-100 border-blue-400 text-blue-800",
-  Water: "bg-cyan-100 border-cyan-500 text-cyan-800",
-};
-
-const rarityColors = {
-  Common: "text-gray-700",
-  Uncommon: "text-green-700",
-  Rare: "text-blue-700",
-  Epic: "text-purple-700",
-  Legendary: "text-yellow-600",
-};
-
-const getRandomItem = (list) => list[Math.floor(Math.random() * list.length)];
-
-const generateCard = () => {
-  const element = getRandomItem(elements);
-  const type = getRandomItem(types);
-  const rarity = getRandomItem(rarities);
-  const cost = Math.floor(Math.random() * 5) + 1;
-  const value = Math.floor(Math.random() * 21) + 10;
-  const specialType = getRandomItem(specialTypes);
-  const specialValue = Math.floor(Math.random() * 16) + 5;
-  const specialDuration = Math.floor(Math.random() * 5) + 1;
-
-  const prefix = getRandomItem(specialPrefixes[specialType] || []);
-  const baseName = getRandomItem(
-    elementKeywords[element][type] || [`${element} ${type}`]
-  );
-  const name = `${prefix} ${baseName}`.trim();
-
-  return {
-    name,
-    element,
-    value,
-    cost,
-    type,
-    special:
-      specialType === "damage-over-time"
-        ? {
-            name: specialType.charAt(0).toUpperCase() + specialType.slice(1),
-            type: specialType,
-            value: specialValue,
-            duration: specialDuration,
-          }
-        : {
-            name: specialType.charAt(0).toUpperCase() + specialType.slice(1),
-            type: specialType,
-            value: specialValue,
-          },
-    rarity,
-  };
-};
-
+/**
+ * Developer tool: previews the card pool for a seed and copies it as JSON.
+ * To change the game's cards, paste the JSON into src/cards.json.
+ * Note: changing cards.json changes card ids, which resets saved collections.
+ */
 const CardGenerator = () => {
-  const [cards, setCards] = useState([]);
+  const [seed, setSeed] = useState(DEFAULT_SEED);
   const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    const newCards = Array.from({ length: 100 }, generateCard);
-    setCards(newCards);
-  }, []);
+  const cards = useMemo(() => generateCardPool(seed), [seed]);
 
   const handleCopyJSON = () => {
-    const json = JSON.stringify(cards, null, 2);
     navigator.clipboard
-      .writeText(json)
+      .writeText(JSON.stringify(cards, null, 2) + "\n")
       .then(() => {
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
@@ -114,65 +27,30 @@ const CardGenerator = () => {
   };
 
   return (
-    <div className="p-4">
-      <h1 className="text-2xl font-bold text-center mb-4">
-        Element Clash - Card Generator
-      </h1>
-
-      <div className="flex justify-center mb-4">
-        <button
-          onClick={handleCopyJSON}
-          className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-        >
+    <Screen title="Card Pool Generator" back="/settings" backLabel="Settings" wide>
+      <div className="mb-6 flex flex-wrap items-end gap-3">
+        <label className="text-sm">
+          <span className="block text-slate-400">Seed</span>
+          <input
+            type="number"
+            value={seed}
+            onChange={(e) => setSeed(Number(e.target.value) || 0)}
+            className="mt-1 w-32 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5"
+          />
+        </label>
+        <Button onClick={() => setSeed(Math.floor(Math.random() * 100000))}>🎲 Random seed</Button>
+        <Button onClick={() => setSeed(DEFAULT_SEED)}>Reset to game seed</Button>
+        <Button variant="primary" onClick={handleCopyJSON}>
           {copied ? "Copied!" : "Copy JSON"}
-        </button>
+        </Button>
+        <span className="text-sm text-slate-400">{cards.length} cards</span>
       </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {cards.map((card, index) => {
-          const elementStyle =
-            elementColors[card.element] ||
-            "bg-gray-100 border-gray-400 text-gray-800";
-          const rarityStyle = rarityColors[card.rarity] || "text-gray-700";
-
-          return (
-            <div
-              key={index}
-              className={clsx(
-                "border-2 rounded-xl shadow-md p-4 transition transform hover:scale-105",
-                elementStyle
-              )}
-            >
-              <h2 className={`text-xl font-bold mb-1 ${rarityStyle}`}>
-                {card.name}
-              </h2>
-              <p>
-                <strong>Element:</strong> {card.element}
-              </p>
-              <p>
-                <strong>Type:</strong>{" "}
-                <span className="capitalize">{card.type}</span>
-              </p>
-              <p>
-                <strong>Cost:</strong> {card.cost}
-              </p>
-              <p>
-                <strong>Value:</strong> {card.value}
-              </p>
-              <p>
-                <strong>Rarity:</strong>{" "}
-                <span className={rarityStyle}>{card.rarity}</span>
-              </p>
-              <p>
-                <strong>Special:</strong>{" "}
-                <span className="capitalize">{card.special.name}</span> (
-                {card.special.type}) - {card.special.value}
-              </p>
-            </div>
-          );
-        })}
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] justify-items-center gap-4">
+        {cards.map((card) => (
+          <Card key={card.id} {...card} size="sm" />
+        ))}
       </div>
-    </div>
+    </Screen>
   );
 };
 

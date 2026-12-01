@@ -1,44 +1,50 @@
-import logo from "./logo.svg";
 import "./App.css";
-import ElementClash from "./pages/Game";
+import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
+import { ProfileProvider } from "./state/ProfileContext";
+import MainMenu from "./pages/MainMenu";
+import MatchSetup from "./pages/MatchSetup";
+import Journey from "./pages/Journey";
+import Battle from "./pages/Battle";
+import DeckList from "./pages/DeckList";
+import DeckBuilder from "./pages/DeckBuilder";
+import Collection from "./pages/Collection";
+import Stats from "./pages/Stats";
+import HowToPlay from "./pages/HowToPlay";
+import Settings from "./pages/Settings";
 import GameDev from "./pages/GameDev";
 import CardGenerator from "./pages/CardGenerator";
 import CardsDemo from "./pages/CardsDemo";
-import { HashRouter, Route, Routes } from "react-router-dom";
 
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/" element={<MainMenu />} />
+      <Route path="/play" element={<MatchSetup />} />
+      <Route path="/journey" element={<Journey />} />
+      <Route path="/battle" element={<Battle />} />
+      <Route path="/decks" element={<DeckList />} />
+      <Route path="/decks/:deckId" element={<DeckBuilder />} />
+      <Route path="/collection" element={<Collection />} />
+      <Route path="/stats" element={<Stats />} />
+      <Route path="/how-to-play" element={<HowToPlay />} />
+      <Route path="/settings" element={<Settings />} />
+      {/* Developer tools */}
+      <Route path="/dev" element={<GameDev />} />
+      <Route path="/gen" element={<CardGenerator />} />
+      <Route path="/demo" element={<CardsDemo />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
+
+// HashRouter keeps routes working on GitHub Pages (no server-side rewrites).
 function App() {
   return (
-    <HashRouter>
-      <Routes>
-        <Route path="/" element={<ElementClash />} />
-        <Route path="/dev" element={<GameDev />} />
-        <Route path="/gen" element={<CardGenerator />} />
-        <Route path="/demo" element={<CardsDemo />} />
-      </Routes>
-    </HashRouter>
-    // <BrowserRouter basename="/ELEMENT-CLASH">
-    //   <Routes>
-    //     <Route path="/" element={<ElementClash />} />
-    //     <Route path="/gen" element={<CardGenerator />} />
-    //   </Routes>
-    // </BrowserRouter>
-    // <div className="App">
-    //   {/* <header className="App-header">
-    //     <img src={logo} className="App-logo" alt="logo" />
-    //     <p>
-    //       Edit <code>src/App.js</code> and save to reload.
-    //     </p>
-    //     <a
-    //       className="App-link"
-    //       href="https://reactjs.org"
-    //       target="_blank"
-    //       rel="noopener noreferrer"
-    //     >
-    //       Learn React
-    //     </a>
-    //   </header> */}
-    //   <ElementClash/>
-    // </div>
+    <ProfileProvider>
+      <HashRouter>
+        <AppRoutes />
+      </HashRouter>
+    </ProfileProvider>
   );
 }
 

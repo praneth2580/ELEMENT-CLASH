@@ -1,113 +1,397 @@
-/* Card.css */
+/* ==========================================================================
+   Card — everything is in em, so the card scales with its font-size.
+   Base card: 20em × 30em.
+   ========================================================================== */
+
 .card {
-  width: 200px;
-  aspect-ratio: 2/3;
-  background: linear-gradient(to bottom, #1a1a1a, #0d0d0d);
-  border-radius: 16px;
-  padding: 10px;
+  --frame-a: #57534e;
+  --frame-b: #a8a29e;
+  --tint: #16120f;
+  --rarity: #9ca3af;
+  position: relative;
+  width: 20em;
+  height: 30em;
+  font-size: 10px;
+  padding: 0.45em;
+  border-radius: 1.4em;
+  background: linear-gradient(150deg, var(--frame-a), var(--frame-b) 50%, var(--frame-a));
+  box-shadow: 0 0.6em 1.4em rgba(0, 0, 0, 0.55), 0 0 0.5em 0.1em color-mix(in srgb, var(--rarity) 55%, transparent);
+  color: #f1f5f9;
+  text-align: left;
+  user-select: none;
+  transition: box-shadow 0.3s, filter 0.3s;
+  flex-shrink: 0;
+}
+
+.card.size-lg { font-size: 12px; }
+.card.size-md { font-size: 10px; }
+.card.size-sm { font-size: 7.5px; }
+.card.size-xs { font-size: 3.6px; }
+.card.size-field { font-size: 6.2px; } /* battlefield */
+.card-mini .card { font-size: 7.5px; } /* legacy wrapper */
+
+@media (max-width: 600px) {
+  .card.size-md { font-size: 8px; }
+  .card.size-lg { font-size: 9.5px; }
+  .card.size-sm { font-size: 6.5px; }
+}
+
+/* Element frames */
+.card.el-fire { --frame-a: #7c2d12; --frame-b: #f97316; --tint: #1f0d07; }
+.card.el-water { --frame-a: #0c4a6e; --frame-b: #38bdf8; --tint: #071521; }
+.card.el-earth { --frame-a: #365314; --frame-b: #a3e635; --tint: #0f1608; }
+.card.el-air { --frame-a: #334155; --frame-b: #a5f3fc; --tint: #0d141c; }
+
+/* Rarity: Legendary gets a gold frame, Epic and Legendary get a stronger glow */
+.card.r-legendary { --frame-a: #854d0e; --frame-b: #fde047; }
+.card.r-epic,
+.card.r-legendary {
+  box-shadow: 0 0.6em 1.4em rgba(0, 0, 0, 0.55), 0 0 1.2em 0.25em color-mix(in srgb, var(--rarity) 70%, transparent);
+}
+
+.card-inner {
+  position: relative;
+  height: 100%;
+  border-radius: 1em;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  transition: transform 0.3s, box-shadow 0.3s;
-  color: #eee;
-}
-
-.card:hover {
-  transform: scale(1.05);
-}
-
-.card-header {
-  text-align: center;
-}
-
-.element-icon {
-  font-size: 32px;
-}
-
-.element-label {
-  font-size: 12px;
-  color: #bbb;
-}
-
-.card-name {
-  font-size: 16px;
-  font-weight: bold;
-  text-align: center;
-  margin-top: 8px;
+  background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--frame-b) 22%, var(--tint)), var(--tint) 70%);
 }
 
 .card-art {
-  background: #222;
-  height: 100px;
-  border-radius: 8px;
-  margin: 8px 0;
+  height: 12.5em;
+  margin: 0.5em 0.5em 0;
+  border-radius: 0.7em;
+  overflow: hidden;
+  border: 0.15em solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 0 1em rgba(0, 0, 0, 0.6);
+  flex-shrink: 0;
+}
+.card-art-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-.card-info {
+.card-cost {
+  position: absolute;
+  top: 0.15em;
+  left: 0.15em;
+  width: 1.9em;
+  height: 1.9em;
+  font-size: 1.7em;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #1c1917;
+  background: radial-gradient(circle at 35% 30%, #fff7cc, #fbbf24 45%, #b45309);
+  border: 0.1em solid #fef3c7;
+  box-shadow: 0 0.15em 0.4em rgba(0, 0, 0, 0.6);
+  z-index: 1;
+}
+
+.card-gem {
+  position: absolute;
+  top: 0.9em;
+  right: 0.9em;
+  width: 1.3em;
+  height: 1.3em;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #fff, var(--rarity) 45%, color-mix(in srgb, var(--rarity) 50%, #000));
+  border: 0.12em solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 0 0.6em var(--rarity);
+  z-index: 1;
+}
+
+.card-title {
+  margin: 0.4em 0.5em 0;
+  min-height: 2.35em;
+  font-size: 1.45em;
+  font-weight: 800;
+  line-height: 1.15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-shadow: 0 0.1em 0.3em rgba(0, 0, 0, 0.8);
+}
+
+.card-meta {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  font-size: 14px;
+  margin: 0.1em 1em 0;
+  font-size: 0.95em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+.card-rarity {
+  color: var(--rarity);
+  font-weight: 700;
 }
 
-.card-type {
-  color: #aaa;
+.card-text {
+  flex: 1;
+  margin: 0.4em 0.7em 3.7em;
+  padding: 0.5em 0.7em;
+  border-radius: 0.6em;
+  background: rgba(255, 255, 255, 0.06);
+  border: 0.1em solid rgba(255, 255, 255, 0.08);
+  font-size: 1.1em;
+  line-height: 1.3;
+  color: #e2e8f0;
+  overflow: hidden;
 }
+.card-text p { margin: 0; }
+.card-special {
+  margin-top: 0.3em !important;
+  color: #fde68a;
+}
+.card-special-icon { margin-right: 0.25em; }
 
 .card-value {
-  font-size: 18px;
-  font-weight: bold;
-  color: #fff;
-}
-
-.card-cost-special {
+  position: absolute;
+  right: 0.35em;
+  bottom: 0.3em;
+  min-width: 1.9em;
+  height: 1.9em;
+  padding: 0 0.3em;
+  font-size: 1.7em;
+  font-weight: 900;
   display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  color: #ccc;
-  margin-top: 4px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2em;
+  border-radius: 0.5em;
+  color: #fff;
+  background: linear-gradient(160deg, var(--frame-b), var(--frame-a));
+  border: 0.08em solid rgba(255, 255, 255, 0.5);
+  text-shadow: 0 0.08em 0.2em rgba(0, 0, 0, 0.8);
+  box-shadow: 0 0.15em 0.4em rgba(0, 0, 0, 0.5);
+}
+.card-value-base {
+  font-size: 0.5em;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: line-through;
 }
 
-.aura-bar {
-  height: 6px;
-  background: #333;
-  border-radius: 3px;
-  overflow: hidden;
-  margin-top: 6px;
+.card-element {
+  position: absolute;
+  left: 0.45em;
+  bottom: 0.35em;
+  font-size: 2em;
+  filter: drop-shadow(0 0.1em 0.2em rgba(0, 0, 0, 0.7));
 }
 
-.aura-fill {
-  height: 100%;
-  background: #f39c12;
-  transition: width 0.3s;
+/* Holographic shine on Epic and Legendary cards */
+.card-shine {
+  display: none;
+  position: absolute;
+  inset: 0.45em;
+  border-radius: 1em;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, 0.28) 45%, rgba(255, 240, 200, 0.12) 52%, transparent 70%);
+  background-size: 300% 300%;
+  mix-blend-mode: screen;
+  animation: card-shine 5s ease-in-out infinite;
+}
+.card.r-epic .card-shine,
+.card.r-legendary .card-shine { display: block; }
+@keyframes card-shine {
+  0% { background-position: 100% 100%; }
+  50% { background-position: 0% 0%; }
+  100% { background-position: 100% 100%; }
 }
 
-/* Glow effect if special ready */
+/* Badges */
+.card-matchup,
+.card-count,
+.card-badge {
+  position: absolute;
+  z-index: 2;
+  font-size: 1.25em;
+  font-weight: 800;
+  padding: 0.15em 0.55em;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.card-matchup { top: 8.5em; right: 0.6em; } /* em of the badge (1.25× card em) — sits on the art's bottom edge */
+.card-matchup.strong { background: #14532d; color: #86efac; border: 0.08em solid #4ade80; }
+.card-matchup.weak { background: #4c0519; color: #fda4af; border: 0.08em solid #fb7185; }
+.card-count { top: 2.1em; right: 0.5em; background: #0f172a; color: #e2e8f0; border: 0.08em solid #475569; }
+.card-badge { top: 0.6em; left: 2.9em; background: #f59e0b; color: #1c1917; }
+
+.card.locked { filter: grayscale(1) brightness(0.5); }
+.card-lock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 44%; /* over the art, leaving the name readable */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 4em;
+  z-index: 3;
+}
+
+/* Special ready: pulsing gold aura */
 .special-ready {
-  animation: glow 1.5s infinite alternate;
+  animation: ready-glow 1.4s ease-in-out infinite alternate;
+}
+@keyframes ready-glow {
+  from { box-shadow: 0 0.6em 1.4em rgba(0, 0, 0, 0.55), 0 0 0.6em 0.15em #facc15; }
+  to { box-shadow: 0 0.6em 1.4em rgba(0, 0, 0, 0.55), 0 0 1.8em 0.45em #facc15; }
 }
 
-@keyframes glow {
-  from {
-    box-shadow: 0 0 8px 2px #ffd700;
-  }
-  to {
-    box-shadow: 0 0 16px 4px #ffd700;
-  }
+/* Tiny cards (xs) only show the art */
+.card.size-xs .card-text,
+.card.size-xs .card-meta,
+.card.size-xs .card-title { visibility: hidden; }
+
+/* Card back */
+.card-back {
+  padding: 0;
+  background: none;
+  box-shadow: 0 0.6em 1.2em rgba(0, 0, 0, 0.5);
+}
+.card-back-svg { display: block; width: 100%; height: 100%; }
+
+/* ==========================================================================
+   Card art animations (SVG)
+   ========================================================================== */
+.ca-anim { transform-box: fill-box; }
+.ca-flicker { transform-origin: 50% 100%; animation: ca-flicker 1.3s ease-in-out infinite alternate; }
+.ca-rise { animation: ca-rise 3s linear infinite; }
+.ca-drift { animation: ca-drift 4s linear infinite; }
+.ca-drift-slow { animation: ca-drift 7s linear infinite; }
+.ca-swirl { animation: ca-swirl 2.5s linear infinite; }
+.ca-shimmer { animation: ca-shimmer 2.2s ease-in-out infinite alternate; }
+.ca-pulse { transform-origin: 50% 50%; animation: ca-pulse 1.8s ease-in-out infinite; }
+.ca-twinkle { transform-origin: 50% 50%; animation: ca-twinkle 2s ease-in-out infinite; }
+
+@keyframes ca-flicker {
+  0% { transform: scale(1, 1) skewX(0deg); }
+  50% { transform: scale(0.94, 1.08) skewX(2deg); }
+  100% { transform: scale(1.04, 0.95) skewX(-2deg); }
+}
+@keyframes ca-rise {
+  0% { transform: translateY(0); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translateY(-45px); opacity: 0; }
+}
+@keyframes ca-drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50px); }
+}
+@keyframes ca-swirl {
+  to { stroke-dashoffset: -58; }
+}
+@keyframes ca-shimmer {
+  from { opacity: 0.4; }
+  to { opacity: 1; }
+}
+@keyframes ca-pulse {
+  0%, 100% { transform: scale(0.9); opacity: 0.25; }
+  50% { transform: scale(1.1); opacity: 0.45; }
+}
+@keyframes ca-twinkle {
+  0%, 100% { transform: scale(0.4); opacity: 0.2; }
+  50% { transform: scale(1); opacity: 1; }
 }
 
-/* Responsive */
-@media (max-width: 600px) {
-  .card {
-    width: 140px;
-  }
+/* Keep grids of small cards calm: animate only on hover. */
+.card.size-sm:not(:hover) .ca-anim,
+.card.size-xs .ca-anim,
+.card.locked .ca-anim,
+.card.size-sm:not(:hover) .card-shine {
+  animation-play-state: paused;
 }
 
-/* Also add */
+/* ==========================================================================
+   Card motion: tilt, deal, play, pack reveal
+   ========================================================================== */
+
+/* 3D tilt (set --rx / --ry from JS) */
+.tilt {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0));
+  transition: transform 0.15s ease-out;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* Dealt into the hand */
+.anim-deal {
+  animation: card-deal 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+@keyframes card-deal {
+  from { opacity: 0; transform: translate(40vw, 30px) rotate(25deg) scale(0.6); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Played onto the battlefield (from below = you, from above = opponent) */
+.anim-slam-up { animation: card-slam-up 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.15) both; }
+.anim-slam-down { animation: card-slam-down 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.15) both; }
+@keyframes card-slam-up {
+  0% { opacity: 0; transform: translateY(260px) rotate(-12deg) scale(1.3); }
+  70% { opacity: 1; transform: translateY(-6px) rotate(2deg) scale(1.04); }
+  100% { transform: none; }
+}
+@keyframes card-slam-down {
+  0% { opacity: 0; transform: translateY(-260px) rotate(12deg) scale(1.3); }
+  70% { opacity: 1; transform: translateY(6px) rotate(-2deg) scale(1.04); }
+  100% { transform: none; }
+}
+
+/* Special triggered: a ring of light bursts from the card */
+.special-burst {
+  position: relative;
+}
+.special-burst::after {
+  content: "";
+  position: absolute;
+  inset: -10%;
+  border-radius: 1.6em;
+  border: 3px solid #facc15;
+  animation: special-burst 0.9s ease-out 0.35s both;
+  pointer-events: none;
+}
+@keyframes special-burst {
+  from { opacity: 1; transform: scale(0.85); }
+  to { opacity: 0; transform: scale(1.35); }
+}
+
+/* Pack opening: cards flip in one after another */
+.pack-reveal {
+  animation: pack-reveal 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+@keyframes pack-reveal {
+  from { opacity: 0; transform: rotateY(90deg) scale(0.7); }
+  to { opacity: 1; transform: rotateY(0) scale(1); }
+}
+
 .cards-grid {
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
   justify-content: center;
   padding: 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ca-anim,
+  .card-shine,
+  .special-ready,
+  .anim-deal,
+  .anim-slam-up,
+  .anim-slam-down,
+  .special-burst::after,
+  .pack-reveal {
+    animation: none !important;
+  }
+  .tilt { transition: none; }
 }

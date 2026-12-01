@@ -1,15 +1,11 @@
-import _cards from "./cards.json";
-
-function getRandomCards(n, cards = _cards) {
-    return Array.from({ length: n }, () => cards[Math.floor(Math.random() * cards.length)]);
+/** Returns a shuffled copy of `array` (Fisher–Yates). */
+function shuffle(array, random = Math.random) {
+  const copy = [...array];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
 }
 
-function removeByIndexes(array, indexesToRemove) {
-    const indices = Array.isArray(indexesToRemove) ? indexesToRemove : [indexesToRemove];
-    return array.filter((_, index) => !indices.includes(index));
-}
-
-export {
-    getRandomCards,
-    removeByIndexes
-}
+export { shuffle };
