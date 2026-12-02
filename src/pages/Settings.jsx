@@ -12,22 +12,22 @@ export default function Settings() {
   return (
     <Screen title="Settings">
       <div className="space-y-6">
-        <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
+        <section className="ec-panel p-4 sm:p-5">
           <label className="block">
-            <span className="font-semibold">Your name</span>
+            <span className="ec-title text-sm text-amber-200">Your name</span>
             <span className="mb-3 block text-sm text-slate-400">Shown in battles and on the Journey.</span>
             <input
               value={profile.playerName}
               maxLength={24}
               onChange={(e) => setPlayerName(e.target.value)}
               onBlur={(e) => !e.target.value.trim() && setPlayerName("Challenger")}
-              className="w-full max-w-xs rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 focus:border-amber-400 focus:outline-none"
+              className="ec-input sm:max-w-xs"
             />
           </label>
         </section>
 
-        <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
-          <h2 className="font-semibold">Opponent speed</h2>
+        <section className="ec-panel p-4 sm:p-5">
+          <h2 className="ec-title text-sm text-amber-200">Opponent speed</h2>
           <p className="mb-3 text-sm text-slate-400">How long the AI takes to play its card.</p>
           <div className="flex flex-wrap gap-2">
             {Object.entries(AI_SPEEDS).map(([key, ms]) => (
@@ -38,10 +38,10 @@ export default function Settings() {
           </div>
         </section>
 
-        <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
-          <h2 className="font-semibold">Developer tools</h2>
+        <section className="ec-panel p-4 sm:p-5">
+          <h2 className="ec-title text-sm text-amber-200">Developer tools</h2>
           <p className="mb-3 text-sm text-slate-400">Debug views used while building the game.</p>
-          <ul className="space-y-1 text-sm">
+          <ul className="space-y-2 text-sm sm:space-y-1">
             <li>
               <Link to="/dev" className="text-amber-300 underline">Debug battle</Link> — both hands visible, AI card scores
             </li>
@@ -54,13 +54,13 @@ export default function Settings() {
           </ul>
         </section>
 
-        <section className="rounded-xl border border-rose-900 bg-rose-950/20 p-5">
-          <h2 className="font-semibold">Reset progress</h2>
+        <section className="ec-panel !border-rose-800/70 p-4 sm:p-5">
+          <h2 className="ec-title text-sm text-amber-200">Reset progress</h2>
           <p className="mb-3 text-sm text-slate-400">
             Deletes your level, collection, decks, shards and stats, and starts over with the starter set. Progress is
             saved in this browser only.
           </p>
-          <Button variant="danger" onClick={() => setConfirmReset(true)}>
+          <Button variant="danger" className="w-full sm:w-auto" onClick={() => setConfirmReset(true)}>
             Reset progress
           </Button>
           {resetDone && <p className="mt-2 text-sm text-emerald-300">Progress reset.</p>}

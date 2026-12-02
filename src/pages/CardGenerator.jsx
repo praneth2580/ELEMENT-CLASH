@@ -38,7 +38,7 @@ const CardGenerator = () => {
             className="mt-1 w-32 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5"
           />
         </label>
-        <Button onClick={() => setSeed(Math.floor(Math.random() * 100000))}>🎲 Random seed</Button>
+        <Button onClick={() => setSeed(Math.floor(Math.random() * 100000))}>Random seed</Button>
         <Button onClick={() => setSeed(DEFAULT_SEED)}>Reset to game seed</Button>
         <Button variant="primary" onClick={handleCopyJSON}>
           {copied ? "Copied!" : "Copy JSON"}

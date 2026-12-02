@@ -1,4 +1,3 @@
-import "./App.css";
 import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
 import { ProfileProvider } from "./state/ProfileContext";
 import MainMenu from "./pages/MainMenu";
@@ -14,6 +13,7 @@ import Settings from "./pages/Settings";
 import GameDev from "./pages/GameDev";
 import CardGenerator from "./pages/CardGenerator";
 import CardsDemo from "./pages/CardsDemo";
+import WorkshopPage from "./features/card-workshop/WorkshopPage";
 
 export function AppRoutes() {
   return (
@@ -25,6 +25,8 @@ export function AppRoutes() {
       <Route path="/decks" element={<DeckList />} />
       <Route path="/decks/:deckId" element={<DeckBuilder />} />
       <Route path="/collection" element={<Collection />} />
+      <Route path="/workshop" element={<WorkshopPage />} />
+      <Route path="/workshop/:designId" element={<WorkshopPage />} />
       <Route path="/stats" element={<Stats />} />
       <Route path="/how-to-play" element={<HowToPlay />} />
       <Route path="/settings" element={<Settings />} />

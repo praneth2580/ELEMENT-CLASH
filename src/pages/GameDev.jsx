@@ -44,7 +44,7 @@ export default function GameDev() {
         </header>
 
         <div className="grid gap-4 lg:grid-cols-[1fr_1fr_22rem]">
-          <StatusPanel stats={player} title="🧙 Player" active={playerTurn}>
+          <StatusPanel stats={player} title="Player" active={playerTurn}>
             <div className="mt-4 flex flex-wrap justify-center gap-3">
               {player.hand.map((card, index) => (
                 <button
@@ -61,7 +61,7 @@ export default function GameDev() {
             </div>
           </StatusPanel>
 
-          <StatusPanel stats={ai} title="🤖 AI" active={turn === "ai" && !winner}>
+          <StatusPanel stats={ai} title="AI" active={turn === "ai" && !winner}>
             <div className="mt-4 flex flex-wrap justify-center gap-3">
               {aiScores.map(({ card, score }) => (
                 <div key={card.uid} className="flex flex-col items-center gap-1">

@@ -24,6 +24,7 @@ import {
   DUPLICATE_REFUND,
   PACK_COST,
   PACK_SIZE,
+  PROFILE_VERSION,
   STARTING_SHARDS,
   addCards,
   craftCard,
@@ -132,7 +133,8 @@ describe("journey", () => {
     expect(levelForXp(0)).toBe(1);
     expect(levelForXp(249)).toBe(2);
     expect(levelForXp(250)).toBe(3);
-    expect(levelForXp(10 ** 9)).toBe(15);
+    expect(levelForXp(xpForLevel(15))).toBe(15);
+    expect(levelForXp(10 ** 9)).toBeGreaterThan(100); // the journey never ends
     expect(levelProgress(175)).toMatchObject({ level: 2, xpIntoLevel: 75, xpForNext: 150 });
   });
 
@@ -236,7 +238,8 @@ describe("progression", () => {
     expect(nextChallenge(profile).id).toBe("pip");
     const lvl4 = { ...profile, xp: xpForLevel(4) };
     lvl4.stats = { ...profile.stats, byOpponent: { ...profile.stats.byOpponent, pip: { played: 1, wins: 1, losses: 0, draws: 0 } } };
-    expect(unlockedOpponents(lvl4).map((o) => o.id)).toEqual(["pip", "mara", "brakk"]);
+    // Story rivals plus the wild encounter in the gap at level 3.
+    expect(unlockedOpponents(lvl4).map((o) => o.id)).toEqual(["pip", "mara", "wild-3", "brakk"]);
     expect(nextChallenge(lvl4).id).toBe("mara");
   });
 
@@ -277,7 +280,7 @@ describe("progression", () => {
 
     const v1 = { version: 1, shards: 500, collection: good.collection, decks: good.decks, stats: { played: 5, wins: 3, losses: 2, draws: 0 } };
     const migrated = sanitizeProfile(v1);
-    expect(migrated.version).toBe(2);
+    expect(migrated.version).toBe(PROFILE_VERSION);
     expect(migrated.shards).toBe(500);
     expect(migrated.xp).toBe(3 * 60 + 2 * 20);
     expect(migrated.stats.wins).toBe(3);

@@ -1,25 +1,59 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import Icon from "../components/Icon";
 import Portrait, { PLAYER_PORTRAIT } from "../components/Portrait";
-import { LevelBadge, ShardBadge, XpBar } from "../components/ui";
-import { CARDS } from "../scripts/cardPool";
-import { FEATURES, MILESTONES, nextMilestone } from "../scripts/journey";
+import { LevelBadge, Panel, ShardBadge, TAB_BAR_SPACE, TabBar, XpBar } from "../components/ui";
+import { BASE_TOTAL } from "../cards/core/registry";
+import { FEATURES, milestonesAt, nextMilestone } from "../scripts/journey";
 import { getOpponent } from "../scripts/opponents";
 import { nextChallenge, uniqueOwned } from "../scripts/progression";
 import { useProfile } from "../state/ProfileContext";
 
 const MENU = [
-  { to: "/play", icon: "⚔️", label: "Duel", hint: "Pick any unlocked opponent" },
-  { to: "/journey", icon: "🗺️", label: "Journey", hint: "Levels, rivals and rewards" },
-  { to: "/decks", icon: "🃏", label: "Decks", hint: "Build and edit decks", feature: "deckBuilder" },
-  { to: "/collection", icon: "📚", label: "Collection", hint: "Your cards, packs, crafting" },
-  { to: "/stats", icon: "📈", label: "Stats", hint: "Record and match history" },
-  { to: "/how-to-play", icon: "📖", label: "How to Play", hint: "Rules and tips" },
-  { to: "/settings", icon: "⚙️", label: "Settings", hint: "Name, speed, reset" },
+  { to: "/play", icon: "swords", label: "Duel", hint: "Pick any unlocked opponent" },
+  { to: "/journey", icon: "map", label: "Journey", hint: "Levels, rivals and rewards" },
+  { to: "/decks", icon: "deck", label: "Decks", hint: "Build and edit decks", feature: "deckBuilder" },
+  { to: "/collection", icon: "collection", label: "Collection", hint: "Cards, upgrades, fusion" },
+  { to: "/workshop", icon: "workshop", label: "Workshop", hint: "Design your own cards" },
+  { to: "/stats", icon: "stats", label: "Stats", hint: "Record and match history" },
+  { to: "/how-to-play", icon: "book", label: "How to Play", hint: "Rules and tips" },
+  { to: "/settings", icon: "gear", label: "Settings", hint: "Name, speed, reset" },
 ];
 
 function milestoneLabel(m) {
   return m.kind === "opponent" ? `New rival: ${m.title}` : m.title;
+}
+
+/** Game logo: engraved title over the four-element sigil. */
+function Logo() {
+  return (
+    <div className="relative mx-auto mt-6 max-w-md text-center sm:mt-10">
+      <svg viewBox="0 0 200 60" className="pointer-events-none absolute left-1/2 top-1/2 -z-10 w-[130%] -translate-x-1/2 -translate-y-1/2 opacity-60" aria-hidden="true">
+        <defs>
+          <radialGradient id="logo-glow">
+            <stop offset="0" stopColor="#d4ab4a" stopOpacity="0.35" />
+            <stop offset="1" stopColor="#d4ab4a" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <ellipse cx="100" cy="30" rx="100" ry="30" fill="url(#logo-glow)" />
+      </svg>
+      <div className="flex items-center justify-center gap-3 text-amber-500/70">
+        <span className="h-px w-10 bg-gradient-to-r from-transparent to-amber-500/70 sm:w-16" />
+        <span className="flex gap-2 text-sm">
+          <Icon name="fire" className="text-orange-400" />
+          <Icon name="water" className="text-sky-300" />
+          <Icon name="earth" className="text-lime-400" />
+          <Icon name="air" className="text-cyan-200" />
+        </span>
+        <span className="h-px w-10 bg-gradient-to-l from-transparent to-amber-500/70 sm:w-16" />
+      </div>
+      <h1 className="mt-2 font-display text-4xl font-black uppercase leading-none tracking-[0.08em] sm:text-6xl">
+        <span className="bg-gradient-to-b from-slate-100 via-slate-300 to-slate-500 bg-clip-text text-transparent drop-shadow-[0_2px_0_#000]">Element</span>{" "}
+        <span className="bg-gradient-to-b from-amber-100 via-amber-300 to-amber-600 bg-clip-text text-transparent drop-shadow-[0_2px_0_#000]">Clash</span>
+      </h1>
+      <p className="mt-2 font-display text-[11px] uppercase tracking-[0.35em] text-slate-400 sm:text-xs">A duel of the four elements</p>
+    </div>
+  );
 }
 
 export default function MainMenu() {
@@ -28,106 +62,117 @@ export default function MainMenu() {
   const challenger = nextChallenge(profile);
   const beaten = profile.stats.byOpponent[challenger.id]?.wins > 0;
   const upcoming = nextMilestone(level);
-  const upcomingOpponent = upcoming?.kind === "opponent" ? getOpponent(upcoming.opponentId) : null;
+  const upcomingOpponent = upcoming?.opponentId ? getOpponent(upcoming.opponentId) : null;
 
   return (
-    <div className="min-h-screen bg-slate-950 bg-[radial-gradient(ellipse_at_top,_#1e293b,_#020617_65%)] text-slate-100">
-      <div className="mx-auto max-w-5xl px-4 py-6">
+    <div className="min-h-[100dvh] text-slate-100">
+      <div className={`mx-auto max-w-5xl px-3 pt-[calc(0.75rem+env(safe-area-inset-top))] sm:px-4 sm:pt-6 ${TAB_BAR_SPACE}`}>
         {/* Player bar */}
-        <header className="flex flex-wrap items-center gap-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-4 backdrop-blur">
-          <Portrait portrait={PLAYER_PORTRAIT} size={64} title="You" />
-          <div className="min-w-[12rem] flex-1">
-            <div className="flex items-center gap-2">
-              <LevelBadge level={level} />
-              <span className="text-lg font-bold">{profile.playerName}</span>
+        <Panel as="header" className="p-3 sm:flex sm:items-center sm:gap-4 sm:p-4">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <Portrait portrait={PLAYER_PORTRAIT} size={64} title="You" className="h-[52px] w-[52px] sm:h-16 sm:w-16" />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2">
+                <LevelBadge level={level} />
+                <span className="truncate font-display text-base font-bold text-amber-50 sm:text-lg">{profile.playerName}</span>
+                <ShardBadge className="ml-auto sm:hidden" />
+              </div>
+              <XpBar xp={profile.xp} className="mt-2 sm:max-w-sm" />
             </div>
-            <XpBar xp={profile.xp} className="mt-2 max-w-sm" />
           </div>
-          <div className="flex flex-wrap items-center gap-2 text-sm">
-            <ShardBadge />
+          <div className="no-scrollbar -mx-3 mt-3 flex items-center gap-2 overflow-x-auto px-3 sm:mx-0 sm:mt-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+            <ShardBadge className="hidden sm:inline-flex" />
             {profile.freePacks > 0 && (
-              <Link to="/collection" className="rounded-full bg-fuchsia-900/70 px-3 py-1 font-semibold text-fuchsia-100">
-                🎁 {profile.freePacks} free pack{profile.freePacks > 1 ? "s" : ""}
+              <Link to="/collection" className="ec-tag !border-fuchsia-500/60 !text-fuchsia-200">
+                <Icon name="pack" /> {profile.freePacks} free pack{profile.freePacks > 1 ? "s" : ""}
               </Link>
             )}
-            <span className="rounded-full bg-slate-800 px-3 py-1">
-              🏆 {stats.wins}W · {stats.losses}L
+            <span className="ec-tag">
+              <Icon name="trophy" className="text-amber-400" /> {stats.wins}W · {stats.losses}L
             </span>
-            <span className="rounded-full bg-slate-800 px-3 py-1">
-              📚 {uniqueOwned(profile)}/{CARDS.length}
+            <span className="ec-tag">
+              <Icon name="collection" className="text-amber-400" /> {uniqueOwned(profile)}/{BASE_TOTAL}
             </span>
           </div>
-        </header>
+        </Panel>
 
-        <h1 className="mt-8 text-center text-5xl font-black tracking-tight sm:text-6xl">
-          Element <span className="bg-gradient-to-r from-amber-300 to-orange-500 bg-clip-text text-transparent">Clash</span>
-        </h1>
-        <p className="mt-1 text-center text-slate-400">🔥 💧 🌿 🌪️ A duel of the four elements</p>
+        <Logo />
 
         {/* Next challenge */}
-        <section className="mt-8 overflow-hidden rounded-2xl border border-amber-500/40 bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/40 p-5 sm:flex sm:items-center sm:gap-6">
-          <Portrait portrait={challenger.portrait} size={128} title={challenger.name} className="mx-auto drop-shadow-xl sm:mx-0" />
-          <div className="mt-4 flex-1 text-center sm:mt-0 sm:text-left">
-            <div className="text-xs font-semibold uppercase tracking-widest text-amber-300">
-              {beaten ? "Rematch" : stats.played === 0 ? "Your first duel" : "Next challenge"}
+        <Panel gold className="mt-6 overflow-hidden p-4 sm:mt-10 sm:flex sm:items-center sm:gap-6 sm:p-5">
+          <div
+            className="pointer-events-none absolute inset-0 opacity-40"
+            style={{ background: `radial-gradient(circle at 12% 50%, ${challenger.portrait.bg[1]}, transparent 55%)` }}
+          />
+          <div className="relative flex items-center gap-4 sm:contents">
+            <Portrait portrait={challenger.portrait} size={128} title={challenger.name} className="relative h-[88px] w-[88px] drop-shadow-xl sm:h-32 sm:w-32" />
+            <div className="relative min-w-0 flex-1">
+              <div className="ec-label !text-amber-300">{beaten ? "Rematch" : stats.played === 0 ? "Your first duel" : "Next challenge"}</div>
+              <h2 className="font-display text-xl font-bold text-amber-50 sm:text-2xl">{challenger.name}</h2>
+              <p className="text-sm text-slate-400">
+                {challenger.title} · {challenger.personality}
+              </p>
+              <p className="mt-2 hidden font-serif italic text-slate-300 sm:block">“{challenger.lines.intro[0]}”</p>
             </div>
-            <h2 className="text-2xl font-bold">{challenger.name}</h2>
-            <p className="text-sm text-slate-400">
-              {challenger.title} · {challenger.personality}
-            </p>
-            <p className="mt-2 italic text-slate-300">“{challenger.lines.intro[0]}”</p>
           </div>
+          <p className="relative mt-3 font-serif text-sm italic text-slate-300 sm:hidden">“{challenger.lines.intro[0]}”</p>
           <Link
             to={`/play?opponent=${challenger.id}`}
-            className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-6 py-3 text-lg font-bold text-slate-950 shadow-lg shadow-amber-500/20 transition hover:-translate-y-0.5 hover:bg-amber-400 sm:mt-0"
+            className="relative mt-4 flex min-h-[52px] items-center justify-center gap-2 rounded-md border border-amber-200/70 bg-gradient-to-b from-amber-300 via-amber-400 to-amber-600 px-6 py-3 font-display text-base font-black uppercase tracking-[0.12em] text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,.55),0_2px_0_#33270d,0_8px_24px_-6px_rgba(212,171,74,.7)] transition hover:-translate-y-0.5 hover:from-amber-200 active:translate-y-px sm:mt-0"
           >
-            ⚔️ Duel
+            <Icon name="swords" aria-hidden="true" />
+            <span>Enter the duel</span>
           </Link>
-        </section>
+        </Panel>
 
         {upcoming && (
-          <Link
-            to="/journey"
-            className="mt-3 flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/50 px-4 py-3 text-sm hover:border-slate-600"
-          >
+          <Link to="/journey" className="ec-panel mt-3 flex items-center gap-3 px-3 py-3 text-sm hover:border-amber-500/40 sm:px-4">
             {upcomingOpponent ? (
-              <Portrait portrait={upcomingOpponent.portrait} size={36} dim title="Locked rival" />
+              <Portrait portrait={upcomingOpponent.portrait} size={36} dim title="Locked rival" className="shrink-0" />
             ) : (
-              <span className="text-2xl">{upcoming.icon}</span>
+              <span className="flex h-9 w-9 items-center justify-center text-xl text-amber-300">
+                <Icon name={upcoming.icon} />
+              </span>
             )}
-            <span className="flex-1">
-              <span className="text-slate-400">Level {upcoming.level}: </span>
-              <span className="font-semibold">{upcomingOpponent ? "A new rival appears" : milestoneLabel(upcoming)}</span>
-              {MILESTONES.filter((m) => m.level === upcoming.level).length > 1 && (
-                <span className="text-slate-400"> and more</span>
-              )}
+            <span className="min-w-0 flex-1">
+              <span className="text-slate-500">Level {upcoming.level}: </span>
+              <span className="font-semibold text-slate-100">{upcomingOpponent ? (upcomingOpponent.generated ? "Something waits on the road" : "A new rival appears") : milestoneLabel(upcoming)}</span>
+              {milestonesAt(upcoming.level).length > 1 && <span className="text-slate-500"> and more</span>}
             </span>
-            <span className="text-slate-400">Journey →</span>
+            <Icon name="forward" className="shrink-0 text-slate-500" />
           </Link>
         )}
 
         {/* Menu */}
-        <nav className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Main menu">
+        <nav className="mt-6 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4" aria-label="Main menu">
           {MENU.map((item) => {
             const lockedAt = item.feature && level < FEATURES[item.feature].level ? FEATURES[item.feature].level : null;
             return (
               <Link
                 key={item.to}
                 to={item.to}
-                className="group flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/60 px-4 py-3 transition hover:-translate-y-0.5 hover:border-slate-600 hover:bg-slate-800/80"
+                className="ec-panel group flex min-h-[64px] items-center gap-3 px-3 py-3 transition hover:-translate-y-0.5 hover:border-amber-500/50 active:translate-y-px sm:px-4"
               >
-                <span className="text-2xl transition group-hover:scale-110">{item.icon}</span>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded border border-amber-500/30 bg-slate-950 text-xl text-amber-300 transition group-hover:border-amber-400/70 group-hover:shadow-[0_0_14px_-2px_rgba(212,171,74,.6)]">
+                  <Icon name={item.icon} />
+                </span>
                 <span className="min-w-0">
-                  <span className="block font-bold">
-                    {item.label} {lockedAt && <span className="text-xs font-normal text-slate-500">🔒 Lv {lockedAt}</span>}
+                  <span className="block font-display text-sm font-bold uppercase tracking-[0.06em] text-slate-100">
+                    {item.label}{" "}
+                    {lockedAt && (
+                      <span className="whitespace-nowrap font-sans text-[10px] font-normal normal-case tracking-normal text-slate-500">
+                        <Icon name="lock" /> Lv {lockedAt}
+                      </span>
+                    )}
                   </span>
-                  <span className="block truncate text-xs text-slate-400">{item.hint}</span>
+                  <span className="hidden truncate text-xs text-slate-500 sm:block">{item.hint}</span>
                 </span>
               </Link>
             );
           })}
         </nav>
       </div>
+      <TabBar />
     </div>
   );
 }

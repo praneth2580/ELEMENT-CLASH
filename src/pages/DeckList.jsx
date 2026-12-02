@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import Icon from "../components/Icon";
 import { Button, LockedNotice, Modal, Screen } from "../components/ui";
 import { deckSummary, validateDeck } from "../scripts/deckRules";
 import { deckSlots, isUnlocked } from "../scripts/journey";
@@ -40,7 +41,7 @@ export default function DeckList() {
         </Button>
       }
     >
-      <p className="mb-4 text-sm text-slate-400">
+      <p className="mb-4 text-xs text-slate-400 sm:text-sm">
         A deck has exactly 20 cards with at least 6 Attacks. You can include up to 3 copies of Common and
         Uncommon cards, 2 of Rare and Epic, and 1 of each Legendary — as long as you own them.{" "}
         <span className={full ? "text-amber-300" : ""}>
@@ -49,21 +50,21 @@ export default function DeckList() {
         </span>
       </p>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
         {profile.decks.map((deck) => {
           const { valid, errors } = validateDeck(deck.cards, profile.collection);
           const { types, avgCost } = deckSummary(deck.cards);
           return (
             <article
               key={deck.id}
-              className="flex flex-col rounded-xl border border-slate-700 bg-slate-900/60 p-4"
+              className="ec-panel flex flex-col p-4"
             >
               <div className="flex items-start justify-between gap-2">
                 <h2 className="font-semibold">
                   {deck.name}
                   {deck.id === profile.activeDeckId && (
                     <span className="ml-2 text-xs text-amber-300" title="Last deck you played">
-                      ★
+                      <Icon name="star" filled />
                     </span>
                   )}
                 </h2>
@@ -79,13 +80,14 @@ export default function DeckList() {
                 <DeckElements cards={deck.cards} />
               </div>
               <p className="mt-1 text-sm text-slate-400">
-                ⚔️ {types.Attack} · 🛡️ {types.Defend} · ❤️ {types.Heal} · 🌟 avg {avgCost.toFixed(1)}
+                <Icon name="sword" /> {types.Attack} · <Icon name="shield" /> {types.Defend} · <Icon name="heart" /> {types.Heal} ·{" "}
+                <Icon name="aura" /> avg {avgCost.toFixed(1)}
               </p>
               {!valid && <p className="mt-1 text-xs text-rose-300">{errors[0]}</p>}
-              <div className="mt-auto flex flex-wrap gap-2 pt-4">
+              <div className="mt-auto grid grid-cols-3 gap-2 pt-4 sm:flex sm:flex-wrap">
                 <Link
                   to={`/decks/${deck.id}`}
-                  className="rounded-lg bg-slate-700 px-3 py-1.5 text-sm font-semibold hover:bg-slate-600"
+                  className="inline-flex min-h-[40px] items-center justify-center rounded-xl bg-slate-700 px-3 py-2 text-sm font-semibold hover:bg-slate-600 active:scale-[0.97] sm:min-h-0 sm:py-1.5"
                 >
                   Edit
                 </Link>

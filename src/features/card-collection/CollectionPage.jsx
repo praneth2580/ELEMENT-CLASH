@@ -1,0 +1,292 @@
+import React, { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import Icon from "../../components/Icon";
+import { Button, Chip, ElementIcon, Modal, Panel, Screen } from "../../components/ui";
+import CardView from "../../cards/rendering/CardView";
+import { ELEMENT_IDS } from "../../cards/elements/elements";
+import { masteryLevel } from "../../cards/progression/cardProgression";
+import { isDuelReady } from "../../cards/core/legacy";
+import { RARITY_IDS } from "../../cards/rarities/rarities";
+import { RARITY_FINISHES } from "../../cards/themes/themes";
+import { FAMILIES, FAMILY_IDS } from "../../cards/types/families";
+import { RARITY_ORDER, copyLimit, getCard } from "../../scripts/cardPool";
+import { FEATURES, isUnlocked } from "../../scripts/journey";
+import { PACK_COST, PACK_SIZE, PACK_WEIGHTS, canOpenPack } from "../../scripts/progression";
+import { useProfile } from "../../state/ProfileContext";
+import Card from "../../components/Card";
+import CardDetailsModal from "../card-details/CardDetailsModal";
+import { EMPTY_COLLECTION_FILTERS, OWNERSHIP_OPTIONS, SORTS, completionStats, queryCollection } from "./collectionQuery";
+
+const LEVEL_FILTERS = [0, 2, 3, 5, 8];
+
+function Completion({ stats }) {
+  const pct = stats.overall.total ? Math.round((stats.overall.have / stats.overall.total) * 100) : 0;
+  return (
+    <Panel className="p-4">
+      <div className="flex items-end justify-between gap-3">
+        <div>
+          <div className="ec-label">Collection</div>
+          <div className="font-display text-2xl font-bold text-amber-100">
+            {stats.overall.have}
+            <span className="text-base text-slate-500"> / {stats.overall.total}</span>
+          </div>
+        </div>
+        <div className="text-right text-xs text-slate-400">
+          <div className="font-display text-lg font-bold text-amber-300">{pct}%</div>
+          {stats.copies} copies · {stats.duplicates} duplicated
+        </div>
+      </div>
+      <div className="mt-3 hidden grid-cols-2 gap-x-4 gap-y-2 text-xs sm:grid sm:grid-cols-3 lg:grid-cols-2">
+        {stats.byRarity.map((r) => (
+          <div key={r.id}>
+            <div className="flex justify-between">
+              <span style={{ color: RARITY_FINISHES[r.id].gem }}>{r.id}</span>
+              <span className="text-slate-500">
+                {r.have}/{r.total}
+              </span>
+            </div>
+            <div className="mt-1 h-1 overflow-hidden rounded-sm bg-slate-800">
+              <div className="h-full" style={{ width: `${(r.have / r.total) * 100}%`, background: RARITY_FINISHES[r.id].gem }} />
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="mt-3 hidden flex-wrap gap-1.5 sm:flex">
+        {stats.byFamily.map((f) => (
+          <span key={f.id} className="ec-tag">
+            <Icon name={FAMILIES[f.id].icon} /> {f.id} {f.have}/{f.total}
+          </span>
+        ))}
+      </div>
+    </Panel>
+  );
+}
+
+function PackPanel({ onOpen }) {
+  const { profile, level } = useProfile();
+  const open = isUnlocked("packs", level);
+  const totalOdds = Object.values(PACK_WEIGHTS).reduce((a, b) => a + b, 0);
+  const label = profile.freePacks > 0 ? `Open free pack (${profile.freePacks} left)` : `Open pack · ${PACK_COST}`;
+  return (
+    <Panel gold className="p-4">
+      <div className="flex items-center gap-3">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded border border-amber-500/50 bg-slate-950 text-2xl text-amber-300">
+          <Icon name="pack" />
+        </span>
+        <div className="min-w-0">
+          <h2 className="ec-title text-sm text-amber-100">Card pack</h2>
+          <p className="text-xs text-slate-400">{PACK_SIZE} duel cards, the last Uncommon or better.</p>
+        </div>
+      </div>
+      {open ? (
+        <>
+          <p className="mt-2 text-[11px] text-slate-500">
+            Odds: {RARITY_ORDER.map((r) => `${r} ${Math.round((PACK_WEIGHTS[r] / totalOdds) * 100)}%`).join(" · ")}. Copies over the limit become shards.
+          </p>
+          <Button variant="primary" className="mt-3 w-full" disabled={!canOpenPack(profile)} onClick={onOpen}>
+            <Icon name="pack" /> {label}
+          </Button>
+          {!canOpenPack(profile) && <p className="mt-2 text-xs text-slate-400">Win duels to earn more shards.</p>}
+        </>
+      ) : (
+        <p className="mt-2 text-sm text-slate-400">
+          <Icon name="lock" /> Unlocks at level {FEATURES.packs.level}.
+        </p>
+      )}
+    </Panel>
+  );
+}
+
+export default function CollectionPage() {
+  const { profile, registry, openPack, toggleFavourite } = useProfile();
+  const [filters, setFilters] = useState(EMPTY_COLLECTION_FILTERS);
+  const [packResults, setPackResults] = useState(null);
+  const [inspect, setInspect] = useState(null);
+  const set = (key, value) => setFilters((f) => ({ ...f, [key]: value, ...(key === "family" ? { subtype: "" } : {}) }));
+
+  const all = registry.all();
+  const rows = useMemo(() => queryCollection(all, profile, filters), [all, profile, filters]);
+  const stats = useMemo(() => completionStats(all, profile), [all, profile]);
+
+  return (
+    <Screen
+      title="Collection"
+      wide
+      actions={
+        <Link to="/workshop" className="hidden items-center gap-1.5 rounded-md border border-slate-700 px-2.5 py-1.5 font-display text-xs font-bold uppercase tracking-[0.1em] text-slate-300 hover:border-amber-500/60 hover:text-amber-200 sm:inline-flex">
+          <Icon name="workshop" /> Workshop
+        </Link>
+      }
+    >
+      <div className="grid gap-4 lg:grid-cols-[1fr_19rem]">
+        <section className="min-w-0 space-y-3 sm:space-y-4">
+          {/* Filters */}
+          <Panel className="space-y-2 p-3">
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <label className="relative min-w-0 flex-1">
+                <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+                <input
+                  type="search"
+                  value={filters.search}
+                  onChange={(e) => set("search", e.target.value)}
+                  placeholder="Search name, ability, faction…"
+                  aria-label="Search cards"
+                  className="ec-input pl-9"
+                />
+              </label>
+              <div className="grid grid-cols-2 gap-2 sm:flex">
+                <select className="ec-input sm:w-auto" value={filters.sort} onChange={(e) => set("sort", e.target.value)} aria-label="Sort by">
+                  {Object.entries(SORTS).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      Sort: {v}
+                    </option>
+                  ))}
+                </select>
+                <select className="ec-input sm:w-auto" value={filters.minLevel} onChange={(e) => set("minLevel", Number(e.target.value))} aria-label="Level">
+                  {LEVEL_FILTERS.map((l) => (
+                    <option key={l} value={l}>
+                      {l ? `Level ${l}+` : "Any level"}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              <select className="ec-input" value={filters.family} onChange={(e) => set("family", e.target.value)} aria-label="Card type">
+                <option value="">All types</option>
+                {FAMILY_IDS.map((f) => (
+                  <option key={f} value={f}>
+                    {f}
+                  </option>
+                ))}
+              </select>
+              <select className="ec-input" value={filters.subtype} onChange={(e) => set("subtype", e.target.value)} aria-label="Subtype" disabled={!filters.family}>
+                <option value="">{filters.family ? "All subtypes" : "Subtype"}</option>
+                {(FAMILIES[filters.family]?.subtypes ?? []).map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+              <select className="ec-input" value={filters.rarity} onChange={(e) => set("rarity", e.target.value)} aria-label="Rarity">
+                <option value="">All rarities</option>
+                {RARITY_IDS.map((r) => (
+                  <option key={r} value={r}>
+                    {r}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="no-scrollbar -mx-3 flex items-center gap-2 overflow-x-auto px-3 sm:mx-0 sm:flex-wrap sm:px-0">
+              {ELEMENT_IDS.map((el) => (
+                <Chip key={el} active={filters.element === el} onClick={() => set("element", filters.element === el ? "" : el)}>
+                  <ElementIcon element={el} /> {el}
+                </Chip>
+              ))}
+              <span className="mx-1 hidden h-5 w-px bg-slate-700 sm:block" />
+              {Object.entries(OWNERSHIP_OPTIONS).map(([k, v]) => (
+                <Chip key={k} active={filters.ownership === k} onClick={() => set("ownership", k)}>
+                  {k === "favourites" && <Icon name="star" />}
+                  {k === "duel" && <Icon name="swords" />}
+                  {v}
+                </Chip>
+              ))}
+            </div>
+          </Panel>
+
+          <p className="flex items-center justify-between text-xs text-slate-400">
+            <span>
+              {rows.length} card{rows.length === 1 ? "" : "s"} · tap a card for details, upgrades and fusion
+            </span>
+            {JSON.stringify(filters) !== JSON.stringify(EMPTY_COLLECTION_FILTERS) && (
+              <button type="button" className="text-amber-300 underline" onClick={() => setFilters(EMPTY_COLLECTION_FILTERS)}>
+                Clear filters
+              </button>
+            )}
+          </p>
+
+          <div className="cv-grid grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] justify-items-center gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] sm:gap-x-4">
+            {rows.map(({ def, card, progress, owned, limit, favourite }) => (
+              <div key={def.id} className="relative flex flex-col items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setInspect(def.id)}
+                  aria-label={`${def.name} details`}
+                  className="rounded-xl transition-transform hover:-translate-y-1 active:scale-95"
+                >
+                  <CardView
+                    card={card}
+                    progress={owned ? progress : undefined}
+                    mastery={owned ? masteryLevel(progress) : 0}
+                    size="sm"
+                    locked={!owned}
+                    count={`${owned}/${limit}`}
+                  />
+                </button>
+                <span className="flex min-h-[32px] items-center gap-2 text-[11px] text-slate-500">
+                  <button
+                    type="button"
+                    onClick={() => toggleFavourite(def.id)}
+                    aria-label={favourite ? `Unfavourite ${def.name}` : `Favourite ${def.name}`}
+                    aria-pressed={favourite}
+                    className={`flex h-8 w-8 items-center justify-center rounded-full border bg-slate-950/90 ${
+                      favourite ? "border-amber-400 text-amber-300" : "border-slate-700 text-slate-600 hover:text-slate-300"
+                    }`}
+                  >
+                    <Icon name="star" filled={favourite} />
+                  </button>
+                  {owned > 0 && progress.level > 1 && <span className="text-amber-300">Lv {progress.level}</span>}
+                  {!isDuelReady(def) && (
+                    <span title="Collection only — not playable in duels yet">
+                      <Icon name="book" /> Collection
+                    </span>
+                  )}
+                </span>
+              </div>
+            ))}
+          </div>
+          {rows.length === 0 && <p className="py-10 text-center text-slate-400">No cards match these filters.</p>}
+        </section>
+
+        {/* On phones this sits above the cards, pack first, so opening packs is one tap away */}
+        <aside className="order-first grid min-w-0 gap-3 sm:grid-cols-2 lg:order-none lg:sticky lg:top-20 lg:grid-cols-1 lg:self-start">
+          <PackPanel onOpen={() => setPackResults(openPack())} />
+          <Completion stats={stats} />
+        </aside>
+      </div>
+
+      {/* Pack reveal */}
+      <Modal open={Boolean(packResults)} onClose={() => setPackResults(null)} title="Pack opened!" wide>
+        {packResults && (
+          <>
+            <div className="flex flex-wrap justify-center gap-3 sm:gap-4">
+              {packResults.map((result, i) => {
+                const card = getCard(result.id);
+                return (
+                  <div key={i} className="pack-reveal flex flex-col items-center gap-2" style={{ animationDelay: `${i * 250}ms` }}>
+                    <Card {...card} size="pack" badge={result.isNew ? "NEW" : undefined} />
+                    <span className="text-xs text-slate-300 sm:text-sm">
+                      {result.refund
+                        ? `Max copies — +${result.refund} shards`
+                        : result.isNew
+                        ? "New card!"
+                        : `Copy ${profile.collection[card.id]}/${copyLimit(card)}`}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="mt-5 grid gap-2 sm:mt-6 sm:grid-cols-2">
+              <Button variant="primary" disabled={!canOpenPack(profile)} onClick={() => setPackResults(openPack())}>
+                {profile.freePacks > 0 ? `Open another free pack (${profile.freePacks})` : `Open another · ${PACK_COST}`}
+              </Button>
+              <Button onClick={() => setPackResults(null)}>Done</Button>
+            </div>
+          </>
+        )}
+      </Modal>
+
+      <CardDetailsModal cardId={inspect} onClose={() => setInspect(null)} onOpenCard={setInspect} />
+    </Screen>
+  );
+}

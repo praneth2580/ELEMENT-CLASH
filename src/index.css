@@ -2,16 +2,215 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ==========================================================================
+   Element Clash — global look: dark steel, antique gold, engraved panels.
+   ========================================================================== */
+
+:root {
+  --ec-bg: #090b10;
+  --ec-gold: #d4ab4a;
+  --ec-gold-soft: rgba(212, 171, 74, 0.28);
+  --ec-gold-faint: rgba(212, 171, 74, 0.12);
+  /* Fine grain so flat areas read as material, not plastic. */
+  --ec-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+html,
+body {
+  background: var(--ec-bg);
+  color-scheme: dark;
+}
+
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #dde1e8;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overscroll-behavior-y: none;
+  background:
+    var(--ec-grain),
+    radial-gradient(ellipse 120% 60% at 50% -10%, #1d2230 0%, transparent 60%),
+    radial-gradient(ellipse 80% 50% at 50% 110%, #1a1408 0%, transparent 60%),
+    var(--ec-bg);
+  background-attachment: fixed;
+}
+
+/* Touch: no grey tap flash, no double-tap zoom delay on controls. */
+a,
+button,
+summary,
+[role="button"],
+input,
+select {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ec-gold);
+  outline-offset: 2px;
+}
+
+/* Inputs at 16px stop iOS from zooming in on focus. */
+@media (max-width: 639px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Horizontal scrollers (opponent strip, chip rows) without a visible bar. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+  font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
+}
+
+@layer components {
+  /* Display type: engraved small caps for titles and labels. */
+  .ec-title {
+    font-family: Cinzel, Georgia, serif;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .ec-label {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #9ba2af;
+  }
+
+  /* Engraved panel: dark steel plate, thin gilt edge, corner brackets. */
+  .ec-panel {
+    position: relative;
+    border-radius: 0.5rem;
+    border: 1px solid rgba(212, 171, 74, 0.18);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 40%),
+      linear-gradient(180deg, #151922, #0e1117);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.04),
+      inset 0 0 0 1px rgba(0, 0, 0, 0.5),
+      0 8px 24px -12px rgba(0, 0, 0, 0.8);
+  }
+  .ec-panel::before,
+  .ec-panel::after {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    pointer-events: none;
+    border-color: rgba(212, 171, 74, 0.55);
+    border-style: solid;
+  }
+  .ec-panel::before {
+    top: -1px;
+    left: -1px;
+    border-width: 1px 0 0 1px;
+    border-top-left-radius: 0.5rem;
+  }
+  .ec-panel::after {
+    right: -1px;
+    bottom: -1px;
+    border-width: 0 1px 1px 0;
+    border-bottom-right-radius: 0.5rem;
+  }
+  /* Highlighted panel (selected, featured). */
+  .ec-panel-gold {
+    border-color: rgba(212, 171, 74, 0.5);
+    background:
+      radial-gradient(ellipse at top, rgba(212, 171, 74, 0.1), transparent 65%),
+      linear-gradient(180deg, #171a22, #0e1016);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 233, 170, 0.08),
+      0 0 0 1px rgba(0, 0, 0, 0.6),
+      0 0 28px -10px rgba(212, 171, 74, 0.45);
+  }
+
+  /* Gilt hairline divider with a diamond in the middle. */
+  .ec-divider {
+    position: relative;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(212, 171, 74, 0.45), transparent);
+  }
+  .ec-divider::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    transform: translate(-50%, -50%) rotate(45deg);
+    background: #0e1117;
+    border: 1px solid rgba(212, 171, 74, 0.7);
+  }
+
+  /* Small engraved tag (replaces the old bright pills). */
+  .ec-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    border-radius: 0.25rem;
+    border: 1px solid rgba(155, 162, 175, 0.22);
+    background: rgba(9, 11, 16, 0.6);
+    padding: 0.15rem 0.5rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: #c3c8d2;
+    white-space: nowrap;
+  }
+
+  .ec-input {
+    width: 100%;
+    border-radius: 0.375rem;
+    border: 1px solid #2c313c;
+    background: #090b10;
+    padding: 0.5rem 0.75rem;
+    color: #eef0f4;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
+  }
+  .ec-input:focus {
+    outline: none;
+    border-color: rgba(212, 171, 74, 0.7);
+  }
+}
+
+/* Modals slide up as a bottom sheet on phones and pop in on larger screens. */
+.modal-backdrop {
+  animation: backdrop-in 0.2s ease-out both;
+}
+.modal-sheet {
+  animation: sheet-up 0.28s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+@media (min-width: 640px) {
+  .modal-sheet {
+    animation-name: sheet-pop;
+  }
+}
+@keyframes backdrop-in {
+  from { opacity: 0; }
+}
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+}
+@keyframes sheet-pop {
+  from { opacity: 0; transform: scale(0.94); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal-backdrop,
+  .modal-sheet {
+    animation: none;
+  }
 }

@@ -1,8 +1,9 @@
 import React from "react";
+import Icon from "../components/Icon";
 import { Screen, StatTile } from "../components/ui";
 import { CARDS } from "../scripts/cardPool";
 import Portrait from "../components/Portrait";
-import { OPPONENTS, getOpponent } from "../scripts/opponents";
+import { getOpponent, opponentsUpTo } from "../scripts/opponents";
 import { uniqueOwned } from "../scripts/progression";
 import { useProfile } from "../state/ProfileContext";
 
@@ -20,39 +21,48 @@ export default function Stats() {
 
   return (
     <Screen title="Stats">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatTile label="Matches" value={stats.played} />
-        <StatTile label="Win rate" value={pct(stats.wins, stats.played)} hint={`${stats.wins}W · ${stats.losses}L · ${stats.draws}D`} />
-        <StatTile label="Win streak" value={stats.streak} hint={`Best: ${stats.bestStreak}`} />
-        <StatTile label="Shards earned" value={`💎${stats.shardsEarned}`} hint={`${uniqueOwned(profile)}/${CARDS.length} cards collected`} />
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+        <StatTile label="Matches" icon="swords" value={stats.played} />
+        <StatTile label="Win rate" icon="trophy" value={pct(stats.wins, stats.played)} hint={`${stats.wins}W · ${stats.losses}L · ${stats.draws}D`} />
+        <StatTile label="Win streak" icon="fire" value={stats.streak} hint={`Best: ${stats.bestStreak}`} />
+        <StatTile label="Shards earned" icon="shard" value={stats.shardsEarned} hint={`${uniqueOwned(profile)}/${CARDS.length} cards collected`} />
       </div>
 
-      <h2 className="mb-3 mt-8 text-lg font-semibold">By opponent</h2>
-      <div className="overflow-x-auto rounded-xl border border-slate-800">
+      <h2 className="ec-title mb-3 mt-6 text-sm text-amber-200 sm:mt-8">By opponent</h2>
+      <div className="ec-panel overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="bg-slate-900 text-slate-400">
+          <thead className="bg-black/30 text-[11px] uppercase tracking-wider text-slate-500">
             <tr>
-              <th className="px-4 py-2 font-medium">Opponent</th>
-              <th className="px-4 py-2 font-medium">Played</th>
-              <th className="px-4 py-2 font-medium">Wins</th>
-              <th className="px-4 py-2 font-medium">Losses</th>
-              <th className="px-4 py-2 font-medium">Win rate</th>
+              <th className="px-3 py-2 font-medium sm:px-4">Opponent</th>
+              <th className="hidden px-4 py-2 font-medium sm:table-cell">Played</th>
+              <th className="px-3 py-2 text-center font-medium sm:px-4 sm:text-left">
+                <span className="sm:hidden">W–L</span>
+                <span className="hidden sm:inline">Wins</span>
+              </th>
+              <th className="hidden px-4 py-2 font-medium sm:table-cell">Losses</th>
+              <th className="px-3 py-2 text-right font-medium sm:px-4 sm:text-left">Win rate</th>
             </tr>
           </thead>
           <tbody>
-            {OPPONENTS.filter((o) => o.unlockLevel <= level).map((d) => {
-              const r = stats.byOpponent[d.id];
+            {/* Everyone you can face, newest first — the road is endless, so only those met or unlocked. */}
+            {[...opponentsUpTo(level)].reverse().map((d) => {
+              const r = stats.byOpponent[d.id] ?? { played: 0, wins: 0, losses: 0, draws: 0 };
               return (
                 <tr key={d.id} className="border-t border-slate-800">
-                  <td className="px-4 py-2">
-                    <span className="flex items-center gap-2">
-                      <Portrait portrait={d.portrait} size={28} /> {d.name}
+                  <td className="px-3 py-2 sm:px-4">
+                    <span className="flex min-w-0 items-center gap-2">
+                      <Portrait portrait={d.portrait} size={28} /> <span className="truncate">{d.name}</span>
                     </span>
                   </td>
-                  <td className="px-4 py-2">{r.played}</td>
-                  <td className="px-4 py-2">{r.wins}</td>
-                  <td className="px-4 py-2">{r.losses}</td>
-                  <td className="px-4 py-2">{pct(r.wins, r.played)}</td>
+                  <td className="hidden px-4 py-2 sm:table-cell">{r.played}</td>
+                  <td className="whitespace-nowrap px-3 py-2 text-center sm:px-4 sm:text-left">
+                    <span className="sm:hidden">
+                      {r.wins}–{r.losses}
+                    </span>
+                    <span className="hidden sm:inline">{r.wins}</span>
+                  </td>
+                  <td className="hidden px-4 py-2 sm:table-cell">{r.losses}</td>
+                  <td className="px-3 py-2 text-right sm:px-4 sm:text-left">{pct(r.wins, r.played)}</td>
                 </tr>
               );
             })}
@@ -60,7 +70,7 @@ export default function Stats() {
         </table>
       </div>
 
-      <h2 className="mb-3 mt-8 text-lg font-semibold">Recent matches</h2>
+      <h2 className="ec-title mb-3 mt-6 text-sm text-amber-200 sm:mt-8">Recent matches</h2>
       {history.length === 0 ? (
         <p className="text-slate-400">No matches yet.</p>
       ) : (
@@ -70,7 +80,7 @@ export default function Stats() {
             return (
               <li
                 key={i}
-                className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-slate-800 bg-slate-900/60 px-4 py-2 text-sm"
+                className="ec-panel flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5 text-sm sm:px-4 sm:py-2"
               >
                 <span className={`rounded-full px-2 py-0.5 text-xs font-semibold uppercase ${RESULT_STYLE[match.result]}`}>
                   {match.forfeit ? "forfeit" : match.result}
@@ -78,10 +88,12 @@ export default function Stats() {
                 <span className="flex items-center gap-1.5">
                   vs <Portrait portrait={d.portrait} size={22} /> {d.name}
                 </span>
-                <span className="text-slate-400">with {match.deckName}</span>
-                <span className="text-slate-400">· {match.rounds} rounds</span>
-                <span className="ml-auto text-cyan-200">
-                  +💎{match.shards} · +{match.xp} XP
+                <span className="w-full text-slate-400 sm:w-auto">
+                  with {match.deckName} · {match.rounds} rounds
+                </span>
+                <span className="text-cyan-200 sm:ml-auto">
+                  +<Icon name="shard" />
+                  {match.shards} · +{match.xp} XP
                 </span>
                 <span className="text-xs text-slate-500">{new Date(match.date).toLocaleString()}</span>
               </li>

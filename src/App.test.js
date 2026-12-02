@@ -29,7 +29,7 @@ test("main menu → duel Pip: turns alternate, Pip talks, and a forfeit is recor
   expect(screen.getByRole("heading", { name: /element clash/i })).toBeInTheDocument();
   expect(screen.getByText(/your first duel/i)).toBeInTheDocument();
 
-  fireEvent.click(screen.getByRole("link", { name: /^⚔️ duel$/i }));
+  fireEvent.click(screen.getByRole("link", { name: /^enter the duel$/i }));
   expect(screen.getByRole("heading", { name: "Pip Emberwick" })).toBeInTheDocument();
   expect(screen.getAllByText(/unlocks at level/i).length).toBeGreaterThan(0);
   fireEvent.click(screen.getByRole("button", { name: /start duel/i }));
@@ -51,7 +51,7 @@ test("main menu → duel Pip: turns alternate, Pip talks, and a forfeit is recor
   // Forfeit through the pause menu records a loss with no rewards.
   act(() => jest.advanceTimersByTime(3000));
   fireEvent.click(screen.getByRole("button", { name: /menu/i }));
-  fireEvent.click(screen.getByRole("button", { name: /^🏳️ forfeit match/i }));
+  fireEvent.click(screen.getByRole("button", { name: /^forfeit match/i }));
   const results = screen.getByRole("dialog", { name: /defeat/i });
   expect(within(results).getByText(/forfeited/i)).toBeInTheDocument();
   expect(saved().stats).toMatchObject({ played: 1, losses: 1 });
@@ -105,4 +105,40 @@ test("collection: packs are locked early, then opening one spends shards", () =>
   fireEvent.click(within(dialog).getByRole("button", { name: /done/i }));
   expect(saved().shards).toBeLessThanOrEqual(STARTING_SHARDS - PACK_COST + 300);
   expect(saved().shards).not.toBe(STARTING_SHARDS);
+});
+
+test("workshop: build a trap from scratch, save it, and it persists as a design", () => {
+  renderApp("/workshop");
+  expect(screen.getByText(/no designs yet/i)).toBeInTheDocument();
+  fireEvent.click(screen.getAllByRole("button", { name: /new card/i })[0]);
+
+  fireEvent.change(screen.getByRole("textbox", { name: "Card name" }), { target: { value: "Glass Snare" } });
+  fireEvent.click(screen.getByRole("button", { name: /^trap$/i }));
+  fireEvent.click(screen.getByRole("button", { name: /^water$/i }));
+  expect(screen.getAllByText("Glass Snare").length).toBeGreaterThan(0); // live preview
+
+  // Balance shows the state; then save from the Save step.
+  fireEvent.click(screen.getAllByRole("button", { name: /balance/i })[0]);
+  expect(screen.getAllByText(/^valid$/i).length).toBeGreaterThan(0);
+  fireEvent.click(screen.getAllByRole("button", { name: /save/i }).find((b) => /^save$/i.test(b.textContent.trim())));
+  fireEvent.click(screen.getAllByRole("button", { name: /save card/i })[0]);
+
+  const designs = saved().customCards;
+  expect(designs).toHaveLength(1);
+  expect(designs[0]).toMatchObject({ name: "Glass Snare", family: "Trap", element: "Water", origin: "custom" });
+  expect(designs[0].battle).toBeUndefined();
+});
+
+test("collection: card details show layers and favourites are saved", () => {
+  renderApp("/collection", atLevel(5));
+  fireEvent.click(screen.getByRole("button", { name: /ember knight details/i }));
+  const dialog = screen.getByRole("dialog", { name: /ember knight/i });
+  expect(within(dialog).getByText(/collection only/i)).toBeInTheDocument();
+  expect(within(dialog).getAllByText(/attack/i).length).toBeGreaterThan(0);
+
+  fireEvent.click(within(dialog).getByRole("tab", { name: /progress/i }));
+  expect(within(dialog).getByRole("button", { name: /craft/i })).toBeEnabled();
+
+  fireEvent.click(within(dialog).getByRole("button", { name: /^favourite$/i }));
+  expect(saved().favourites).toContain("char-ember-knight");
 });

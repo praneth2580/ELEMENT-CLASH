@@ -3,9 +3,11 @@ import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { Tooltip } from "react-tooltip";
 import "react-tooltip/dist/react-tooltip.css";
 import Card, { CardBack, describeSpecial } from "../components/Card";
-import { BattleLog, ElementLegend, RulesSummary, StatusPanel } from "../components/GameUI";
+import { BattleLog, ElementLegend, RulesSummary, StatusPanel, stripEmoji } from "../components/GameUI";
 import Portrait, { PLAYER_PORTRAIT } from "../components/Portrait";
+import Icon from "../components/Icon";
 import { Button, LevelBadge, Modal, XpBar } from "../components/ui";
+import { effectiveBattleCard, getProgress } from "../cards/progression/cardProgression";
 import useGame from "../hooks/useGame";
 import { validateDeck } from "../scripts/deckRules";
 import { getOpponent, buildOpponentDeck, pickLine } from "../scripts/opponents";
@@ -37,10 +39,15 @@ function cardTooltip(card, player, opponent) {
   return lines.join(" · ");
 }
 
+/** Lines wrapped in *asterisks* are narration (what a beast does), not speech. */
+const isNarration = (text) => /^\*.*\*$/.test(String(text ?? "").trim());
+const lineText = (text) => (isNarration(text) ? text.trim().slice(1, -1) : text);
+const speechClass = (text) => `speech ${isNarration(text) ? "narration" : ""}`;
+
 const RESULT_TEXT = {
-  win: { icon: "🏆", title: "Victory!", color: "text-amber-300" },
-  loss: { icon: "💀", title: "Defeat", color: "text-rose-300" },
-  draw: { icon: "🤝", title: "Draw", color: "text-slate-200" },
+  win: { icon: "trophy", title: "Victory!", color: "text-amber-300" },
+  loss: { icon: "skull", title: "Defeat", color: "text-rose-300" },
+  draw: { icon: "shield", title: "Draw", color: "text-slate-200" },
 };
 
 // ---- effects hooks ---------------------------------------------------------------
@@ -65,8 +72,8 @@ function useFloaters(stats, matchId) {
     const out = [];
     if (dHP < 0) out.push({ text: `${dHP}`, kind: "damage" });
     if (dHP > 0) out.push({ text: `+${dHP}`, kind: "heal" });
-    if (dShield > 0) out.push({ text: `+${dShield} 🛡️`, kind: "shield" });
-    if (dShield < 0) out.push({ text: `${dShield} 🛡️`, kind: "shield-loss" });
+    if (dShield > 0) out.push({ text: `+${dShield}`, kind: "shield" });
+    if (dShield < 0) out.push({ text: `${dShield}`, kind: "shield-loss" });
     if (!out.length) return;
     const stamped = out.map((o) => ({ ...o, id: floaterId++ }));
     const ids = stamped.map((s) => s.id);
@@ -123,6 +130,14 @@ function useChatter(state, opponent) {
   return line;
 }
 
+/** True on touch-first devices (no hover): cards are tapped to inspect, tapped again to play. */
+function useTouchFirst() {
+  const [touch] = useState(
+    () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(hover: none)").matches
+  );
+  return touch;
+}
+
 // ---- small components ------------------------------------------------------------
 
 function TiltCard({ children, active }) {
@@ -158,6 +173,7 @@ function Floaters({ items }) {
       {items.map((f) => (
         <span key={f.id} className={`floater ${f.kind}`}>
           {f.text}
+          {f.kind.startsWith("shield") && <Icon name="shield" className="ml-1" />}
         </span>
       ))}
     </div>
@@ -214,25 +230,31 @@ export default function Battle() {
 
 function BattleView({ deck, opponent }) {
   const navigate = useNavigate();
-  const { profile, recordMatch } = useProfile();
+  const { profile, registry, recordMatch, recordCardUsage } = useProfile();
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [logOpen, setLogOpen] = useState(false); // phones: the log is a bottom sheet
   const [outcome, setOutcome] = useState(null); // { result, reward, forfeit, xpBefore }
+  const paused = menuOpen || logOpen;
+  const touch = useTouchFirst();
+  const [selected, setSelected] = useState(null); // touch: index of the card being inspected
 
   const { state, playCard, restart, forfeit } = useGame({
     engineConfig: {
-      playerDeck: deck.cards,
+      // Upgraded cards (levels, upgrades, evolution) go in as card objects;
+      // the engine plays them exactly like the originals.
+      playerDeck: deck.cards.map((id) => effectiveBattleCard(registry.get(id), getProgress(profile, id)) ?? id),
       opponent: opponent.id,
       playerName: profile.playerName,
       createAiDeck: () => buildOpponentDeck(opponent, deck.cards),
     },
     aiDelay: AI_SPEEDS[profile.settings.aiSpeed] ?? AI_SPEEDS.normal,
-    paused: menuOpen,
+    paused,
   });
   const { player, ai, turn, round, winner, log, lastPlayed, matchId } = state;
-  const playerTurn = turn === "player" && !winner && !menuOpen;
-  const aiThinking = turn === "ai" && !winner && !menuOpen;
-  const latest = log[log.length - 1]?.text;
+  const playerTurn = turn === "player" && !winner && !paused;
+  const aiThinking = turn === "ai" && !winner && !paused;
+  const latest = stripEmoji(log[log.length - 1]?.text ?? "");
 
   const line = useChatter(state, opponent);
   const foeFx = useFloaters(ai, matchId);
@@ -242,10 +264,17 @@ function BattleView({ deck, opponent }) {
   const [banner, setBanner] = useState(null);
   useEffect(() => {
     if (winner) return undefined;
-    setBanner(round === 1 ? `⚔️ ${opponent.name}` : `Round ${round}`);
+    setBanner(round === 1 ? `${opponent.name}` : `Round ${round}`);
     const t = setTimeout(() => setBanner(null), 1100);
     return () => clearTimeout(t);
   }, [round, matchId, winner, opponent.name]);
+
+  // Cards the player has played this match (for card XP and mastery).
+  const played = useRef({ matchId, ids: [] });
+  useEffect(() => {
+    if (played.current.matchId !== matchId) played.current = { matchId, ids: [] };
+    if (lastPlayed.Player) played.current.ids.push(lastPlayed.Player.id);
+  }, [lastPlayed.Player, matchId]);
 
   // Record each finished match exactly once.
   const recorded = useRef(new Set());
@@ -262,9 +291,11 @@ function BattleView({ deck, opponent }) {
         deckName: deck.name,
         forfeit: forfeited,
       });
+      // Forfeits earn nothing — including card XP.
+      if (!forfeited && played.current.matchId === snapshot.matchId) recordCardUsage(played.current.ids, result);
       setOutcome({ result, reward, forfeit: forfeited, xpBefore });
     },
-    [recordMatch, opponent.id, deck.name, profile.xp]
+    [recordMatch, recordCardUsage, opponent.id, deck.name, profile.xp]
   );
 
   useEffect(() => {
@@ -283,163 +314,229 @@ function BattleView({ deck, opponent }) {
     restart();
   }
 
+  // Drop the inspected card whenever the turn passes or a new match starts.
+  useEffect(() => {
+    if (!playerTurn) setSelected(null);
+  }, [playerTurn, matchId]);
+
+  function play(index) {
+    setSelected(null);
+    playCard(index);
+  }
+
+  // Mouse: click plays. Touch: first tap inspects, second tap on the same card plays.
+  function handleCardTap(index) {
+    if (!playerTurn) return;
+    if (!touch || selected === index) play(index);
+    else setSelected(index);
+  }
+  const selectedCard = selected !== null ? player.hand[selected] : null;
+
   // Keyboard: 1–3 plays a card, Esc opens the menu (the menu's own Esc closes it).
   useEffect(() => {
     function onKey(event) {
-      if (event.key === "Escape" && !winner && !menuOpen) setMenuOpen(true);
+      if (event.key === "Escape" && !winner && !menuOpen && !logOpen) setMenuOpen(true);
       const index = Number(event.key) - 1;
-      if (playerTurn && index >= 0 && index < player.hand.length) playCard(index);
+      if (playerTurn && index >= 0 && index < player.hand.length) {
+        setSelected(null);
+        playCard(index);
+      }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [playerTurn, player.hand.length, playCard, winner, menuOpen]);
+  }, [playerTurn, player.hand.length, playCard, winner, menuOpen, logOpen]);
+
+  const status = winner
+    ? "Game over"
+    : paused
+    ? "Paused"
+    : playerTurn
+    ? "Your turn"
+    : `${opponent.shortName} is thinking…`;
 
   return (
-    <div className="battle-bg min-h-screen text-slate-100" style={{ "--foe-glow": `${opponent.portrait.bg[1]}33` }}>
-      <div className="mx-auto max-w-6xl space-y-3 px-3 py-3 sm:px-4">
-        {/* Top bar */}
-        <header className="flex items-center justify-between gap-3">
-          <Button size="sm" onClick={() => setMenuOpen(true)} disabled={Boolean(winner)}>
-            ☰ Menu
-          </Button>
-          <div className="text-center">
-            <div className="text-lg font-bold">Round {round}</div>
-            <div className="text-xs text-slate-400">
-              {winner ? "Game over" : menuOpen ? "Paused" : playerTurn ? "Your turn" : `${opponent.shortName} is thinking…`}
+    <div className="battle-bg min-h-[100dvh] text-slate-100" style={{ "--foe-glow": `${opponent.portrait.bg[1]}33` }}>
+      <div className="mx-auto flex min-h-[100dvh] max-w-6xl flex-col px-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-[calc(0.5rem+env(safe-area-inset-top))] short:pb-[calc(0.125rem+env(safe-area-inset-bottom))] short:pt-[calc(0.25rem+env(safe-area-inset-top))] sm:px-4 sm:pb-3 sm:pt-3 lg:grid lg:grid-cols-[1fr_19rem] lg:items-start lg:gap-4">
+        {/* One column, top to bottom: foe → battlefield → you → hand. Mirrors how the phone is held. */}
+        <main className="flex flex-1 flex-col gap-2 short:gap-1.5 sm:gap-3 lg:min-h-[calc(100dvh-1.5rem)]">
+          {/* Top bar */}
+          <header className="grid grid-cols-[auto_1fr_auto] items-center gap-2">
+            <Button size="sm" onClick={() => setMenuOpen(true)} disabled={Boolean(winner)} aria-label="Menu">
+              <Icon name="menu" />
+              <span className="hidden sm:inline">Menu</span>
+            </Button>
+            <div className="min-w-0 text-center">
+              <div className="ec-title text-sm leading-tight text-amber-100 sm:text-base">Round {round}</div>
+              <div className={`truncate text-xs ${playerTurn ? "text-amber-300" : "text-slate-400"}`}>{status}</div>
+            </div>
+            <Button size="sm" variant="ghost" className="lg:hidden" onClick={() => setLogOpen(true)} aria-label="Battle log">
+              <Icon name="scroll" />
+              <span className="hidden sm:inline">Log</span>
+            </Button>
+            <div className="hidden text-right text-xs text-slate-400 lg:block">
+              <div className="font-semibold text-slate-200">{deck.name}</div>
+              <ElementLegend />
+            </div>
+          </header>
+
+          {/* Opponent: portrait, what they say, their face-down hand */}
+          <section className="flex items-center gap-2 sm:gap-3">
+            <div className={`shrink-0 ${aiThinking ? "anim-think" : ""}`}>
+              <Portrait
+                portrait={opponent.portrait}
+                size={68}
+                title={opponent.name}
+                className="h-12 w-12 drop-shadow-xl short:h-10 short:w-10 sm:h-[68px] sm:w-[68px]"
+              />
+            </div>
+            <div className="flex min-h-[2.5rem] min-w-0 flex-1 items-center pl-1 short:min-h-[2.25rem] sm:min-h-[2.75rem]">
+              {line ? (
+                <div key={line} className={speechClass(line)} role="status">
+                  {lineText(line)}
+                </div>
+              ) : aiThinking ? (
+                <div className="speech inline-block" aria-label="Thinking">
+                  <span className="thinking-dots">
+                    <span />
+                    <span />
+                    <span />
+                  </span>
+                </div>
+              ) : null}
+            </div>
+            <div className="flex shrink-0 -space-x-3 pr-1 sm:-space-x-4" aria-label={`${ai.hand.length} cards in hand`}>
+              {ai.hand.map((card, i) => (
+                <div key={card.uid} className="anim-deal" style={{ transform: `rotate(${(i - 1) * 8}deg)` }}>
+                  <CardBack size="back" />
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <div className="relative">
+            <Floaters items={foeFx.items} />
+            <div key={`foe-hit-${foeFx.hits}`} className={foeFx.hits ? "anim-hit" : ""}>
+              <StatusPanel stats={ai} title={opponent.name} active={aiThinking} />
             </div>
           </div>
-          <div className="hidden text-right text-xs text-slate-400 sm:block">
-            <div className="font-semibold text-slate-200">{deck.name}</div>
-            <ElementLegend />
-          </div>
-          <div className="text-right text-xs text-slate-400 sm:hidden">{deck.name}</div>
-        </header>
 
-        <div className="grid gap-4 lg:grid-cols-[1fr_19rem]">
-          <main className="space-y-3">
-            <div className="grid gap-3 lg:grid-cols-[1fr_auto]">
-              {/* Left: opponent above, you below */}
-              <div className="flex flex-col gap-3">
-                <section className="flex items-center gap-3">
-                  <div className={aiThinking ? "anim-think" : ""}>
-                    <Portrait portrait={opponent.portrait} size={68} title={opponent.name} className="drop-shadow-xl" />
-                  </div>
-                  <div className="min-h-[2.75rem] min-w-0 flex-1">
-                    {line ? (
-                      <div key={line} className="speech" role="status">
-                        {line}
-                      </div>
-                    ) : aiThinking ? (
-                      <div className="speech inline-block" aria-label="Thinking">
-                        <span className="thinking-dots">
-                          <span />
-                          <span />
-                          <span />
-                        </span>
-                      </div>
-                    ) : null}
-                  </div>
-                  <div className="flex shrink-0 -space-x-4 pr-1" aria-label={`${ai.hand.length} cards in hand`}>
-                    {ai.hand.map((card, i) => (
-                      <div key={card.uid} className="anim-deal" style={{ transform: `rotate(${(i - 1) * 8}deg)` }}>
-                        <CardBack size="xs" />
-                      </div>
-                    ))}
-                  </div>
-                </section>
-                <div className="relative">
-                  <Floaters items={foeFx.items} />
-                  <div key={`foe-hit-${foeFx.hits}`} className={foeFx.hits ? "anim-hit" : ""}>
-                    <StatusPanel stats={ai} title={opponent.name} active={aiThinking} />
-                  </div>
-                </div>
-                <p className="min-h-[1.5rem] rounded-lg bg-slate-950/60 px-3 py-1.5 text-center text-sm font-medium text-slate-200">
-                  {latest}
-                </p>
-                <div className="relative mt-auto">
-                  <Floaters items={youFx.items} />
-                  <div key={`you-hit-${youFx.hits}`} className={youFx.hits ? "anim-hit" : ""}>
-                    <StatusPanel
-                      stats={player}
-                      title={profile.playerName}
-                      active={playerTurn}
-                      avatar={<Portrait portrait={PLAYER_PORTRAIT} size={36} title="You" />}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Right: battlefield — their card on top, yours below */}
-              <section
-                className="flex items-start justify-center gap-4 rounded-2xl border border-slate-800 bg-slate-950/50 p-3 lg:flex-col lg:items-center lg:gap-2"
-                aria-label="Battlefield"
-              >
-                {[
-                  [`${opponent.shortName} played`, lastPlayed.AI, "anim-slam-down"],
-                  ["You played", lastPlayed.Player, "anim-slam-up"],
-                ].map(([label, card, anim]) => (
-                  <div key={label} className="flex flex-col items-center gap-1">
-                    <span className="text-[10px] uppercase tracking-widest text-slate-500">{label}</span>
-                    {card ? (
-                      <div key={card.uid} className={`${anim} ${card.specialTriggered ? "special-burst" : ""}`}>
-                        <Card {...card} size="field" specialReady={card.specialTriggered} />
+          {/* Battlefield: their last card vs yours, side by side */}
+          <section
+            className="flex flex-1 flex-col items-center justify-center gap-1.5 ec-panel px-2 py-2 short:gap-1 short:py-1.5 sm:gap-2 sm:p-3"
+            aria-label="Battlefield"
+          >
+            <div className="flex items-center justify-center gap-3 sm:gap-6">
+              {[
+                [`${opponent.shortName} played`, lastPlayed.AI, "anim-slam-down"],
+                null,
+                ["You played", lastPlayed.Player, "anim-slam-up"],
+              ].map((slot, i) =>
+                slot === null ? (
+                  <span key="vs" className="font-display text-sm font-black tracking-widest text-amber-600/70" aria-hidden="true">
+                    VS
+                  </span>
+                ) : (
+                  <div key={slot[0]} className="flex flex-col items-center gap-1">
+                    <span className="max-w-[7rem] truncate text-[10px] uppercase tracking-widest text-slate-500 short:hidden">{slot[0]}</span>
+                    {slot[1] ? (
+                      <div key={slot[1].uid} className={`${slot[2]} ${slot[1].specialTriggered ? "special-burst" : ""}`}>
+                        <Card {...slot[1]} size="field" specialReady={slot[1].specialTriggered} />
                       </div>
                     ) : (
-                      <div className="field-slot">✦</div>
+                      <div className="field-slot">
+                        <Icon name="neutral" />
+                      </div>
                     )}
                   </div>
-                ))}
-              </section>
+                )
+              )}
             </div>
+            <p className="line-clamp-2 min-h-[2rem] w-full short:line-clamp-1 short:min-h-0 rounded border border-slate-800 bg-black/40 px-3 py-1 text-center text-xs font-medium leading-snug text-slate-200 sm:min-h-[1.75rem] sm:text-sm">
+              {latest}
+            </p>
+          </section>
 
-            {/* Hand */}
-            <section>
-              <p className="mb-3 text-center text-sm text-slate-400">
-                {playerTurn
-                  ? "Choose a card (or press 1–3). Glowing cards trigger their special."
-                  : winner
-                  ? "Game over."
-                  : menuOpen
-                  ? "Paused."
-                  : `Waiting for ${opponent.shortName}…`}
-              </p>
-              <div className="flex flex-wrap justify-center gap-3 sm:gap-5">
-                {player.hand.map((card, index) => {
-                  const isAttack = card.type === "Attack";
-                  return (
-                    <div key={card.uid} className="anim-deal" style={{ animationDelay: `${index * 90}ms` }}>
-                      <button
-                        onClick={() => playCard(index)}
-                        disabled={!playerTurn}
-                        aria-label={`Play ${card.name} (${index + 1})`}
-                        className={`relative rounded-2xl transition-opacity ${playerTurn ? "" : "cursor-not-allowed opacity-50"}`}
-                        data-tooltip-id="card-tip"
-                        data-tooltip-content={cardTooltip(card, player, ai)}
-                      >
+          <div className="relative">
+            <Floaters items={youFx.items} />
+            <div key={`you-hit-${youFx.hits}`} className={youFx.hits ? "anim-hit" : ""}>
+              <StatusPanel
+                stats={player}
+                title={profile.playerName}
+                active={playerTurn}
+                avatar={<Portrait portrait={PLAYER_PORTRAIT} size={36} title="You" className="h-7 w-7 sm:h-9 sm:w-9" />}
+              />
+            </div>
+          </div>
+
+          {/* Hand */}
+          <section>
+            <div className="mb-3 flex min-h-[2.75rem] items-center justify-center gap-2 text-center text-xs short:mb-2 short:min-h-[2.5rem] text-slate-400 sm:text-sm">
+              {touch && selectedCard && playerTurn ? (
+                <>
+                  <p className="min-w-0 flex-1 text-left leading-snug text-slate-200">
+                    <b>{selectedCard.name}:</b> {cardTooltip(selectedCard, player, ai)}
+                  </p>
+                  <Button variant="primary" size="sm" className="shrink-0" onClick={() => play(selected)}>
+                    <Icon name="play" /> Play
+                  </Button>
+                </>
+              ) : (
+                <p>
+                  {playerTurn
+                    ? touch
+                      ? "Tap a card to see what it does, tap again to play."
+                      : "Choose a card (or press 1–3). Glowing cards trigger their special."
+                    : winner
+                    ? "Game over."
+                    : paused
+                    ? "Paused."
+                    : `Waiting for ${opponent.shortName}…`}
+                </p>
+              )}
+            </div>
+            <div className="flex justify-center gap-2 sm:gap-5">
+              {player.hand.map((card, index) => {
+                const isAttack = card.type === "Attack";
+                const isSelected = touch && selected === index;
+                return (
+                  <div key={card.uid} className="anim-deal" style={{ animationDelay: `${index * 90}ms` }}>
+                    <button
+                      onClick={() => handleCardTap(index)}
+                      disabled={!playerTurn}
+                      aria-label={`Play ${card.name} (${index + 1})`}
+                      aria-pressed={touch ? isSelected : undefined}
+                      className={`relative rounded-2xl transition duration-200 ${playerTurn ? "" : "cursor-not-allowed opacity-50"} ${
+                        isSelected ? "hand-selected" : ""
+                      }`}
+                      data-tooltip-id={touch ? undefined : "card-tip"}
+                      data-tooltip-content={touch ? undefined : cardTooltip(card, player, ai)}
+                    >
+                      {!touch && (
                         <span className="absolute -top-2 left-1/2 z-10 -translate-x-1/2 rounded-full bg-slate-800 px-2 text-xs text-slate-200 ring-1 ring-slate-600">
                           {index + 1}
                         </span>
-                        <TiltCard active={playerTurn}>
-                          <Card
-                            {...card}
-                            specialReady={Boolean(card.special) && player.aura >= card.cost}
-                            matchup={isAttack ? matchupLabel(elementMultiplier(card.element, ai.stance)) : undefined}
-                            displayValue={isAttack ? previewAttackDamage(card, player, ai) : undefined}
-                          />
-                        </TiltCard>
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-              <Tooltip id="card-tip" className="max-w-xs" />
-            </section>
-          </main>
+                      )}
+                      <TiltCard active={playerTurn && !touch}>
+                        <Card
+                          {...card}
+                          size="hand"
+                          specialReady={Boolean(card.special) && player.aura >= card.cost}
+                          matchup={isAttack ? matchupLabel(elementMultiplier(card.element, ai.stance)) : undefined}
+                          displayValue={isAttack ? previewAttackDamage(card, player, ai) : undefined}
+                        />
+                      </TiltCard>
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+            {!touch && <Tooltip id="card-tip" className="max-w-xs" />}
+          </section>
+        </main>
 
-          <aside className="lg:sticky lg:top-3 lg:self-start">
-            <BattleLog log={log} />
-          </aside>
-        </div>
+        <aside className="hidden lg:sticky lg:top-3 lg:block lg:self-start">
+          <BattleLog log={log} />
+        </aside>
       </div>
 
       {banner && (
@@ -448,20 +545,33 @@ function BattleView({ deck, opponent }) {
         </div>
       )}
 
+      {/* Battle log (phones/tablets; desktop shows it in the side column) */}
+      <Modal open={logOpen} onClose={() => setLogOpen(false)} title="Battle log">
+        <BattleLog log={log} bare />
+        <Button className="mt-4 w-full" onClick={() => setLogOpen(false)}>
+          Back to the duel
+        </Button>
+      </Modal>
+
       {/* Pause menu */}
       <Modal open={menuOpen && !winner} onClose={() => setMenuOpen(false)} title="Paused">
         <div className="grid gap-2">
           <Button variant="primary" onClick={() => setMenuOpen(false)}>
-            ▶ Resume
+            <Icon name="play" /> Resume
           </Button>
+          <div className="py-1">
+            <ElementLegend />
+          </div>
           <details className="rounded-lg border border-slate-700 px-3 py-2">
-            <summary className="cursor-pointer font-semibold">📖 Rules</summary>
+            <summary className="cursor-pointer font-display text-sm font-bold uppercase tracking-wider text-amber-200">
+              <Icon name="book" /> Rules
+            </summary>
             <div className="mt-2">
               <RulesSummary />
             </div>
           </details>
           <Button variant="danger" onClick={() => handleForfeit()}>
-            🏳️ Forfeit match
+            <Icon name="flag" /> Forfeit match
           </Button>
           <Button variant="ghost" onClick={() => handleForfeit({ leave: true })}>
             Forfeit and quit to menu
@@ -485,7 +595,8 @@ function Results({ outcome, opponent, round, player, ai, onRematch }) {
   const { profile } = useProfile();
   const { reward } = outcome;
   const leveled = reward.levelAfter > reward.levelBefore;
-  const newRival = reward.levelUp.milestones.find((m) => m.kind === "opponent");
+  const isFoe = (m) => m.kind === "opponent" || m.kind === "encounter";
+  const newRival = reward.levelUp.milestones.find(isFoe);
 
   // Animate the XP bar from before to after.
   const [shownXp, setShownXp] = useState(outcome.xpBefore);
@@ -502,10 +613,12 @@ function Results({ outcome, opponent, round, player, ai, onRematch }) {
   return (
     <div className="space-y-4 text-center">
       <div className="flex items-center justify-center gap-3">
-        <Portrait portrait={opponent.portrait} size={64} title={opponent.name} />
-        <p className="speech text-left">{quote}</p>
+        <Portrait portrait={opponent.portrait} size={64} title={opponent.name} className="h-12 w-12 sm:h-16 sm:w-16" />
+        <p className={`${speechClass(quote)} text-left`}>{lineText(quote)}</p>
       </div>
-      <p className={`text-5xl ${RESULT_TEXT[outcome.result].color}`}>{RESULT_TEXT[outcome.result].icon}</p>
+      <p className={`flex justify-center text-5xl drop-shadow-[0_0_12px_currentColor] ${RESULT_TEXT[outcome.result].color}`}>
+        <Icon name={RESULT_TEXT[outcome.result].icon} />
+      </p>
       <p className="text-sm text-slate-400">
         Round {round} · You {player.HP} HP · {opponent.name} {ai.HP} HP
       </p>
@@ -515,10 +628,14 @@ function Results({ outcome, opponent, round, player, ai, onRematch }) {
       ) : (
         <div className="space-y-2 rounded-xl bg-slate-950/60 p-3">
           <div className="flex justify-center gap-4 text-lg font-bold">
-            <span className="text-cyan-200">+{reward.shards} 💎</span>
+            <span className="text-cyan-200">
+              +{reward.shards} <Icon name="shard" />
+            </span>
             <span className="text-amber-200">+{reward.xp} XP</span>
           </div>
-          {reward.firstWin && <p className="text-sm text-amber-300">⭐ First victory over {opponent.name}!</p>}
+          {reward.firstWin && <p className="text-sm text-amber-300">
+              <Icon name="star" /> First victory over {opponent.name}!
+            </p>}
           <div className="flex items-center gap-2">
             <LevelBadge level={reward.levelAfter} />
             <XpBar xp={shownXp} className="flex-1 text-left" />
@@ -528,20 +645,25 @@ function Results({ outcome, opponent, round, player, ai, onRematch }) {
 
       {leveled && (
         <div className="level-up space-y-2 rounded-xl border border-amber-400/60 bg-amber-500/10 p-3 text-left">
-          <p className="text-center text-lg font-black text-amber-300">⬆ LEVEL UP! Level {reward.levelAfter}</p>
+          <p className="ec-title text-center text-lg text-amber-300">
+            <Icon name="evolve" /> Level up! Level {reward.levelAfter}
+          </p>
           <p className="text-center text-sm text-slate-300">
-            +{reward.levelUp.shards} 💎{reward.levelUp.packs ? ` · +${reward.levelUp.packs} free pack${reward.levelUp.packs > 1 ? "s" : ""}` : ""}
+            +{reward.levelUp.shards} <Icon name="shard" />
+            {reward.levelUp.packs ? ` · +${reward.levelUp.packs} free pack${reward.levelUp.packs > 1 ? "s" : ""}` : ""}
           </p>
           <ul className="space-y-1">
             {reward.levelUp.milestones.map((m) => (
               <li key={m.id} className="flex items-center gap-2 text-sm">
-                {m.kind === "opponent" ? (
+                {isFoe(m) ? (
                   <Portrait portrait={getOpponent(m.opponentId).portrait} size={28} />
                 ) : (
-                  <span className="w-7 text-center text-lg">{m.icon}</span>
+                  <span className="w-7 text-center text-lg text-amber-300">
+                    <Icon name={m.icon} />
+                  </span>
                 )}
                 <span>
-                  <b>{m.kind === "opponent" ? `New rival: ${m.title}` : m.title}</b>
+                  <b>{m.kind === "opponent" ? `New rival: ${m.title}` : m.kind === "encounter" ? `New foe: ${m.title}` : m.title}</b>
                   <span className="text-slate-400"> — {m.description}</span>
                 </span>
               </li>
@@ -550,21 +672,31 @@ function Results({ outcome, opponent, round, player, ai, onRematch }) {
         </div>
       )}
 
-      {profile.stats.streak > 1 && <p className="text-sm text-amber-300">🔥 {profile.stats.streak}-win streak!</p>}
+      {profile.stats.streak > 1 && <p className="text-sm text-amber-300">
+          <Icon name="fire" /> {profile.stats.streak}-win streak!
+        </p>}
 
       <div className="grid gap-2">
         {newRival ? (
           <Button variant="primary" onClick={() => navigate(`/play?opponent=${newRival.opponentId}`)}>
-            ⚔️ Challenge {newRival.title}
+            <Icon name="swords" /> Challenge {newRival.title}
           </Button>
         ) : (
           <Button variant="primary" onClick={onRematch}>
-            🔁 Rematch
+            <Icon name="refresh" /> Rematch
           </Button>
         )}
-        {newRival && <Button onClick={onRematch}>🔁 Rematch {opponent.name}</Button>}
+        {newRival && (
+          <Button onClick={onRematch}>
+            <Icon name="refresh" /> Rematch {opponent.name}
+          </Button>
+        )}
         <Button onClick={() => navigate("/play")}>Choose another duel</Button>
-        {canOpenPack(profile) && <Button onClick={() => navigate("/collection")}>🎁 Open packs</Button>}
+        {canOpenPack(profile) && (
+          <Button onClick={() => navigate("/collection")}>
+            <Icon name="pack" /> Open packs
+          </Button>
+        )}
         <Button variant="ghost" onClick={() => navigate("/")}>
           Main menu
         </Button>

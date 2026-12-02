@@ -5,9 +5,16 @@
 import { CARDS, RARITY_ORDER, copyLimit, getCard } from "./cardPool";
 import { DECK_SIZE, MAX_DECKS, validateDeck } from "./deckRules";
 import { FIRST_WIN_XP, deckSlots, isUnlocked, levelForXp, levelUpRewards } from "./journey";
-import { OPPONENTS, getOpponent } from "./opponents";
+import { OPPONENTS, getOpponent, isOpponentId, opponentsUpTo } from "./opponents";
+import { sanitizeCard } from "../cards/core/migrate";
+import { copyLimitFor, withCustom } from "../cards/core/registry";
+import { RARITY_ECONOMY } from "../cards/rarities/rarities";
+import { STAGES, emptyProgress } from "../cards/progression/cardProgression";
 
-export const PROFILE_VERSION = 2;
+// Version 3 adds per-card progression, custom (workshop / fusion) cards,
+// favourites and fusion history. Versions 1 and 2 load without loss.
+export const PROFILE_VERSION = 3;
+export const MAX_CUSTOM_CARDS = 60;
 export const STARTING_SHARDS = 150;
 export const PACK_COST = 100;
 export const PACK_SIZE = 3;
@@ -73,6 +80,10 @@ export function createProfile() {
     stats: emptyStats(),
     history: [],
     settings: { aiSpeed: "normal", lastOpponentId: "pip" },
+    cardProgress: {},
+    customCards: [],
+    favourites: [],
+    fusionHistory: [],
   };
 }
 
@@ -90,12 +101,39 @@ const isCount = (n) => Number.isInteger(n) && n >= 0;
  */
 export function sanitizeProfile(raw) {
   const fresh = createProfile();
-  if (!raw || typeof raw !== "object" || ![1, PROFILE_VERSION].includes(raw.version)) return fresh;
+  if (!raw || typeof raw !== "object" || ![1, 2, PROFILE_VERSION].includes(raw.version)) return fresh;
+
+  // Custom cards are player data: re-sanitise them on every load.
+  const seen = new Set();
+  const customCards = (Array.isArray(raw.customCards) ? raw.customCards : [])
+    .map((c) => sanitizeCard(c, { origin: c?.origin === "fusion" ? "fusion" : "custom" }).card)
+    .filter((c) => c.id.startsWith("custom-") && !seen.has(c.id) && seen.add(c.id))
+    .slice(0, MAX_CUSTOM_CARDS);
+  const registry = withCustom(customCards);
 
   const collection = {};
   for (const [id, count] of Object.entries(raw.collection ?? {})) {
-    const card = getCard(id);
-    if (card && Number.isInteger(count) && count > 0) collection[id] = Math.min(count, copyLimit(card));
+    const card = registry.get(id);
+    if (card && Number.isInteger(count) && count > 0) collection[id] = Math.min(count, copyLimitFor(card));
+  }
+
+  const cardProgress = {};
+  for (const [id, p] of Object.entries(raw.cardProgress ?? {})) {
+    if (!registry.get(id) || !p || typeof p !== "object") continue;
+    const stage = [0, 1, 2].includes(p.stage) ? p.stage : 0;
+    const level = Number.isInteger(p.level) ? Math.min(Math.max(1, p.level), STAGES[stage].maxLevel) : 1;
+    const upgrades = {};
+    for (const [k, v] of Object.entries(p.upgrades ?? {})) if (isCount(v) && v > 0 && v <= 10) upgrades[k] = v;
+    const spent = Object.values(upgrades).reduce((a, b) => a + b, 0);
+    cardProgress[id] = {
+      ...emptyProgress(),
+      level,
+      stage,
+      xp: isCount(p.xp) ? p.xp : 0,
+      upgrades: spent <= level - 1 + stage ? upgrades : {},
+      mastery: { uses: isCount(p.mastery?.uses) ? p.mastery.uses : 0, wins: isCount(p.mastery?.wins) ? p.mastery.wins : 0 },
+      history: Array.isArray(p.history) ? p.history.filter((h) => h && typeof h.type === "string").slice(0, 12) : [],
+    };
   }
 
   const decks = Array.isArray(raw.decks)
@@ -114,9 +152,9 @@ export function sanitizeProfile(raw) {
   for (const key of ["played", "wins", "losses", "draws", "streak", "bestStreak", "shardsEarned"]) {
     if (isCount(rawStats[key])) stats[key] = rawStats[key];
   }
-  for (const o of OPPONENTS) {
-    const r = rawStats.byOpponent?.[o.id];
-    if (r && ["played", "wins", "losses", "draws"].every((k) => isCount(r[k]))) stats.byOpponent[o.id] = { ...r };
+  // Story rivals and generated encounters ("wild-37") alike.
+  for (const [id, r] of Object.entries(rawStats.byOpponent ?? {})) {
+    if (isOpponentId(id) && r && ["played", "wins", "losses", "draws"].every((k) => isCount(r[k]))) stats.byOpponent[id] = { ...r };
   }
 
   const migratedXp = raw.version === 1 ? stats.wins * 60 + (stats.losses + stats.draws) * 20 : 0;
@@ -135,15 +173,20 @@ export function sanitizeProfile(raw) {
     history: Array.isArray(raw.history) ? raw.history.filter((h) => h && h.opponentId).slice(0, HISTORY_LENGTH) : [],
     settings: {
       aiSpeed: ["fast", "normal", "slow"].includes(raw.settings?.aiSpeed) ? raw.settings.aiSpeed : "normal",
-      lastOpponentId: OPPONENTS.some((o) => o.id === raw.settings?.lastOpponentId) ? raw.settings.lastOpponentId : "pip",
+      lastOpponentId: isOpponentId(raw.settings?.lastOpponentId) ? raw.settings.lastOpponentId : "pip",
     },
+    cardProgress,
+    customCards,
+    favourites: Array.isArray(raw.favourites) ? [...new Set(raw.favourites.filter((id) => registry.get(id)))] : [],
+    fusionHistory: Array.isArray(raw.fusionHistory)
+      ? raw.fusionHistory.filter((f) => f && typeof f.id === "string" && Array.isArray(f.parents)).slice(0, 50)
+      : [],
   };
 }
 
-/** Opponents the player can challenge at their level. */
+/** Opponents the player can challenge at their level: story rivals and generated encounters, in journey order. */
 export function unlockedOpponents(profile) {
-  const level = getLevel(profile);
-  return OPPONENTS.filter((o) => o.unlockLevel <= level);
+  return opponentsUpTo(getLevel(profile));
 }
 
 /** The first unlocked opponent the player hasn't beaten yet (or the toughest unlocked one). */
@@ -211,19 +254,22 @@ export function canOpenPack(profile) {
 }
 
 export function craftCost(card) {
-  return CRAFT_COST[card.rarity];
+  return CRAFT_COST[card.rarity] ?? RARITY_ECONOMY[card.rarity]?.craft;
 }
 
+/** Works for duel cards and for every other card in the registry (not custom designs). */
 export function canCraft(profile, card) {
+  const limit = getCard(card.id) ? copyLimit(card) : copyLimitFor(card);
   return (
     isUnlocked("crafting", getLevel(profile)) &&
-    (profile.collection[card.id] || 0) < copyLimit(card) &&
+    !String(card.id).startsWith("custom-") &&
+    (profile.collection[card.id] || 0) < limit &&
     profile.shards >= craftCost(card)
   );
 }
 
 export function craftCard(profile, id) {
-  const card = getCard(id);
+  const card = getCard(id) ?? withCustom().get(id);
   if (!card || !canCraft(profile, card)) throw new Error("Cannot craft this card");
   return {
     ...profile,

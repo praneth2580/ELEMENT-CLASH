@@ -1,5 +1,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import * as progression from "../scripts/progression";
+import * as cards from "../cards/progression/cardProgression";
+import { sanitizeCard } from "../cards/core/migrate";
+import { withCustom } from "../cards/core/registry";
 
 const STORAGE_KEY = "element-clash/profile";
 
@@ -80,13 +83,71 @@ export function ProfileProvider({ children, initialProfile }) {
       resetProgress() {
         commit(progression.createProfile());
       },
+
+      // ---- card system ----
+      recordCardUsage(playedIds, result) {
+        commit(cards.recordCardUsage(latest.current, playedIds, result));
+      },
+      levelUpCard(def) {
+        commit(cards.levelUp(latest.current, def));
+      },
+      upgradeCard(def, key) {
+        commit(cards.applyUpgrade(latest.current, def, key));
+      },
+      resetCardUpgrades(def) {
+        commit(cards.resetUpgrades(latest.current, def));
+      },
+      evolveCard(def) {
+        commit(cards.evolve(latest.current, def));
+      },
+      toggleFavourite(id) {
+        commit(cards.toggleFavourite(latest.current, id));
+      },
+      salvageCopy(def) {
+        commit(cards.salvageCopy(latest.current, def));
+      },
+      fuseCards(a, b) {
+        const { profile: next, card } = cards.fuseCards(latest.current, a, b);
+        commit(next);
+        return card;
+      },
+      /** Saves (creates or replaces) a workshop design. Always re-sanitised. */
+      saveCustomCard(design, status = "saved") {
+        const now = new Date().toISOString();
+        const existing = latest.current.customCards.find((c) => c.id === design.id);
+        if (!existing && latest.current.customCards.length >= progression.MAX_CUSTOM_CARDS) {
+          throw new Error(`You can keep up to ${progression.MAX_CUSTOM_CARDS} designs.`);
+        }
+        const { card } = sanitizeCard(
+          { ...design, meta: { ...(existing?.meta ?? {}), ...(design.meta ?? {}), status, createdAt: existing?.meta?.createdAt ?? now, updatedAt: now } },
+          { origin: existing?.origin === "fusion" ? "fusion" : "custom" }
+        );
+        if (!card.id.startsWith("custom-")) throw new Error("Invalid design id");
+        const customCards = existing
+          ? latest.current.customCards.map((c) => (c.id === card.id ? card : c))
+          : [...latest.current.customCards, card];
+        commit({ ...latest.current, customCards });
+        return card;
+      },
+      deleteCustomCard(id) {
+        const { [id]: _removed, ...collection } = latest.current.collection;
+        const { [id]: _progress, ...cardProgress } = latest.current.cardProgress;
+        commit({
+          ...latest.current,
+          collection,
+          cardProgress,
+          customCards: latest.current.customCards.filter((c) => c.id !== id),
+          favourites: latest.current.favourites.filter((f) => f !== id),
+        });
+      },
     }),
     [commit]
   );
 
+  const registry = useMemo(() => withCustom(profile.customCards), [profile.customCards]);
   const value = useMemo(
-    () => ({ profile, level: progression.getLevel(profile), ...actions }),
-    [profile, actions]
+    () => ({ profile, level: progression.getLevel(profile), registry, ...actions }),
+    [profile, registry, actions]
   );
   return <ProfileContext.Provider value={value}>{children}</ProfileContext.Provider>;
 }

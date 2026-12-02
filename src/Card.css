@@ -1,257 +1,63 @@
 /* ==========================================================================
-   Card — everything is in em, so the card scales with its font-size.
-   Base card: 20em × 30em.
+   Card sizes and motion. The card face itself is drawn by
+   src/cards/rendering (CardView + cardView.css); everything there is in em,
+   so these font sizes scale whole cards. Base card: 20em × 30em.
    ========================================================================== */
 
 .card {
-  --frame-a: #57534e;
-  --frame-b: #a8a29e;
-  --tint: #16120f;
-  --rarity: #9ca3af;
   position: relative;
   width: 20em;
   height: 30em;
   font-size: 10px;
-  padding: 0.45em;
-  border-radius: 1.4em;
-  background: linear-gradient(150deg, var(--frame-a), var(--frame-b) 50%, var(--frame-a));
-  box-shadow: 0 0.6em 1.4em rgba(0, 0, 0, 0.55), 0 0 0.5em 0.1em color-mix(in srgb, var(--rarity) 55%, transparent);
-  color: #f1f5f9;
-  text-align: left;
-  user-select: none;
-  transition: box-shadow 0.3s, filter 0.3s;
   flex-shrink: 0;
 }
 
-.card.size-lg { font-size: 12px; }
-.card.size-md { font-size: 10px; }
-.card.size-sm { font-size: 7.5px; }
+/* Sizes are mobile first: phone value, then larger screens. */
+:root {
+  /* Battlefield cards (and their empty slots) */
+  --field-fs: 4.6px;
+  /* Hand: three cards plus gaps must fit the phone's width */
+  --hand-fs: clamp(5.2px, calc((100vw - 2.5rem) / 63), 8.5px);
+  /* Opponent's face-down hand */
+  --back-fs: 2.2px;
+}
+@media (min-width: 640px) {
+  :root { --field-fs: 5.4px; --hand-fs: 8.5px; --back-fs: 3px; }
+}
+@media (min-width: 1024px) {
+  /* Desktop: scale the board with the window height so short laptop screens fit more. */
+  :root {
+    /* ~560px of the screen is bars and panels; the rest goes mostly to the hand. */
+    --field-fs: clamp(4.6px, calc((100dvh - 560px) / 70), 6.2px);
+    --hand-fs: clamp(7.5px, calc((100dvh - 560px) / 40), 10px);
+    --back-fs: 2.6px;
+  }
+}
+/* Short portrait phones (e.g. 375×667) */
+@media (max-width: 639px) and (max-height: 740px) {
+  :root { --field-fs: 3.5px; --back-fs: 1.8px; }
+}
+/* Short landscape phones: shrink the hand so the board still fits. */
+@media (max-height: 500px) and (orientation: landscape) {
+  :root { --field-fs: 3.8px; --hand-fs: 5.5px; --back-fs: 2px; }
+}
+
+.card.size-lg { font-size: 9.5px; }
+.card.size-md { font-size: 8px; }
+.card.size-sm { font-size: 7px; }
+.card.size-pack { font-size: 7px; } /* pack reveal */
 .card.size-xs { font-size: 3.6px; }
-.card.size-field { font-size: 6.2px; } /* battlefield */
+.card.size-back { font-size: var(--back-fs); }
+.card.size-field { font-size: var(--field-fs); } /* battlefield */
+.card.size-hand { font-size: var(--hand-fs); } /* battle hand */
 .card-mini .card { font-size: 7.5px; } /* legacy wrapper */
 
-@media (max-width: 600px) {
-  .card.size-md { font-size: 8px; }
-  .card.size-lg { font-size: 9.5px; }
-  .card.size-sm { font-size: 6.5px; }
+@media (min-width: 640px) {
+  .card.size-lg { font-size: 12px; }
+  .card.size-md { font-size: 10px; }
+  .card.size-sm { font-size: 7.5px; }
+  .card.size-pack { font-size: 10px; }
 }
-
-/* Element frames */
-.card.el-fire { --frame-a: #7c2d12; --frame-b: #f97316; --tint: #1f0d07; }
-.card.el-water { --frame-a: #0c4a6e; --frame-b: #38bdf8; --tint: #071521; }
-.card.el-earth { --frame-a: #365314; --frame-b: #a3e635; --tint: #0f1608; }
-.card.el-air { --frame-a: #334155; --frame-b: #a5f3fc; --tint: #0d141c; }
-
-/* Rarity: Legendary gets a gold frame, Epic and Legendary get a stronger glow */
-.card.r-legendary { --frame-a: #854d0e; --frame-b: #fde047; }
-.card.r-epic,
-.card.r-legendary {
-  box-shadow: 0 0.6em 1.4em rgba(0, 0, 0, 0.55), 0 0 1.2em 0.25em color-mix(in srgb, var(--rarity) 70%, transparent);
-}
-
-.card-inner {
-  position: relative;
-  height: 100%;
-  border-radius: 1em;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--frame-b) 22%, var(--tint)), var(--tint) 70%);
-}
-
-.card-art {
-  height: 12.5em;
-  margin: 0.5em 0.5em 0;
-  border-radius: 0.7em;
-  overflow: hidden;
-  border: 0.15em solid rgba(255, 255, 255, 0.18);
-  box-shadow: inset 0 0 1em rgba(0, 0, 0, 0.6);
-  flex-shrink: 0;
-}
-.card-art-svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.card-cost {
-  position: absolute;
-  top: 0.15em;
-  left: 0.15em;
-  width: 1.9em;
-  height: 1.9em;
-  font-size: 1.7em;
-  font-weight: 900;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  color: #1c1917;
-  background: radial-gradient(circle at 35% 30%, #fff7cc, #fbbf24 45%, #b45309);
-  border: 0.1em solid #fef3c7;
-  box-shadow: 0 0.15em 0.4em rgba(0, 0, 0, 0.6);
-  z-index: 1;
-}
-
-.card-gem {
-  position: absolute;
-  top: 0.9em;
-  right: 0.9em;
-  width: 1.3em;
-  height: 1.3em;
-  transform: rotate(45deg);
-  background: linear-gradient(135deg, #fff, var(--rarity) 45%, color-mix(in srgb, var(--rarity) 50%, #000));
-  border: 0.12em solid rgba(255, 255, 255, 0.7);
-  box-shadow: 0 0 0.6em var(--rarity);
-  z-index: 1;
-}
-
-.card-title {
-  margin: 0.4em 0.5em 0;
-  min-height: 2.35em;
-  font-size: 1.45em;
-  font-weight: 800;
-  line-height: 1.15;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  text-shadow: 0 0.1em 0.3em rgba(0, 0, 0, 0.8);
-}
-
-.card-meta {
-  display: flex;
-  justify-content: space-between;
-  margin: 0.1em 1em 0;
-  font-size: 0.95em;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #94a3b8;
-}
-.card-rarity {
-  color: var(--rarity);
-  font-weight: 700;
-}
-
-.card-text {
-  flex: 1;
-  margin: 0.4em 0.7em 3.7em;
-  padding: 0.5em 0.7em;
-  border-radius: 0.6em;
-  background: rgba(255, 255, 255, 0.06);
-  border: 0.1em solid rgba(255, 255, 255, 0.08);
-  font-size: 1.1em;
-  line-height: 1.3;
-  color: #e2e8f0;
-  overflow: hidden;
-}
-.card-text p { margin: 0; }
-.card-special {
-  margin-top: 0.3em !important;
-  color: #fde68a;
-}
-.card-special-icon { margin-right: 0.25em; }
-
-.card-value {
-  position: absolute;
-  right: 0.35em;
-  bottom: 0.3em;
-  min-width: 1.9em;
-  height: 1.9em;
-  padding: 0 0.3em;
-  font-size: 1.7em;
-  font-weight: 900;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.2em;
-  border-radius: 0.5em;
-  color: #fff;
-  background: linear-gradient(160deg, var(--frame-b), var(--frame-a));
-  border: 0.08em solid rgba(255, 255, 255, 0.5);
-  text-shadow: 0 0.08em 0.2em rgba(0, 0, 0, 0.8);
-  box-shadow: 0 0.15em 0.4em rgba(0, 0, 0, 0.5);
-}
-.card-value-base {
-  font-size: 0.5em;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.7);
-  text-decoration: line-through;
-}
-
-.card-element {
-  position: absolute;
-  left: 0.45em;
-  bottom: 0.35em;
-  font-size: 2em;
-  filter: drop-shadow(0 0.1em 0.2em rgba(0, 0, 0, 0.7));
-}
-
-/* Holographic shine on Epic and Legendary cards */
-.card-shine {
-  display: none;
-  position: absolute;
-  inset: 0.45em;
-  border-radius: 1em;
-  pointer-events: none;
-  background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, 0.28) 45%, rgba(255, 240, 200, 0.12) 52%, transparent 70%);
-  background-size: 300% 300%;
-  mix-blend-mode: screen;
-  animation: card-shine 5s ease-in-out infinite;
-}
-.card.r-epic .card-shine,
-.card.r-legendary .card-shine { display: block; }
-@keyframes card-shine {
-  0% { background-position: 100% 100%; }
-  50% { background-position: 0% 0%; }
-  100% { background-position: 100% 100%; }
-}
-
-/* Badges */
-.card-matchup,
-.card-count,
-.card-badge {
-  position: absolute;
-  z-index: 2;
-  font-size: 1.25em;
-  font-weight: 800;
-  padding: 0.15em 0.55em;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-.card-matchup { top: 8.5em; right: 0.6em; } /* em of the badge (1.25× card em) — sits on the art's bottom edge */
-.card-matchup.strong { background: #14532d; color: #86efac; border: 0.08em solid #4ade80; }
-.card-matchup.weak { background: #4c0519; color: #fda4af; border: 0.08em solid #fb7185; }
-.card-count { top: 2.1em; right: 0.5em; background: #0f172a; color: #e2e8f0; border: 0.08em solid #475569; }
-.card-badge { top: 0.6em; left: 2.9em; background: #f59e0b; color: #1c1917; }
-
-.card.locked { filter: grayscale(1) brightness(0.5); }
-.card-lock {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 44%; /* over the art, leaving the name readable */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 4em;
-  z-index: 3;
-}
-
-/* Special ready: pulsing gold aura */
-.special-ready {
-  animation: ready-glow 1.4s ease-in-out infinite alternate;
-}
-@keyframes ready-glow {
-  from { box-shadow: 0 0.6em 1.4em rgba(0, 0, 0, 0.55), 0 0 0.6em 0.15em #facc15; }
-  to { box-shadow: 0 0.6em 1.4em rgba(0, 0, 0, 0.55), 0 0 1.8em 0.45em #facc15; }
-}
-
-/* Tiny cards (xs) only show the art */
-.card.size-xs .card-text,
-.card.size-xs .card-meta,
-.card.size-xs .card-title { visibility: hidden; }
 
 /* Card back */
 .card-back {
@@ -307,6 +113,7 @@
 /* Keep grids of small cards calm: animate only on hover. */
 .card.size-sm:not(:hover) .ca-anim,
 .card.size-xs .ca-anim,
+.card.size-back .ca-anim,
 .card.locked .ca-anim,
 .card.size-sm:not(:hover) .card-shine {
   animation-play-state: paused;

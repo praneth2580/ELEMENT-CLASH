@@ -1,0 +1,909 @@
+/* ==========================================================================
+   Card renderer. 20em × 30em; the root's font-size (size-* class) scales
+   the whole card. Colours come from CSS variables set by themes.js:
+   --m1..--m4 frame metal, --accent, --glow, --ink, --bg1..3, --gem.
+   ========================================================================== */
+
+.cv {
+  position: relative;
+  width: 20em;
+  height: 30em;
+  padding: 0.5em;
+  border-radius: 1.05em;
+  flex-shrink: 0;
+  text-align: left;
+  user-select: none;
+  color: var(--ink);
+  font-family: Inter, system-ui, sans-serif;
+  background:
+    linear-gradient(150deg, var(--m4) 0%, var(--m2) 18%, var(--m3) 32%, var(--m2) 48%, var(--m1) 72%, var(--m2) 88%, var(--m4) 100%);
+  box-shadow:
+    0 0.7em 1.6em rgba(0, 0, 0, 0.7),
+    inset 0 0 0 0.07em rgba(255, 255, 255, 0.28),
+    inset 0 0 0 0.2em rgba(0, 0, 0, 0.35);
+  transition: box-shadow 0.3s, filter 0.3s, transform 0.2s;
+}
+
+.cv-frame {
+  height: 100%;
+  border-radius: 0.72em;
+  padding: 0.1em;
+  background: #000;
+  box-shadow: 0 0 0 0.06em rgba(255, 255, 255, 0.12);
+}
+
+.cv-inner {
+  position: relative;
+  height: 100%;
+  border-radius: 0.64em;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(130% 60% at 50% 0%, color-mix(in srgb, var(--accent) 14%, var(--bg2)) 0%, var(--bg1) 55%, var(--bg3) 100%);
+}
+.cv-inner > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---- element textures (inside the card) ---- */
+.cv-inner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.9;
+}
+.tex-embers .cv-inner::before {
+  background:
+    radial-gradient(circle at 12% 88%, rgba(255, 120, 40, 0.22) 0 0.12em, transparent 0.2em),
+    radial-gradient(circle at 78% 94%, rgba(255, 160, 60, 0.25) 0 0.1em, transparent 0.18em),
+    radial-gradient(circle at 46% 80%, rgba(255, 120, 40, 0.18) 0 0.08em, transparent 0.16em),
+    radial-gradient(120% 40% at 50% 100%, rgba(255, 90, 20, 0.16), transparent 70%);
+}
+.tex-ripples .cv-inner::before {
+  background:
+    repeating-radial-gradient(circle at 50% 110%, rgba(120, 210, 255, 0.05) 0 0.15em, transparent 0.15em 0.9em),
+    radial-gradient(120% 40% at 50% 100%, rgba(40, 160, 220, 0.14), transparent 70%);
+}
+.tex-stone .cv-inner::before {
+  background: var(--ec-grain), radial-gradient(120% 40% at 50% 100%, rgba(160, 190, 80, 0.1), transparent 70%);
+  opacity: 1;
+}
+.tex-wind .cv-inner::before {
+  background:
+    repeating-linear-gradient(160deg, rgba(220, 240, 255, 0.04) 0 0.08em, transparent 0.08em 1.4em),
+    radial-gradient(120% 40% at 50% 100%, rgba(190, 230, 245, 0.1), transparent 70%);
+}
+.tex-steel .cv-inner::before {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 0.06em, transparent 0.06em 0.35em),
+    radial-gradient(120% 40% at 50% 100%, rgba(220, 210, 180, 0.07), transparent 70%);
+}
+
+/* ---- element frame treatments ---- */
+.frm-molten {
+  box-shadow:
+    0 0.7em 1.6em rgba(0, 0, 0, 0.7),
+    inset 0 0 0 0.07em rgba(255, 210, 150, 0.4),
+    inset 0 0 0.5em rgba(255, 100, 20, 0.55);
+}
+.frm-glass {
+  background:
+    linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.45) 42%, transparent 50%),
+    linear-gradient(150deg, var(--m4) 0%, var(--m2) 22%, var(--m3) 36%, var(--m2) 52%, var(--m1) 78%, var(--m4) 100%);
+}
+.frm-stone {
+  background:
+    var(--ec-grain),
+    linear-gradient(150deg, var(--m4) 0%, var(--m2) 25%, var(--m3) 40%, var(--m2) 60%, var(--m1) 85%, var(--m4) 100%);
+}
+.frm-silver {
+  background:
+    linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.35) 30%, transparent 40%, transparent 60%, rgba(255, 255, 255, 0.25) 70%, transparent 80%),
+    linear-gradient(150deg, var(--m4) 0%, var(--m2) 18%, var(--m3) 32%, var(--m2) 48%, var(--m1) 72%, var(--m2) 88%, var(--m4) 100%);
+}
+
+/* ---- rarity finishes ---- */
+.rf-matte {
+  filter: saturate(0.8);
+}
+.rf-matte.frm-silver,
+.rf-matte.frm-glass {
+  background: linear-gradient(150deg, var(--m4), var(--m2) 40%, var(--m1));
+}
+.rf-engraved .cv-frame {
+  box-shadow: 0 0 0 0.06em rgba(255, 255, 255, 0.12), 0 0 0 0.22em color-mix(in srgb, var(--m3) 30%, transparent);
+}
+.rf-engraved .cv-inner {
+  outline: 0.08em dashed color-mix(in srgb, var(--m3) 35%, transparent);
+  outline-offset: -0.35em;
+}
+.rf-metallic,
+.rf-ornate,
+.rf-foil,
+.rf-mythic {
+  box-shadow:
+    0 0.7em 1.6em rgba(0, 0, 0, 0.7),
+    0 0 0.9em 0.05em color-mix(in srgb, var(--gem) 45%, transparent),
+    inset 0 0 0 0.07em rgba(255, 255, 255, 0.4),
+    inset 0 0 0 0.2em rgba(0, 0, 0, 0.3);
+}
+.rf-ornate {
+  box-shadow:
+    0 0.7em 1.6em rgba(0, 0, 0, 0.7),
+    0 0 1.3em 0.15em color-mix(in srgb, var(--gem) 55%, transparent),
+    inset 0 0 0 0.07em rgba(255, 255, 255, 0.4);
+}
+.rf-foil {
+  box-shadow:
+    0 0.7em 1.6em rgba(0, 0, 0, 0.7),
+    0 0 1.5em 0.2em color-mix(in srgb, var(--gem) 55%, transparent),
+    inset 0 0 0 0.08em #fff3c4;
+}
+.rf-mythic {
+  background:
+    linear-gradient(120deg, #ff4d6d, #ffb347 18%, #f9f871 32%, #5ee7c0 48%, #4cc9f0 62%, #b388ff 78%, #ff4d6d 100%);
+  background-size: 300% 300%;
+  animation: cv-prism 8s linear infinite;
+  box-shadow:
+    0 0.7em 1.8em rgba(0, 0, 0, 0.75),
+    0 0 1.8em 0.3em rgba(224, 72, 95, 0.5),
+    inset 0 0 0 0.08em rgba(255, 255, 255, 0.6);
+}
+@keyframes cv-prism {
+  to { background-position: 300% 0; }
+}
+
+/* Corner ornaments: Rare+ (more elaborate as rarity rises) */
+.cv-ornaments i {
+  position: absolute;
+  width: 2.4em;
+  height: 2.4em;
+  pointer-events: none;
+  border: 0.16em solid var(--m3);
+  filter: drop-shadow(0 0 0.15em rgba(0, 0, 0, 0.8));
+  z-index: 2;
+}
+.cv-ornaments i:nth-child(1) { top: 0.2em; left: 0.2em; border-right: 0; border-bottom: 0; border-top-left-radius: 0.9em; }
+.cv-ornaments i:nth-child(2) { top: 0.2em; right: 0.2em; border-left: 0; border-bottom: 0; border-top-right-radius: 0.9em; }
+.cv-ornaments i:nth-child(3) { bottom: 0.2em; left: 0.2em; border-right: 0; border-top: 0; border-bottom-left-radius: 0.9em; }
+.cv-ornaments i:nth-child(4) { bottom: 0.2em; right: 0.2em; border-left: 0; border-top: 0; border-bottom-right-radius: 0.9em; }
+.orn-2 .cv-ornaments i::after,
+.orn-3 .cv-ornaments i::after {
+  content: "";
+  position: absolute;
+  width: 0.7em;
+  height: 0.7em;
+  transform: rotate(45deg);
+  background: var(--gem);
+  border: 0.08em solid #fff;
+  box-shadow: 0 0 0.5em var(--gem);
+}
+.cv-ornaments i:nth-child(1)::after { top: -0.45em; left: -0.45em; }
+.cv-ornaments i:nth-child(2)::after { top: -0.45em; right: -0.45em; }
+.cv-ornaments i:nth-child(3)::after { bottom: -0.45em; left: -0.45em; }
+.cv-ornaments i:nth-child(4)::after { bottom: -0.45em; right: -0.45em; }
+.orn-3 .cv-ornaments i {
+  width: 3em;
+  height: 3em;
+  border-width: 0.2em;
+  border-color: #f4dc8f;
+}
+.rf-mythic .cv-ornaments i { border-color: #fff; }
+
+/* Foil sheen (Legendary) and prismatic (Mythic / finish override) */
+.card-shine {
+  display: none;
+  position: absolute;
+  inset: 0.5em;
+  border-radius: 0.7em;
+  pointer-events: none;
+  z-index: 3;
+  mix-blend-mode: screen;
+  background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, 0.24) 45%, rgba(255, 236, 190, 0.1) 52%, transparent 70%);
+  background-size: 300% 300%;
+  animation: card-shine 6s ease-in-out infinite;
+}
+.fx-foil .card-shine,
+.fx-prismatic .card-shine {
+  display: block;
+}
+.fx-prismatic .card-shine {
+  mix-blend-mode: color-dodge;
+  opacity: 0.35;
+  background: linear-gradient(115deg, transparent 20%, #ff6b9a 35%, #ffd36b 45%, #6bffd8 55%, #6bb4ff 65%, transparent 80%);
+  background-size: 300% 300%;
+}
+.fx-metallic .cv-name,
+.fx-foil .cv-name,
+.fx-prismatic .cv-name {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(0, 0, 0, 0.4)),
+    linear-gradient(90deg, color-mix(in srgb, var(--m2) 40%, transparent), transparent 70%);
+}
+@keyframes card-shine {
+  0% { background-position: 100% 100%; }
+  50% { background-position: 0% 0%; }
+  100% { background-position: 100% 100%; }
+}
+
+/* ---- name plate & cost ---- */
+.cv-name {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  height: 2.75em;
+  margin: 0.45em 0.45em 0;
+  padding: 0 0.6em;
+  overflow: hidden;
+  border-radius: 0.4em;
+  border: 0.09em solid color-mix(in srgb, var(--m3) 55%, transparent);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.45));
+  box-shadow: inset 0 0.08em 0 rgba(255, 255, 255, 0.08), 0 0.15em 0.3em rgba(0, 0, 0, 0.5);
+}
+.cv-cost ~ .cv-name {
+  margin-left: 3.1em;
+}
+.cv-name-text.is-long {
+  font-size: 1.05em;
+}
+.cv-name-text.is-xlong {
+  font-size: 0.95em;
+}
+.cv-name-text {
+  flex: 1;
+  min-width: 0;
+  font-family: Cinzel, Georgia, serif;
+  font-weight: 700;
+  font-size: 1.3em;
+  line-height: 1.15;
+  padding-top: 0.05em;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  text-shadow: 0 0.1em 0.25em #000;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.cv-name-el {
+  font-size: 1.35em;
+  color: var(--accent);
+  filter: drop-shadow(0 0 0.2em var(--glow));
+  display: flex;
+}
+.cv-cost {
+  position: absolute !important;
+  top: 0.2em;
+  left: 0.2em;
+  width: 3.1em;
+  height: 3.1em;
+  z-index: 4 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, #fff6d0 0, #f0c75a 22%, #a8741c 55%, #4b300a 100%);
+  border: 0.12em solid #1a1205;
+  box-shadow: 0 0 0 0.08em #f4dc8f, 0 0.2em 0.5em rgba(0, 0, 0, 0.7), inset 0 -0.2em 0.3em rgba(0, 0, 0, 0.4);
+}
+.cv-cost span {
+  font-family: Cinzel, Georgia, serif;
+  font-weight: 800;
+  font-size: 1.65em;
+  color: #1a1205;
+  text-shadow: 0 0.05em 0 rgba(255, 255, 255, 0.5);
+}
+
+/* ---- artwork windows ---- */
+.cv-art {
+  position: relative;
+  height: 11.4em;
+  margin: 0.4em 0.45em 0;
+  border-radius: 0.45em;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 0.12em solid color-mix(in srgb, var(--m3) 65%, #000);
+  box-shadow: inset 0 0 0 0.06em rgba(0, 0, 0, 0.8), 0 0.15em 0.4em rgba(0, 0, 0, 0.6);
+  background: #000;
+}
+.card-art-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.cv-art-tall { height: 14.6em; }
+.cv-art-arch { height: 10.6em; border-radius: 5em 5em 0.45em 0.45em; }
+.cv-art-hazard {
+  height: 10.6em;
+  border: 0.35em solid transparent;
+  background:
+    linear-gradient(#000, #000) padding-box,
+    repeating-linear-gradient(45deg, var(--accent) 0 0.5em, #0b0b0b 0.5em 1em) border-box;
+}
+.cv-medallion-band {
+  margin: 0.4em 0 0;
+  padding: 0.35em 0;
+  display: flex;
+  justify-content: center;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--m2) 45%, transparent), transparent);
+}
+.cv-art-round {
+  width: 11em;
+  height: 11em;
+  margin: 0;
+  border-radius: 50%;
+  border: 0.3em solid var(--m3);
+  box-shadow: 0 0 0 0.12em #000, 0 0 1.2em color-mix(in srgb, var(--glow) 50%, transparent);
+}
+.cv-art-wide {
+  height: 15.4em;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 0.12em solid color-mix(in srgb, var(--m3) 60%, #000);
+}
+.cv-art-wide::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent 28%, transparent 70%, rgba(0, 0, 0, 0.5));
+  pointer-events: none;
+}
+.cv-art-wide .cv-name {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.25));
+}
+.cv-art-badge {
+  position: absolute;
+  left: 0.4em;
+  bottom: 0.4em;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.2em 0.6em;
+  border-radius: 0.3em;
+  font-size: 0.9em;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: rgba(0, 0, 0, 0.7);
+  border: 0.08em solid color-mix(in srgb, var(--m3) 55%, transparent);
+}
+.cv-art-badge-slot {
+  left: auto;
+  right: 0.4em;
+}
+
+/* ---- type line ---- */
+.cv-type {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6em;
+  margin: 0.35em 0.75em 0;
+  font-size: 0.88em;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--ink) 60%, #6b6b6b);
+}
+.cv-type span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cv-type-rarity {
+  flex-shrink: 0;
+}
+.cv-type i {
+  font-style: normal;
+  opacity: 0.6;
+}
+.cv-type-rarity {
+  color: var(--gem);
+}
+
+/* ---- text box ---- */
+.cv-text {
+  flex: 1;
+  min-height: 0;
+  margin: 0.35em 0.55em 0;
+  padding: 0.5em 0.65em;
+  border-radius: 0.4em;
+  overflow: hidden;
+  font-size: 1.04em;
+  line-height: 1.3;
+  color: #e7e3d8;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0.5));
+  border: 0.08em solid rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 0.1em 0.3em rgba(0, 0, 0, 0.5);
+}
+.cv-text-tight {
+  padding: 0.4em 0.6em;
+}
+.cv-text p {
+  margin: 0;
+}
+.cv-main {
+  font-weight: 600;
+  color: #f3efe4;
+}
+.cv-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  color: var(--accent) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.92em;
+}
+.cv-abilities {
+  margin-top: 0.25em;
+}
+.cv-ability {
+  margin-top: 0.3em !important;
+}
+.cv-ability-icon {
+  color: var(--accent);
+  margin-right: 0.25em;
+}
+.cv-ability-name {
+  color: #f6f1e2;
+}
+.cv-ability.is-special .cv-ability-name,
+.cv-ability.is-special .cv-ability-icon {
+  color: #e9cf86;
+}
+.cv-ability.is-special .cv-ability-text {
+  color: #efe0b0;
+}
+.cv-ability.is-awakened .cv-ability-name {
+  color: #f0a3b2;
+}
+.cv-ability-cost {
+  color: #9aa1ad;
+  font-size: 0.9em;
+}
+.cv-flavor {
+  margin-top: 0.4em !important;
+  padding-top: 0.35em;
+  border-top: 0.06em solid rgba(255, 255, 255, 0.1);
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: 0.92em;
+  color: #a9a596;
+}
+.cv-note {
+  margin-top: 0.3em !important;
+  font-size: 0.9em;
+  color: #b9b5a8;
+}
+.cv-trap-trigger {
+  margin: 0.35em 0.55em 0;
+  padding: 0.3em 0.6em;
+  border-radius: 0.35em;
+  font-size: 1em;
+  font-weight: 700;
+  color: #f7e3b0;
+  background: repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.55) 0 0.6em, rgba(60, 40, 0, 0.55) 0.6em 1.2em);
+  border: 0.08em solid color-mix(in srgb, var(--accent) 50%, transparent);
+}
+.cv-trap-trigger span {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.8em;
+  color: var(--accent);
+  margin-right: 0.3em;
+}
+
+/* ---- equipment ---- */
+.cv-mods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em;
+  margin: 0.35em 0.55em 0;
+}
+.cv-mods span {
+  padding: 0.15em 0.5em;
+  border-radius: 0.3em;
+  font-size: 1em;
+  font-weight: 700;
+  color: #dfe8d0;
+  background: rgba(40, 70, 50, 0.45);
+  border: 0.08em solid rgba(120, 200, 150, 0.35);
+}
+.cv-mods span.neg {
+  color: #f1c4c4;
+  background: rgba(80, 30, 30, 0.45);
+  border-color: rgba(220, 120, 120, 0.35);
+}
+.cv-mods b {
+  font-family: Cinzel, Georgia, serif;
+  font-size: 1.15em;
+}
+.cv-durability {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  margin: 0.35em 0.6em 0;
+  height: 1.4em;
+  font-size: 0.85em;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #a6a294;
+}
+.cv-durability i {
+  flex: 1;
+  height: 0.5em;
+  max-width: 60%;
+  border-radius: 1em;
+  background: linear-gradient(90deg, var(--m2), var(--m3));
+  box-shadow: 0 0 0 0.08em rgba(0, 0, 0, 0.6);
+}
+.cv-durability b {
+  font-family: Cinzel, Georgia, serif;
+  color: var(--ink);
+}
+
+/* ---- bottom row: chips, pips, stat gems ---- */
+.cv-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.4em;
+  min-height: 3em;
+  margin: 0.35em 0.5em 0;
+}
+.cv-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em;
+  align-items: center;
+  min-width: 0;
+}
+.cv-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  padding: 0.2em 0.5em;
+  border-radius: 0.3em;
+  font-size: 0.9em;
+  font-weight: 600;
+  color: #d9d4c4;
+  background: rgba(0, 0, 0, 0.45);
+  border: 0.08em solid rgba(255, 255, 255, 0.1);
+  white-space: nowrap;
+}
+.cv-stat {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25em;
+  min-width: 3.3em;
+  height: 3em;
+  padding: 0 0.5em;
+  border-radius: 0.5em;
+  color: #fff;
+  background: linear-gradient(165deg, var(--m3), var(--m2) 45%, var(--m1));
+  border: 0.1em solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 0.2em 0.45em rgba(0, 0, 0, 0.65), inset 0 0.1em 0 rgba(255, 255, 255, 0.3);
+  text-shadow: 0 0.08em 0.25em rgba(0, 0, 0, 0.9);
+}
+.cv-stat-icon {
+  font-size: 1.05em;
+  opacity: 0.9;
+}
+.cv-stat-num {
+  font-family: Cinzel, Georgia, serif;
+  font-size: 1.8em;
+  font-weight: 800;
+  line-height: 1;
+}
+.cv-stat-base {
+  font-size: 0.85em;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.65);
+  text-decoration: line-through;
+}
+.cv-statrow {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.3em;
+  margin: 0.4em 0.45em 0;
+}
+.cv-statrow .cv-stat {
+  min-width: 0;
+  height: 2.7em;
+  padding: 0 0.2em;
+  flex-direction: column;
+  gap: 0;
+}
+.cv-statrow .cv-stat-num { font-size: 1.45em; }
+.cv-statrow .cv-stat-icon { font-size: 0.85em; }
+.cv-stat-hp { background: linear-gradient(165deg, #d77a7a, #8f2f33 45%, #3d1214); }
+.cv-stat-atk { background: linear-gradient(165deg, #f0c27a, #a4621f 45%, #3e2308); }
+.cv-stat-def { background: linear-gradient(165deg, #9fc0d8, #3c6487 45%, #142636); }
+.cv-stat-spd { background: linear-gradient(165deg, #b8e6d0, #3f8a68 45%, #12302a); }
+.cv-stat-dur { background: linear-gradient(165deg, #cfc6ad, #6b6350 45%, #24211a); }
+.cv-pips {
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+  font-size: 0.85em;
+  color: #b7b2a3;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.cv-pips i {
+  width: 0.75em;
+  height: 0.75em;
+  transform: rotate(45deg);
+  background: rgba(255, 255, 255, 0.1);
+  border: 0.08em solid rgba(255, 255, 255, 0.25);
+}
+.cv-pips i.on {
+  background: var(--accent);
+  box-shadow: 0 0 0.4em var(--glow);
+}
+.cv-pips span {
+  margin-left: 0.3em;
+}
+
+/* ---- footer ---- */
+.cv-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4em;
+  height: 1.7em;
+  margin-top: auto;
+  padding: 0 0.85em 0.1em;
+  font-size: 0.78em;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.38);
+}
+.cv-statrow + .cv-footer,
+.cv-bottom + .cv-footer,
+.cv-durability + .cv-footer {
+  margin-top: 0.2em;
+}
+.cv-footer-level {
+  color: var(--accent);
+}
+.cv-footer-rarity {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  color: var(--gem);
+}
+.cv-footer-rarity::before {
+  content: "";
+  width: 0.75em;
+  height: 0.75em;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #fff, var(--gem) 50%, color-mix(in srgb, var(--gem) 40%, #000));
+  box-shadow: 0 0 0.4em var(--gem);
+}
+
+/* ---- layout tweaks per family ---- */
+.fam-character .cv-name { margin-top: 0.45em; }
+.fam-field .cv-type { margin-top: 0.45em; }
+.fam-relic .cv-name { justify-content: center; text-align: center; }
+
+/* ---- visual variants ---- */
+.var-full-art .cv-art {
+  position: absolute !important;
+  inset: 0;
+  z-index: 0 !important;
+  height: auto;
+  width: auto;
+  margin: 0;
+  border: 0;
+  border-radius: 0.64em;
+}
+.var-full-art .cv-art-round {
+  border-radius: 0.64em;
+  box-shadow: none;
+}
+.var-full-art .cv-medallion-band {
+  height: 11em;
+  background: none;
+}
+.var-full-art .cv-text,
+.var-full-art .cv-type,
+.var-full-art .cv-mods {
+  background: rgba(0, 0, 0, 0.62);
+  border-radius: 0.4em;
+}
+.var-full-art .cv-type {
+  padding: 0.15em 0.4em;
+}
+.var-full-art .cv-art + * {
+  margin-top: auto;
+}
+.var-full-art.fam-spell .cv-text,
+.var-full-art.fam-trap .cv-text {
+  flex: 0 1 auto;
+}
+.var-full-art.fam-spell .cv-type,
+.var-full-art.fam-trap .cv-type,
+.var-full-art.fam-equipment .cv-type {
+  margin-top: auto;
+}
+.var-alternate .card-art-svg {
+  filter: hue-rotate(28deg) saturate(1.2) contrast(1.05);
+}
+
+/* ---- evolution, mastery, state overlays ---- */
+.stage-1 {
+  box-shadow:
+    0 0.7em 1.6em rgba(0, 0, 0, 0.7),
+    0 0 1.1em 0.15em color-mix(in srgb, var(--glow) 55%, transparent),
+    inset 0 0 0 0.07em rgba(255, 255, 255, 0.4);
+}
+.stage-2 {
+  animation: cv-awakened 2.6s ease-in-out infinite alternate;
+}
+@keyframes cv-awakened {
+  from { box-shadow: 0 0.7em 1.6em rgba(0, 0, 0, 0.7), 0 0 0.9em 0.1em color-mix(in srgb, var(--glow) 60%, transparent); }
+  to { box-shadow: 0 0.7em 1.6em rgba(0, 0, 0, 0.7), 0 0 2em 0.4em color-mix(in srgb, var(--glow) 70%, transparent); }
+}
+.cv-stage {
+  position: absolute;
+  top: -0.55em;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  padding: 0.05em 0.6em;
+  border-radius: 0.4em;
+  font-size: 1em;
+  letter-spacing: 0.2em;
+  color: #fff2c4;
+  background: linear-gradient(180deg, #5a420f, #1d1607);
+  border: 0.08em solid #e2c46c;
+  box-shadow: 0 0 0.6em rgba(226, 196, 108, 0.6);
+}
+.cv-crest {
+  position: absolute;
+  left: -0.4em;
+  bottom: 2.2em;
+  z-index: 5;
+  width: 2.2em;
+  height: 2.6em;
+  clip-path: polygon(50% 0, 100% 18%, 100% 62%, 50% 100%, 0 62%, 0 18%);
+  border: 0;
+}
+.crest-1 { background: linear-gradient(160deg, #e7b07a, #8a4f1f); }
+.crest-2 { background: linear-gradient(160deg, #f2f4f7, #7c8592); }
+.crest-3 { background: linear-gradient(160deg, #fff1b8, #b98e32); }
+.crest-4 { background: linear-gradient(160deg, #ffe7f0, #ff6b9a 40%, #6bb4ff); }
+
+/* Duel overlays */
+.card-matchup,
+.card-count,
+.card-badge {
+  position: absolute;
+  z-index: 6;
+  font-size: 1.2em;
+  font-weight: 800;
+  padding: 0.12em 0.55em;
+  border-radius: 0.35em;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+.card-matchup { top: 9.6em; right: 0.6em; }
+.card-matchup.strong { background: #11301f; color: #9fe3bb; border: 0.08em solid #5ea884; }
+.card-matchup.weak { background: #3b1316; color: #f0b3b3; border: 0.08em solid #c96262; }
+.card-count { top: 2.6em; right: 0.5em; background: #0b0d12; color: #e8e4d8; border: 0.08em solid #6f5317; }
+.card-badge { top: 2.6em; left: 0.5em; background: linear-gradient(180deg, #e2c46c, #94701f); color: #1d1607; }
+
+/* Not owned: desaturated and dimmed, but the art stays readable. */
+.cv.locked { filter: grayscale(0.85) brightness(0.62) contrast(1.05); }
+.card-lock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 48%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3em;
+  color: #e8e4d8;
+  opacity: 0.8;
+  z-index: 6;
+  filter: drop-shadow(0 0.1em 0.2em #000);
+}
+
+/* Special ready: pulsing gold aura */
+.special-ready {
+  animation: ready-glow 1.4s ease-in-out infinite alternate;
+}
+@keyframes ready-glow {
+  from { box-shadow: 0 0.7em 1.6em rgba(0, 0, 0, 0.7), 0 0 0.6em 0.15em #e2c46c; }
+  to { box-shadow: 0 0.7em 1.6em rgba(0, 0, 0, 0.7), 0 0 1.9em 0.5em #e2c46c; }
+}
+
+/* ==========================================================================
+   Detail levels by size: small cards keep the numbers and names readable
+   and drop prose that would be too small to read.
+   ========================================================================== */
+.card.size-sm .cv-flavor,
+.card.size-field .cv-flavor,
+.card.size-sm .cv-ability-cost,
+.card.size-field .cv-ability-cost,
+.card.size-field .cv-ability-text,
+.card.size-field .cv-chips,
+.card.size-field .cv-footer {
+  display: none;
+}
+.card.size-sm .cv-text,
+.card.size-field .cv-text {
+  font-size: 1.12em;
+}
+@media (max-width: 1023px) {
+  .card.size-hand .cv-flavor,
+  .card.size-hand .cv-ability-cost,
+  .card.size-hand .cv-footer,
+  .card.size-hand .cv-chips {
+    display: none;
+  }
+}
+@media (max-width: 639px) {
+  .card.size-hand .cv-ability-text { display: none; }
+  .card.size-hand .cv-text { font-size: 1.3em; line-height: 1.2; }
+  .card.size-hand .cv-type { font-size: 1.05em; }
+}
+.card.size-xs .cv-inner > :not(.cv-art):not(.cv-medallion-band),
+.card.size-back .cv-inner > :not(.cv-art):not(.cv-medallion-band) {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-mythic,
+  .stage-2,
+  .card-shine,
+  .special-ready {
+    animation: none !important;
+  }
+}
+
+/* Painterly grain over the illustration (cheap: one cached texture, blended). */
+.cv-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: var(--ec-grain);
+  background-size: 6em 6em;
+  mix-blend-mode: overlay;
+  opacity: 0.7;
+}
+.card.size-xs .cv-art::before,
+.card.size-back .cv-art::before {
+  display: none;
+}
+
+/* Large card grids: cards scrolled out of view skip layout and painting. */
+.cv-grid > * {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 250px;
+}
