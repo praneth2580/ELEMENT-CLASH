@@ -2,6 +2,7 @@ import React from "react";
 import Icon from "./Icon";
 import { ElementIcon } from "./ui";
 import { ENGINE_EFFECT_STATUS, STATUS_EFFECTS } from "../cards/abilities/statusEffects";
+import { MODIFIERS } from "../scripts/traits";
 import {
   AURA_PER_TURN,
   BEATS,
@@ -153,6 +154,25 @@ export function StatusPanel({ stats, title, active, children, avatar, className 
 
       {children}
     </section>
+  );
+}
+
+/** A foe's modifiers (endless journey, Rift) as chips; hover / long-press for details. */
+export function ModifierChips({ modifiers, className = "" }) {
+  if (!modifiers?.length) return null;
+  return (
+    <div className={`flex flex-wrap gap-1 ${className}`} aria-label="Modifiers">
+      {modifiers.map((m) => {
+        const def = MODIFIERS[m.id];
+        if (!def) return null;
+        return (
+          <span key={m.id} className="ec-tag !border-rose-700/60 !text-[11px] !text-rose-200" title={def.describe(m.stacks)}>
+            <Icon name={def.icon} /> {def.name}
+            {m.stacks > 1 && <b className="ml-0.5">×{m.stacks}</b>}
+          </span>
+        );
+      })}
+    </div>
   );
 }
 

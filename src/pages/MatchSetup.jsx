@@ -10,6 +10,7 @@ import { nextChallenge } from "../scripts/progression";
 import { KIND_LABELS } from "../scripts/encounters";
 import Icon from "../components/Icon";
 import { ElementIcon } from "../components/ui";
+import { ModifierChips } from "../components/GameUI";
 import { useProfile } from "../state/ProfileContext";
 
 export function DeckElements({ cards }) {
@@ -134,6 +135,12 @@ export default function MatchSetup() {
               <p className="mt-2 text-sm text-slate-400">
                 <b className="text-slate-200">Play style:</b> {opponent.playStyle}
               </p>
+              {opponent.modifiers?.length > 0 && (
+                <div className="mt-2">
+                  <p className="text-xs text-rose-300">Hardened by the road — tap a modifier for details:</p>
+                  <ModifierChips modifiers={opponent.modifiers} className="mt-1" />
+                </div>
+              )}
               <blockquote className="mt-3 rounded border-l-2 border-amber-400 bg-black/40 px-3 py-2 font-serif text-sm italic text-slate-200 sm:text-base">
                 “{opponent.lines.intro[0]}”
               </blockquote>

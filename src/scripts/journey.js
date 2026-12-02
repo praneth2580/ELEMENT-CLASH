@@ -54,6 +54,7 @@ export const FEATURES = {
   deckBuilder: { level: 2, name: "Deck Builder", icon: "deck", description: "Build and edit your own decks." },
   packs: { level: 3, name: "Card Packs", icon: "pack", description: "Spend shards on packs of random cards." },
   crafting: { level: 5, name: "Crafting", icon: "anvil", description: "Craft exactly the card you want." },
+  rift: { level: 4, name: "The Rift", icon: "summon", description: "Endless runs: how deep can your deck go?" },
 };
 
 export function isUnlocked(feature, level) {

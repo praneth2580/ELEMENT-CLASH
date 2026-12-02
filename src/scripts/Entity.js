@@ -10,6 +10,7 @@ import {
   SHIELD_RETAIN,
   sumEffects,
 } from "./rules";
+import { mergeTraits } from "./traits";
 
 let nextUid = 1;
 
@@ -26,16 +27,20 @@ export default class Entity {
   /**
    * name: "Player" or "AI" — used as a key by the engine.
    * options.label: display name used in the battle log (defaults to name).
+   * options.traits: lasting powers (see traits.js) — boons or foe modifiers.
+   * options.hp: starting HP if not full (Rift runs carry HP between duels).
    */
-  constructor(name, { maxHP = MAX_HP, handSize = HAND_SIZE, cards, label } = {}) {
+  constructor(name, { maxHP = MAX_HP, handSize = HAND_SIZE, cards, label, traits, hp } = {}) {
     this.name = name;
     this.label = label ?? name;
-    this.maxHP = maxHP;
-    this.HP = maxHP;
+    this.traits = mergeTraits(traits);
+    this.maxHP = Math.round(maxHP * (1 + this.traits.maxHpPct / 100)) + this.traits.maxHp;
+    this.HP = Math.max(1, Math.min(this.maxHP, hp ?? this.maxHP));
     this.shield = 0;
     this.aura = 0;
     this.effects = [];
     this.stance = null; // element of the last card played
+    this.turnsTaken = 0;
     this.turnPlays = []; // elements played this turn (for resonance and synergies)
     this.turnSynergies = []; // synergy ids already triggered this turn
     this.handSize = handSize;
@@ -43,6 +48,8 @@ export default class Entity {
     this.deck = shuffle((cards ?? buildThemedDeck()).map(instantiate));
     this.hand = [];
     this.discard = [];
+    if (this.traits.startShield) this.addShield(this.traits.startShield);
+    if (this.traits.startAura) this.gainAura(this.traits.startAura);
   }
 
   // ---- cards -------------------------------------------------------------
@@ -82,16 +89,24 @@ export default class Entity {
    * Returns { aura, dot, fortified } for the battle log.
    */
   startTurn() {
+    // Shield wears off between turns — but not before the first one (starting shield from traits).
     const fortified = this.consumeEffects("fortify") > 0;
-    if (!fortified) this.decayShield();
+    if (!fortified && this.turnsTaken > 0) this.decayShield();
+    this.turnsTaken = (this.turnsTaken ?? 0) + 1;
     this.consumeEffects("thorns");
     const before = this.aura;
-    const energy = AURA_PER_TURN + this.consumeEffects("energize") - this.consumeEffects("root");
+    const t = this.traits;
+    const energy = AURA_PER_TURN + t.turnAura + this.consumeEffects("energize") - this.consumeEffects("root");
     this.gainAura(Math.max(0, energy));
     const dot = this.tickEffects();
+    // lasting traits renew every turn
+    const regen = t.turnRegen && !this.isDefeated() ? this.heal(t.turnRegen) : 0;
+    if (t.turnShield) this.addShield(t.turnShield);
+    if (t.turnThorns) this.addEffect({ type: "thorns", value: t.turnThorns });
+    if (t.turnBlock && this.sumEffects("block") < t.turnBlock) this.addEffect({ type: "block", value: t.turnBlock - this.sumEffects("block") });
     this.turnPlays = [];
     this.turnSynergies = [];
-    return { aura: this.aura - before, dot, fortified };
+    return { aura: this.aura - before, dot, fortified, regen };
   }
 
   /** End of this entity's turn: draw back up to the hand size. */

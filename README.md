@@ -41,7 +41,7 @@ XP per level grows by 50 each level (100, 150, 200, …). Wins give more XP than
 | 1 | Pip, two starter decks |
 | 2 | Mara, **Deck Builder**, 4 deck slots |
 | 3 | **Card Packs**, a free pack |
-| 4 | Brakk |
+| 4 | Brakk, **The Rift** |
 | 5 | **Crafting**, +200 shards |
 | 6 | Zephyra |
 | 7 | 8 deck slots, 2 free packs |
@@ -85,6 +85,27 @@ Every card also has a **special** that triggers whenever it's played (heal, bloc
 
 **Ending.** Reduce the opponent to 0 HP to win. From round 7, *fatigue* costs both sides 1 HP more each round. After round 20, the side with more HP wins.
 
+## ♾️ Endless Play
+
+**Endless journey.** After the story (level 15) every level has a generated foe, with an elite every 5 levels and a boss every 10. Past level 40, foes gain stacking **modifiers** (one more every 4 levels, extra on elites and bosses), and their rewards grow with no cap:
+
+| Modifier | Effect (per stack) |
+|---|---|
+| Armoured | +3 shield at the start of each of its turns |
+| Vigorous | +12% max HP |
+| Ferocious | Its attacks deal +2 |
+| Arcane | Extra aura at the start and every other turn |
+| Searing | You lose 2 HP at the start of each of your turns |
+| Regenerating | Heals 3 at the start of each of its turns |
+| Thorned | Thorns 3 every turn |
+| Warded | Blocks 4 of the first hit each turn |
+
+**The Rift** (level 4). An endless roguelike run: one deck against a seeded chain of foes, an elite every 5 depths and a boss every 10, modifiers stacking ever faster. HP carries over (after each win you rest: 15 HP + half of what's missing), and after every win you pick 1 of 3 stacking **boons** (Fury, Bulwark, Stoneskin, Mending, Second Wind, Focus, Spiked Armour, Vitality, Respite, Greed). Each win pays shards and Essence; when the run ends you get a bonus of 2·depth² + 10·depth Essence.
+
+**Reward track.** Every duel earns **Essence**, which fills an endless track of chests ([`rewards.js`](src/scripts/rewards.js)): chest *n* costs 100 + 25·(*n*−1) Essence and holds 50 + 12·*n* shards, a pack every 3rd chest, a generated **title** every 5th, and a ×3 jackpot every 10th. Tiers climb forever: Bronze, Silver, Gold, Platinum, Diamond, Mythic I, II, III…
+
+**Card stars.** Once a card is Awakened at level 10, add stars for shards: each is +1 to its main stats (+1 special every third star), costs 20% more than the last, and has no limit.
+
 ## 🧰 Decks, Collection & Progression
 
 **Deck rules.** A deck has exactly **20 cards** with at least **6 Attacks**, using only cards you own. Copy limits depend on rarity:
@@ -112,6 +133,8 @@ Every card also has a **special** that triggers whenever it's played (heal, bloc
 | `#/` | Main menu |
 | `#/play` | Choose a rival and a deck |
 | `#/journey` | Level timeline and unlocks |
+| `#/rift` | The Rift: endless runs, boons, next foe |
+| `#/rewards` | Essence, the chest track and titles |
 | `#/battle` | The match |
 | `#/decks`, `#/decks/:id` | Deck list and deck builder |
 | `#/collection` | Collection, packs and crafting |
@@ -132,6 +155,9 @@ src/
     Entity.js             # HP, shield, aura, effects, deck/hand/discard
     Player.js, Ai.js      # Ai.js plans a whole turn by simulating every affordable card order
     GameEngine.js         # alternating turn order, rounds, AI intent, fatigue, winner, battle log
+    traits.js             # foe modifiers and Rift boons, as traits the engine applies
+    rift.js               # the Rift: seeded runs, boons, rewards
+    rewards.js            # Essence, the endless chest track, titles
     cardFactory.js        # seeded card-pool generator (produces cards.json)
     cardPool.js           # card lookup, copy limits, filtering/sorting
     deckRules.js          # deck validation, themed decks, auto-fill

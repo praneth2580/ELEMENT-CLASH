@@ -38,11 +38,16 @@ export const MASTERY_REWARDS = [
 export const FUSION_MIN_LEVEL = 3;
 export const fusionCost = (a, b) => 100 + 50 * Math.max(rarityOrder(a.rarity), rarityOrder(b.rarity));
 export const HISTORY_LIMIT = 12;
+// Stars: endless growth after a card is Awakened and at max level. Each star
+// adds +1 to the card's headline stats (+1 special every third star) and
+// costs 20% more shards than the last.
+export const starCost = (stars) => Math.round(250 * 1.2 ** stars);
+export const starSpecialBonus = (stars) => Math.floor(stars / 3);
 
 // ---- reading progress ------------------------------------------------------------
 
 export function emptyProgress() {
-  return { level: 1, xp: 0, upgrades: {}, stage: 0, mastery: { uses: 0, wins: 0 }, history: [] };
+  return { level: 1, xp: 0, upgrades: {}, stage: 0, stars: 0, mastery: { uses: 0, wins: 0 }, history: [] };
 }
 
 export function getProgress(profile, id) {
@@ -101,6 +106,11 @@ export function progressBonuses(def, progress) {
     if (points) bonus[u.key] = (bonus[u.key] ?? 0) + points * u.perPoint;
   }
   if (progress.stage >= 2) bonus.special = (bonus.special ?? 0) + 2;
+  const stars = progress.stars ?? 0;
+  if (stars) {
+    for (const key of fam.headline ?? []) if (typeof def.stats?.[key] === "number" && def.stats[key] > 0) bonus[key] = (bonus[key] ?? 0) + stars;
+    if (starSpecialBonus(stars)) bonus.special = (bonus.special ?? 0) + starSpecialBonus(stars);
+  }
   return bonus;
 }
 
@@ -237,6 +247,27 @@ export function evolve(profile, def) {
   if (!status.ok) throw new Error("Evolution requirements not met");
   const p = getProgress(profile, def.id);
   return withProgress({ ...profile, shards: profile.shards - status.cost }, def.id, { ...p, stage: p.stage + 1 }, { type: "evolve", detail: status.target.name });
+}
+
+/** Whether the card can take another star (Awakened, max level, enough shards). */
+export function starStatus(profile, def) {
+  const p = getProgress(profile, def.id);
+  const stars = p.stars ?? 0;
+  const cost = starCost(stars);
+  const unlocked = p.stage >= 2 && p.level >= maxLevelFor(p);
+  if (ownedCopies(profile, def.id) === 0) return { ok: false, unlocked, stars, cost, reason: "You don't own this card." };
+  if (!unlocked) return { ok: false, unlocked, stars, cost, reason: "Awaken the card and reach max level to add stars." };
+  if (profile.shards < cost) return { ok: false, unlocked, stars, cost, reason: `Needs ${cost} shards.` };
+  return { ok: true, unlocked, stars, cost, reason: "" };
+}
+
+/** Adds a star: +1 to the card's headline stats. There is no limit. */
+export function addStar(profile, def) {
+  const status = starStatus(profile, def);
+  if (!status.ok) throw new Error(status.reason);
+  const p = getProgress(profile, def.id);
+  const next = { ...p, stars: status.stars + 1 };
+  return withProgress({ ...profile, shards: profile.shards - status.cost }, def.id, next, { type: "star", detail: `★${next.stars}` });
 }
 
 /**

@@ -4,6 +4,8 @@ import { ProfileProvider } from "./state/ProfileContext";
 import MainMenu from "./pages/MainMenu";
 import MatchSetup from "./pages/MatchSetup";
 import Journey from "./pages/Journey";
+import Rift from "./pages/Rift";
+import Rewards from "./pages/Rewards";
 import Battle from "./pages/Battle";
 import DeckList from "./pages/DeckList";
 import DeckBuilder from "./pages/DeckBuilder";
@@ -37,6 +39,8 @@ export function AppRoutes() {
         <Route path="/" element={<MainMenu />} />
         <Route path="/play" element={<MatchSetup />} />
         <Route path="/journey" element={<Journey />} />
+        <Route path="/rift" element={<Rift />} />
+        <Route path="/rewards" element={<Rewards />} />
         <Route path="/battle" element={<Battle />} />
         <Route path="/decks" element={<DeckList />} />
         <Route path="/decks/:deckId" element={<DeckBuilder />} />

@@ -7,12 +7,15 @@ import { BASE_TOTAL } from "../cards/core/registry";
 import { FEATURES, milestonesAt, nextMilestone } from "../scripts/journey";
 import { getOpponent } from "../scripts/opponents";
 import { nextChallenge, uniqueOwned } from "../scripts/progression";
+import { trackStatus } from "../scripts/rewards";
 import { useProfile } from "../state/ProfileContext";
 import useInstallPrompt from "../hooks/useInstallPrompt";
 
 const MENU = [
   { to: "/play", icon: "swords", label: "Duel", hint: "Pick any unlocked opponent" },
   { to: "/journey", icon: "map", label: "Journey", hint: "Levels, rivals and rewards" },
+  { to: "/rift", icon: "summon", label: "The Rift", hint: "Endless runs: how deep can you go?", feature: "rift" },
+  { to: "/rewards", icon: "crown", label: "Rewards", hint: "Essence, chests and titles" },
   { to: "/decks", icon: "deck", label: "Decks", hint: "Build and edit decks", feature: "deckBuilder" },
   { to: "/collection", icon: "collection", label: "Collection", hint: "Cards, upgrades, fusion" },
   { to: "/workshop", icon: "workshop", label: "Workshop", hint: "Design your own cards" },
@@ -65,6 +68,7 @@ export default function MainMenu() {
   const beaten = profile.stats.byOpponent[challenger.id]?.wins > 0;
   const upcoming = nextMilestone(level);
   const upcomingOpponent = upcoming?.opponentId ? getOpponent(upcoming.opponentId) : null;
+  const chests = trackStatus(profile).ready;
 
   return (
     <div className="min-h-[100dvh] text-slate-100">
@@ -79,6 +83,7 @@ export default function MainMenu() {
                 <span className="truncate font-display text-base font-bold text-amber-50 sm:text-lg">{profile.playerName}</span>
                 <ShardBadge className="ml-auto sm:hidden" />
               </div>
+              {profile.track?.activeTitle && <div className="mt-0.5 truncate text-xs text-amber-300/80">{profile.track.activeTitle}</div>}
               <XpBar xp={profile.xp} className="mt-2 sm:max-w-sm" />
             </div>
           </div>
@@ -88,6 +93,16 @@ export default function MainMenu() {
               <button type="button" onClick={() => app.install()} className="ec-tag !border-amber-500/60 !text-amber-200">
                 <Icon name="download" /> Install app
               </button>
+            )}
+            {chests > 0 && (
+              <Link to="/rewards" className="ec-tag !border-fuchsia-500/60 !text-fuchsia-200">
+                <Icon name="pack" /> {chests} chest{chests > 1 ? "s" : ""} ready
+              </Link>
+            )}
+            {profile.rift?.current && (
+              <Link to="/rift" className="ec-tag !border-violet-500/60 !text-violet-200">
+                <Icon name="summon" /> Rift run · depth {profile.rift.current.depth}
+              </Link>
             )}
             {profile.freePacks > 0 && (
               <Link to="/collection" className="ec-tag !border-fuchsia-500/60 !text-fuchsia-200">

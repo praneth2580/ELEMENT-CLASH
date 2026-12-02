@@ -13,6 +13,8 @@ import {
   masteryInfo,
   maxLevelFor,
   salvageStatus,
+  starSpecialBonus,
+  starStatus,
   upgradeOptions,
   upgradePoints,
   xpToNextLevel,
@@ -46,7 +48,7 @@ const Bar = ({ value, max, className = "from-amber-700 to-amber-300" }) => (
 );
 
 export default function ProgressPanel({ def }) {
-  const { profile, level, levelUpCard, upgradeCard, resetCardUpgrades, evolveCard, salvageCopy, craftCard } = useProfile();
+  const { profile, level, levelUpCard, upgradeCard, resetCardUpgrades, evolveCard, addCardStar, salvageCopy, craftCard } = useProfile();
   const [error, setError] = useState("");
   const p = getProgress(profile, def.id);
   const owned = profile.collection[def.id] || 0;
@@ -55,6 +57,7 @@ export default function ProgressPanel({ def }) {
   const points = upgradePoints(p);
   const options = upgradeOptions(def);
   const evo = evolutionStatus(profile, def);
+  const star = starStatus(profile, def);
   const mastery = masteryInfo(p);
   const salvage = salvageStatus(profile, def);
   const craftOpen = isUnlocked("crafting", level);
@@ -175,6 +178,22 @@ export default function ProgressPanel({ def }) {
                   <Icon name="sparkle" /> {evo.target.name === "Ascended" ? "Ascend" : "Awaken"} · {evo.cost}
                 </Button>
               </>
+            )}
+          </Row>
+
+          {/* Stars: endless growth once the card is Awakened and maxed out */}
+          <Row title={`Stars${star.stars ? ` ★${star.stars}` : ""}`} icon="star" right={star.stars > 0 && <span className="text-xs text-slate-400">+{star.stars} main stats{starSpecialBonus(star.stars) ? `, +${starSpecialBonus(star.stars)} special` : ""}</span>}>
+            {star.unlocked ? (
+              <>
+                <p className="mb-2 text-sm text-slate-400">Each star adds +1 to the card's main stats (and +1 special every third star). There is no limit — each costs a little more.</p>
+                <Button size="sm" variant="primary" className="w-full" disabled={!star.ok} onClick={() => run(() => addCardStar(def))}>
+                  <Icon name="star" /> Add star ★{star.stars + 1} · {star.cost} <Icon name="shard" />
+                </Button>
+              </>
+            ) : (
+              <p className="text-sm text-slate-500">
+                <Icon name="lock" /> Awaken this card and reach level {STAGES[2].maxLevel} to start adding stars — endless +1 upgrades.
+              </p>
             )}
           </Row>
 

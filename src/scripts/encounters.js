@@ -9,10 +9,63 @@
 // rarity mix of the opponent's deck.
 
 import { seededRandom } from "./cardFactory";
+import { MODIFIER_IDS, modifierWeight } from "./traits";
 
 export const STORY_END_LEVEL = 15; // the Sovereign's arc; the wilds go on forever after
 export const ACT_LENGTH = 10;
 export const MAX_FOE_HP = 200;
+// From this level foes stop getting stronger through accuracy and HP (they're
+// maxed out) and start gaining modifiers instead — without limit.
+export const SCALING_START_LEVEL = 40;
+
+/** Modifier stacks a foe gets at a level and rank: 0 up to level 40, then one more every 4 levels. */
+export function modifierStacks(level, rank = "foe") {
+  if (level <= SCALING_START_LEVEL) return 0;
+  return Math.floor((level - SCALING_START_LEVEL + 4) / 4) + { foe: 0, elite: 1, boss: 3 }[rank];
+}
+
+// Each species leans towards fitting modifiers (golems armour up, trolls regenerate…).
+const SPECIES_MODIFIERS = {
+  bandit: ["ferocious", "arcane"],
+  cultist: ["searing", "arcane"],
+  deserter: ["armored", "warded"],
+  witchhunter: ["warded", "ferocious"],
+  sellsword: ["armored", "ferocious"],
+  troll: ["regenerating", "vigorous"],
+  ghoul: ["searing", "regenerating"],
+  wraith: ["arcane", "warded"],
+  lich: ["arcane", "searing"],
+  golem: ["armored", "vigorous"],
+  wolf: ["ferocious", "vigorous"],
+  bear: ["vigorous", "ferocious"],
+  boar: ["thorned", "ferocious"],
+  spider: ["searing", "thorned"],
+  serpent: ["searing", "regenerating"],
+  drake: ["searing", "ferocious"],
+};
+
+/**
+ * Spreads `count` stacks over up to three modifiers: the species' favourites
+ * first, then others as the count grows, so foes keep a clear identity.
+ */
+export function pickModifiers(count, random, species) {
+  if (count <= 0) return [];
+  const favoured = [...(SPECIES_MODIFIERS[species] ?? [])].sort(() => random() - 0.5);
+  const rest = MODIFIER_IDS.filter((id) => !favoured.includes(id)).sort(() => random() - 0.5);
+  const kinds = Math.min(3, 1 + Math.floor(count / 4));
+  const chosen = [...favoured, ...rest].slice(0, kinds);
+  const stacks = Object.fromEntries(chosen.map((id) => [id, 0]));
+  // the first pick gets the most: a foe is mostly "an armoured golem", with a bit of something else
+  const weights = chosen.map((_, i) => [3, 2, 1][i]);
+  const total = weights.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < count; i++) {
+    let roll = random() * total;
+    let k = 0;
+    while (roll >= weights[k]) roll -= weights[k++];
+    stacks[chosen[k]] += 1;
+  }
+  return chosen.filter((id) => stacks[id] > 0).map((id) => ({ id, stacks: stacks[id] }));
+}
 
 // ---- foe kinds ---------------------------------------------------------------
 // talk: whether they speak (beasts get narration instead).
@@ -333,6 +386,14 @@ const NAME_MEMORY = 12;
 const FIRST_ENCOUNTER_LEVEL = 3;
 const cache = new Map();
 
+/**
+ * A one-off foe that isn't part of the journey (Rift runs): the same
+ * generator, with its own salt, rank, modifier count and id. Not cached.
+ */
+export function generateFoe({ level, salt, rank, modifierCount, id }) {
+  return buildEncounter(Math.max(FIRST_ENCOUNTER_LEVEL, Math.floor(level)), new Set(), { salt, rank, modifierCount, id });
+}
+
 /** The encounter for a level (deterministic, cached). */
 export function generateEncounter(level) {
   if (cache.has(level)) return cache.get(level);
@@ -346,10 +407,14 @@ export function generateEncounter(level) {
   return cache.get(level);
 }
 
-function buildEncounter(level, recentNames) {
-  const r = seededRandom(9001 + level * 7919);
+/**
+ * Builds a foe. `salt` gives a different foe for the same level (Rift runs);
+ * `rank`, `modifierCount` and `id` override the journey's schedule.
+ */
+function buildEncounter(level, recentNames, { salt = 0, rank: rankOverride, modifierCount, id } = {}) {
+  const r = seededRandom(9001 + level * 7919 + salt * 104723);
   const { region, act, depth } = regionForLevel(level);
-  const rank = encounterRank(level);
+  const rank = rankOverride ?? encounterRank(level);
   // Bosses lean towards monsters and big beasts.
   const pool = rank === "boss" ? region.species.filter((s) => ["troll", "lich", "golem", "drake", "bear", "serpent", "wraith"].includes(s)) : region.species;
   const species = pick(r, pool.length ? pool : region.species);
@@ -362,7 +427,7 @@ function buildEncounter(level, recentNames) {
   const accent = ELEMENT_COLOR[elements[0]];
 
   // A separate random stream for names, so re-rolling a clash doesn't shift anything else.
-  const nr = seededRandom(17 + level * 104729);
+  const nr = seededRandom(17 + level * 104729 + salt * 7907);
   const makeName = () => {
     if (spec.kind === "human") {
       const first = pick(nr, HUMAN_FIRST);
@@ -401,9 +466,14 @@ function buildEncounter(level, recentNames) {
       ? humanLook(r, species, accent)
       : { kind: spec.kind, species, accent, skin: spec.kind === "monster" ? pick(r, ["#6d7a5e", "#8a8f86", "#5a5248", "#9fa6a0"]) : pick(r, ["#4a3a2a", "#6b6258", "#2e2a26", "#8a6a4a", "#3a4a3a"]) };
 
+  // Past the scaling level, modifiers keep foes growing (and their rewards with them).
+  const mr = seededRandom(31 + level * 6151 + salt * 2909);
+  const modifiers = pickModifiers(modifierCount ?? modifierStacks(level, rank), mr, species);
+  const weight = modifierWeight(modifiers);
+
   const lines = LINES[spec.kind][species];
   return {
-    id: `wild-${level}`,
+    id: id ?? `wild-${level}`,
     generated: true,
     shortName,
     name,
@@ -427,12 +497,14 @@ function buildEncounter(level, recentNames) {
     maxHP,
     ai,
     deck: { rarities, composition: spec.composition, rarityWeights },
+    modifiers,
+    // Rewards grow without a cap: with the level, the rank and the modifiers.
     reward: {
-      win: Math.min(250, 30 + level * 3 + (rank === "boss" ? 60 : rank === "elite" ? 20 : 0)),
-      draw: Math.min(120, Math.round(15 + level * 1.5)),
-      loss: Math.min(80, 10 + level),
-      xpWin: 60 + level * 15 + (rank === "boss" ? 150 : rank === "elite" ? 50 : 0),
-      xpLoss: 20 + level * 4,
+      win: 30 + level * 3 + (rank === "boss" ? 60 : rank === "elite" ? 20 : 0) + weight * 6,
+      draw: Math.round(15 + level * 1.5 + weight * 3),
+      loss: 10 + level + weight * 2,
+      xpWin: 60 + level * 15 + (rank === "boss" ? 150 : rank === "elite" ? 50 : 0) + weight * 10,
+      xpLoss: 20 + level * 4 + weight * 3,
     },
     portrait: { bg: region.palette, ...look },
     lines,

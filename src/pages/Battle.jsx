@@ -14,6 +14,10 @@ import useFitCards from "../hooks/useFitCards";
 import { validateDeck } from "../scripts/deckRules";
 import { getOpponent, buildOpponentDeck, pickLine } from "../scripts/opponents";
 import { AI_SPEEDS, canOpenPack, getLevel } from "../scripts/progression";
+import { riftFoe } from "../scripts/rift";
+import { boonTraits } from "../scripts/traits";
+import { ModifierChips } from "../components/GameUI";
+import { RunOver } from "./Rift";
 import { describeKeyword } from "../scripts/keywords";
 import {
   ELEMENT_ICONS,
@@ -263,31 +267,37 @@ function Confetti() {
 
 // ---- route wrapper -----------------------------------------------------------------
 
-/** Needs a playable deck and an unlocked opponent from the duel screen. */
+/**
+ * Journey duels need a playable deck and an unlocked opponent from the duel
+ * screen. Rift duels ({ mode: "rift" }) take both from the current run.
+ */
 export default function Battle() {
   const location = useLocation();
   const { profile } = useProfile();
   const setup = location.state;
-  const deck = profile.decks.find((d) => d.id === setup?.deckId);
-  const opponent = setup?.opponentId ? getOpponent(setup.opponentId) : null;
+  // The run as it was when the duel began (its result changes it).
+  const [rift] = useState(() => (setup?.mode === "rift" ? profile.rift.current : null));
+  const deck = profile.decks.find((d) => d.id === (rift ? rift.deckId : setup?.deckId));
+  const [opponent] = useState(() => (rift ? riftFoe(rift.seed, rift.depth) : setup?.opponentId ? getOpponent(setup.opponentId) : null));
 
   // Only check when the battle starts; later profile changes (rewards) don't matter.
   const [startable] = useState(
     () =>
       Boolean(deck && opponent) &&
       validateDeck(deck.cards, profile.collection).valid &&
-      opponent.unlockLevel <= getLevel(profile)
+      (rift ? !rift.offer : opponent.unlockLevel <= getLevel(profile))
   );
-  if (!startable) return <Navigate to="/play" replace />;
+  if (!startable) return <Navigate to={setup?.mode === "rift" ? "/rift" : "/play"} replace />;
 
-  return <BattleView deck={deck} opponent={opponent} />;
+  return <BattleView deck={deck} opponent={opponent} rift={rift} />;
 }
 
 // ---- the battle ---------------------------------------------------------------------
 
-function BattleView({ deck, opponent }) {
+function BattleView({ deck, opponent, rift }) {
   const navigate = useNavigate();
-  const { profile, registry, recordMatch, recordCardUsage } = useProfile();
+  const { profile, registry, recordMatch, recordRiftDuel, recordCardUsage } = useProfile();
+  const title = profile.track?.activeTitle;
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [logOpen, setLogOpen] = useState(false); // phones: the log is a bottom sheet
@@ -301,9 +311,11 @@ function BattleView({ deck, opponent }) {
       // Upgraded cards (levels, upgrades, evolution) go in as card objects;
       // the engine plays them exactly like the originals.
       playerDeck: deck.cards.map((id) => effectiveBattleCard(registry.get(id), getProgress(profile, id)) ?? id),
-      opponent: opponent.id,
+      opponent: rift ? opponent : opponent.id,
       playerName: profile.playerName,
       createAiDeck: () => buildOpponentDeck(opponent, deck.cards),
+      // Rift runs: boons and the HP carried over from the last duel.
+      ...(rift ? { playerTraits: boonTraits(rift.boons), playerHP: rift.hp } : {}),
     },
     aiDelay: AI_SPEEDS[profile.settings.aiSpeed] ?? AI_SPEEDS.normal,
     paused,
@@ -367,13 +379,15 @@ function BattleView({ deck, opponent }) {
       recorded.current.add(snapshot.matchId);
       const result = snapshot.winner === "Player" ? "win" : snapshot.winner === "AI" ? "loss" : "draw";
       const xpBefore = profile.xp;
-      const reward = recordMatch({
-        result,
-        opponentId: opponent.id,
-        rounds: snapshot.round,
-        deckName: deck.name,
-        forfeit: forfeited,
-      });
+      const reward = rift
+        ? recordRiftDuel({ result, hpLeft: snapshot.player.HP, forfeit: forfeited })
+        : recordMatch({
+            result,
+            opponentId: opponent.id,
+            rounds: snapshot.round,
+            deckName: deck.name,
+            forfeit: forfeited,
+          });
       // Forfeits earn nothing — including card XP.
       const mine = played.current.matchId === snapshot.matchId ? played.current : { ids: [], skips: 0 };
       if (!forfeited) recordCardUsage(mine.ids, result);
@@ -392,9 +406,9 @@ function BattleView({ deck, opponent }) {
         skips: mine.skips,
       });
       saveLog(log);
-      setOutcome({ result, reward, forfeit: forfeited, xpBefore, logId: log.id });
+      setOutcome({ result, reward, forfeit: forfeited, xpBefore, logId: log.id, rift: Boolean(rift) });
     },
-    [recordMatch, recordCardUsage, opponent, deck.name, profile.xp]
+    [recordMatch, recordRiftDuel, recordCardUsage, opponent, deck.name, profile.xp, rift]
   );
 
   useEffect(() => {
@@ -532,7 +546,9 @@ function BattleView({ deck, opponent }) {
               <div className="relative col-span-3 row-start-2 min-w-0 land:col-span-1 land:col-start-2 land:row-start-1 lg:col-span-1 lg:col-start-2 lg:row-start-1">
                 <Floaters items={foeFx.items} />
                 <div key={`foe-hit-${foeFx.hits}`} className={foeFx.hits ? "anim-hit" : ""}>
-                  <StatusPanel stats={ai} title={opponent.name} active={aiThinking} />
+                  <StatusPanel stats={ai} title={opponent.name} active={aiThinking}>
+                    <ModifierChips modifiers={opponent.modifiers} className="mt-1.5 land:hidden" />
+                  </StatusPanel>
                 </div>
               </div>
             </section>
@@ -581,7 +597,7 @@ function BattleView({ deck, opponent }) {
               <div key={`you-hit-${youFx.hits}`} className={youFx.hits ? "anim-hit" : ""}>
                 <StatusPanel
                   stats={player}
-                  title={profile.playerName}
+                  title={title ? `${profile.playerName} · ${title}` : profile.playerName}
                   active={playerTurn}
                   avatar={<Portrait portrait={PLAYER_PORTRAIT} size={36} title="You" className="h-7 w-7 sm:h-9 sm:w-9 land:h-7 land:w-7" />}
                 />
@@ -725,7 +741,9 @@ function BattleView({ deck, opponent }) {
           <Button variant="ghost" onClick={() => handleForfeit({ leave: true })}>
             Forfeit and quit to menu
           </Button>
-          <p className="text-center text-xs text-slate-500">Forfeiting counts as a loss and earns nothing.</p>
+          <p className="text-center text-xs text-slate-500">
+            {rift ? "Forfeiting ends your Rift run (you still get the depth bonus)." : "Forfeiting counts as a loss and earns nothing."}
+          </p>
         </div>
       </Modal>
 
@@ -733,8 +751,54 @@ function BattleView({ deck, opponent }) {
 
       {/* Results */}
       <Modal open={Boolean(winner && outcome)} title={RESULT_TEXT[outcome?.result]?.title ?? ""}>
-        {outcome && <Results outcome={outcome} opponent={opponent} round={round} player={player} ai={ai} onRematch={handleRematch} />}
+        {outcome &&
+          (outcome.rift ? (
+            <RiftResults outcome={outcome} opponent={opponent} round={round} player={player} ai={ai} />
+          ) : (
+            <Results outcome={outcome} opponent={opponent} round={round} player={player} ai={ai} onRematch={handleRematch} />
+          ))}
       </Modal>
+    </div>
+  );
+}
+
+/** Results of a Rift duel: on to the boon choice, or the run's summary. */
+function RiftResults({ outcome, opponent, round, player, ai }) {
+  const navigate = useNavigate();
+  const { reward } = outcome;
+  if (!reward) return null;
+  return (
+    <div className="space-y-4 text-center">
+      <p className="text-sm text-slate-400">
+        Rift depth {reward.depth} · Round {round} · You {player.HP} HP · {opponent.name} {ai.HP} HP
+      </p>
+      {reward.runOver ? (
+        <RunOver summary={reward.summary} />
+      ) : (
+        <div className="space-y-2 rounded-xl bg-slate-950/60 p-3">
+          <p className="ec-title text-lg text-amber-300">Depth {reward.depth} cleared</p>
+          <div className="flex justify-center gap-4 text-lg font-bold">
+            <span className="text-cyan-200">
+              +{reward.shards} <Icon name="shard" />
+            </span>
+            <span className="text-fuchsia-200">+{reward.essence} Essence</span>
+          </div>
+          <p className="text-sm text-slate-400">You rest and recover before going deeper.</p>
+        </div>
+      )}
+      <div className="grid gap-2">
+        <Button variant="primary" onClick={() => navigate("/rift", { replace: true })}>
+          <Icon name={reward.runOver ? "summon" : "star"} /> {reward.runOver ? "Back to the Rift" : "Choose your boon"}
+        </Button>
+        {outcome.logId && (
+          <Button onClick={() => navigate(`/logs?id=${outcome.logId}`)}>
+            <Icon name="scroll" /> View match log
+          </Button>
+        )}
+        <Button variant="ghost" onClick={() => navigate("/")}>
+          Main menu
+        </Button>
+      </div>
     </div>
   );
 }
@@ -781,6 +845,7 @@ function Results({ outcome, opponent, round, player, ai, onRematch }) {
               +{reward.shards} <Icon name="shard" />
             </span>
             <span className="text-amber-200">+{reward.xp} XP</span>
+            {reward.essence > 0 && <span className="text-fuchsia-200">+{reward.essence} Essence</span>}
           </div>
           {reward.firstWin && <p className="text-sm text-amber-300">
               <Icon name="star" /> First victory over {opponent.name}!

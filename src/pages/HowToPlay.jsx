@@ -10,6 +10,8 @@ import { CARDS, COPY_LIMITS, RARITY_COLORS, RARITY_ORDER } from "../scripts/card
 import { DECK_SIZE, MIN_ATTACKS } from "../scripts/deckRules";
 import { CRAFT_COST, PACK_COST, PACK_SIZE } from "../scripts/progression";
 import { FEATURES, FIRST_WIN_XP } from "../scripts/journey";
+import { SCALING_START_LEVEL } from "../scripts/encounters";
+import { BOONS, BOON_IDS, MODIFIERS, MODIFIER_IDS } from "../scripts/traits";
 import { SYNERGIES } from "../cards/elements/synergies";
 import { KEYWORDS, KEYWORD_IDS } from "../scripts/keywords";
 import {
@@ -202,7 +204,45 @@ export default function HowToPlay() {
           <p>
             Every duel earns XP — more for wins and tougher rivals, plus a +{FIRST_WIN_XP} XP bonus the first time you beat each one. Levelling up
             introduces new rivals, unlocks features (Deck Builder at level {FEATURES.deckBuilder.level}, Card Packs at {FEATURES.packs.level},
-            Crafting at {FEATURES.crafting.level}), and grants shards, free packs and extra deck slots.
+            Crafting at {FEATURES.crafting.level}, the Rift at {FEATURES.rift.level}), and grants shards, free packs and extra deck slots.
+          </p>
+          <p>
+            The road never ends. Past level {SCALING_START_LEVEL}, foes gain <b>modifiers</b> — one more every few levels, more on elites and
+            bosses — and their rewards keep growing with them:
+          </p>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {MODIFIER_IDS.map((id) => (
+              <Tile key={id} icon={MODIFIERS[id].icon} name={MODIFIERS[id].name}>
+                {MODIFIERS[id].describe(1)}
+              </Tile>
+            ))}
+          </ul>
+        </Section>
+
+        <Section icon="summon" title="The Rift">
+          <p>
+            An endless run: take one deck through a chain of ever-stronger foes, with an elite every 5 depths and a boss every 10. Your HP carries
+            over between duels, and you rest a little after each win. After every win choose one of three <b>boons</b> — they stack and last the
+            whole run. Lose and the run is over; the deeper you got, the bigger the Essence bonus (it grows with the square of your depth).
+          </p>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {BOON_IDS.map((id) => (
+              <Tile key={id} icon={BOONS[id].icon} name={BOONS[id].name}>
+                {BOONS[id].describe()}
+              </Tile>
+            ))}
+          </ul>
+        </Section>
+
+        <Section icon="crown" title="Rewards that never run out">
+          <p>
+            Every duel earns <b>Essence</b>: more for tougher foes, modifiers and deep Rift runs. Essence fills an endless track of chests — each
+            costs a little more and holds a little more: shards every time, packs every third chest, a new <b>title</b> every fifth and a jackpot
+            every tenth. Chest tiers climb forever: Bronze, Silver, Gold, Platinum, Diamond, then Mythic I, II, III…
+          </p>
+          <p>
+            Cards keep growing too: once a card is Awakened and at its level cap, add <b>stars</b> for shards — each star is +1 to its main stats
+            (and +1 special every third star), with no limit.
           </p>
         </Section>
 

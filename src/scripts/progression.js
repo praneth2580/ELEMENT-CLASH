@@ -10,10 +10,14 @@ import { sanitizeCard } from "../cards/core/migrate";
 import { copyLimitFor, withCustom } from "../cards/core/registry";
 import { RARITY_ECONOMY } from "../cards/rarities/rarities";
 import { STAGES, emptyProgress } from "../cards/progression/cardProgression";
+import { emptyRift, sanitizeRift } from "./rift";
+import { addEssence, emptyTrack, essenceForMatch, sanitizeTrack } from "./rewards";
 
 // Version 3 adds per-card progression, custom (workshop / fusion) cards,
 // favourites and fusion history. Versions 1 and 2 load without loss.
-export const PROFILE_VERSION = 3;
+// Version 4 adds the Rift (endless runs), the reward track (Essence, chests,
+// titles) and card stars.
+export const PROFILE_VERSION = 4;
 export const MAX_CUSTOM_CARDS = 60;
 export const STARTING_SHARDS = 150;
 export const PACK_COST = 100;
@@ -84,6 +88,8 @@ export function createProfile() {
     customCards: [],
     favourites: [],
     fusionHistory: [],
+    rift: emptyRift(),
+    track: emptyTrack(),
   };
 }
 
@@ -101,7 +107,7 @@ const isCount = (n) => Number.isInteger(n) && n >= 0;
  */
 export function sanitizeProfile(raw) {
   const fresh = createProfile();
-  if (!raw || typeof raw !== "object" || ![1, 2, PROFILE_VERSION].includes(raw.version)) return fresh;
+  if (!raw || typeof raw !== "object" || ![1, 2, 3, PROFILE_VERSION].includes(raw.version)) return fresh;
 
   // Custom cards are player data: re-sanitise them on every load.
   const seen = new Set();
@@ -131,6 +137,7 @@ export function sanitizeProfile(raw) {
       stage,
       xp: isCount(p.xp) ? p.xp : 0,
       upgrades: spent <= level - 1 + stage ? upgrades : {},
+      stars: stage === 2 && isCount(p.stars) ? p.stars : 0,
       mastery: { uses: isCount(p.mastery?.uses) ? p.mastery.uses : 0, wins: isCount(p.mastery?.wins) ? p.mastery.wins : 0 },
       history: Array.isArray(p.history) ? p.history.filter((h) => h && typeof h.type === "string").slice(0, 12) : [],
     };
@@ -181,6 +188,8 @@ export function sanitizeProfile(raw) {
     fusionHistory: Array.isArray(raw.fusionHistory)
       ? raw.fusionHistory.filter((f) => f && typeof f.id === "string" && Array.isArray(f.parents)).slice(0, 50)
       : [],
+    rift: sanitizeRift(raw.rift, decks.map((d) => d.id)),
+    track: sanitizeTrack(raw.track),
   };
 }
 
@@ -330,6 +339,7 @@ export function recordMatch(profile, { result, opponentId, rounds, deckName, for
   const firstWin = result === "win" && !forfeit && record.wins === 0;
 
   const base = matchRewards(result, opponentId, { forfeit });
+  const essence = essenceForMatch(result, getOpponent(opponentId), { forfeit });
   const xpGained = base.xp + (firstWin ? FIRST_WIN_XP : 0);
   const levelBefore = getLevel(profile);
   const xp = profile.xp + xpGained;
@@ -361,15 +371,16 @@ export function recordMatch(profile, { result, opponentId, rounds, deckName, for
     forfeit,
   };
 
+  const next = {
+    ...profile,
+    xp,
+    shards: profile.shards + shardsGained,
+    freePacks: profile.freePacks + levelUp.packs,
+    stats,
+    history: [entry, ...profile.history].slice(0, HISTORY_LENGTH),
+  };
   return {
-    profile: {
-      ...profile,
-      xp,
-      shards: profile.shards + shardsGained,
-      freePacks: profile.freePacks + levelUp.packs,
-      stats,
-      history: [entry, ...profile.history].slice(0, HISTORY_LENGTH),
-    },
-    reward: { shards: base.shards, xp: xpGained, firstWin, levelBefore, levelAfter, levelUp },
+    profile: addEssence(next, essence),
+    reward: { shards: base.shards, xp: xpGained, essence, firstWin, levelBefore, levelAfter, levelUp },
   };
 }

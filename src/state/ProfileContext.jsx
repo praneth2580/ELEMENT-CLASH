@@ -1,6 +1,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import * as progression from "../scripts/progression";
 import * as cards from "../cards/progression/cardProgression";
+import * as rift from "../scripts/rift";
+import * as rewards from "../scripts/rewards";
 import { sanitizeCard } from "../cards/core/migrate";
 import { withCustom } from "../cards/core/registry";
 
@@ -101,6 +103,35 @@ export function ProfileProvider({ children, initialProfile }) {
       resetProgress() {
         commit(progression.createProfile());
       },
+
+      // ---- the Rift (endless runs) ----
+      startRiftRun(deckId) {
+        commit(rift.startRun(latest.current, deckId));
+      },
+      /** Records the current Rift duel; returns the reward summary for the results screen. */
+      recordRiftDuel(result) {
+        const { profile: next, reward } = rift.recordRiftDuel(latest.current, result);
+        commit(next);
+        return reward;
+      },
+      chooseRiftBoon(boonId) {
+        commit(rift.chooseBoon(latest.current, boonId));
+      },
+      abandonRiftRun() {
+        const { profile: next, summary } = rift.abandonRun(latest.current);
+        commit(next);
+        return summary;
+      },
+
+      // ---- reward track ----
+      claimChest() {
+        const { profile: next, chest } = rewards.claimChest(latest.current);
+        commit(next);
+        return chest;
+      },
+      setTitle(title) {
+        commit(rewards.setTitle(latest.current, title));
+      },
       /** Deletes everything saved (profile, custom cards, settings, match logs) and starts fresh. */
       clearAllData() {
         clearStoredData();
@@ -122,6 +153,9 @@ export function ProfileProvider({ children, initialProfile }) {
       },
       evolveCard(def) {
         commit(cards.evolve(latest.current, def));
+      },
+      addCardStar(def) {
+        commit(cards.addStar(latest.current, def));
       },
       toggleFavourite(id) {
         commit(cards.toggleFavourite(latest.current, id));

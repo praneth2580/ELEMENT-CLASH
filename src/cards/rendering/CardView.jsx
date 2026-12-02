@@ -443,7 +443,12 @@ function CardView({
         </div>
       )}
       <div className="card-shine" />
-      {stage > 0 && <div className="cv-stage" title={STAGE_MARK[stage]}>{"✦".repeat(stage)}</div>}
+      {stage > 0 && (
+        <div className="cv-stage" title={`${STAGE_MARK[stage]}${progress?.stars ? ` · ${progress.stars} stars` : ""}`}>
+          {"✦".repeat(stage)}
+          {progress?.stars > 0 && <span className="cv-stars"> ★{progress.stars}</span>}
+        </div>
+      )}
       {mastery > 0 && <div className={`cv-crest crest-${mastery}`} title={`Mastery ${mastery}`} />}
       {MATCHUP_TEXT[matchup] && <div className={`card-matchup ${matchup}`}>{MATCHUP_TEXT[matchup]}</div>}
       {count !== undefined && <div className="card-count">{count}</div>}

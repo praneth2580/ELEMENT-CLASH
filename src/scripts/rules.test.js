@@ -106,9 +106,11 @@ describe("aura and turns", () => {
     expect(a.aura).toBe(1);
   });
 
-  test("shield decays at the start of your turn unless fortified", () => {
+  test("shield decays at the start of your turn unless fortified (never before your first turn)", () => {
     const e = fighter();
     e.addShield(20);
+    e.startTurn();
+    expect(e.shield).toBe(20); // nothing decays before the first turn
     e.startTurn();
     expect(e.shield).toBe(10);
     e.addEffect({ type: "fortify", value: 1 });

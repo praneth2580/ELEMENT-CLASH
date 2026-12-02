@@ -914,3 +914,10 @@
 .card.size-back .ca-paint {
   filter: none;
 }
+
+/* Endless card stars, beside the evolution mark */
+.cv-stars {
+  color: #ffd76a;
+  text-shadow: 0 0 0.4em rgba(255, 200, 80, 0.8);
+  letter-spacing: 0;
+}

@@ -2,6 +2,7 @@ import Player from "./Player";
 import AI from "./Ai";
 import { MAX_ROUNDS, canAfford, fatigueDamage, firstInRound, resolveCard } from "./rules";
 import { getOpponent } from "./opponents";
+import { modifierTraits } from "./traits";
 
 const MAX_LOG_ENTRIES = 80;
 
@@ -22,24 +23,30 @@ export default class GameEngine {
   /**
    * playerDeck: card ids (or card objects) for the player; random if omitted.
    * createAiDeck: () => card ids for the AI, called for every new match.
-   * opponent: opponent id from opponents.js (sets name, HP and play style).
+   * opponent: opponent id from opponents.js, or an opponent object (Rift
+   *   foes); sets name, HP, play style and modifiers.
    * playerName: the player's display name in the battle log.
+   * playerTraits: the player's lasting powers (Rift boons, see traits.js).
+   * playerHP: the player's starting HP if not full (Rift runs).
    */
-  constructor({ playerDeck, createAiDeck, opponent = "pip", playerName = "Player" } = {}) {
+  constructor({ playerDeck, createAiDeck, opponent = "pip", playerName = "Player", playerTraits, playerHP } = {}) {
     this.playerDeck = playerDeck;
     this.playerName = playerName;
     this.createAiDeck = createAiDeck;
-    this.opponent = getOpponent(opponent);
+    this.opponent = typeof opponent === "string" ? getOpponent(opponent) : opponent;
+    this.playerTraits = playerTraits;
+    this.playerHP = playerHP;
     this.reset();
   }
 
   reset() {
     this.matchId = (this.matchId ?? 0) + 1;
-    this.player = new Player({ cards: this.playerDeck, label: this.playerName });
+    this.player = new Player({ cards: this.playerDeck, label: this.playerName, traits: this.playerTraits, hp: this.playerHP });
     this.ai = new AI({
       ...this.opponent.ai,
       label: this.opponent.name,
       maxHP: this.opponent.maxHP,
+      traits: modifierTraits(this.opponent.modifiers),
       cards: this.createAiDeck ? this.createAiDeck() : undefined,
     });
     this.player.fillHand();
@@ -91,8 +98,14 @@ export default class GameEngine {
   beginTurn(side) {
     this.turn = side;
     const entity = this.entityFor(side);
-    const { dot } = entity.startTurn();
+    const { dot, regen } = entity.startTurn();
     if (dot > 0) this.addLog(entity.name, `☠️ ${entity.label} takes ${dot} damage over time.`);
+    if (regen > 0) this.addLog(entity.name, `💚 ${entity.label} regenerates ${regen} HP.`);
+    const foe = side === "player" ? this.ai : this.player;
+    if (foe.traits.burnFoe > 0) {
+      const lost = entity.loseHP(foe.traits.burnFoe);
+      if (lost) this.addLog(foe.name, `🔥 ${foe.label}'s searing aura burns ${entity.label} for ${lost}.`);
+    }
     if (this.checkWinner()) return;
 
     // You see what the AI will do on its next turn; the AI plans its own turn

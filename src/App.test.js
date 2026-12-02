@@ -122,6 +122,41 @@ test("settings: clear all data deletes the profile and match logs, then starts f
   expect(screen.getByText(/your first duel/i)).toBeInTheDocument(); // back at the main menu
 });
 
+test("the Rift: start a run, fight the first foe, forfeit, and the run ends with a summary", () => {
+  renderApp("/rift", atLevel(5));
+  expect(screen.getByText(/into the rift/i)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /begin a run/i }));
+  expect(screen.getByText(/^depth 1$/i)).toBeInTheDocument();
+  expect(saved().rift.current.depth).toBe(1);
+
+  fireEvent.click(screen.getByRole("button", { name: /^fight$/i }));
+  expect(screen.getAllByRole("button", { name: /^play /i }).length).toBeGreaterThan(0);
+  fireEvent.click(screen.getByRole("button", { name: /^menu$/i }));
+  expect(screen.getByText(/ends your rift run/i)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /^forfeit match/i }));
+  expect(screen.getAllByText(/run over/i).length).toBeGreaterThan(0);
+  expect(saved().rift.current).toBeNull();
+  expect(saved().rift.runs).toBe(1);
+  fireEvent.click(screen.getByRole("button", { name: /back to the rift/i }));
+  expect(screen.getByRole("button", { name: /begin a run/i })).toBeInTheDocument();
+});
+
+test("rewards: Essence fills chests that can be opened, and titles can be worn", () => {
+  const profile = { ...createProfile(), track: { essence: 1200, chestsClaimed: 0, titles: [], activeTitle: null } };
+  renderApp("/rewards", profile);
+  expect(screen.getByText("1,200")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /open chest 1 \(6 ready\)/i }));
+  expect(screen.getByRole("dialog", { name: /chest 1 · bronze/i })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /nice/i }));
+  for (let i = 0; i < 5; i++) {
+    fireEvent.click(screen.getByRole("button", { name: /open chest/i }));
+    fireEvent.click(screen.getByRole("button", { name: /nice/i }));
+  }
+  expect(saved().track.chestsClaimed).toBe(6); // 1,200 Essence = 6 chests
+  fireEvent.click(screen.getByRole("button", { name: "Ember-Walker" }));
+  expect(saved().track.activeTitle).toBe("Ember-Walker");
+});
+
 test("card analysis describes a deck", () => {
   renderApp("/analysis");
   expect(screen.getByText(/aura cost curve/i)).toBeInTheDocument();

@@ -100,9 +100,16 @@ export function pendingSynergies(card, attacker) {
   return found;
 }
 
-/** Main value (shield / healing) of a non-attack card, with resonance. */
+/** Flat bonus a side's traits add to its cards of this type (boons, foe modifiers). */
+export function traitBonus(card, attacker) {
+  const t = attacker.traits;
+  if (!t) return 0;
+  return card.type === "Attack" ? t.attackBonus : card.type === "Defend" ? t.defendBonus : card.type === "Heal" ? t.healBonus : 0;
+}
+
+/** Main value (shield / healing) of a non-attack card, with resonance and traits. */
 export function mainValue(card, attacker) {
-  return card.value + resonanceBonus(card, attacker);
+  return card.value + resonanceBonus(card, attacker) + traitBonus(card, attacker);
 }
 
 /**
@@ -120,7 +127,7 @@ function attackBreakdown(card, attacker, defender) {
   const resonance = resonanceBonus(card, attacker);
   const keyword = card.keyword?.type;
   const chain = keyword === "chain" ? (card.keyword.value ?? 0) * turnElements(attacker).length : 0;
-  let base = Math.max(0, card.value + resonance + chain + boost - weaken);
+  let base = Math.max(0, card.value + resonance + chain + traitBonus(card, attacker) + boost - weaken);
   const finisher = keyword === "finisher" && defender.HP <= defender.maxHP / 2;
   if (finisher) base *= 1.5;
   return { damage: Math.round(base * multiplier), multiplier, boost, weaken, resonance, chain, finisher };
@@ -175,10 +182,10 @@ export function resolveCard(card, attacker, defender) {
       if (healed) lines.push(`🩸 ${who} drains ${healed} HP.`);
     }
   } else if (type === "defend") {
-    const gained = attacker.addShield(card.value + resonance);
+    const gained = attacker.addShield(mainValue(card, attacker));
     lines.push(`${who}'s ${icon} ${card.name} raises ${gained} shield${resonance ? " (resonance)" : ""}.`);
   } else if (type === "heal") {
-    const amount = card.value + resonance;
+    const amount = mainValue(card, attacker);
     const healed = attacker.heal(amount);
     lines.push(`${who}'s ${icon} ${card.name} restores ${healed} HP${resonance ? " (resonance)" : ""}.`);
     if (keyword === "overflow" && amount > healed) {
