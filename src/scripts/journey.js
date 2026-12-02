@@ -6,7 +6,7 @@
 // 10, and rewards all the way.
 
 import { ACT_LENGTH, STORY_END_LEVEL, encounterRank, regionForLevel } from "./encounters";
-import { OPPONENTS, opponentsAtLevel } from "./opponents";
+import { opponentsAtLevel } from "./opponents";
 
 /** The last hand-written level. There is no maximum level. */
 export const MAX_LEVEL = STORY_END_LEVEL;
@@ -78,15 +78,8 @@ export function deckSlots(level) {
  * kinds: "opponent" (story rival) | "encounter" (generated foe) | "feature" | "reward" | "slots" | "region"
  * Rewards: { shards } and/or { packs } are granted when the level is reached.
  */
+// Story rivals are met through the story (see story.js), not by level.
 export const MILESTONES = [
-  ...OPPONENTS.map((o) => ({
-    level: o.unlockLevel,
-    kind: "opponent",
-    id: `opponent-${o.id}`,
-    opponentId: o.id,
-    title: o.name,
-    description: o.title,
-  })),
   ...Object.entries(FEATURES).map(([id, f]) => ({
     level: f.level,
     kind: "feature",

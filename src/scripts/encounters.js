@@ -390,8 +390,8 @@ const cache = new Map();
  * A one-off foe that isn't part of the journey (Rift runs): the same
  * generator, with its own salt, rank, modifier count and id. Not cached.
  */
-export function generateFoe({ level, salt, rank, modifierCount, id }) {
-  return buildEncounter(Math.max(FIRST_ENCOUNTER_LEVEL, Math.floor(level)), new Set(), { salt, rank, modifierCount, id });
+export function generateFoe({ level, salt, rank, modifierCount, id, regionId }) {
+  return buildEncounter(Math.max(FIRST_ENCOUNTER_LEVEL, Math.floor(level)), new Set(), { salt, rank, modifierCount, id, regionId });
 }
 
 /** The encounter for a level (deterministic, cached). */
@@ -411,9 +411,11 @@ export function generateEncounter(level) {
  * Builds a foe. `salt` gives a different foe for the same level (Rift runs);
  * `rank`, `modifierCount` and `id` override the journey's schedule.
  */
-function buildEncounter(level, recentNames, { salt = 0, rank: rankOverride, modifierCount, id } = {}) {
+function buildEncounter(level, recentNames, { salt = 0, rank: rankOverride, modifierCount, id, regionId } = {}) {
   const r = seededRandom(9001 + level * 7919 + salt * 104723);
-  const { region, act, depth } = regionForLevel(level);
+  const scheduled = regionForLevel(level);
+  const { act, depth } = scheduled;
+  const region = REGIONS.find((reg) => reg.id === regionId) ?? scheduled.region;
   const rank = rankOverride ?? encounterRank(level);
   // Bosses lean towards monsters and big beasts.
   const pool = rank === "boss" ? region.species.filter((s) => ["troll", "lich", "golem", "drake", "bear", "serpent", "wraith"].includes(s)) : region.species;

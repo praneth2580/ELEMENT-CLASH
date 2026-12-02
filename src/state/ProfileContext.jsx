@@ -3,6 +3,7 @@ import * as progression from "../scripts/progression";
 import * as cards from "../cards/progression/cardProgression";
 import * as rift from "../scripts/rift";
 import * as rewards from "../scripts/rewards";
+import * as story from "../scripts/story";
 import { sanitizeCard } from "../cards/core/migrate";
 import { withCustom } from "../cards/core/registry";
 
@@ -102,6 +103,20 @@ export function ProfileProvider({ children, initialProfile }) {
       },
       resetProgress() {
         commit(progression.createProfile());
+      },
+
+      // ---- the story ----
+      advanceStory() {
+        commit(story.advanceStory(latest.current));
+      },
+      chooseStory(optionId) {
+        commit(story.chooseStory(latest.current, optionId));
+      },
+      /** Records a story duel (XP, shards, stats) and moves the story on after a win. Returns the reward. */
+      recordStoryDuel({ result, opponent, rounds, deckName, forfeit = false }) {
+        const { profile: next, reward } = progression.recordMatch(latest.current, { result, opponentId: opponent.id, opponent, rounds, deckName, forfeit });
+        commit(story.afterStoryDuel(next, forfeit ? "loss" : result));
+        return reward;
       },
 
       // ---- the Rift (endless runs) ----

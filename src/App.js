@@ -5,6 +5,7 @@ import MainMenu from "./pages/MainMenu";
 import MatchSetup from "./pages/MatchSetup";
 import Journey from "./pages/Journey";
 import Rift from "./pages/Rift";
+import Story from "./pages/Story";
 import Rewards from "./pages/Rewards";
 import Battle from "./pages/Battle";
 import DeckList from "./pages/DeckList";
@@ -39,6 +40,7 @@ export function AppRoutes() {
         <Route path="/" element={<MainMenu />} />
         <Route path="/play" element={<MatchSetup />} />
         <Route path="/journey" element={<Journey />} />
+        <Route path="/story" element={<Story />} />
         <Route path="/rift" element={<Rift />} />
         <Route path="/rewards" element={<Rewards />} />
         <Route path="/battle" element={<Battle />} />

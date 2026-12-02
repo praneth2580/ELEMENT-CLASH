@@ -8,11 +8,15 @@ import { FEATURES, milestonesAt, nextMilestone } from "../scripts/journey";
 import { getOpponent } from "../scripts/opponents";
 import { nextChallenge, uniqueOwned } from "../scripts/progression";
 import { trackStatus } from "../scripts/rewards";
+import { currentBeat, currentDuel, storyProgress } from "../scripts/story";
+import { CHAPTERS } from "../story/chapters";
+import { speakerInfo } from "../story/speakers";
 import { useProfile } from "../state/ProfileContext";
 import useInstallPrompt from "../hooks/useInstallPrompt";
 
 const MENU = [
-  { to: "/play", icon: "swords", label: "Duel", hint: "Pick any unlocked opponent" },
+  { to: "/story", icon: "book", label: "Story", hint: "Chapters, choices and endings" },
+  { to: "/play", icon: "swords", label: "Duel", hint: "Challenge any rival you've met" },
   { to: "/journey", icon: "map", label: "Journey", hint: "Levels, rivals and rewards" },
   { to: "/rift", icon: "summon", label: "The Rift", hint: "Endless runs: how deep can you go?", feature: "rift" },
   { to: "/rewards", icon: "crown", label: "Rewards", hint: "Essence, chests and titles" },
@@ -60,12 +64,53 @@ function Logo() {
   );
 }
 
+/** The main call to action while the story is unfinished: the current chapter and who waits in it. */
+function StoryCard({ profile, story }) {
+  const chapter = CHAPTERS[profile.story.chapter];
+  const duel = currentDuel(profile.story);
+  // Whoever you'll face, or the first character speaking in the current scene.
+  const scene = currentBeat(profile.story)?.beat;
+  const speaker = scene?.lines?.map((l) => (Array.isArray(l) ? l[0] : l.line[0])).find((id) => id !== "narrator");
+  const face = duel ? { portrait: duel.opponent.portrait, name: duel.opponent.name } : speaker ? speakerInfo(speaker, profile.playerName) : null;
+  const fresh = profile.story.chapter === 0 && profile.story.beat === 0;
+  return (
+    <Panel gold className="mt-6 overflow-hidden p-4 sm:mt-10 sm:flex sm:items-center sm:gap-6 sm:p-5">
+      <div className="relative flex items-center gap-4 sm:contents">
+        {face?.portrait ? (
+          <Portrait portrait={face.portrait} size={128} title={face.name ?? "Story"} className="relative h-[88px] w-[88px] drop-shadow-xl sm:h-32 sm:w-32" />
+        ) : (
+          <span className="flex h-[88px] w-[88px] items-center justify-center text-5xl text-amber-300 sm:h-32 sm:w-32">
+            <Icon name="book" />
+          </span>
+        )}
+        <div className="relative min-w-0 flex-1">
+          <div className="ec-label !text-amber-300">
+            {chapter.act === "main"
+              ? `Chapter ${story.chapterNo} of ${CHAPTERS.filter((c) => c.act === "main").length} · ${chapter.subtitle}`
+              : `${chapter.subtitle} · The region acts`}
+          </div>
+          <h2 className="font-display text-xl font-bold text-amber-50 sm:text-2xl">{story.title}</h2>
+          <p className="text-sm text-slate-400">{duel ? `Next: a duel with ${duel.opponent.name}` : fresh ? "The wind is blowing from all four directions at once." : "The story continues."}</p>
+        </div>
+      </div>
+      <Link
+        to="/story"
+        className="relative mt-4 flex min-h-[52px] items-center justify-center gap-2 rounded-md border border-amber-200/70 bg-gradient-to-b from-amber-300 via-amber-400 to-amber-600 px-6 py-3 font-display text-base font-black uppercase tracking-[0.12em] text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,.55),0_2px_0_#33270d,0_8px_24px_-6px_rgba(212,171,74,.7)] transition hover:-translate-y-0.5 hover:from-amber-200 active:translate-y-px sm:mt-0"
+      >
+        <Icon name="book" aria-hidden="true" />
+        <span>{fresh ? "Begin the story" : "Continue the story"}</span>
+      </Link>
+    </Panel>
+  );
+}
+
 export default function MainMenu() {
   const { profile, level } = useProfile();
   const { stats } = profile;
   const app = useInstallPrompt();
   const challenger = nextChallenge(profile);
-  const beaten = profile.stats.byOpponent[challenger.id]?.wins > 0;
+  const beaten = challenger ? profile.stats.byOpponent[challenger.id]?.wins > 0 : false;
+  const story = storyProgress(profile.story);
   const upcoming = nextMilestone(level);
   const upcomingOpponent = upcoming?.opponentId ? getOpponent(upcoming.opponentId) : null;
   const chests = trackStatus(profile).ready;
@@ -120,7 +165,10 @@ export default function MainMenu() {
 
         <Logo />
 
-        {/* Next challenge */}
+        {!story.finished ? (
+          <StoryCard profile={profile} story={story} />
+        ) : challenger ? (
+        /* Next challenge */
         <Panel gold className="mt-6 overflow-hidden p-4 sm:mt-10 sm:flex sm:items-center sm:gap-6 sm:p-5">
           <div
             className="pointer-events-none absolute inset-0 opacity-40"
@@ -146,6 +194,7 @@ export default function MainMenu() {
             <span>Enter the duel</span>
           </Link>
         </Panel>
+        ) : null}
 
         {upcoming && (
           <Link to="/journey" className="ec-panel mt-3 flex items-center gap-3 px-3 py-3 text-sm hover:border-amber-500/40 sm:px-4">

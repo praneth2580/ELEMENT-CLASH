@@ -16,6 +16,8 @@ function renderApp(path = "/", profile = createProfile()) {
 }
 
 const atLevel = (level) => ({ ...createProfile(), xp: xpForLevel(level) });
+// A profile that has met Pip in the story (so he can be challenged in free Duel).
+const metPip = (base = createProfile()) => ({ ...base, story: { ...base.story, met: ["pip"] } });
 const saved = () => JSON.parse(window.localStorage.getItem("element-clash/profile"));
 
 beforeEach(() => {
@@ -29,14 +31,36 @@ const letAiPlay = () => {
   for (let i = 0; i < 12 && !screen.queryByText(/your turn ·/i); i++) act(() => jest.advanceTimersByTime(1500));
 };
 
-test("main menu → duel Pip: turns alternate, Pip talks, and a forfeit is recorded", () => {
-  renderApp();
+test("story: begin from the main menu, read the opening, fight Pip; a loss lets you try again", () => {
+  renderApp("/", { ...createProfile(), playerName: "Ash" });
   expect(screen.getByRole("heading", { name: /element clash/i })).toBeInTheDocument();
-  expect(screen.getByText(/your first duel/i)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("link", { name: /begin the story/i }));
+  expect(screen.getByRole("heading", { name: /the trial of sparks/i })).toBeInTheDocument();
 
-  fireEvent.click(screen.getByRole("link", { name: /^enter the duel$/i }));
+  // Read the opening scene line by line ({name} is the player's name).
+  expect(screen.getByText(/the academy of the four winds stands/i)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /^next$/i }));
+  expect(screen.getByText(/^Ash\. Good/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /^skip$/i }));
+  fireEvent.click(screen.getByRole("button", { name: /^continue/i }));
+
+  // The duel beat: Pip, met in the story, is now open in free Duel too.
+  expect(saved().story.met).toEqual(["pip"]);
+  fireEvent.click(screen.getByRole("button", { name: /^fight$/i }));
+  expect(screen.getAllByRole("button", { name: /^play /i }).length).toBeGreaterThan(0);
+  fireEvent.click(screen.getByRole("button", { name: /^menu$/i }));
+  fireEvent.click(screen.getByRole("button", { name: /^forfeit match/i }));
+  const results = screen.getByRole("dialog", { name: /defeat/i });
+  expect(within(results).getByText(/do you want to go again/i)).toBeInTheDocument(); // the script's own loss line
+  expect(within(results).getByRole("button", { name: /try again/i })).toBeInTheDocument();
+  expect(saved().story.chapter).toBe(0); // the story waits for a win
+  fireEvent.click(within(results).getByRole("button", { name: /back to the story/i }));
+  expect(screen.getByRole("button", { name: /^fight$/i })).toBeInTheDocument();
+});
+
+test("free duel with Pip: turns alternate, Pip talks, and a forfeit is recorded", () => {
+  renderApp("/play?opponent=pip", metPip());
   expect(screen.getByRole("heading", { name: "Pip Emberwick" })).toBeInTheDocument();
-  expect(screen.getAllByText(/unlocks at level/i).length).toBeGreaterThan(0);
   fireEvent.click(screen.getByRole("button", { name: /start duel/i }));
 
   // Pip introduces himself.
@@ -86,7 +110,7 @@ test("main menu → duel Pip: turns alternate, Pip talks, and a forfeit is recor
 });
 
 test("ending the turn without playing keeps the hand; the log viewer shows the duel", () => {
-  const { unmount } = renderApp("/play?opponent=pip");
+  const { unmount } = renderApp("/play?opponent=pip", metPip());
   fireEvent.click(screen.getByRole("button", { name: /start duel/i }));
   const before = screen.getAllByRole("button", { name: /^play /i }).map((b) => b.getAttribute("aria-label"));
   fireEvent.click(screen.getByRole("button", { name: /end turn/i }));
@@ -119,7 +143,7 @@ test("settings: clear all data deletes the profile and match logs, then starts f
   expect(window.localStorage.getItem("element-clash/match-logs")).toBeNull();
   expect(window.localStorage.getItem("unrelated-site-key")).toBe("keep me");
   expect(saved()).toMatchObject({ xp: 0, playerName: createProfile().playerName });
-  expect(screen.getByText(/your first duel/i)).toBeInTheDocument(); // back at the main menu
+  expect(screen.getByRole("link", { name: /begin the story/i })).toBeInTheDocument(); // back at the main menu, a fresh start
 });
 
 test("the Rift: start a run, fight the first foe, forfeit, and the run ends with a summary", () => {
@@ -164,18 +188,25 @@ test("card analysis describes a deck", () => {
   expect(screen.getAllByText("20").length).toBeGreaterThan(0); // 20-card starter deck
 });
 
-test("locked rivals can't be picked and the battle route needs a setup", () => {
-  renderApp("/battle");
+test("the battle route needs a setup; unmet rivals and far road foes can't be picked", () => {
+  renderApp("/battle", metPip());
   expect(screen.getByText(/choose your duel/i)).toBeInTheDocument();
-  const locked = screen.getAllByRole("button", { name: /unlocks at level 2/i })[0];
+  expect(screen.queryByText("Mara Tidecaller")).toBeNull(); // not met yet
+  const locked = screen.getAllByRole("button", { name: /unlocks at level 3/i })[0];
   expect(locked).toBeDisabled();
+});
+
+test("free duel points a brand-new player to the story", () => {
+  renderApp("/play");
+  expect(screen.getByText(/haven't met any rivals yet/i)).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: /begin the story/i })).toBeInTheDocument();
 });
 
 test("journey shows the timeline with locked and reached levels", () => {
   renderApp("/journey", atLevel(4));
   expect(screen.getByText(/you are here/i)).toBeInTheDocument();
-  expect(screen.getByText("Brakk Stonefist")).toBeInTheDocument();
-  expect(screen.getAllByText("???").length).toBeGreaterThan(0); // future rivals stay hidden
+  expect(screen.getAllByText(/the rift/i).length).toBeGreaterThan(0); // level 4 unlock
+  expect(screen.getAllByText("???").length).toBeGreaterThan(0); // future road foes stay hidden
 });
 
 test("deck builder is locked at level 1", () => {

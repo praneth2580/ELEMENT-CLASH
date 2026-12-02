@@ -12,12 +12,13 @@ import { RARITY_ECONOMY } from "../cards/rarities/rarities";
 import { STAGES, emptyProgress } from "../cards/progression/cardProgression";
 import { emptyRift, sanitizeRift } from "./rift";
 import { addEssence, emptyTrack, essenceForMatch, sanitizeTrack } from "./rewards";
+import { emptyStory, sanitizeStory } from "./story";
 
 // Version 3 adds per-card progression, custom (workshop / fusion) cards,
 // favourites and fusion history. Versions 1 and 2 load without loss.
 // Version 4 adds the Rift (endless runs), the reward track (Essence, chests,
-// titles) and card stars.
-export const PROFILE_VERSION = 4;
+// titles) and card stars. Version 5 adds the story (chapters, choices, rivals met).
+export const PROFILE_VERSION = 5;
 export const MAX_CUSTOM_CARDS = 60;
 export const STARTING_SHARDS = 150;
 export const PACK_COST = 100;
@@ -90,6 +91,7 @@ export function createProfile() {
     fusionHistory: [],
     rift: emptyRift(),
     track: emptyTrack(),
+    story: emptyStory(),
   };
 }
 
@@ -107,7 +109,7 @@ const isCount = (n) => Number.isInteger(n) && n >= 0;
  */
 export function sanitizeProfile(raw) {
   const fresh = createProfile();
-  if (!raw || typeof raw !== "object" || ![1, 2, 3, PROFILE_VERSION].includes(raw.version)) return fresh;
+  if (!raw || typeof raw !== "object" || ![1, 2, 3, 4, PROFILE_VERSION].includes(raw.version)) return fresh;
 
   // Custom cards are player data: re-sanitise them on every load.
   const seen = new Set();
@@ -190,18 +192,26 @@ export function sanitizeProfile(raw) {
       : [],
     rift: sanitizeRift(raw.rift, decks.map((d) => d.id)),
     track: sanitizeTrack(raw.track),
+    // Saves from before the story keep the rivals their level had unlocked.
+    story: sanitizeStory(raw.story, raw.story ? 0 : levelForXp(xp)),
   };
 }
 
-/** Opponents the player can challenge at their level: story rivals and generated encounters, in journey order. */
+/**
+ * Opponents the player can challenge in free Duel: story rivals they have
+ * met in the story, and the generated road foes their level has reached.
+ */
 export function unlockedOpponents(profile) {
-  return opponentsUpTo(getLevel(profile));
+  const met = new Set(profile.story?.met ?? []);
+  const rivals = OPPONENTS.filter((o) => met.has(o.id));
+  const roadFoes = opponentsUpTo(getLevel(profile)).filter((o) => o.generated);
+  return [...rivals, ...roadFoes].sort((a, b) => a.unlockLevel - b.unlockLevel);
 }
 
 /** The first unlocked opponent the player hasn't beaten yet (or the toughest unlocked one). */
 export function nextChallenge(profile) {
   const open = unlockedOpponents(profile);
-  return open.find((o) => !profile.stats.byOpponent[o.id]?.wins) ?? open[open.length - 1];
+  return open.find((o) => !profile.stats.byOpponent[o.id]?.wins) ?? open[open.length - 1] ?? null;
 }
 
 // ---- collection ---------------------------------------------------------------
@@ -320,9 +330,9 @@ export function isDeckPlayable(profile, deck) {
  * Shards and XP for a match result ("win" | "loss" | "draw") against an opponent.
  * Forfeits earn nothing.
  */
-export function matchRewards(result, opponentId, { forfeit = false } = {}) {
+export function matchRewards(result, opponentId, { forfeit = false, opponent } = {}) {
   if (forfeit) return { shards: 0, xp: 0 };
-  const { reward } = getOpponent(opponentId);
+  const { reward } = opponent ?? getOpponent(opponentId);
   const xp = { win: reward.xpWin, loss: reward.xpLoss, draw: Math.round((reward.xpWin + reward.xpLoss) / 2) }[result];
   return { shards: reward[result] ?? 0, xp };
 }
@@ -332,14 +342,16 @@ export function matchRewards(result, opponentId, { forfeit = false } = {}) {
  * Returns { profile, reward } where reward describes everything earned, for
  * the results screen: { shards, xp, firstWin, levelBefore, levelAfter, levelUp }.
  */
-export function recordMatch(profile, { result, opponentId, rounds, deckName, forfeit = false }) {
+export function recordMatch(profile, { result, opponentId, rounds, deckName, forfeit = false, opponent }) {
+  // `opponent` (an object) is for foes outside the opponent registry, e.g. story road foes.
+  const foe = opponent ?? getOpponent(opponentId);
   const s = profile.stats;
   const key = { win: "wins", loss: "losses", draw: "draws" }[result];
   const record = s.byOpponent[opponentId] ?? emptyRecord();
   const firstWin = result === "win" && !forfeit && record.wins === 0;
 
-  const base = matchRewards(result, opponentId, { forfeit });
-  const essence = essenceForMatch(result, getOpponent(opponentId), { forfeit });
+  const base = matchRewards(result, opponentId, { forfeit, opponent: foe });
+  const essence = essenceForMatch(result, foe, { forfeit });
   const xpGained = base.xp + (firstWin ? FIRST_WIN_XP : 0);
   const levelBefore = getLevel(profile);
   const xp = profile.xp + xpGained;

@@ -13,8 +13,10 @@ import useGame from "../hooks/useGame";
 import useFitCards from "../hooks/useFitCards";
 import { validateDeck } from "../scripts/deckRules";
 import { getOpponent, buildOpponentDeck, pickLine } from "../scripts/opponents";
-import { AI_SPEEDS, canOpenPack, getLevel } from "../scripts/progression";
+import { AI_SPEEDS, canOpenPack, unlockedOpponents } from "../scripts/progression";
 import { riftFoe } from "../scripts/rift";
+import { currentDuel, sceneLines } from "../scripts/story";
+import { speakerInfo } from "../story/speakers";
 import { boonTraits } from "../scripts/traits";
 import { ModifierChips } from "../components/GameUI";
 import { RunOver } from "./Rift";
@@ -275,28 +277,31 @@ export default function Battle() {
   const location = useLocation();
   const { profile } = useProfile();
   const setup = location.state;
-  // The run as it was when the duel began (its result changes it).
+  // The run / story beat as it was when the duel began (its result changes them).
   const [rift] = useState(() => (setup?.mode === "rift" ? profile.rift.current : null));
+  const [story] = useState(() => (setup?.mode === "story" ? currentDuel(profile.story) : null));
   const deck = profile.decks.find((d) => d.id === (rift ? rift.deckId : setup?.deckId));
-  const [opponent] = useState(() => (rift ? riftFoe(rift.seed, rift.depth) : setup?.opponentId ? getOpponent(setup.opponentId) : null));
+  const [opponent] = useState(() =>
+    rift ? riftFoe(rift.seed, rift.depth) : story ? story.opponent : setup?.opponentId ? getOpponent(setup.opponentId) : null
+  );
 
   // Only check when the battle starts; later profile changes (rewards) don't matter.
   const [startable] = useState(
     () =>
       Boolean(deck && opponent) &&
       validateDeck(deck.cards, profile.collection).valid &&
-      (rift ? !rift.offer : opponent.unlockLevel <= getLevel(profile))
+      (rift ? !rift.offer : story ? true : unlockedOpponents(profile).some((o) => o.id === opponent.id))
   );
-  if (!startable) return <Navigate to={setup?.mode === "rift" ? "/rift" : "/play"} replace />;
+  if (!startable) return <Navigate to={{ rift: "/rift", story: "/story" }[setup?.mode] ?? "/play"} replace />;
 
-  return <BattleView deck={deck} opponent={opponent} rift={rift} />;
+  return <BattleView deck={deck} opponent={opponent} rift={rift} story={story} />;
 }
 
 // ---- the battle ---------------------------------------------------------------------
 
-function BattleView({ deck, opponent, rift }) {
+function BattleView({ deck, opponent, rift, story }) {
   const navigate = useNavigate();
-  const { profile, registry, recordMatch, recordRiftDuel, recordCardUsage } = useProfile();
+  const { profile, registry, recordMatch, recordRiftDuel, recordStoryDuel, recordCardUsage } = useProfile();
   const title = profile.track?.activeTitle;
 
   const [menuOpen, setMenuOpen] = useState(false);
@@ -311,11 +316,13 @@ function BattleView({ deck, opponent, rift }) {
       // Upgraded cards (levels, upgrades, evolution) go in as card objects;
       // the engine plays them exactly like the originals.
       playerDeck: deck.cards.map((id) => effectiveBattleCard(registry.get(id), getProgress(profile, id)) ?? id),
-      opponent: rift ? opponent : opponent.id,
+      opponent: rift || story ? opponent : opponent.id,
       playerName: profile.playerName,
       createAiDeck: () => buildOpponentDeck(opponent, deck.cards),
       // Rift runs: boons and the HP carried over from the last duel.
       ...(rift ? { playerTraits: boonTraits(rift.boons), playerHP: rift.hp } : {}),
+      // Story duels: allies who fight beside you.
+      ...(story ? { playerTraits: story.traits } : {}),
     },
     aiDelay: AI_SPEEDS[profile.settings.aiSpeed] ?? AI_SPEEDS.normal,
     paused,
@@ -381,6 +388,8 @@ function BattleView({ deck, opponent, rift }) {
       const xpBefore = profile.xp;
       const reward = rift
         ? recordRiftDuel({ result, hpLeft: snapshot.player.HP, forfeit: forfeited })
+        : story
+        ? recordStoryDuel({ result, opponent, rounds: snapshot.round, deckName: deck.name, forfeit: forfeited })
         : recordMatch({
             result,
             opponentId: opponent.id,
@@ -406,9 +415,9 @@ function BattleView({ deck, opponent, rift }) {
         skips: mine.skips,
       });
       saveLog(log);
-      setOutcome({ result, reward, forfeit: forfeited, xpBefore, logId: log.id, rift: Boolean(rift) });
+      setOutcome({ result, reward, forfeit: forfeited, xpBefore, logId: log.id, rift: Boolean(rift), story: Boolean(story) });
     },
-    [recordMatch, recordRiftDuel, recordCardUsage, opponent, deck.name, profile.xp, rift]
+    [recordMatch, recordRiftDuel, recordStoryDuel, recordCardUsage, opponent, deck.name, profile.xp, rift, story]
   );
 
   useEffect(() => {
@@ -755,7 +764,7 @@ function BattleView({ deck, opponent, rift }) {
           (outcome.rift ? (
             <RiftResults outcome={outcome} opponent={opponent} round={round} player={player} ai={ai} />
           ) : (
-            <Results outcome={outcome} opponent={opponent} round={round} player={player} ai={ai} onRematch={handleRematch} />
+            <Results outcome={outcome} opponent={opponent} round={round} player={player} ai={ai} onRematch={handleRematch} story={story} />
           ))}
       </Modal>
     </div>
@@ -803,7 +812,7 @@ function RiftResults({ outcome, opponent, round, player, ai }) {
   );
 }
 
-function Results({ outcome, opponent, round, player, ai, onRematch }) {
+function Results({ outcome, opponent, round, player, ai, onRematch, story }) {
   const navigate = useNavigate();
   const { profile } = useProfile();
   const { reward } = outcome;
@@ -819,15 +828,22 @@ function Results({ outcome, opponent, round, player, ai, onRematch }) {
   }, [outcome.xpBefore, reward.xp]);
 
   // The opponent's reaction: their "lose" line when you win, and vice versa.
-  const [quote] = useState(() =>
-    pickLine(opponent, outcome.result === "win" ? "lose" : outcome.result === "loss" ? "win" : "intro")
+  // Story duels end on the script's own line (and speaker); other duels on the opponent's reaction.
+  const [storyLine] = useState(() =>
+    story ? sceneLines([(outcome.result === "win" ? story.beat.win : story.beat.loss)?.[0]].filter(Boolean), profile.story.flags, profile.playerName)[0] ?? null : null
   );
+  const [quote] = useState(() =>
+    storyLine ? storyLine[1] : pickLine(opponent, outcome.result === "win" ? "lose" : outcome.result === "loss" ? "win" : "intro")
+  );
+  const speaker = storyLine ? speakerInfo(storyLine[0], profile.playerName) : null;
 
   return (
     <div className="space-y-4 text-center">
       <div className="flex items-center justify-center gap-3">
-        <Portrait portrait={opponent.portrait} size={64} title={opponent.name} className="h-12 w-12 sm:h-16 sm:w-16" />
-        <p className={`${speechClass(quote)} text-left`}>{lineText(quote)}</p>
+        {(speaker ? speaker.portrait : opponent.portrait) && (
+          <Portrait portrait={speaker ? speaker.portrait : opponent.portrait} size={64} title={speaker?.name ?? opponent.name} className="h-12 w-12 sm:h-16 sm:w-16" />
+        )}
+        <p className={`${speaker?.side === "none" ? "speech narration" : speechClass(quote)} text-left`}>{lineText(quote)}</p>
       </div>
       <p className={`flex justify-center text-5xl drop-shadow-[0_0_12px_currentColor] ${RESULT_TEXT[outcome.result].color}`}>
         <Icon name={RESULT_TEXT[outcome.result].icon} />
@@ -891,7 +907,22 @@ function Results({ outcome, opponent, round, player, ai, onRematch }) {
         </p>}
 
       <div className="grid gap-2">
-        {newRival ? (
+        {story ? (
+          outcome.result === "win" && !outcome.forfeit ? (
+            <Button variant="primary" onClick={() => navigate("/story", { replace: true })}>
+              <Icon name="book" /> Continue the story
+            </Button>
+          ) : (
+            <>
+              <Button variant="primary" onClick={onRematch}>
+                <Icon name="refresh" /> Try again
+              </Button>
+              <Button onClick={() => navigate("/story", { replace: true })}>
+                <Icon name="book" /> Back to the story
+              </Button>
+            </>
+          )
+        ) : newRival ? (
           <Button variant="primary" onClick={() => navigate(`/play?opponent=${newRival.opponentId}`)}>
             <Icon name="swords" /> Challenge {newRival.title}
           </Button>
@@ -900,12 +931,12 @@ function Results({ outcome, opponent, round, player, ai, onRematch }) {
             <Icon name="refresh" /> Rematch
           </Button>
         )}
-        {newRival && (
+        {newRival && !story && (
           <Button onClick={onRematch}>
             <Icon name="refresh" /> Rematch {opponent.name}
           </Button>
         )}
-        <Button onClick={() => navigate("/play")}>Choose another duel</Button>
+        {!story && <Button onClick={() => navigate("/play")}>Choose another duel</Button>}
         {outcome.logId && (
           <Button onClick={() => navigate(`/logs?id=${outcome.logId}`)}>
             <Icon name="scroll" /> View match log

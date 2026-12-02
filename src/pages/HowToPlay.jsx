@@ -62,6 +62,21 @@ export default function HowToPlay() {
           <p>Duel an AI opponent. Both start with {MAX_HP} HP — bring theirs to 0 to win.</p>
         </Section>
 
+        <Section icon="book" title="The story">
+          <p>
+            The game is a story in nine chapters — from your trial at the Academy of the Four Winds to the summit where the Elemental Sovereign's
+            crown waits — followed by six region acts. Scenes play out between duels; tap or press Enter to read on.
+          </p>
+          <p>
+            You meet every rival in the story, and once met they can be challenged any time in <b>Duel</b>. Lose a story duel and you simply try
+            again — the story waits for you.
+          </p>
+          <p>
+            A few <b>choices</b> matter: who you help first decides your ally (and a reward card), sparing or capturing a thief changes a later
+            fight, and the crown's fate decides your ending — and how the region acts begin. In the biggest duels your allies fight beside you.
+          </p>
+        </Section>
+
         <Section icon="hourglass" title="Rounds and turns">
           <p>
             Every round both sides take one turn. <b>You go first in odd rounds, your opponent in even rounds</b> — so at the turn of a round

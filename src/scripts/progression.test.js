@@ -138,9 +138,8 @@ describe("journey", () => {
     expect(levelProgress(175)).toMatchObject({ level: 2, xpIntoLevel: 75, xpForNext: 150 });
   });
 
-  test("every opponent appears on the timeline, in increasing difficulty", () => {
-    const rivals = MILESTONES.filter((m) => m.kind === "opponent");
-    expect(rivals.map((m) => m.opponentId)).toEqual(OPPONENTS.map((o) => o.id));
+  test("story rivals are met in the story, not on the level timeline; they grow in difficulty", () => {
+    expect(MILESTONES.filter((m) => m.kind === "opponent")).toEqual([]);
     const tiers = OPPONENTS.map((o) => o.tier);
     expect([...tiers].sort((a, b) => a - b)).toEqual(tiers);
   });
@@ -232,13 +231,13 @@ describe("progression", () => {
     expect(next.shards).toBe(before + reward.shards + reward.levelUp.shards);
   });
 
-  test("opponents unlock with level and the next challenge is the first unbeaten one", () => {
+  test("rivals met in the story and road foes by level are open; the next challenge is the first unbeaten one", () => {
     const profile = createProfile();
-    expect(unlockedOpponents(profile).map((o) => o.id)).toEqual(["pip"]);
-    expect(nextChallenge(profile).id).toBe("pip");
-    const lvl4 = { ...profile, xp: xpForLevel(4) };
+    expect(unlockedOpponents(profile)).toEqual([]);
+    expect(nextChallenge(profile)).toBeNull();
+    const lvl4 = { ...profile, xp: xpForLevel(4), story: { ...profile.story, met: ["pip", "mara", "brakk"] } };
     lvl4.stats = { ...profile.stats, byOpponent: { ...profile.stats.byOpponent, pip: { played: 1, wins: 1, losses: 0, draws: 0 } } };
-    // Story rivals plus the wild encounter in the gap at level 3.
+    // Met rivals plus the road foe at level 3, in journey order.
     expect(unlockedOpponents(lvl4).map((o) => o.id)).toEqual(["pip", "mara", "wild-3", "brakk"]);
     expect(nextChallenge(lvl4).id).toBe("mara");
   });

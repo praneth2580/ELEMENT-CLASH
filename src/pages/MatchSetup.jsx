@@ -6,7 +6,7 @@ import { Button, Screen } from "../components/ui";
 import { deckSummary, validateDeck } from "../scripts/deckRules";
 import { FIRST_WIN_XP } from "../scripts/journey";
 import { getOpponent, opponentsUpTo } from "../scripts/opponents";
-import { nextChallenge } from "../scripts/progression";
+import { nextChallenge, unlockedOpponents } from "../scripts/progression";
 import { KIND_LABELS } from "../scripts/encounters";
 import Icon from "../components/Icon";
 import { ElementIcon } from "../components/ui";
@@ -34,16 +34,17 @@ export default function MatchSetup() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
 
-  const isOpen = (o) => o.unlockLevel <= level;
-  // The road is endless: list what's unlocked (newest first) after a peek at what's next.
-  const unlocked = opponentsUpTo(level);
-  const upcoming = opponentsUpTo(level + 3).filter((o) => !isOpen(o)).slice(0, 2);
+  // Story rivals are met in the story; road foes unlock with level.
+  const unlocked = unlockedOpponents(profile);
+  const openIds = new Set(unlocked.map((o) => o.id));
+  // The road is endless: list what's unlocked (newest first) after a peek at the next road foes.
+  const upcoming = opponentsUpTo(level + 3).filter((o) => o.generated && !openIds.has(o.id)).slice(0, 2);
   const roster = [...upcoming, ...[...unlocked].reverse()];
   const requested = unlocked.find((o) => o.id === params.get("opponent"));
   const remembered = unlocked.find((o) => o.id === profile.settings.lastOpponentId);
-  const [opponentId, setOpponentId] = useState((requested ?? remembered ?? nextChallenge(profile)).id);
-  const opponent = getOpponent(opponentId);
-  const record = profile.stats.byOpponent[opponent.id];
+  const [opponentId, setOpponentId] = useState((requested ?? remembered ?? nextChallenge(profile))?.id ?? null);
+  const opponent = opponentId ? getOpponent(opponentId) : null;
+  const record = opponent ? profile.stats.byOpponent[opponent.id] : null;
 
   const decks = profile.decks.map((deck) => ({ ...deck, validation: validateDeck(deck.cards, profile.collection) }));
   const initialDeck =
@@ -55,6 +56,20 @@ export default function MatchSetup() {
   useEffect(() => {
     selectedRef.current?.scrollIntoView?.({ block: "nearest", inline: "center" });
   }, [opponentId]);
+
+  if (!opponent) {
+    return (
+      <Screen title="Choose your duel">
+        <div className="ec-panel mx-auto max-w-lg p-6 text-center">
+          <Icon name="book" size="2rem" className="text-amber-300" />
+          <p className="mt-2 text-slate-300">You haven't met any rivals yet. Begin the story to meet your first one — every rival you meet can be challenged here.</p>
+          <Link to="/story" className="mt-4 inline-flex items-center gap-2 rounded-md border border-amber-400/70 px-4 py-2 font-semibold text-amber-200">
+            <Icon name="book" /> Begin the story
+          </Link>
+        </div>
+      </Screen>
+    );
+  }
 
   function start() {
     setActiveDeck(deckId);
@@ -78,7 +93,7 @@ export default function MatchSetup() {
             >
               <OpponentCard
                 opponent={o}
-                locked={!isOpen(o)}
+                locked={!openIds.has(o.id)}
                 defeated={profile.stats.byOpponent[o.id]?.wins > 0}
                 selected={o.id === opponent.id}
                 onClick={() => setOpponentId(o.id)}

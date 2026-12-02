@@ -20,15 +20,15 @@ Welcome to **Element Clash**, a fast-paced 2D elemental card battler where you s
 
 ## 🧙 The Rivals
 
-| Level | Rival | Personality | Style |
+| Met in | Rival | Personality | Style |
 |---|---|---|---|
-| 1 | **Pip Emberwick**, the Eager Apprentice | Clumsy & cheerful | Common cards, frequent misplays |
-| 2 | **Mara Tidecaller**, Keeper of the Still Waters | Patient & defensive | Shields and heals, waits you out |
-| 4 | **Brakk Stonefist**, the Unmovable | Loud & aggressive | 14-attack deck, rarely defends |
-| 6 | **Zephyra Galewhisper**, the Laughing Wind | Tricky & playful | Debuffs and damage over time |
-| 8 | **Ignis**, the Ember Lord | Proud & relentless | Rare and Epic cards, constant pressure |
-| 10 | **Nyx**, the Void Archmage | Cold & calculating | Builds a deck that counters yours |
-| 12 | **The Elemental Sovereign** (boss) | Ancient & absolute | 110 HP, legendary deck, all four elements |
+| Ch. 1 | **Pip Emberwick**, the Eager Apprentice | Clumsy & cheerful | Common cards, frequent misplays |
+| Ch. 2 | **Mara Tidecaller**, Keeper of the Still Waters | Patient & defensive | Shields and heals, waits you out |
+| Ch. 3 | **Brakk Stonefist**, the Unmovable | Loud & aggressive | 14-attack deck, rarely defends |
+| Ch. 4 | **Zephyra Galewhisper**, the Laughing Wind | Tricky & playful | Debuffs and damage over time |
+| Ch. 5 | **Ignis**, the Ember Lord | Proud & relentless | Rare and Epic cards, constant pressure |
+| Ch. 7 | **Nyx**, the Void Archmage | Cold & calculating | Builds a deck that counters yours |
+| Ch. 8 | **The Elemental Sovereign** (boss) | Ancient & absolute | 110 HP, legendary deck, all four elements |
 
 Personalities are data in [`opponents.js`](src/scripts/opponents.js): the `ai.style` weights change what the AI values (damage, safety, shields, damage-over-time, saving aura), so Brakk really does play recklessly and Mara really does turtle.
 
@@ -38,7 +38,7 @@ XP per level grows by 50 each level (100, 150, 200, …). Wins give more XP than
 
 | Level | Unlocks |
 |---|---|
-| 1 | Pip, two starter decks |
+| 1 | Two starter decks (meet Pip in chapter 1 of the story) |
 | 2 | Mara, **Deck Builder**, 4 deck slots |
 | 3 | **Card Packs**, a free pack |
 | 4 | Brakk, **The Rift** |
@@ -84,6 +84,18 @@ Every card also has a **special** that triggers whenever it's played (heal, bloc
 **Damage order.** Block is used first, then shield absorbs, then HP. Shield loses half its value at the start of your turn.
 
 **Ending.** Reduce the opponent to 0 HP to win. From round 7, *fatigue* costs both sides 1 HP more each round. After round 20, the side with more HP wins.
+
+## 📖 The Story
+
+The main game is a story ([`src/story/chapters.js`](src/story/chapters.js)): nine chapters from your trial at the Academy of the Four Winds to the summit of the Elemental Sovereign, then six region acts (the Ashen Wastes, the Drowned Coast, Thornwood Deep, the Stormspire Peaks, the Hollow Crypts and home through the Borderlands), each ending in a boss.
+
+- **Scenes** play between duels as dialogue with portraits over painted backdrops (built with the card-art scene kit).
+- **Rivals are met in the story**; once met, they can be challenged any time in Duel. Road foes still unlock with your level.
+- **Choices**: who you help first (Mara's shrines or Ignis's court — your ally and a reward card), whether you spare the sky-thief Zephyra (changes the Hollow ambush and the finale), and the crown's fate — **three endings** (restore the Sovereign, wear the crown, or shatter it), each with its own epilogue and title, which also colour the region acts.
+- In the biggest duels **your allies fight beside you** (start shield, extra damage or extra aura).
+- Losing a story duel costs nothing; try again until you win. Chapters pay shards and packs.
+
+The story engine ([`story.js`](src/scripts/story.js)) is data-driven: a chapter is a list of scene and duel beats, and any beat or line can depend on flags set by choices.
 
 ## ♾️ Endless Play
 
@@ -131,7 +143,8 @@ Every card also has a **special** that triggers whenever it's played (heal, bloc
 | Route | Page |
 |---|---|
 | `#/` | Main menu |
-| `#/play` | Choose a rival and a deck |
+| `#/story` | The story: scenes, choices and story duels |
+| `#/play` | Duel any rival you've met (and road foes by level) |
 | `#/journey` | Level timeline and unlocks |
 | `#/rift` | The Rift: endless runs, boons, next foe |
 | `#/rewards` | Essence, the chest track and titles |
@@ -157,6 +170,8 @@ src/
     GameEngine.js         # alternating turn order, rounds, AI intent, fatigue, winner, battle log
     traits.js             # foe modifiers and Rift boons, as traits the engine applies
     rift.js               # the Rift: seeded runs, boons, rewards
+    story.js              # story progress: beats, choices, flags, rivals met, chapter rewards
+  story/                  # chapters.js (the script), speakers.js, SceneBackdrop.jsx
     rewards.js            # Essence, the endless chest track, titles
     cardFactory.js        # seeded card-pool generator (produces cards.json)
     cardPool.js           # card lookup, copy limits, filtering/sorting
