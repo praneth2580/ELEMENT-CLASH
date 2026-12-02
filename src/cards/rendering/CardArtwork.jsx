@@ -2,6 +2,7 @@ import React, { useId } from "react";
 import { ELEMENT_THEMES } from "../themes/themes";
 import { Grade, PaintFilter } from "./sceneKit";
 import { buildScene } from "./scenes";
+import SUBJECT_IMAGES from "./subjects.js";
 
 // Painterly card illustrations, drawn as layered SVG.
 //
@@ -694,6 +695,54 @@ export function autoEmblem(card) {
   return AUTO_EMBLEM[card.family]?.[card.subtype] ?? "crystal";
 }
 
+const rgb01 = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+
+/**
+ * A pre-rendered 3D subject (tools/render-subjects.mjs): the colour image,
+ * lightly tinted by the scene's light, plus its glow mask coloured with the
+ * card's element and given a soft bloom.
+ */
+// Renders fill a little less of their frame than the old drawings did.
+const RENDER_ZOOM = 1.28;
+
+function RenderedSubject({ img, id, glow, light, fadeBottom }) {
+  const [gr, gg, gb] = rgb01(glow);
+  const [lr, lg, lb] = rgb01(light).map((v) => 0.8 + v * 0.25);
+  const size = 140 * RENDER_ZOOM;
+  const frame = { x: -size / 2, y: -(img.cy + 70) * RENDER_ZOOM, width: size, height: size };
+  return (
+    <g mask={fadeBottom ? `url(#${id}-fade)` : undefined}>
+      <defs>
+        {/* busts dissolve into the foreground instead of ending in a straight cut */}
+        {fadeBottom && (
+          <>
+            <linearGradient id={`${id}-fadeg`} x1="0" y1={frame.y} x2="0" y2={frame.y + size} gradientUnits="userSpaceOnUse">
+              <stop offset="0.72" stopColor="#fff" />
+              <stop offset="0.97" stopColor="#000" />
+            </linearGradient>
+            <mask id={`${id}-fade`} maskUnits="userSpaceOnUse" x={frame.x} y={frame.y} width={size} height={size}>
+              <rect {...frame} fill={`url(#${id}-fadeg)`} />
+            </mask>
+          </>
+        )}
+        <filter id={`${id}-light`} filterUnits="userSpaceOnUse" {...frame} colorInterpolationFilters="sRGB">
+          <feColorMatrix type="matrix" values={`${lr} 0 0 0 0  0 ${lg} 0 0 0  0 0 ${lb} 0 0  0 0 0 1 0`} />
+        </filter>
+        <filter id={`${id}-glow`} filterUnits="userSpaceOnUse" x={frame.x - 20} y={frame.y - 20} width={frame.width + 40} height={frame.height + 40} colorInterpolationFilters="sRGB">
+          <feColorMatrix type="matrix" values={`0 0 0 0 ${gr}  0 0 0 0 ${gg}  0 0 0 0 ${gb}  0.4 0.4 0.4 0 0`} result="tinted" />
+          <feGaussianBlur in="tinted" stdDeviation="2.4" result="bloom" />
+          <feMerge>
+            <feMergeNode in="bloom" />
+            <feMergeNode in="tinted" />
+          </feMerge>
+        </filter>
+      </defs>
+      <image href={img.colour} {...frame} filter={`url(#${id}-light)`} />
+      <image href={img.glow} {...frame} filter={`url(#${id}-glow)`} style={{ mixBlendMode: "screen" }} />
+    </g>
+  );
+}
+
 // Where the subject sits per family (y offset, scale). Characters are framed
 // as busts that run off the bottom edge; objects float in the middle.
 const PLACEMENT = {
@@ -727,6 +776,7 @@ export default function CardArtwork({ card, className = "" }) {
 
   const scene = buildScene(sceneId, r, `${uid}-sc`);
   const emblemId = visual.art?.emblem && visual.art.emblem !== "auto" ? visual.art.emblem : autoEmblem(card);
+  const rendered = emblemId ? SUBJECT_IMAGES[emblemId] : null;
   const Subject = emblemId ? SUBJECTS[emblemId] : null;
   const Feature = card.family === "Field" ? FIELD_FEATURES[card.subtype] : null;
   const place = PLACEMENT[card.family] ?? PLACEMENT.Spell;
@@ -853,9 +903,14 @@ export default function CardArtwork({ card, className = "" }) {
         <g transform={`translate(${100 + jitter.x + pos.x} ${place.y + jitter.y + pos.y}) scale(${place.s * jitter.s * pos.scale})`}>
           <circle r="70" fill={`url(#${u.halo})`} opacity="0.75" />
           {card.family !== "Character" && <ellipse cy="44" rx="34" ry="5" fill="#000000" opacity="0.35" filter={`url(#${u.soft})`} />}
-          <g className="ca-paint" filter={`url(#${uid}-paint)`}>
-            <Subject u={u} c={c} element={card.element} />
-          </g>
+          {rendered ? (
+            // Renders have their own surface detail: no paint filter.
+            <RenderedSubject img={rendered} id={`${uid}-rs`} glow={mix(c.accent, "#ffffff", 0.2)} light={scene.pal.light} fadeBottom={card.family === "Character"} />
+          ) : (
+            <g className="ca-paint" filter={`url(#${uid}-paint)`}>
+              <Subject u={u} c={c} element={card.element} />
+            </g>
+          )}
         </g>
       )}
 
