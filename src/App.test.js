@@ -178,10 +178,38 @@ test("collection: packs are locked early, then opening one spends shards", () =>
   expect(saved().shards).not.toBe(STARTING_SHARDS);
 });
 
-test("workshop: build a trap from scratch, save it, and it persists as a design", () => {
+test("workshop quick mode: a few choices generate a valid card that can be saved", () => {
+  renderApp("/workshop");
+  fireEvent.click(screen.getAllByRole("button", { name: /new card/i })[0]);
+  expect(screen.getByRole("tab", { name: /quick/i })).toHaveAttribute("aria-selected", "true");
+
+  fireEvent.click(screen.getByRole("button", { name: /^character$/i }));
+  fireEvent.click(screen.getByRole("button", { name: /^earth$/i }));
+  fireEvent.click(screen.getByRole("button", { name: /^defense/i }));
+  fireEvent.click(screen.getByRole("button", { name: /^legendary$/i }));
+  expect(screen.getAllByText(/^valid$/i).length).toBeGreaterThan(0);
+
+  // A custom name survives rerolls; rerolling changes the rest.
+  fireEvent.change(screen.getByRole("textbox", { name: "Card name" }), { target: { value: "Moss Titan" } });
+  fireEvent.click(screen.getByRole("button", { name: /reroll/i }));
+  expect(screen.getAllByText("Moss Titan").length).toBeGreaterThan(0);
+
+  fireEvent.click(screen.getByRole("button", { name: /save card/i }));
+  const designs = saved().customCards;
+  expect(designs).toHaveLength(1);
+  expect(designs[0]).toMatchObject({ name: "Moss Titan", family: "Character", element: "Earth", rarity: "Legendary", origin: "custom" });
+  expect(designs[0].abilities.length).toBeGreaterThan(0);
+
+  // Everything can still be fine-tuned in Advanced mode.
+  fireEvent.click(screen.getByRole("tab", { name: /advanced/i }));
+  expect(screen.getByRole("navigation", { name: /workshop steps/i })).toBeInTheDocument();
+});
+
+test("workshop advanced mode: build a trap from scratch, save it, and it persists as a design", () => {
   renderApp("/workshop");
   expect(screen.getByText(/no designs yet/i)).toBeInTheDocument();
   fireEvent.click(screen.getAllByRole("button", { name: /new card/i })[0]);
+  fireEvent.click(screen.getByRole("tab", { name: /advanced/i }));
 
   fireEvent.change(screen.getByRole("textbox", { name: "Card name" }), { target: { value: "Glass Snare" } });
   fireEvent.click(screen.getByRole("button", { name: /^trap$/i }));

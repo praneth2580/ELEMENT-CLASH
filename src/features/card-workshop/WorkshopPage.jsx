@@ -16,10 +16,13 @@ import { AppearanceEditor, ArtworkEditor } from "./AppearanceEditor";
 import AttributeEditor from "./AttributeEditor";
 import { Field, Select } from "./fields";
 import PreviewPane from "./PreviewPane";
+import QuickCreate, { choicesFromCard, generateFor } from "./QuickCreate";
 import { changeType, copyForEditing, exportCard, exportFileName, importCards, newDraft } from "./workshopIO";
 
 // Card Workshop: create, edit, duplicate, validate, import and export card
-// designs. Designs are saved in the player's profile (drafts or saved
+// designs. Two modes: Quick (a few choices, the card is generated within
+// budget — the default for new cards) and Advanced (every attribute,
+// ability and visual setting, step by step). Designs are saved in the player's profile (drafts or saved
 // cards). They are never duel-ready: the duel engine only plays the
 // original duel cards, and custom balance is unproven.
 
@@ -45,8 +48,8 @@ function DesignList() {
     <Screen title="Card Workshop" back="/collection" backLabel="Collection" wide tabs={false}>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-2xl text-sm text-slate-400">
-          Design your own cards: pick a type and element, set attributes, build abilities, choose artwork and see the balance
-          budget live. Designs are saved on this device. Custom cards can't be played in duels yet.
+          Design your own cards: pick a type, element, role and rarity and the card is generated for you — or switch to Advanced to
+          set every attribute and ability yourself. Designs are saved on this device. Custom cards can't be played in duels yet.
         </p>
         <div className="flex gap-2">
           <Button onClick={() => setImportOpen(true)}>
@@ -362,10 +365,18 @@ function SavePanel({ card, validation, saved, dirty, onSave, onDuplicate, onDele
 
 // ---------------------------------------------------------------- editor
 
-function Editor({ initial, isSaved }) {
+const MODES = [
+  { id: "quick", label: "Quick", icon: "sparkle", hint: "A few choices, generated for you" },
+  { id: "advanced", label: "Advanced", icon: "gear", hint: "Every attribute, ability and visual" },
+];
+
+function Editor({ initial, isSaved, startMode = "advanced" }) {
   const { saveCustomCard, deleteCustomCard } = useProfile();
   const navigate = useNavigate();
-  const [card, setCard] = useState(initial);
+  const [mode, setMode] = useState(startMode);
+  const [choices, setChoices] = useState(() => choicesFromCard(initial));
+  // A brand-new quick design starts as a generated card rather than a blank one.
+  const [card, setCard] = useState(() => (startMode === "quick" && !isSaved ? generateFor(initial, choicesFromCard(initial)) : initial));
   const [saved, setSaved] = useState(isSaved);
   const [dirty, setDirty] = useState(false);
   const [step, setStep] = useState("identity");
@@ -374,6 +385,10 @@ function Editor({ initial, isSaved }) {
   const update = (next) => {
     setCard(next);
     setDirty(true);
+  };
+  const choose = (next) => {
+    setChoices(next);
+    update(generateFor(card, next));
   };
 
   useEffect(() => {
@@ -445,80 +460,113 @@ function Editor({ initial, isSaved }) {
         </div>
       )}
 
-      {/* Step navigation */}
-      <nav aria-label="Workshop steps" className="no-scrollbar -mx-3 mb-4 flex gap-1.5 overflow-x-auto px-3 sm:mx-0 sm:px-0">
-        {STEPS.map((s, i) => (
+      {/* Mode: Quick (generated) or Advanced (everything) */}
+      <div role="tablist" aria-label="Workshop mode" className="mb-4 grid grid-cols-2 gap-1.5 sm:inline-grid sm:w-auto">
+        {MODES.map((m) => (
           <button
-            key={s.id}
+            key={m.id}
             type="button"
-            onClick={() => setStep(s.id)}
-            aria-current={step === s.id ? "step" : undefined}
-            className={`flex shrink-0 items-center gap-1.5 rounded-md border px-3 py-2 font-display text-[11px] font-bold uppercase tracking-[0.1em] ${
-              step === s.id ? "border-amber-400/80 bg-amber-400/15 text-amber-100" : "border-slate-800 bg-slate-950/60 text-slate-500 hover:text-slate-300"
+            role="tab"
+            aria-selected={mode === m.id}
+            onClick={() => setMode(m.id)}
+            title={m.hint}
+            className={`flex items-center justify-center gap-1.5 rounded-md border px-4 py-2 font-display text-xs font-bold uppercase tracking-[0.1em] ${
+              mode === m.id ? "border-amber-400/80 bg-amber-400/15 text-amber-100" : "border-slate-800 bg-slate-950/60 text-slate-500 hover:text-slate-300"
             }`}
           >
-            <span className="flex h-5 w-5 items-center justify-center rounded-full border border-current text-[10px]">{i + 1}</span>
-            {s.label}
-            {s.id === "balance" && validation.state !== "valid" && <Icon name="warning" className="text-amber-300" />}
+            <Icon name={m.icon} /> {m.label}
           </button>
         ))}
-      </nav>
+      </div>
 
-      <div className="grid gap-4 lg:grid-cols-[17rem_minmax(0,1fr)_23rem]">
-        {/* Left: identity */}
-        <Panel className={`p-4 ${step === "identity" ? "" : "hidden lg:block"}`}>
-          <SectionTitle icon="user">Identity</SectionTitle>
-          {panels.identity}
-        </Panel>
+      {mode === "quick" ? (
+        <QuickCreate
+          card={card}
+          choices={choices}
+          onChoose={choose}
+          validation={validation}
+          onSave={save}
+          onAdvanced={() => setMode("advanced")}
+          existing={saved || startMode === "advanced"}
+        />
+      ) : (
+        <>
+        {/* Step navigation */}
+        <nav aria-label="Workshop steps" className="no-scrollbar -mx-3 mb-4 flex gap-1.5 overflow-x-auto px-3 sm:mx-0 sm:px-0">
+          {STEPS.map((s, i) => (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => setStep(s.id)}
+              aria-current={step === s.id ? "step" : undefined}
+              className={`flex shrink-0 items-center gap-1.5 rounded-md border px-3 py-2 font-display text-[11px] font-bold uppercase tracking-[0.1em] ${
+                step === s.id ? "border-amber-400/80 bg-amber-400/15 text-amber-100" : "border-slate-800 bg-slate-950/60 text-slate-500 hover:text-slate-300"
+              }`}
+            >
+              <span className="flex h-5 w-5 items-center justify-center rounded-full border border-current text-[10px]">{i + 1}</span>
+              {s.label}
+              {s.id === "balance" && validation.state !== "valid" && <Icon name="warning" className="text-amber-300" />}
+            </button>
+          ))}
+        </nav>
 
-        {/* Centre: live preview */}
-        <div className="order-first lg:order-none">
-          <div className="lg:sticky lg:top-20">
-            <Panel className="p-3">
-              <PreviewPane card={card} />
-              <div className="mt-2 flex justify-center">
-                <ValidationBadge state={validation.state} />
-              </div>
-            </Panel>
+        <div className="grid gap-4 lg:grid-cols-[17rem_minmax(0,1fr)_23rem]">
+          {/* Left: identity */}
+          <Panel className={`p-4 ${step === "identity" ? "" : "hidden lg:block"}`}>
+            <SectionTitle icon="user">Identity</SectionTitle>
+            {panels.identity}
+          </Panel>
+
+          {/* Centre: live preview */}
+          <div className="order-first lg:order-none">
+            <div className="lg:sticky lg:top-20">
+              <Panel className="p-3">
+                <PreviewPane card={card} />
+                <div className="mt-2 flex justify-center">
+                  <ValidationBadge state={validation.state} />
+                </div>
+              </Panel>
+            </div>
           </div>
+
+          {/* Right: the active step */}
+          <Panel className={`p-4 ${["attributes", "abilities", "balance", "save"].includes(step) ? "" : "hidden lg:block"}`}>
+            <SectionTitle icon={panelTitle(rightStep).icon}>{panelTitle(rightStep).label}</SectionTitle>
+            {panels[rightStep]}
+          </Panel>
+
+          {/* Bottom: artwork + appearance */}
+          <Panel className={`p-4 lg:col-span-3 ${["artwork", "appearance"].includes(step) ? "" : "hidden lg:block"}`}>
+            <div className="grid gap-6 lg:grid-cols-2">
+              <div className={step === "appearance" ? "hidden lg:block" : ""}>
+                <SectionTitle icon="eye">Artwork</SectionTitle>
+                {panels.artwork}
+              </div>
+              <div className={step === "artwork" ? "hidden lg:block" : ""}>
+                <SectionTitle icon="collection">Appearance</SectionTitle>
+                {panels.appearance}
+              </div>
+            </div>
+          </Panel>
         </div>
 
-        {/* Right: the active step */}
-        <Panel className={`p-4 ${["attributes", "abilities", "balance", "save"].includes(step) ? "" : "hidden lg:block"}`}>
-          <SectionTitle icon={panelTitle(rightStep).icon}>{panelTitle(rightStep).label}</SectionTitle>
-          {panels[rightStep]}
-        </Panel>
-
-        {/* Bottom: artwork + appearance */}
-        <Panel className={`p-4 lg:col-span-3 ${["artwork", "appearance"].includes(step) ? "" : "hidden lg:block"}`}>
-          <div className="grid gap-6 lg:grid-cols-2">
-            <div className={step === "appearance" ? "hidden lg:block" : ""}>
-              <SectionTitle icon="eye">Artwork</SectionTitle>
-              {panels.artwork}
-            </div>
-            <div className={step === "artwork" ? "hidden lg:block" : ""}>
-              <SectionTitle icon="collection">Appearance</SectionTitle>
-              {panels.appearance}
-            </div>
-          </div>
-        </Panel>
-      </div>
-
-      {/* Phone step controls */}
-      <div className="sticky bottom-0 z-10 -mx-3 mt-4 grid grid-cols-2 gap-2 border-t border-slate-800 bg-slate-950/95 px-3 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
-        <Button disabled={index === 0} onClick={() => setStep(STEPS[index - 1].id)}>
-          <Icon name="back" /> Back
-        </Button>
-        {index < STEPS.length - 1 ? (
-          <Button variant="primary" onClick={() => setStep(STEPS[index + 1].id)}>
-            {STEPS[index + 1].label} <Icon name="forward" />
+        {/* Phone step controls */}
+        <div className="sticky bottom-0 z-10 -mx-3 mt-4 grid grid-cols-2 gap-2 border-t border-slate-800 bg-slate-950/95 px-3 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
+          <Button disabled={index === 0} onClick={() => setStep(STEPS[index - 1].id)}>
+            <Icon name="back" /> Back
           </Button>
-        ) : (
-          <Button variant="primary" disabled={validation.state === "invalid"} onClick={() => save("saved")}>
-            <Icon name="check" /> Save card
-          </Button>
-        )}
-      </div>
+          {index < STEPS.length - 1 ? (
+            <Button variant="primary" onClick={() => setStep(STEPS[index + 1].id)}>
+              {STEPS[index + 1].label} <Icon name="forward" />
+            </Button>
+          ) : (
+            <Button variant="primary" disabled={validation.state === "invalid"} onClick={() => save("saved")}>
+              <Icon name="check" /> Save card
+            </Button>
+          )}
+        </div>
+        </>
+      )}
     </Screen>
   );
 }
@@ -536,12 +584,13 @@ export default function WorkshopPage() {
   const start = useMemo(() => {
     if (!designId) return null;
     if (designId === "new") {
-      if (passed) return { card: passed, saved: false };
+      if (passed) return { card: passed, saved: false, mode: "advanced" };
       const source = fromId && registry.get(fromId);
-      return { card: source ? copyForEditing(source) : newDraft(), saved: false };
+      // A blank new card starts in Quick mode; a copy of an existing card starts in Advanced.
+      return source ? { card: copyForEditing(source), saved: false, mode: "advanced" } : { card: newDraft(), saved: false, mode: "quick" };
     }
     const existing = profile.customCards.find((c) => c.id === designId);
-    return existing ? { card: existing, saved: true } : undefined;
+    return existing ? { card: existing, saved: true, mode: "advanced" } : undefined;
     // Only when the route changes — not on every profile save.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [designId, fromId, location.key]);
@@ -553,5 +602,5 @@ export default function WorkshopPage() {
   if (!designId) return <DesignList />;
   if (!start) return null;
   // Keyed by card id: saving a new design (which moves the URL to its id) keeps the editor mounted.
-  return <Editor key={start.card.id} initial={start.card} isSaved={start.saved} />;
+  return <Editor key={start.card.id} initial={start.card} isSaved={start.saved} startMode={start.mode} />;
 }

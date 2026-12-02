@@ -191,7 +191,8 @@ export default function HowToPlay() {
 
         <Section icon="workshop" title="Card Workshop">
           <p>
-            Design your own cards: choose a type, element and rarity, set attributes, build abilities from triggers, conditions, targets and effects,
+            Design your own cards. In <b>Quick</b> mode you choose a type, element, role and rarity and the card is generated for you — reroll
+            until you like it. <b>Advanced</b> mode lets you set every attribute, build abilities from triggers, conditions, targets and effects,
             and pick artwork and a frame. The balance meter shows whether a design is Valid, Experimental (over budget), Restricted or Invalid. Designs
             can be exported and imported as JSON. Custom cards can't be played in duels yet.
           </p>
