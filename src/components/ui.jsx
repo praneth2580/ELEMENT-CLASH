@@ -206,7 +206,7 @@ export function Screen({ title, back = "/", backLabel = "Menu", actions, childre
                 <span className="hidden font-display text-xs font-bold uppercase tracking-[0.12em] sm:inline">{backLabel}</span>
               </Link>
             )}
-            <h1 className="ec-title truncate text-base text-amber-100 sm:text-lg">{title}</h1>
+            <h1 className="ec-title truncate text-sm text-amber-100 phone:text-base sm:text-lg">{title}</h1>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {actions}

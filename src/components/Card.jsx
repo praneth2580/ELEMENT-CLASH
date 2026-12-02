@@ -6,19 +6,19 @@ import "../Card.css";
 
 // Duel-card adapter. The battle screen, deck builder and older pages pass
 // the original flat card props ({ id, name, element, type, value, cost,
-// special, rarity, … }); this converts them to a schema v2 definition and
+// special, keyword, rarity, … }); this converts them to a schema v2 definition and
 // draws it with the universal renderer. Upgraded cards (values that differ
 // from the base card) render with their upgraded numbers.
 //
 // For any registry card, use <CardView card={definition} /> directly.
 
-/** Short special description, e.g. "17 dmg / 3 rds". */
+/** Short special description, e.g. "17 dmg / 3 turns". */
 export function describeSpecial(special) {
   if (!special) return "";
   switch (special.type) {
     case "damage-over-time": {
       const duration = special.duration || 1;
-      return `${special.value} dmg / ${duration} rd${duration > 1 ? "s" : ""}`;
+      return `${special.value} dmg / ${duration} turn${duration > 1 ? "s" : ""}`;
     }
     case "buff":
       return `+${special.value} next hit`;
@@ -37,6 +37,7 @@ const Card = ({
   cost,
   type,
   special,
+  keyword,
   rarity,
   progress,
   size = "md",
@@ -50,11 +51,11 @@ const Card = ({
 }) => {
   const def = useMemo(() => {
     const base = getBaseCard(id);
-    const record = { id, name, element, type, rarity, value, cost, ...(special ? { special } : {}) };
+    const record = { id, name, element, type, rarity, value, cost, ...(special ? { special } : {}), ...(keyword ? { keyword } : {}) };
     return fromLegacy(record, base ? { visual: base.visual, collectionNumber: base.collectionNumber } : {});
     // special is an object that may be recreated with the same contents
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, name, element, type, rarity, value, cost, special?.type, special?.value, special?.duration]);
+  }, [id, name, element, type, rarity, value, cost, special?.type, special?.value, special?.duration, keyword?.type, keyword?.value]);
 
   return (
     <CardView

@@ -36,8 +36,8 @@ export default function DeckList() {
     <Screen
       title="Decks"
       actions={
-        <Button variant="primary" size="sm" disabled={full} onClick={() => newDeck("New deck", [])}>
-          + New deck
+        <Button variant="primary" size="sm" disabled={full} onClick={() => newDeck("New deck", [])} aria-label="New deck">
+          +<span className="hidden wide:inline"> New deck</span>
         </Button>
       }
     >

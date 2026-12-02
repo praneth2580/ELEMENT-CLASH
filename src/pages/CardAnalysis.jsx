@@ -102,7 +102,7 @@ export default function CardAnalysis() {
           <div className="grid gap-4 lg:grid-cols-2">
             <ChartFrame
               title="Aura cost curve"
-              subtitle="Cards at each aura cost — lower curves trigger specials sooner"
+              subtitle="Cards at each aura cost — you get 3 aura a turn, so a lower curve plays more cards"
               table={{ columns: ["Aura cost", "Cards", "Share"], rows: a.costCurve.map((d) => [d.label, d.value, a.share(d.value)]) }}
             >
               <BarChart data={a.costCurve} valueLabels />

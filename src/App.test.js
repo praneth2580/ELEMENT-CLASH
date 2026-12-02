@@ -24,6 +24,11 @@ beforeEach(() => {
 });
 afterEach(() => jest.useRealTimers());
 
+// The AI plays one card per step, each after a delay; let it play until it's your turn again.
+const letAiPlay = () => {
+  for (let i = 0; i < 12 && !screen.queryByText(/your turn ·/i); i++) act(() => jest.advanceTimersByTime(1500));
+};
+
 test("main menu → duel Pip: turns alternate, Pip talks, and a forfeit is recorded", () => {
   renderApp();
   expect(screen.getByRole("heading", { name: /element clash/i })).toBeInTheDocument();
@@ -37,20 +42,35 @@ test("main menu → duel Pip: turns alternate, Pip talks, and a forfeit is recor
   // Pip introduces himself.
   expect(screen.getByRole("status")).toHaveTextContent(/./);
   const hand = screen.getAllByRole("button", { name: /^play /i });
-  expect(hand).toHaveLength(3);
+  expect(hand).toHaveLength(5);
+  expect(screen.getByLabelText(/pip's intent/i)).toBeInTheDocument();
 
+  // Playing a card spends aura but keeps the turn; you end it yourself.
+  expect(screen.getByText(/your turn · 3 aura/i)).toBeInTheDocument();
   fireEvent.click(hand[0]);
-  expect(screen.getByText(/pip is thinking/i)).toBeInTheDocument();
-  act(() => jest.advanceTimersByTime(3000));
-  expect(screen.getAllByText(/^round 2$/i).length).toBeGreaterThan(0); // header (+ banner)
+  expect(screen.getByText(/your turn · 2 aura/i)).toBeInTheDocument();
+  expect(screen.getAllByRole("button", { name: /^play /i })).toHaveLength(4);
+  fireEvent.click(screen.getByRole("button", { name: /end turn/i }));
+  expect(screen.getByText(/pip's turn/i)).toBeInTheDocument();
 
-  // Keyboard shortcut plays a card too.
+  // Pip ends round 1 and, going first in round 2, plays again before you.
+  letAiPlay();
+  expect(screen.getAllByText(/^round 2$/i).length).toBeGreaterThan(0);
+  expect(screen.getByText(/your turn · 5 aura/i)).toBeInTheDocument(); // 2 left over + 3 new
+  expect(screen.getAllByRole("button", { name: /^play /i })).toHaveLength(5);
+
+  // Keyboard shortcuts: 1 plays a card, E ends the turn. That ends round 2, and
+  // you go first in round 3 — a second turn in a row (aura is capped at 6).
   fireEvent.keyDown(window, { key: "1" });
-  expect(screen.getByText(/pip is thinking/i)).toBeInTheDocument();
+  expect(screen.getAllByRole("button", { name: /^play /i })).toHaveLength(4);
+  fireEvent.keyDown(window, { key: "e" });
+  expect(screen.getAllByText(/^round 3$/i).length).toBeGreaterThan(0);
+  expect(screen.getByText(/your turn · 6 aura/i)).toBeInTheDocument();
+  fireEvent.keyDown(window, { key: "e" });
+  expect(screen.getByText(/pip's turn/i)).toBeInTheDocument();
 
-  // Forfeit through the pause menu records a loss with no rewards.
-  act(() => jest.advanceTimersByTime(3000));
-  fireEvent.click(screen.getByRole("button", { name: /menu/i }));
+  // Forfeit through the pause menu (it works on Pip's turn too) records a loss with no rewards.
+  fireEvent.click(screen.getByRole("button", { name: /^menu$/i }));
   fireEvent.click(screen.getByRole("button", { name: /^forfeit match/i }));
   const results = screen.getByRole("dialog", { name: /defeat/i });
   expect(within(results).getByText(/forfeited/i)).toBeInTheDocument();
@@ -65,14 +85,14 @@ test("main menu → duel Pip: turns alternate, Pip talks, and a forfeit is recor
   expect(within(results).getByRole("button", { name: /view match log/i })).toBeInTheDocument();
 });
 
-test("skip passes the turn and keeps the hand; the log viewer shows the duel", () => {
+test("ending the turn without playing keeps the hand; the log viewer shows the duel", () => {
   const { unmount } = renderApp("/play?opponent=pip");
   fireEvent.click(screen.getByRole("button", { name: /start duel/i }));
   const before = screen.getAllByRole("button", { name: /^play /i }).map((b) => b.getAttribute("aria-label"));
-  fireEvent.click(screen.getByRole("button", { name: /skip/i }));
-  expect(screen.getByText(/pip is thinking/i)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /end turn/i }));
+  expect(screen.getByText(/pip's turn/i)).toBeInTheDocument();
   expect(screen.getAllByRole("button", { name: /^play /i }).map((b) => b.getAttribute("aria-label"))).toEqual(before);
-  act(() => jest.advanceTimersByTime(3000));
+  act(() => jest.advanceTimersByTime(1500));
   fireEvent.click(screen.getByRole("button", { name: /menu/i }));
   fireEvent.click(screen.getByRole("button", { name: /^forfeit match/i }));
   unmount();
@@ -80,7 +100,26 @@ test("skip passes the turn and keeps the hand; the log viewer shows the duel", (
   renderApp("/logs");
   expect(screen.getAllByText("Pip Emberwick").length).toBeGreaterThan(0);
   expect(screen.getByText(/health over the duel/i)).toBeInTheDocument();
-  expect(screen.getAllByText(/skips the turn/i).length).toBeGreaterThan(0);
+  expect(screen.getAllByText(/passes/i).length).toBeGreaterThan(0);
+});
+
+test("settings: clear all data deletes the profile and match logs, then starts fresh", () => {
+  window.localStorage.setItem("element-clash/match-logs", JSON.stringify([{ id: "log-1" }]));
+  window.localStorage.setItem("unrelated-site-key", "keep me");
+  renderApp("/settings", { ...atLevel(5), playerName: "Veteran" });
+  expect(saved().playerName).toBe("Veteran");
+
+  fireEvent.click(screen.getByRole("button", { name: /^clear all data$/i }));
+  const dialog = screen.getByRole("dialog", { name: /clear all data/i });
+  fireEvent.click(within(dialog).getByRole("button", { name: /cancel/i }));
+  expect(saved().playerName).toBe("Veteran");
+
+  fireEvent.click(screen.getByRole("button", { name: /^clear all data$/i }));
+  fireEvent.click(screen.getByRole("button", { name: /clear everything/i }));
+  expect(window.localStorage.getItem("element-clash/match-logs")).toBeNull();
+  expect(window.localStorage.getItem("unrelated-site-key")).toBe("keep me");
+  expect(saved()).toMatchObject({ xp: 0, playerName: createProfile().playerName });
+  expect(screen.getByText(/your first duel/i)).toBeInTheDocument(); // back at the main menu
 });
 
 test("card analysis describes a deck", () => {

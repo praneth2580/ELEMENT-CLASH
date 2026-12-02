@@ -902,8 +902,13 @@
   display: none;
 }
 
-/* Large card grids: cards scrolled out of view skip layout and painting. */
+/* Large card grids: cards scrolled out of view skip layout and painting.
+   The placeholder needs a width as well as a height — a single value sets
+   both, and a 250px-wide placeholder pushed the grid off narrow screens. */
 .cv-grid > * {
   content-visibility: auto;
-  contain-intrinsic-size: auto 250px;
+  contain-intrinsic-size: auto 140px auto 250px; /* size-sm card (7px) + favourite row */
+}
+@media (min-width: 640px) {
+  .cv-grid > * { contain-intrinsic-size: auto 150px auto 265px; } /* size-sm at 7.5px */
 }

@@ -40,6 +40,22 @@ module.exports = {
     hoverOnlyWhenSupported: true,
   },
   theme: {
+    // The full list, smallest first, so each breakpoint's rules come after the
+    // smaller ones in the CSS. (Object screens like `short` turn off Tailwind's
+    // min-[…] / max-[…] variants, so in-between phone widths are named here.)
+    screens: {
+      phone: "375px", // standard phones and up (vs. 320px ones)
+      wide: "420px", // large phones: room for side-by-side layouts
+      sm: "640px",
+      md: "768px",
+      lg: "1024px",
+      xl: "1280px",
+      "2xl": "1536px",
+      // Small, short phones (e.g. 375×667): the battle screen tightens up to fit without scrolling.
+      short: { raw: "(max-width: 639px) and (max-height: 740px)" },
+      // Phones held sideways (and very short windows): the duel switches to two columns.
+      land: { raw: "(orientation: landscape) and (max-height: 540px)" },
+    },
     extend: {
       colors: {
         slate: ink,
@@ -59,10 +75,6 @@ module.exports = {
       fontFamily: {
         display: ["Cinzel", "Georgia", "serif"],
         sans: ["Inter", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
-      },
-      screens: {
-        // Small, short phones (e.g. 375×667): the battle screen tightens up to fit without scrolling.
-        short: { raw: "(max-width: 639px) and (max-height: 740px)" },
       },
       spacing: {
         "safe-b": "env(safe-area-inset-bottom)",

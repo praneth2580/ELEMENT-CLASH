@@ -29,7 +29,7 @@ function milestoneLabel(m) {
 function Logo() {
   return (
     <div className="relative mx-auto mt-6 max-w-md text-center sm:mt-10">
-      <svg viewBox="0 0 200 60" className="pointer-events-none absolute left-1/2 top-1/2 -z-10 w-[130%] -translate-x-1/2 -translate-y-1/2 opacity-60" aria-hidden="true">
+      <svg viewBox="0 0 200 60" className="pointer-events-none absolute left-1/2 top-1/2 -z-10 w-full -translate-x-1/2 -translate-y-1/2 opacity-60 sm:w-[130%]" aria-hidden="true">
         <defs>
           <radialGradient id="logo-glow">
             <stop offset="0" stopColor="#d4ab4a" stopOpacity="0.35" />
@@ -158,13 +158,13 @@ export default function MainMenu() {
               <Link
                 key={item.to}
                 to={item.to}
-                className="ec-panel group flex min-h-[64px] items-center gap-3 px-3 py-3 transition hover:-translate-y-0.5 hover:border-amber-500/50 active:translate-y-px sm:px-4"
+                className="ec-panel group flex min-h-[64px] flex-col items-center gap-1.5 px-2 py-2.5 text-center transition wide:flex-row wide:gap-3 wide:px-3 wide:py-3 wide:text-left hover:-translate-y-0.5 hover:border-amber-500/50 active:translate-y-px sm:px-4"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded border border-amber-500/30 bg-slate-950 text-xl text-amber-300 transition group-hover:border-amber-400/70 group-hover:shadow-[0_0_14px_-2px_rgba(212,171,74,.6)]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded border wide:h-10 wide:w-10 border-amber-500/30 bg-slate-950 text-xl text-amber-300 transition group-hover:border-amber-400/70 group-hover:shadow-[0_0_14px_-2px_rgba(212,171,74,.6)]">
                   <Icon name={item.icon} />
                 </span>
-                <span className="min-w-0">
-                  <span className="block font-display text-sm font-bold uppercase tracking-[0.06em] text-slate-100">
+                <span className="min-w-0 max-w-full">
+                  <span className="block font-display text-[13px] font-bold uppercase tracking-[0.04em] text-slate-100 wide:text-sm wide:tracking-[0.06em]">
                     {item.label}{" "}
                     {lockedAt && (
                       <span className="whitespace-nowrap font-sans text-[10px] font-normal normal-case tracking-normal text-slate-500">

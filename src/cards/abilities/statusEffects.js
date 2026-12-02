@@ -31,6 +31,9 @@ export const ENGINE_EFFECT_STATUS = {
   buff: "empowered",
   debuff: "weakened",
   "damage-over-time": "burn",
+  thorns: "reflecting",
+  root: "root",
+  fortify: "shielded",
 };
 
 /**

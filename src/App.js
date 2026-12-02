@@ -1,4 +1,5 @@
-import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
+import { useLayoutEffect } from "react";
+import { HashRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { ProfileProvider } from "./state/ProfileContext";
 import MainMenu from "./pages/MainMenu";
 import MatchSetup from "./pages/MatchSetup";
@@ -17,29 +18,43 @@ import WorkshopPage from "./features/card-workshop/WorkshopPage";
 import LogViewer from "./pages/LogViewer";
 import CardAnalysis from "./pages/CardAnalysis";
 
+/** Each new screen opens at its top, not at the scroll position of the last one.
+ * A layout effect, so screens that scroll themselves on mount (the Journey's
+ * current level) still win. */
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useLayoutEffect(() => {
+    if (typeof window.scrollTo === "function" && !navigator.userAgent.includes("jsdom")) window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
 export function AppRoutes() {
   return (
-    <Routes>
-      <Route path="/" element={<MainMenu />} />
-      <Route path="/play" element={<MatchSetup />} />
-      <Route path="/journey" element={<Journey />} />
-      <Route path="/battle" element={<Battle />} />
-      <Route path="/decks" element={<DeckList />} />
-      <Route path="/decks/:deckId" element={<DeckBuilder />} />
-      <Route path="/collection" element={<Collection />} />
-      <Route path="/workshop" element={<WorkshopPage />} />
-      <Route path="/workshop/:designId" element={<WorkshopPage />} />
-      <Route path="/stats" element={<Stats />} />
-      <Route path="/logs" element={<LogViewer />} />
-      <Route path="/analysis" element={<CardAnalysis />} />
-      <Route path="/how-to-play" element={<HowToPlay />} />
-      <Route path="/settings" element={<Settings />} />
-      {/* Developer tools */}
-      <Route path="/dev" element={<GameDev />} />
-      <Route path="/gen" element={<CardGenerator />} />
-      <Route path="/demo" element={<CardsDemo />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <>
+      <ScrollToTop />
+      <Routes>
+        <Route path="/" element={<MainMenu />} />
+        <Route path="/play" element={<MatchSetup />} />
+        <Route path="/journey" element={<Journey />} />
+        <Route path="/battle" element={<Battle />} />
+        <Route path="/decks" element={<DeckList />} />
+        <Route path="/decks/:deckId" element={<DeckBuilder />} />
+        <Route path="/collection" element={<Collection />} />
+        <Route path="/workshop" element={<WorkshopPage />} />
+        <Route path="/workshop/:designId" element={<WorkshopPage />} />
+        <Route path="/stats" element={<Stats />} />
+        <Route path="/logs" element={<LogViewer />} />
+        <Route path="/analysis" element={<CardAnalysis />} />
+        <Route path="/how-to-play" element={<HowToPlay />} />
+        <Route path="/settings" element={<Settings />} />
+        {/* Developer tools */}
+        <Route path="/dev" element={<GameDev />} />
+        <Route path="/gen" element={<CardGenerator />} />
+        <Route path="/demo" element={<CardsDemo />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </>
   );
 }
 

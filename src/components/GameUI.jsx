@@ -3,12 +3,15 @@ import Icon from "./Icon";
 import { ElementIcon } from "./ui";
 import { ENGINE_EFFECT_STATUS, STATUS_EFFECTS } from "../cards/abilities/statusEffects";
 import {
-  AURA_PER_ROUND,
+  AURA_PER_TURN,
   BEATS,
+  DISADVANTAGE_MULTIPLIER,
   ELEMENTS,
   FATIGUE_START,
+  HAND_SIZE,
   MAX_AURA,
   MAX_ROUNDS,
+  RESONANCE_BONUS,
 } from "../scripts/rules";
 
 /** Fire › Air › Earth › Water › Fire, with element icons. */
@@ -33,6 +36,14 @@ function effectLabel(effect) {
   const status = STATUS_EFFECTS[ENGINE_EFFECT_STATUS[effect.type]];
   const name = status?.name ?? effect.type;
   switch (effect.type) {
+    case "thorns":
+      return `Thorns ${effect.value}`;
+    case "fortify":
+      return "Fortified";
+    case "energize":
+      return `Energized +${effect.value}`;
+    case "root":
+      return `Rooted −${effect.value} aura`;
     case "block":
       return `${name} ${effect.value}`;
     case "buff":
@@ -40,13 +51,14 @@ function effectLabel(effect) {
     case "debuff":
       return `${name} −${effect.value}`;
     case "damage-over-time":
-      return `${name} ${effect.value}/round × ${effect.remaining}`;
+      return `${name} ${effect.value}/turn × ${effect.remaining}`;
     default:
       return `${name} ${effect.value}`;
   }
 }
 
-const goodEffects = ["block", "buff"];
+const goodEffects = ["block", "buff", "thorns", "fortify", "energize"];
+const EFFECT_ICONS = { energize: "aura" };
 
 /**
  * HP, shield, aura, stance and effects for one side.
@@ -60,9 +72,9 @@ export function StatusPanel({ stats, title, active, children, avatar, className 
 
   return (
     <section
-      className={`ec-panel p-2.5 transition-colors short:px-2.5 short:py-2 sm:p-4 ${active ? "ec-panel-gold" : ""} ${className}`}
+      className={`ec-panel p-2.5 transition-colors short:px-2.5 short:py-2 sm:px-4 sm:py-3 land:px-2.5 land:py-1.5 ${active ? "ec-panel-gold" : ""} ${className}`}
     >
-      <div className="mb-1.5 flex items-center justify-between gap-2 short:mb-1 sm:mb-2">
+      <div className="mb-1.5 flex items-center justify-between gap-2 short:mb-1 sm:mb-2 land:mb-1">
         <div className="flex min-w-0 items-center gap-2">
           {avatar}
           <h2 className="ec-title truncate text-xs text-amber-50 sm:text-base">{title}</h2>
@@ -83,7 +95,7 @@ export function StatusPanel({ stats, title, active, children, avatar, className 
       </div>
 
       {/* HP bar with a delayed "damage trail" behind it */}
-      <div className="relative h-4 overflow-hidden rounded-sm border border-black bg-slate-950 shadow-[inset_0_1px_3px_rgba(0,0,0,.9),0_0_0_1px_rgba(212,171,74,.25)] sm:h-5">
+      <div className="relative h-4 overflow-hidden rounded-sm border border-black bg-slate-950 shadow-[inset_0_1px_3px_rgba(0,0,0,.9),0_0_0_1px_rgba(212,171,74,.25)] sm:h-5 land:h-4">
         <div className="absolute inset-y-0 left-0 bg-rose-200/70 transition-all delay-300 duration-700" style={{ width: `${hpPct}%` }} />
         <div className={`absolute inset-y-0 left-0 bg-gradient-to-r ${hpColor} transition-all duration-300`} style={{ width: `${hpPct}%` }} />
         {stats.shield > 0 && (
@@ -104,8 +116,8 @@ export function StatusPanel({ stats, title, active, children, avatar, className 
       </div>
 
       {/* Aura, piles and effects share one wrapping row to stay short on phones */}
-      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:mt-2 sm:gap-x-4 sm:text-sm">
-        <span className="flex items-center gap-1" title="Aura powers card specials. +2 every round.">
+      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:mt-2 sm:gap-x-4 sm:text-sm land:mt-1 land:text-xs">
+        <span className="flex items-center gap-1" title={`Aura pays for cards. +${AURA_PER_TURN} at the start of your turn; unspent aura carries over (max ${MAX_AURA}).`}>
           <Icon name="aura" className="text-amber-300" />
           <span className="flex gap-0.5">
             {Array.from({ length: MAX_AURA }, (_, i) => (
@@ -123,7 +135,7 @@ export function StatusPanel({ stats, title, active, children, avatar, className 
           <Icon name="deck" /> {stats.deckCount} · <Icon name="refresh" /> {stats.discardCount}
         </span>
         {stats.effects.length === 0 ? (
-          <span className="hidden text-xs text-slate-500 sm:inline">No active effects</span>
+          <span className="hidden text-xs text-slate-500 sm:inline land:hidden">No active effects</span>
         ) : (
           stats.effects.map((effect, i) => (
             <span
@@ -132,7 +144,7 @@ export function StatusPanel({ stats, title, active, children, avatar, className 
                 goodEffects.includes(effect.type) ? "!border-emerald-600/60 !text-emerald-200" : "!border-rose-600/60 !text-rose-200"
               }`}
             >
-              <Icon name={STATUS_EFFECTS[ENGINE_EFFECT_STATUS[effect.type]]?.icon ?? "sparkle"} />
+              <Icon name={EFFECT_ICONS[effect.type] ?? STATUS_EFFECTS[ENGINE_EFFECT_STATUS[effect.type]]?.icon ?? "sparkle"} />
               {effectLabel(effect)}
             </span>
           ))
@@ -168,7 +180,7 @@ export function BattleLog({ log, bare = false }) {
   );
   if (bare) return list;
   return (
-    <section className="ec-panel flex max-h-[32rem] flex-col">
+    <section className="ec-panel flex max-h-full flex-col">
       <h2 className="ec-title flex items-center gap-2 border-b border-slate-800 px-4 py-2.5 text-xs text-amber-200">
         <Icon name="scroll" className="text-amber-400" /> Battle log
       </h2>
@@ -181,24 +193,28 @@ export function BattleLog({ log, bare = false }) {
 export function RulesSummary() {
   return (
     <ul className="list-disc space-y-1 pl-4 text-sm text-slate-300">
-      <li>Each round you play one card, then your opponent plays one.</li>
-      <li>Attack deals damage · Defend raises shield · Heal restores HP.</li>
+      <li>Every round both sides take a turn. You go first in odd rounds, your opponent in even rounds.</li>
+      <li>
+        At the start of your turn you gain {AURA_PER_TURN} aura (max {MAX_AURA}, unspent aura carries over). Each
+        card costs aura — play as many as you can pay for, then end your turn and draw back up to {HAND_SIZE}.
+      </li>
+      <li>Attack deals damage · Defend raises shield · Heal restores HP. Every card's special always triggers.</li>
+      <li>Your opponent shows its next turn (its intent) before you play — plan around it.</li>
       <li>
         The element of the last card someone played is their <b>stance</b>. Attacking a stance your
-        element beats deals ×1.5; attacking one that beats you deals ×0.75.
+        element beats deals ×1.5; attacking one that beats you deals ×{DISADVANTAGE_MULTIPLIER}.
       </li>
       <li>
-        You gain {AURA_PER_ROUND} aura per round (max {MAX_AURA}). If you have enough aura, a
-        card's special triggers and the aura is spent. Glowing cards will trigger.
+        Combos: a second card of the same element in a turn gets +{RESONANCE_BONUS}; two different elements in a
+        turn trigger their synergy. Glowing cards will trigger a combo.
       </li>
       <li>Shield loses half its value at the start of your turn. Block, buffs and debuffs last until the next attack.</li>
       <li>
-        From round {FATIGUE_START}, fatigue hits both sides harder each round. After round {MAX_ROUNDS}, the
+        From round {FATIGUE_START}, fatigue costs both sides a little more HP each round. After round {MAX_ROUNDS}, the
         side with more HP wins.
       </li>
       <li>Touch: tap a card to see what it will do, tap it again to play it.</li>
-      <li>Skip passes your turn and keeps your hand — useful to hold a card back instead of spending aura on its special.</li>
-      <li>Keyboard: press 1–3 to play a card, S to skip, Esc for the menu.</li>
+      <li>Keyboard: press 1–5 to play a card, E to end your turn, Esc for the menu.</li>
     </ul>
   );
 }

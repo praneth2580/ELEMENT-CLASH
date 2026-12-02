@@ -3,8 +3,15 @@
 //
 // Design:
 //  - 25 cards per element: 9 Attack, 8 Defend, 8 Heal.
-//  - Rarity sets power: higher rarity = bigger value, stronger special,
-//    higher aura cost. Deck rules limit copies of rare cards.
+//  - Every card costs 1–3 aura to play (you get 3 a turn). Value follows the
+//    cost; rarity adds a little power on top and a higher cost.
+//  - Common cards are simple: main effect + special. Uncommon and better also
+//    get a keyword (Pierce, Thorns, …) that gives them their own identity.
+//  - Names and ids never change with balance tweaks: the main random stream
+//    makes exactly the same calls as the original generator, and keywords
+//    use a second stream.
+
+import { KEYWORDS, keywordsFor } from "./keywords";
 
 export const ELEMENTS = ["Fire", "Water", "Earth", "Air"];
 export const TYPES = ["Attack", "Defend", "Heal"];
@@ -18,17 +25,25 @@ const RARITY_SLOTS = {
   Heal: { Common: 3, Uncommon: 2, Rare: 2, Epic: 1 },
 };
 
-// [min, max] ranges per rarity.
+// Per rarity: aura cost range, special strength range, and a flat bonus on
+// the main value. Main value = VALUE_BASE + VALUE_PER_AURA × cost + bonus + 0–2.
 const POWER = {
-  Common: { value: [15, 20], special: [6, 9], cost: [1, 2] },
-  Uncommon: { value: [17, 22], special: [8, 11], cost: [2, 3] },
-  Rare: { value: [19, 24], special: [10, 13], cost: [3, 4] },
-  Epic: { value: [21, 26], special: [12, 15], cost: [4, 5] },
-  Legendary: { value: [24, 29], special: [15, 18], cost: [5, 6] },
+  Common: { cost: [1, 1], special: [3, 4], bonus: 0 },
+  Uncommon: { cost: [1, 2], special: [3, 5], bonus: 1 },
+  Rare: { cost: [2, 2], special: [4, 6], bonus: 2 },
+  Epic: { cost: [2, 3], special: [5, 7], bonus: 3 },
+  Legendary: { cost: [3, 3], special: [6, 8], bonus: 4 },
 };
+const VALUE_BASE = 3;
+const VALUE_PER_AURA = 5;
+// Specials grow with the card's cost too.
+const SPECIAL_PER_EXTRA_AURA = 2;
 
-// Healing and shielding are scaled down so attacks win races and games end.
-const TYPE_VALUE_SCALE = { Attack: 1, Defend: 0.85, Heal: 0.75 };
+// Healing is scaled down so attacks win races and games end.
+const TYPE_VALUE_SCALE = { Attack: 1, Defend: 1.05, Heal: 0.7 };
+
+// Keyword numbers (only some keywords have one).
+const KEYWORD_VALUES = { chain: [3, 4], thorns: [4, 7] };
 
 const SPECIAL_NAMES = {
   "damage-over-time": "Damage-over-time",
@@ -90,8 +105,10 @@ const slug = (text) =>
 
 export function generateCardPool(seed = 2580) {
   const random = seededRandom(seed);
-  const between = ([min, max]) => min + Math.floor(random() * (max - min + 1));
+  const inRange = ([min, max], roll) => min + Math.floor(roll * (max - min + 1));
   const pick = (list) => list[Math.floor(random() * list.length)];
+  // Second stream for keywords, so the main stream (names, ids) is unchanged.
+  const keywordRandom = seededRandom((seed ^ 0x9e3779b9) >>> 0);
 
   const cards = [];
   const usedNames = new Set();
@@ -101,6 +118,8 @@ export function generateCardPool(seed = 2580) {
       // Cycle through special types so every element/type gets variety.
       const specials = [...SPECIAL_TYPES].sort(() => random() - 0.5);
       let specialIndex = 0;
+      const keywords = keywordsFor(type).sort(() => keywordRandom() - 0.5);
+      let keywordIndex = 0;
 
       for (const [rarity, count] of Object.entries(RARITY_SLOTS[type])) {
         for (let i = 0; i < count; i++) {
@@ -113,26 +132,40 @@ export function generateCardPool(seed = 2580) {
           } while (usedNames.has(name));
           usedNames.add(name);
 
+          // Same order and number of draws from `random` as the original generator.
+          const specialRoll = random();
+          const durationRoll = specialType === "damage-over-time" ? random() : null;
+          const valueRoll = random();
+          const cost = inRange(power.cost, random());
+
           const special = {
             name: SPECIAL_NAMES[specialType],
             type: specialType,
-            value: between(power.special),
+            value: inRange(power.special, specialRoll) + (cost - 1) * SPECIAL_PER_EXTRA_AURA,
           };
           if (specialType === "damage-over-time") {
             special.value = Math.round(special.value * 1.4); // spread over several rounds
-            special.duration = between([2, 4]);
+            special.duration = inRange([2, 4], durationRoll);
           }
 
-          cards.push({
+          const raw = VALUE_BASE + VALUE_PER_AURA * cost + power.bonus + Math.floor(valueRoll * 3);
+          const card = {
             id: slug(name),
             name,
             element,
             type,
             rarity,
-            value: Math.round(between(power.value) * TYPE_VALUE_SCALE[type]),
-            cost: between(power.cost),
+            value: Math.round(raw * TYPE_VALUE_SCALE[type]),
+            cost,
             special,
-          });
+          };
+          if (rarity !== "Common") {
+            const keywordType = keywords[keywordIndex++ % keywords.length];
+            card.keyword = { type: keywordType, name: KEYWORDS[keywordType].name };
+            const range = KEYWORD_VALUES[keywordType];
+            if (range) card.keyword.value = inRange(range, keywordRandom());
+          }
+          cards.push(card);
         }
       }
     }

@@ -30,6 +30,10 @@ body {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   overscroll-behavior-y: none;
+  /* Never scroll sideways on a phone: anything that pokes past the edge
+     (confetti, floating damage numbers) is clipped. clip, unlike hidden,
+     keeps sticky headers working. */
+  overflow-x: clip;
   background:
     var(--ec-grain),
     radial-gradient(ellipse 120% 60% at 50% -10%, #1d2230 0%, transparent 60%),

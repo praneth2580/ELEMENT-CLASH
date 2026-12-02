@@ -5,12 +5,12 @@
     "element": "Fire",
     "type": "Attack",
     "rarity": "Common",
-    "value": 19,
+    "value": 10,
     "cost": 1,
     "special": {
       "name": "Damage-over-time",
       "type": "damage-over-time",
-      "value": 10,
+      "value": 4,
       "duration": 3
     }
   },
@@ -20,12 +20,12 @@
     "element": "Fire",
     "type": "Attack",
     "rarity": "Common",
-    "value": 15,
-    "cost": 2,
+    "value": 8,
+    "cost": 1,
     "special": {
       "name": "Debuff",
       "type": "debuff",
-      "value": 6
+      "value": 3
     }
   },
   {
@@ -34,12 +34,12 @@
     "element": "Fire",
     "type": "Attack",
     "rarity": "Common",
-    "value": 16,
-    "cost": 2,
+    "value": 8,
+    "cost": 1,
     "special": {
       "name": "Block",
       "type": "block",
-      "value": 6
+      "value": 3
     }
   },
   {
@@ -48,12 +48,17 @@
     "element": "Fire",
     "type": "Attack",
     "rarity": "Uncommon",
-    "value": 22,
-    "cost": 3,
+    "value": 16,
+    "cost": 2,
     "special": {
       "name": "Buff",
       "type": "buff",
-      "value": 9
+      "value": 5
+    },
+    "keyword": {
+      "type": "chain",
+      "name": "Chain",
+      "value": 3
     }
   },
   {
@@ -62,12 +67,16 @@
     "element": "Fire",
     "type": "Attack",
     "rarity": "Uncommon",
-    "value": 19,
-    "cost": 2,
+    "value": 10,
+    "cost": 1,
     "special": {
       "name": "Heal",
       "type": "heal",
-      "value": 10
+      "value": 4
+    },
+    "keyword": {
+      "type": "finisher",
+      "name": "Finisher"
     }
   },
   {
@@ -76,13 +85,17 @@
     "element": "Fire",
     "type": "Attack",
     "rarity": "Rare",
-    "value": 20,
-    "cost": 3,
+    "value": 15,
+    "cost": 2,
     "special": {
       "name": "Damage-over-time",
       "type": "damage-over-time",
-      "value": 17,
+      "value": 11,
       "duration": 3
+    },
+    "keyword": {
+      "type": "drain",
+      "name": "Drain"
     }
   },
   {
@@ -91,12 +104,16 @@
     "element": "Fire",
     "type": "Attack",
     "rarity": "Rare",
-    "value": 20,
-    "cost": 4,
+    "value": 15,
+    "cost": 2,
     "special": {
       "name": "Debuff",
       "type": "debuff",
-      "value": 10
+      "value": 6
+    },
+    "keyword": {
+      "type": "swift",
+      "name": "Swift"
     }
   },
   {
@@ -105,12 +122,16 @@
     "element": "Fire",
     "type": "Attack",
     "rarity": "Epic",
-    "value": 26,
-    "cost": 4,
+    "value": 18,
+    "cost": 2,
     "special": {
       "name": "Block",
       "type": "block",
-      "value": 15
+      "value": 9
+    },
+    "keyword": {
+      "type": "pierce",
+      "name": "Pierce"
     }
   },
   {
@@ -119,12 +140,17 @@
     "element": "Fire",
     "type": "Attack",
     "rarity": "Legendary",
-    "value": 25,
-    "cost": 6,
+    "value": 22,
+    "cost": 3,
     "special": {
       "name": "Buff",
       "type": "buff",
-      "value": 15
+      "value": 10
+    },
+    "keyword": {
+      "type": "chain",
+      "name": "Chain",
+      "value": 3
     }
   },
   {
@@ -133,12 +159,12 @@
     "element": "Fire",
     "type": "Defend",
     "rarity": "Common",
-    "value": 17,
-    "cost": 2,
+    "value": 11,
+    "cost": 1,
     "special": {
       "name": "Heal",
       "type": "heal",
-      "value": 8
+      "value": 4
     }
   },
   {
@@ -147,12 +173,12 @@
     "element": "Fire",
     "type": "Defend",
     "rarity": "Common",
-    "value": 15,
-    "cost": 2,
+    "value": 9,
+    "cost": 1,
     "special": {
       "name": "Damage-over-time",
       "type": "damage-over-time",
-      "value": 11,
+      "value": 6,
       "duration": 3
     }
   },
@@ -162,12 +188,12 @@
     "element": "Fire",
     "type": "Defend",
     "rarity": "Common",
-    "value": 15,
-    "cost": 2,
+    "value": 9,
+    "cost": 1,
     "special": {
       "name": "Buff",
       "type": "buff",
-      "value": 6
+      "value": 3
     }
   },
   {
@@ -176,12 +202,16 @@
     "element": "Fire",
     "type": "Defend",
     "rarity": "Uncommon",
-    "value": 15,
-    "cost": 2,
+    "value": 9,
+    "cost": 1,
     "special": {
       "name": "Block",
       "type": "block",
-      "value": 11
+      "value": 5
+    },
+    "keyword": {
+      "type": "energize",
+      "name": "Energize"
     }
   },
   {
@@ -191,11 +221,15 @@
     "type": "Defend",
     "rarity": "Uncommon",
     "value": 16,
-    "cost": 3,
+    "cost": 2,
     "special": {
       "name": "Debuff",
       "type": "debuff",
-      "value": 8
+      "value": 5
+    },
+    "keyword": {
+      "type": "fortify",
+      "name": "Fortify"
     }
   },
   {
@@ -204,12 +238,17 @@
     "element": "Fire",
     "type": "Defend",
     "rarity": "Uncommon",
-    "value": 17,
-    "cost": 2,
+    "value": 11,
+    "cost": 1,
     "special": {
       "name": "Heal",
       "type": "heal",
-      "value": 11
+      "value": 5
+    },
+    "keyword": {
+      "type": "thorns",
+      "name": "Thorns",
+      "value": 7
     }
   },
   {
@@ -218,13 +257,17 @@
     "element": "Fire",
     "type": "Defend",
     "rarity": "Rare",
-    "value": 17,
-    "cost": 4,
+    "value": 16,
+    "cost": 2,
     "special": {
       "name": "Damage-over-time",
       "type": "damage-over-time",
-      "value": 17,
+      "value": 10,
       "duration": 3
+    },
+    "keyword": {
+      "type": "swift",
+      "name": "Swift"
     }
   },
   {
@@ -233,12 +276,16 @@
     "element": "Fire",
     "type": "Defend",
     "rarity": "Epic",
-    "value": 20,
-    "cost": 5,
+    "value": 23,
+    "cost": 3,
     "special": {
       "name": "Buff",
       "type": "buff",
-      "value": 12
+      "value": 9
+    },
+    "keyword": {
+      "type": "energize",
+      "name": "Energize"
     }
   },
   {
@@ -247,12 +294,12 @@
     "element": "Fire",
     "type": "Heal",
     "rarity": "Common",
-    "value": 14,
-    "cost": 2,
+    "value": 7,
+    "cost": 1,
     "special": {
       "name": "Debuff",
       "type": "debuff",
-      "value": 8
+      "value": 4
     }
   },
   {
@@ -261,12 +308,12 @@
     "element": "Fire",
     "type": "Heal",
     "rarity": "Common",
-    "value": 14,
+    "value": 6,
     "cost": 1,
     "special": {
       "name": "Block",
       "type": "block",
-      "value": 7
+      "value": 3
     }
   },
   {
@@ -275,12 +322,12 @@
     "element": "Fire",
     "type": "Heal",
     "rarity": "Common",
-    "value": 14,
+    "value": 6,
     "cost": 1,
     "special": {
       "name": "Damage-over-time",
       "type": "damage-over-time",
-      "value": 8,
+      "value": 4,
       "duration": 2
     }
   },
@@ -290,12 +337,16 @@
     "element": "Fire",
     "type": "Heal",
     "rarity": "Uncommon",
-    "value": 16,
-    "cost": 2,
+    "value": 8,
+    "cost": 1,
     "special": {
       "name": "Buff",
       "type": "buff",
-      "value": 8
+      "value": 3
+    },
+    "keyword": {
+      "type": "overflow",
+      "name": "Overflow"
     }
   },
   {
@@ -304,12 +355,16 @@
     "element": "Fire",
     "type": "Heal",
     "rarity": "Uncommon",
-    "value": 13,
-    "cost": 2,
+    "value": 6,
+    "cost": 1,
     "special": {
       "name": "Heal",
       "type": "heal",
-      "value": 9
+      "value": 4
+    },
+    "keyword": {
+      "type": "cleanse",
+      "name": "Cleanse"
     }
   },
   {
@@ -318,12 +373,16 @@
     "element": "Fire",
     "type": "Heal",
     "rarity": "Rare",
-    "value": 17,
-    "cost": 4,
+    "value": 12,
+    "cost": 2,
     "special": {
       "name": "Debuff",
       "type": "debuff",
-      "value": 11
+      "value": 7
+    },
+    "keyword": {
+      "type": "energize",
+      "name": "Energize"
     }
   },
   {
@@ -332,12 +391,16 @@
     "element": "Fire",
     "type": "Heal",
     "rarity": "Rare",
-    "value": 16,
-    "cost": 4,
+    "value": 11,
+    "cost": 2,
     "special": {
       "name": "Block",
       "type": "block",
-      "value": 10
+      "value": 6
+    },
+    "keyword": {
+      "type": "swift",
+      "name": "Swift"
     }
   },
   {
@@ -346,13 +409,17 @@
     "element": "Fire",
     "type": "Heal",
     "rarity": "Epic",
-    "value": 19,
-    "cost": 5,
+    "value": 16,
+    "cost": 3,
     "special": {
       "name": "Damage-over-time",
       "type": "damage-over-time",
-      "value": 17,
+      "value": 13,
       "duration": 4
+    },
+    "keyword": {
+      "type": "overflow",
+      "name": "Overflow"
     }
   },
   {
@@ -361,12 +428,12 @@
     "element": "Water",
     "type": "Attack",
     "rarity": "Common",
-    "value": 15,
-    "cost": 2,
+    "value": 8,
+    "cost": 1,
     "special": {
       "name": "Damage-over-time",
       "type": "damage-over-time",
-      "value": 11,
+      "value": 6,
       "duration": 2
     }
   },
@@ -376,12 +443,12 @@
     "element": "Water",
     "type": "Attack",
     "rarity": "Common",
-    "value": 17,
-    "cost": 2,
+    "value": 9,
+    "cost": 1,
     "special": {
       "name": "Heal",
       "type": "heal",
-      "value": 9
+      "value": 4
     }
   },
   {
@@ -390,12 +457,12 @@
     "element": "Water",
     "type": "Attack",
     "rarity": "Common",
-    "value": 20,
+    "value": 10,
     "cost": 1,
     "special": {
       "name": "Block",
       "type": "block",
-      "value": 7
+      "value": 3
     }
   },
   {
@@ -404,12 +471,16 @@
     "element": "Water",
     "type": "Attack",
     "rarity": "Uncommon",
-    "value": 21,
-    "cost": 3,
+    "value": 16,
+    "cost": 2,
     "special": {
       "name": "Buff",
       "type": "buff",
-      "value": 10
+      "value": 7
+    },
+    "keyword": {
+      "type": "finisher",
+      "name": "Finisher"
     }
   },
   {
@@ -418,12 +489,16 @@
     "element": "Water",
     "type": "Attack",
     "rarity": "Uncommon",
-    "value": 20,
-    "cost": 2,
+    "value": 10,
+    "cost": 1,
     "special": {
       "name": "Debuff",
       "type": "debuff",
-      "value": 11
+      "value": 5
+    },
+    "keyword": {
+      "type": "drain",
+      "name": "Drain"
     }
   },
   {
@@ -432,13 +507,17 @@
     "element": "Water",
     "type": "Attack",
     "rarity": "Rare",
-    "value": 21,
-    "cost": 3,
+    "value": 16,
+    "cost": 2,
     "special": {
       "name": "Damage-over-time",
       "type": "damage-over-time",
-      "value": 17,
+      "value": 11,
       "duration": 3
+    },
+    "keyword": {
+      "type": "pierce",
+      "name": "Pierce"
     }
   },
   {
@@ -447,12 +526,17 @@
     "element": "Water",
     "type": "Attack",
     "rarity": "Rare",
-    "value": 19,
-    "cost": 3,
+    "value": 15,
+    "cost": 2,
     "special": {
       "name": "Heal",
       "type": "heal",
-      "value": 10
+      "value": 6
+    },
+    "keyword": {
+      "type": "chain",
+      "name": "Chain",
+      "value": 4
     }
   },
   {
@@ -461,12 +545,16 @@
     "element": "Water",
     "type": "Attack",
     "rarity": "Epic",
-    "value": 22,
-    "cost": 5,
+    "value": 21,
+    "cost": 3,
     "special": {
       "name": "Block",
       "type": "block",
-      "value": 12
+      "value": 9
+    },
+    "keyword": {
+      "type": "swift",
+      "name": "Swift"
     }
   },
   {
@@ -475,12 +563,16 @@
     "element": "Water",
     "type": "Attack",
     "rarity": "Legendary",
-    "value": 24,
-    "cost": 6,
+    "value": 22,
+    "cost": 3,
     "special": {
       "name": "Buff",
       "type": "buff",
-      "value": 15
+      "value": 10
+    },
+    "keyword": {
+      "type": "finisher",
+      "name": "Finisher"
     }
   },
   {
@@ -489,12 +581,12 @@
     "element": "Water",
     "type": "Defend",
     "rarity": "Common",
-    "value": 16,
+    "value": 11,
     "cost": 1,
     "special": {
       "name": "Damage-over-time",
       "type": "damage-over-time",
-      "value": 10,
+      "value": 4,
       "duration": 4
     }
   },
@@ -504,12 +596,12 @@
     "element": "Water",
     "type": "Defend",
     "rarity": "Common",
-    "value": 17,
+    "value": 11,
     "cost": 1,
     "special": {
       "name": "Buff",
       "type": "buff",
-      "value": 8
+      "value": 4
     }
   },
   {
@@ -518,12 +610,12 @@
     "element": "Water",
     "type": "Defend",
     "rarity": "Common",
-    "value": 14,
-    "cost": 2,
+    "value": 9,
+    "cost": 1,
     "special": {
       "name": "Debuff",
       "type": "debuff",
-      "value": 7
+      "value": 3
     }
   },
   {
@@ -532,12 +624,16 @@
     "element": "Water",
     "type": "Defend",
     "rarity": "Uncommon",
-    "value": 19,
-    "cost": 3,
+    "value": 17,
+    "cost": 2,
     "special": {
       "name": "Heal",
       "type": "heal",
-      "value": 10
+      "value": 6
+    },
+    "keyword": {
+      "type": "swift",
+      "name": "Swift"
     }
   },
   {
@@ -547,11 +643,15 @@
     "type": "Defend",
     "rarity": "Uncommon",
     "value": 16,
-    "cost": 3,
+    "cost": 2,
     "special": {
       "name": "Block",
       "type": "block",
-      "value": 10
+      "value": 6
+    },
+    "keyword": {
+      "type": "fortify",
+      "name": "Fortify"
     }
   },
   {
@@ -561,12 +661,17 @@
     "type": "Defend",
     "rarity": "Uncommon",
     "value": 16,
-    "cost": 3,
+    "cost": 2,
     "special": {
       "name": "Damage-over-time",
       "type": "damage-over-time",
-      "value": 13,
+      "value": 8,
       "duration": 3
+    },
+    "keyword": {
+      "type": "thorns",
+      "name": "Thorns",
+      "value": 4
     }
   },
   {
@@ -575,12 +680,16 @@
     "element": "Water",
     "type": "Defend",
     "rarity": "Rare",
-    "value": 20,
-    "cost": 4,
+    "value": 18,
+    "cost": 2,
     "special": {
       "name": "Buff",
       "type": "buff",
-      "value": 10
+      "value": 6
+    },
+    "keyword": {
+      "type": "energize",
+      "name": "Energize"
     }
   },
   {
@@ -589,12 +698,16 @@
     "element": "Water",
     "type": "Defend",
     "rarity": "Epic",
-    "value": 20,
-    "cost": 4,
+    "value": 18,
+    "cost": 2,
     "special": {
       "name": "Debuff",
       "type": "debuff",
-      "value": 13
+      "value": 8
+    },
+    "keyword": {
+      "type": "swift",
+      "name": "Swift"
     }
   },
   {
@@ -603,12 +716,12 @@
     "element": "Water",
     "type": "Heal",
     "rarity": "Common",
-    "value": 15,
-    "cost": 2,
+    "value": 7,
+    "cost": 1,
     "special": {
       "name": "Buff",
       "type": "buff",
-      "value": 9
+      "value": 4
     }
   },
   {
@@ -617,12 +730,12 @@
     "element": "Water",
     "type": "Heal",
     "rarity": "Common",
-    "value": 15,
+    "value": 7,
     "cost": 1,
     "special": {
       "name": "Block",
       "type": "block",
-      "value": 9
+      "value": 4
     }
   },
   {
@@ -631,12 +744,12 @@
     "element": "Water",
     "type": "Heal",
     "rarity": "Common",
-    "value": 12,
+    "value": 6,
     "cost": 1,
     "special": {
       "name": "Heal",
       "type": "heal",
-      "value": 6
+      "value": 3
     }
   },
   {
@@ -645,13 +758,17 @@
     "element": "Water",
     "type": "Heal",
     "rarity": "Uncommon",
-    "value": 14,
-    "cost": 3,
+    "value": 10,
+    "cost": 2,
     "special": {
       "name": "Damage-over-time",
       "type": "damage-over-time",
-      "value": 13,
+      "value": 8,
       "duration": 4
+    },
+    "keyword": {
+      "type": "swift",
+      "name": "Swift"
     }
   },
   {
@@ -660,12 +777,16 @@
     "element": "Water",
     "type": "Heal",
     "rarity": "Uncommon",
-    "value": 14,
-    "cost": 3,
+    "value": 11,
+    "cost": 2,
     "special": {
       "name": "Debuff",
       "type": "debuff",
-      "value": 9
+      "value": 6
+    },
+    "keyword": {
+      "type": "energize",
+      "name": "Energize"
     }
   },
   {
@@ -674,12 +795,16 @@
     "element": "Water",
     "type": "Heal",
     "rarity": "Rare",
-    "value": 18,
-    "cost": 3,
+    "value": 12,
+    "cost": 2,
     "special": {
       "name": "Buff",
       "type": "buff",
-      "value": 11
+      "value": 7
+    },
+    "keyword": {
+      "type": "overflow",
+      "name": "Overflow"
     }
   },
   {
@@ -688,12 +813,16 @@
     "element": "Water",
     "type": "Heal",
     "rarity": "Rare",
-    "value": 17,
-    "cost": 3,
+    "value": 11,
+    "cost": 2,
     "special": {
       "name": "Block",
       "type": "block",
-      "value": 10
+      "value": 6
+    },
+    "keyword": {
+      "type": "cleanse",
+      "name": "Cleanse"
     }
   },
   {
@@ -702,12 +831,16 @@
     "element": "Water",
     "type": "Heal",
     "rarity": "Epic",
-    "value": 19,
-    "cost": 4,
+    "value": 13,
+    "cost": 2,
     "special": {
       "name": "Heal",
       "type": "heal",
-      "value": 13
+      "value": 8
+    },
+    "keyword": {
+      "type": "swift",
+      "name": "Swift"
     }
   },
   {
@@ -716,12 +849,12 @@
     "element": "Earth",
     "type": "Attack",
     "rarity": "Common",
-    "value": 17,
-    "cost": 2,
+    "value": 9,
+    "cost": 1,
     "special": {
       "name": "Block",
       "type": "block",
-      "value": 6
+      "value": 3
     }
   },
   {
@@ -730,12 +863,12 @@
     "element": "Earth",
     "type": "Attack",
     "rarity": "Common",
-    "value": 19,
-    "cost": 2,
+    "value": 10,
+    "cost": 1,
     "special": {
       "name": "Damage-over-time",
       "type": "damage-over-time",
-      "value": 13,
+      "value": 6,
       "duration": 4
     }
   },
@@ -745,12 +878,12 @@
     "element": "Earth",
     "type": "Attack",
     "rarity": "Common",
-    "value": 18,
+    "value": 9,
     "cost": 1,
     "special": {
       "name": "Debuff",
       "type": "debuff",
-      "value": 7
+      "value": 3
     }
   },
   {
@@ -759,12 +892,16 @@
     "element": "Earth",
     "type": "Attack",
     "rarity": "Uncommon",
-    "value": 17,
-    "cost": 2,
+    "value": 9,
+    "cost": 1,
     "special": {
       "name": "Heal",
       "type": "heal",
-      "value": 10
+      "value": 4
+    },
+    "keyword": {
+      "type": "swift",
+      "name": "Swift"
     }
   },
   {
@@ -773,12 +910,16 @@
     "element": "Earth",
     "type": "Attack",
     "rarity": "Uncommon",
-    "value": 20,
-    "cost": 3,
+    "value": 15,
+    "cost": 2,
     "special": {
       "name": "Buff",
       "type": "buff",
-      "value": 8
+      "value": 5
+    },
+    "keyword": {
+      "type": "finisher",
+      "name": "Finisher"
     }
   },
   {
@@ -787,12 +928,17 @@
     "element": "Earth",
     "type": "Attack",
     "rarity": "Rare",
-    "value": 22,
-    "cost": 4,
+    "value": 16,
+    "cost": 2,
     "special": {
       "name": "Block",
       "type": "block",
-      "value": 12
+      "value": 7
+    },
+    "keyword": {
+      "type": "chain",
+      "name": "Chain",
+      "value": 3
     }
   },
   {
@@ -801,13 +947,17 @@
     "element": "Earth",
     "type": "Attack",
     "rarity": "Rare",
-    "value": 22,
-    "cost": 4,
+    "value": 16,
+    "cost": 2,
     "special": {
       "name": "Damage-over-time",
       "type": "damage-over-time",
-      "value": 14,
+      "value": 8,
       "duration": 3
+    },
+    "keyword": {
+      "type": "drain",
+      "name": "Drain"
     }
   },
   {
@@ -816,12 +966,16 @@
     "element": "Earth",
     "type": "Attack",
     "rarity": "Epic",
-    "value": 22,
-    "cost": 5,
+    "value": 21,
+    "cost": 3,
     "special": {
       "name": "Debuff",
       "type": "debuff",
-      "value": 13
+      "value": 9
+    },
+    "keyword": {
+      "type": "pierce",
+      "name": "Pierce"
     }
   },
   {
@@ -830,12 +984,16 @@
     "element": "Earth",
     "type": "Attack",
     "rarity": "Legendary",
-    "value": 24,
-    "cost": 5,
+    "value": 22,
+    "cost": 3,
     "special": {
       "name": "Heal",
       "type": "heal",
-      "value": 18
+      "value": 12
+    },
+    "keyword": {
+      "type": "swift",
+      "name": "Swift"
     }
   },
   {
@@ -844,12 +1002,12 @@
     "element": "Earth",
     "type": "Defend",
     "rarity": "Common",
-    "value": 13,
-    "cost": 2,
+    "value": 8,
+    "cost": 1,
     "special": {
       "name": "Buff",
       "type": "buff",
-      "value": 8
+      "value": 4
     }
   },
   {
@@ -858,12 +1016,12 @@
     "element": "Earth",
     "type": "Defend",
     "rarity": "Common",
-    "value": 14,
-    "cost": 2,
+    "value": 9,
+    "cost": 1,
     "special": {
       "name": "Debuff",
       "type": "debuff",
-      "value": 7
+      "value": 3
     }
   },
   {
@@ -872,12 +1030,12 @@
     "element": "Earth",
     "type": "Defend",
     "rarity": "Common",
-    "value": 17,
+    "value": 11,
     "cost": 1,
     "special": {
       "name": "Heal",
       "type": "heal",
-      "value": 7
+      "value": 3
     }
   },
   {
@@ -886,13 +1044,18 @@
     "element": "Earth",
     "type": "Defend",
     "rarity": "Uncommon",
-    "value": 18,
-    "cost": 3,
+    "value": 17,
+    "cost": 2,
     "special": {
       "name": "Damage-over-time",
       "type": "damage-over-time",
-      "value": 13,
+      "value": 8,
       "duration": 3
+    },
+    "keyword": {
+      "type": "thorns",
+      "name": "Thorns",
+      "value": 6
     }
   },
   {
@@ -901,12 +1064,16 @@
     "element": "Earth",
     "type": "Defend",
     "rarity": "Uncommon",
-    "value": 19,
-    "cost": 2,
+    "value": 12,
+    "cost": 1,
     "special": {
       "name": "Block",
       "type": "block",
-      "value": 11
+      "value": 5
+    },
+    "keyword": {
+      "type": "energize",
+      "name": "Energize"
     }
   },
   {
@@ -915,12 +1082,16 @@
     "element": "Earth",
     "type": "Defend",
     "rarity": "Uncommon",
-    "value": 15,
-    "cost": 2,
+    "value": 9,
+    "cost": 1,
     "special": {
       "name": "Buff",
       "type": "buff",
-      "value": 8
+      "value": 3
+    },
+    "keyword": {
+      "type": "fortify",
+      "name": "Fortify"
     }
   },
   {
@@ -929,12 +1100,16 @@
     "element": "Earth",
     "type": "Defend",
     "rarity": "Rare",
-    "value": 20,
-    "cost": 4,
+    "value": 18,
+    "cost": 2,
     "special": {
       "name": "Debuff",
       "type": "debuff",
-      "value": 11
+      "value": 6
+    },
+    "keyword": {
+      "type": "swift",
+      "name": "Swift"
     }
   },
   {
@@ -943,12 +1118,17 @@
     "element": "Earth",
     "type": "Defend",
     "rarity": "Epic",
-    "value": 20,
-    "cost": 5,
+    "value": 23,
+    "cost": 3,
     "special": {
       "name": "Heal",
       "type": "heal",
-      "value": 13
+      "value": 10
+    },
+    "keyword": {
+      "type": "thorns",
+      "name": "Thorns",
+      "value": 7
     }
   },
   {
@@ -957,12 +1137,12 @@
     "element": "Earth",
     "type": "Heal",
     "rarity": "Common",
-    "value": 13,
-    "cost": 2,
+    "value": 6,
+    "cost": 1,
     "special": {
       "name": "Damage-over-time",
       "type": "damage-over-time",
-      "value": 11,
+      "value": 6,
       "duration": 4
     }
   },
@@ -972,12 +1152,12 @@
     "element": "Earth",
     "type": "Heal",
     "rarity": "Common",
-    "value": 15,
+    "value": 7,
     "cost": 1,
     "special": {
       "name": "Debuff",
       "type": "debuff",
-      "value": 9
+      "value": 4
     }
   },
   {
@@ -986,12 +1166,12 @@
     "element": "Earth",
     "type": "Heal",
     "rarity": "Common",
-    "value": 15,
-    "cost": 2,
+    "value": 7,
+    "cost": 1,
     "special": {
       "name": "Buff",
       "type": "buff",
-      "value": 7
+      "value": 3
     }
   },
   {
@@ -1000,12 +1180,16 @@
     "element": "Earth",
     "type": "Heal",
     "rarity": "Uncommon",
-    "value": 14,
-    "cost": 3,
+    "value": 11,
+    "cost": 2,
     "special": {
       "name": "Heal",
       "type": "heal",
-      "value": 8
+      "value": 5
+    },
+    "keyword": {
+      "type": "energize",
+      "name": "Energize"
     }
   },
   {
@@ -1014,12 +1198,16 @@
     "element": "Earth",
     "type": "Heal",
     "rarity": "Uncommon",
-    "value": 16,
-    "cost": 3,
+    "value": 11,
+    "cost": 2,
     "special": {
       "name": "Block",
       "type": "block",
-      "value": 11
+      "value": 7
+    },
+    "keyword": {
+      "type": "cleanse",
+      "name": "Cleanse"
     }
   },
   {
@@ -1028,13 +1216,17 @@
     "element": "Earth",
     "type": "Heal",
     "rarity": "Rare",
-    "value": 16,
-    "cost": 4,
+    "value": 11,
+    "cost": 2,
     "special": {
       "name": "Damage-over-time",
       "type": "damage-over-time",
-      "value": 18,
+      "value": 11,
       "duration": 4
+    },
+    "keyword": {
+      "type": "overflow",
+      "name": "Overflow"
     }
   },
   {
@@ -1043,12 +1235,16 @@
     "element": "Earth",
     "type": "Heal",
     "rarity": "Rare",
-    "value": 15,
-    "cost": 3,
+    "value": 11,
+    "cost": 2,
     "special": {
       "name": "Debuff",
       "type": "debuff",
-      "value": 11
+      "value": 7
+    },
+    "keyword": {
+      "type": "swift",
+      "name": "Swift"
     }
   },
   {
@@ -1057,12 +1253,16 @@
     "element": "Earth",
     "type": "Heal",
     "rarity": "Epic",
-    "value": 17,
-    "cost": 4,
+    "value": 11,
+    "cost": 2,
     "special": {
       "name": "Buff",
       "type": "buff",
-      "value": 13
+      "value": 8
+    },
+    "keyword": {
+      "type": "energize",
+      "name": "Energize"
     }
   },
   {
@@ -1071,12 +1271,12 @@
     "element": "Air",
     "type": "Attack",
     "rarity": "Common",
-    "value": 16,
-    "cost": 2,
+    "value": 8,
+    "cost": 1,
     "special": {
       "name": "Damage-over-time",
       "type": "damage-over-time",
-      "value": 10,
+      "value": 4,
       "duration": 4
     }
   },
@@ -1086,12 +1286,12 @@
     "element": "Air",
     "type": "Attack",
     "rarity": "Common",
-    "value": 20,
+    "value": 10,
     "cost": 1,
     "special": {
       "name": "Heal",
       "type": "heal",
-      "value": 8
+      "value": 4
     }
   },
   {
@@ -1100,12 +1300,12 @@
     "element": "Air",
     "type": "Attack",
     "rarity": "Common",
-    "value": 19,
+    "value": 10,
     "cost": 1,
     "special": {
       "name": "Block",
       "type": "block",
-      "value": 6
+      "value": 3
     }
   },
   {
@@ -1114,12 +1314,16 @@
     "element": "Air",
     "type": "Attack",
     "rarity": "Uncommon",
-    "value": 20,
-    "cost": 3,
+    "value": 15,
+    "cost": 2,
     "special": {
       "name": "Debuff",
       "type": "debuff",
-      "value": 11
+      "value": 7
+    },
+    "keyword": {
+      "type": "finisher",
+      "name": "Finisher"
     }
   },
   {
@@ -1128,12 +1332,17 @@
     "element": "Air",
     "type": "Attack",
     "rarity": "Uncommon",
-    "value": 19,
-    "cost": 2,
+    "value": 10,
+    "cost": 1,
     "special": {
       "name": "Buff",
       "type": "buff",
-      "value": 8
+      "value": 3
+    },
+    "keyword": {
+      "type": "chain",
+      "name": "Chain",
+      "value": 4
     }
   },
   {
@@ -1142,13 +1351,17 @@
     "element": "Air",
     "type": "Attack",
     "rarity": "Rare",
-    "value": 23,
-    "cost": 3,
+    "value": 17,
+    "cost": 2,
     "special": {
       "name": "Damage-over-time",
       "type": "damage-over-time",
-      "value": 18,
+      "value": 11,
       "duration": 4
+    },
+    "keyword": {
+      "type": "pierce",
+      "name": "Pierce"
     }
   },
   {
@@ -1157,12 +1370,16 @@
     "element": "Air",
     "type": "Attack",
     "rarity": "Rare",
-    "value": 22,
-    "cost": 3,
+    "value": 16,
+    "cost": 2,
     "special": {
       "name": "Heal",
       "type": "heal",
-      "value": 12
+      "value": 8
+    },
+    "keyword": {
+      "type": "drain",
+      "name": "Drain"
     }
   },
   {
@@ -1171,12 +1388,16 @@
     "element": "Air",
     "type": "Attack",
     "rarity": "Epic",
-    "value": 25,
-    "cost": 5,
+    "value": 23,
+    "cost": 3,
     "special": {
       "name": "Block",
       "type": "block",
-      "value": 15
+      "value": 11
+    },
+    "keyword": {
+      "type": "swift",
+      "name": "Swift"
     }
   },
   {
@@ -1185,12 +1406,16 @@
     "element": "Air",
     "type": "Attack",
     "rarity": "Legendary",
-    "value": 26,
-    "cost": 6,
+    "value": 23,
+    "cost": 3,
     "special": {
       "name": "Debuff",
       "type": "debuff",
-      "value": 18
+      "value": 12
+    },
+    "keyword": {
+      "type": "finisher",
+      "name": "Finisher"
     }
   },
   {
@@ -1199,12 +1424,12 @@
     "element": "Air",
     "type": "Defend",
     "rarity": "Common",
-    "value": 16,
+    "value": 11,
     "cost": 1,
     "special": {
       "name": "Buff",
       "type": "buff",
-      "value": 9
+      "value": 4
     }
   },
   {
@@ -1213,12 +1438,12 @@
     "element": "Air",
     "type": "Defend",
     "rarity": "Common",
-    "value": 14,
-    "cost": 2,
+    "value": 9,
+    "cost": 1,
     "special": {
       "name": "Block",
       "type": "block",
-      "value": 9
+      "value": 4
     }
   },
   {
@@ -1227,12 +1452,12 @@
     "element": "Air",
     "type": "Defend",
     "rarity": "Common",
-    "value": 14,
+    "value": 9,
     "cost": 1,
     "special": {
       "name": "Heal",
       "type": "heal",
-      "value": 6
+      "value": 3
     }
   },
   {
@@ -1241,13 +1466,17 @@
     "element": "Air",
     "type": "Defend",
     "rarity": "Uncommon",
-    "value": 19,
-    "cost": 2,
+    "value": 12,
+    "cost": 1,
     "special": {
       "name": "Damage-over-time",
       "type": "damage-over-time",
-      "value": 14,
+      "value": 7,
       "duration": 3
+    },
+    "keyword": {
+      "type": "fortify",
+      "name": "Fortify"
     }
   },
   {
@@ -1256,12 +1485,17 @@
     "element": "Air",
     "type": "Defend",
     "rarity": "Uncommon",
-    "value": 14,
-    "cost": 3,
+    "value": 15,
+    "cost": 2,
     "special": {
       "name": "Debuff",
       "type": "debuff",
-      "value": 9
+      "value": 6
+    },
+    "keyword": {
+      "type": "thorns",
+      "name": "Thorns",
+      "value": 5
     }
   },
   {
@@ -1270,12 +1504,16 @@
     "element": "Air",
     "type": "Defend",
     "rarity": "Uncommon",
-    "value": 17,
-    "cost": 3,
+    "value": 16,
+    "cost": 2,
     "special": {
       "name": "Buff",
       "type": "buff",
-      "value": 8
+      "value": 5
+    },
+    "keyword": {
+      "type": "swift",
+      "name": "Swift"
     }
   },
   {
@@ -1285,11 +1523,15 @@
     "type": "Defend",
     "rarity": "Rare",
     "value": 16,
-    "cost": 4,
+    "cost": 2,
     "special": {
       "name": "Block",
       "type": "block",
-      "value": 10
+      "value": 6
+    },
+    "keyword": {
+      "type": "energize",
+      "name": "Energize"
     }
   },
   {
@@ -1298,12 +1540,16 @@
     "element": "Air",
     "type": "Defend",
     "rarity": "Epic",
-    "value": 21,
-    "cost": 4,
+    "value": 19,
+    "cost": 2,
     "special": {
       "name": "Heal",
       "type": "heal",
-      "value": 12
+      "value": 7
+    },
+    "keyword": {
+      "type": "fortify",
+      "name": "Fortify"
     }
   },
   {
@@ -1312,12 +1558,12 @@
     "element": "Air",
     "type": "Heal",
     "rarity": "Common",
-    "value": 11,
-    "cost": 2,
+    "value": 6,
+    "cost": 1,
     "special": {
       "name": "Debuff",
       "type": "debuff",
-      "value": 8
+      "value": 4
     }
   },
   {
@@ -1326,12 +1572,12 @@
     "element": "Air",
     "type": "Heal",
     "rarity": "Common",
-    "value": 15,
-    "cost": 2,
+    "value": 7,
+    "cost": 1,
     "special": {
       "name": "Buff",
       "type": "buff",
-      "value": 9
+      "value": 4
     }
   },
   {
@@ -1340,12 +1586,12 @@
     "element": "Air",
     "type": "Heal",
     "rarity": "Common",
-    "value": 14,
-    "cost": 2,
+    "value": 7,
+    "cost": 1,
     "special": {
       "name": "Block",
       "type": "block",
-      "value": 7
+      "value": 3
     }
   },
   {
@@ -1354,12 +1600,16 @@
     "element": "Air",
     "type": "Heal",
     "rarity": "Uncommon",
-    "value": 14,
-    "cost": 2,
+    "value": 7,
+    "cost": 1,
     "special": {
       "name": "Heal",
       "type": "heal",
-      "value": 11
+      "value": 5
+    },
+    "keyword": {
+      "type": "swift",
+      "name": "Swift"
     }
   },
   {
@@ -1368,13 +1618,17 @@
     "element": "Air",
     "type": "Heal",
     "rarity": "Uncommon",
-    "value": 14,
-    "cost": 2,
+    "value": 6,
+    "cost": 1,
     "special": {
       "name": "Damage-over-time",
       "type": "damage-over-time",
-      "value": 11,
+      "value": 4,
       "duration": 2
+    },
+    "keyword": {
+      "type": "energize",
+      "name": "Energize"
     }
   },
   {
@@ -1383,12 +1637,16 @@
     "element": "Air",
     "type": "Heal",
     "rarity": "Rare",
-    "value": 17,
-    "cost": 4,
+    "value": 11,
+    "cost": 2,
     "special": {
       "name": "Debuff",
       "type": "debuff",
-      "value": 12
+      "value": 7
+    },
+    "keyword": {
+      "type": "cleanse",
+      "name": "Cleanse"
     }
   },
   {
@@ -1397,12 +1655,16 @@
     "element": "Air",
     "type": "Heal",
     "rarity": "Rare",
-    "value": 14,
-    "cost": 3,
+    "value": 11,
+    "cost": 2,
     "special": {
       "name": "Buff",
       "type": "buff",
-      "value": 12
+      "value": 7
+    },
+    "keyword": {
+      "type": "overflow",
+      "name": "Overflow"
     }
   },
   {
@@ -1411,12 +1673,16 @@
     "element": "Air",
     "type": "Heal",
     "rarity": "Epic",
-    "value": 17,
-    "cost": 4,
+    "value": 11,
+    "cost": 2,
     "special": {
       "name": "Block",
       "type": "block",
-      "value": 15
+      "value": 9
+    },
+    "keyword": {
+      "type": "swift",
+      "name": "Swift"
     }
   }
 ]

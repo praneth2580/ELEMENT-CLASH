@@ -10,9 +10,11 @@ import { CARDS, COPY_LIMITS, RARITY_COLORS, RARITY_ORDER } from "../scripts/card
 import { DECK_SIZE, MIN_ATTACKS } from "../scripts/deckRules";
 import { CRAFT_COST, PACK_COST, PACK_SIZE } from "../scripts/progression";
 import { FEATURES, FIRST_WIN_XP } from "../scripts/journey";
+import { SYNERGIES } from "../cards/elements/synergies";
+import { KEYWORDS, KEYWORD_IDS } from "../scripts/keywords";
 import {
   ADVANTAGE_MULTIPLIER,
-  AURA_PER_ROUND,
+  AURA_PER_TURN,
   DISADVANTAGE_MULTIPLIER,
   FATIGUE_START,
   HAND_SIZE,
@@ -20,6 +22,7 @@ import {
   MAX_HP,
   MAX_ROUNDS,
   MAX_SHIELD,
+  RESONANCE_BONUS,
 } from "../scripts/rules";
 
 function Section({ icon, title, children }) {
@@ -38,8 +41,14 @@ const SPECIALS = [
   ["shield", "Block", "Reduce the next hit you take."],
   ["buff", "Buff", "Your next attack deals extra damage."],
   ["debuff", "Debuff", "Your opponent's next attack deals less damage."],
-  ["burn", "Burn (damage over time)", "Your opponent loses HP at the start of the next few rounds. Ignores shield."],
+  ["burn", "Burn (damage over time)", "Your opponent loses HP at the start of their next few turns. Ignores shield."],
 ];
+
+const Tile = ({ icon, name, children }) => (
+  <li className="rounded border border-slate-800 bg-slate-950/50 px-3 py-2 text-sm">
+    <Icon name={icon} className="text-amber-400" /> <b>{name}</b> — {children}
+  </li>
+);
 
 export default function HowToPlay() {
   const example = CARDS.find((c) => c.type === "Attack" && c.rarity === "Rare") ?? CARDS[0];
@@ -48,9 +57,26 @@ export default function HowToPlay() {
     <Screen title="How to Play">
       <div className="space-y-4">
         <Section icon="target" title="Goal">
+          <p>Duel an AI opponent. Both start with {MAX_HP} HP — bring theirs to 0 to win.</p>
+        </Section>
+
+        <Section icon="hourglass" title="Rounds and turns">
           <p>
-            Duel an AI opponent. Both start with {MAX_HP} HP — bring theirs to 0 to win. Each round you play one card from your hand of{" "}
-            {HAND_SIZE}, then your opponent plays one.
+            Every round both sides take one turn. <b>You go first in odd rounds, your opponent in even rounds</b> — so at the turn of a round
+            the same side acts twice in a row (you get two turns back to back after rounds 2, 4, 6…, and so do they after rounds 1, 3, 5…).
+          </p>
+          <p>
+            At the start of your turn you gain <b>{AURA_PER_TURN} aura</b>. Every card costs aura to play (the gold orb). Play as many cards as you
+            can pay for, in any order, then <b>end your turn</b>. Unspent aura carries over, up to {MAX_AURA}, so you can save for a big turn. At the
+            end of your turn you draw back up to {HAND_SIZE} cards.
+          </p>
+        </Section>
+
+        <Section icon="eye" title="Your opponent's intent">
+          <p>
+            Your opponent decides its next turn before you play yours, and shows it: the cards it will play and roughly how much damage that will do
+            to you as things stand. It sticks to that plan. Use it — raise a shield before a big hit, end your turn on an element that resists the
+            incoming attack, or race them if they're about to heal.
           </p>
         </Section>
 
@@ -58,10 +84,10 @@ export default function HowToPlay() {
           <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
             <Card {...example} size="md" />
             <ul className="list-disc space-y-1 pl-5 text-sm">
-              <li><b>Gold orb</b> (top left): aura needed to trigger the card's special.</li>
+              <li><b>Gold orb</b> (top left): the aura it costs to play.</li>
               <li><b>Name plate</b> with the card's <b>element</b> on the right. The frame's metal matches the element.</li>
               <li><b>Type line</b>: card type and subtype, and the rarity.</li>
-              <li><b>Text box</b>: the main effect, then the special in gold.</li>
+              <li><b>Text box</b>: the main effect, then its keyword (Uncommon and better) and its special.</li>
               <li><b>Value gem</b> (bottom right): damage, shield (max {MAX_SHIELD}) or healing. In a duel it shows the real damage after buffs and element advantage.</li>
               <li><b>Footer</b>: collection number and rarity gem. Rare and better cards get ornate corners; Legendary and Mythic cards shimmer.</li>
             </ul>
@@ -73,20 +99,43 @@ export default function HowToPlay() {
           <p>
             The element of the last card someone played is their <b>stance</b>. Attacking a stance your element beats deals{" "}
             <b>×{ADVANTAGE_MULTIPLIER}</b> damage. Attacking a stance that beats yours deals <b>×{DISADVANTAGE_MULTIPLIER}</b>. Attack cards in
-            your hand show ▲ or ▼ and the real damage they'll deal. Neutral cards have no advantage either way.
+            your hand show ▲ or ▼ and the real damage they'll deal. Your stance is whatever you play <i>last</i> in your turn, so finish on an
+            element that resists the attack your opponent is about to make.
           </p>
         </Section>
 
-        <Section icon="aura" title="Aura and specials">
+        <Section icon="fusion" title="Combos">
           <p>
-            Both sides gain {AURA_PER_ROUND} aura at the start of every round, up to {MAX_AURA}. When you play a card and have at least its cost,
-            its special triggers and that aura is spent. Cards that will trigger glow gold.
+            <b>Resonance:</b> a second card of the same element in one turn gets +{RESONANCE_BONUS} to its damage, shield or healing.
+          </p>
+          <p>
+            <b>Synergies:</b> playing cards of two different elements in the same turn triggers their synergy (once per pair per turn). Cards that
+            would trigger a combo glow in your hand.
           </p>
           <ul className="grid gap-2 sm:grid-cols-2">
+            {SYNERGIES.filter((syn) => syn.duel).map((syn) => (
+              <Tile key={syn.id} icon="fusion" name={`${syn.name} (${syn.elements.join(" + ")})`}>
+                {syn.duel.text}
+              </Tile>
+            ))}
+          </ul>
+        </Section>
+
+        <Section icon="sparkle" title="Specials and keywords">
+          <p>Every card has a special that triggers whenever it's played:</p>
+          <ul className="grid gap-2 sm:grid-cols-2">
             {SPECIALS.map(([icon, name, text]) => (
-              <li key={name} className="rounded border border-slate-800 bg-slate-950/50 px-3 py-2 text-sm">
-                <Icon name={icon} className="text-amber-400" /> <b>{name}</b> — {text}
-              </li>
+              <Tile key={name} icon={icon} name={name}>
+                {text}
+              </Tile>
+            ))}
+          </ul>
+          <p>Uncommon and better cards also have a keyword:</p>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {KEYWORD_IDS.map((id) => (
+              <Tile key={id} icon={KEYWORDS[id].icon} name={KEYWORDS[id].name}>
+                {KEYWORDS[id].describe("X")}
+              </Tile>
             ))}
           </ul>
         </Section>
@@ -95,11 +144,8 @@ export default function HowToPlay() {
           <p>When an attack lands, block is used first, then shield absorbs, then HP takes the rest.</p>
           <p>Shield loses half its value at the start of your turn, so it protects best against the next hit.</p>
           <p>
-            You may <b>skip</b> a turn instead of playing: you keep your hand (shield still wears off). Specials trigger automatically when you
-            have the aura, so skipping is how you hold a card back for later.
-          </p>
-          <p>
-            From round {FATIGUE_START}, fatigue drains both sides a little more each round. If round {MAX_ROUNDS} passes, whoever has more HP wins.
+            From round {FATIGUE_START}, fatigue drains both sides at the start of every round, 1 HP more each round. If round {MAX_ROUNDS} passes,
+            whoever has more HP wins.
           </p>
         </Section>
 
@@ -130,7 +176,8 @@ export default function HowToPlay() {
             ))}
           </ul>
           <p className="text-sm">
-            Rarity is about looks and collecting, not power: {RARITY_IDS.map((r) => `${r} (${RARITY_FINISHES[r].label.toLowerCase()})`).join(", ")}.
+            Rarer duel cards cost more aura, hit a little harder and gain a keyword; Common cards are simple. Finishes:{" "}
+            {RARITY_IDS.map((r) => `${r} (${RARITY_FINISHES[r].label.toLowerCase()})`).join(", ")}.
           </p>
         </Section>
 

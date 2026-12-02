@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button, Chip, Modal, Screen } from "../components/ui";
 import { AI_SPEEDS } from "../scripts/progression";
 import { useProfile } from "../state/ProfileContext";
@@ -7,8 +7,10 @@ import Icon from "../components/Icon";
 import useInstallPrompt from "../hooks/useInstallPrompt";
 
 export default function Settings() {
-  const { profile, updateSettings, resetProgress, setPlayerName } = useProfile();
+  const { profile, updateSettings, resetProgress, clearAllData, setPlayerName } = useProfile();
+  const navigate = useNavigate();
   const [confirmReset, setConfirmReset] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
   const [resetDone, setResetDone] = useState(false);
   const app = useInstallPrompt();
 
@@ -82,13 +84,24 @@ export default function Settings() {
         <section className="ec-panel !border-rose-800/70 p-4 sm:p-5">
           <h2 className="ec-title text-sm text-amber-200">Reset progress</h2>
           <p className="mb-3 text-sm text-slate-400">
-            Deletes your level, collection, decks, shards and stats, and starts over with the starter set. Progress is
-            saved in this browser only.
+            Deletes your level, collection, decks, shards and stats, and starts over with the starter set. Your match logs
+            are kept. Progress is saved in this browser only.
           </p>
           <Button variant="danger" className="w-full sm:w-auto" onClick={() => setConfirmReset(true)}>
             Reset progress
           </Button>
           {resetDone && <p className="mt-2 text-sm text-emerald-300">Progress reset.</p>}
+        </section>
+
+        <section className="ec-panel !border-rose-800/70 p-4 sm:p-5">
+          <h2 className="ec-title text-sm text-amber-200">Clear all data</h2>
+          <p className="mb-3 text-sm text-slate-400">
+            Deletes everything Element Clash has saved in this browser — progress, collection, decks, custom cards,
+            settings, your name and all match logs — as if you were playing for the first time.
+          </p>
+          <Button variant="danger" className="w-full sm:w-auto" onClick={() => setConfirmClear(true)}>
+            <Icon name="trash" /> Clear all data
+          </Button>
         </section>
       </div>
 
@@ -105,6 +118,25 @@ export default function Settings() {
             }}
           >
             Reset
+          </Button>
+        </div>
+      </Modal>
+
+      <Modal open={confirmClear} onClose={() => setConfirmClear(false)} title="Clear all data?">
+        <p className="mb-4 text-center text-slate-300">
+          Everything saved in this browser will be deleted, including match logs and custom cards. This can't be undone.
+        </p>
+        <div className="grid grid-cols-2 gap-2">
+          <Button onClick={() => setConfirmClear(false)}>Cancel</Button>
+          <Button
+            variant="danger"
+            onClick={() => {
+              clearAllData();
+              setConfirmClear(false);
+              navigate("/");
+            }}
+          >
+            Clear everything
           </Button>
         </div>
       </Modal>

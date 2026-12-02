@@ -1,6 +1,18 @@
-import { elementMultiplier, resolveCard, fatigueDamage, MAX_AURA, MAX_SHIELD } from "./rules";
+import {
+  AURA_PER_TURN,
+  RESONANCE_BONUS,
+  canAfford,
+  elementMultiplier,
+  fatigueDamage,
+  firstInRound,
+  pendingSynergies,
+  previewAttackDamage,
+  resolveCard,
+  MAX_AURA,
+  MAX_SHIELD,
+} from "./rules";
 import Entity from "./Entity";
-import AI from "./Ai";
+import AI, { enumeratePlans } from "./Ai";
 import GameEngine from "./GameEngine";
 
 const card = (overrides = {}) => ({
@@ -22,7 +34,7 @@ describe("elemental advantage", () => {
     expect(elementMultiplier("Air", "Earth")).toBe(1.5);
     expect(elementMultiplier("Earth", "Water")).toBe(1.5);
     expect(elementMultiplier("Water", "Fire")).toBe(1.5);
-    expect(elementMultiplier("Air", "Fire")).toBe(0.75);
+    expect(elementMultiplier("Air", "Fire")).toBe(0.5);
     expect(elementMultiplier("Fire", "Earth")).toBe(1);
     expect(elementMultiplier("Fire", null)).toBe(1);
   });
@@ -50,10 +62,10 @@ describe("damage, shield and block", () => {
 
   test("leftover shield never adds damage", () => {
     const e = fighter();
-    e.addShield(40);
+    e.addShield(25);
     e.takeDamage(10);
     expect(e.HP).toBe(100);
-    expect(e.shield).toBe(30);
+    expect(e.shield).toBe(15);
   });
 
   test("Defend cards raise shield (capped)", () => {
@@ -71,52 +83,71 @@ describe("damage, shield and block", () => {
   });
 });
 
-describe("aura and specials", () => {
-  test("aura accumulates each round up to the cap", () => {
+describe("aura and turns", () => {
+  test("aura recharges at the start of each turn, up to the cap", () => {
     const e = fighter();
-    for (let i = 0; i < 10; i++) e.gainAura(2);
+    e.startTurn();
+    expect(e.aura).toBe(AURA_PER_TURN);
+    for (let i = 0; i < 5; i++) e.startTurn();
     expect(e.aura).toBe(MAX_AURA);
   });
 
-  test("special only triggers with enough aura, and spends it", () => {
+  test("playing a card spends its cost; the special always triggers", () => {
     const a = fighter("A");
     const d = fighter("D");
-    const healCard = card({ type: "Attack", cost: 3, special: { name: "Heal", type: "heal", value: 10 } });
+    const healCard = card({ type: "Attack", cost: 2, special: { name: "Heal", type: "heal", value: 10 } });
     a.HP = 50;
-
-    a.aura = 2;
-    expect(resolveCard(healCard, a, d).specialTriggered).toBe(false);
-    expect(a.HP).toBe(50);
-    expect(a.aura).toBe(2);
-
-    a.aura = 5;
-    expect(resolveCard(healCard, a, d).specialTriggered).toBe(true);
+    a.aura = 1;
+    expect(canAfford(healCard, a)).toBe(false);
+    a.aura = 3;
+    expect(canAfford(healCard, a)).toBe(true);
+    resolveCard(healCard, a, d);
     expect(a.HP).toBe(60);
-    expect(a.aura).toBe(2);
+    expect(a.aura).toBe(1);
+  });
+
+  test("shield decays at the start of your turn unless fortified", () => {
+    const e = fighter();
+    e.addShield(20);
+    e.startTurn();
+    expect(e.shield).toBe(10);
+    e.addEffect({ type: "fortify", value: 1 });
+    e.startTurn();
+    expect(e.shield).toBe(10);
+  });
+
+  test("energize adds aura next turn; root removes it", () => {
+    const e = fighter();
+    e.addEffect({ type: "energize", value: 1 });
+    e.startTurn();
+    expect(e.aura).toBe(AURA_PER_TURN + 1);
+    e.aura = 0;
+    e.addEffect({ type: "root", value: 1 });
+    e.startTurn();
+    expect(e.aura).toBe(AURA_PER_TURN - 1);
   });
 
   test("buff boosts the caster's next attack; debuff weakens the target's next attack", () => {
     const a = fighter("A");
     const d = fighter("D");
-    a.aura = 10;
-    resolveCard(card({ type: "Defend", cost: 1, special: { name: "Buff", type: "buff", value: 10 } }), a, d);
+    resolveCard(card({ type: "Defend", value: 0, special: { name: "Buff", type: "buff", value: 10 } }), a, d);
+    a.turnPlays = [];
     resolveCard(card({ element: "Earth", value: 20, special: undefined }), a, d);
     expect(d.HP).toBe(70);
     expect(a.effects).toHaveLength(0);
 
-    d.aura = 10;
-    resolveCard(card({ type: "Defend", value: 0, cost: 1, special: { name: "Debuff", type: "debuff", value: 15 } }), d, a);
+    resolveCard(card({ type: "Defend", value: 0, special: { name: "Debuff", type: "debuff", value: 15 } }), d, a);
+    a.turnPlays = []; // a new turn: no resonance
     resolveCard(card({ element: "Earth", value: 20 }), a, d);
     expect(d.HP).toBe(65);
   });
 
-  test("damage-over-time splits its value across rounds and every effect ticks", () => {
+  test("damage-over-time splits its value across turns and every effect ticks", () => {
     const a = fighter("A");
     const d = fighter("D");
-    a.aura = 10;
     const dot = { name: "Damage-over-time", type: "damage-over-time", value: 12, duration: 3 };
-    resolveCard(card({ type: "Defend", cost: 1, special: dot }), a, d);
-    resolveCard(card({ type: "Defend", cost: 1, special: dot }), a, d);
+    resolveCard(card({ type: "Defend", value: 0, special: dot }), a, d);
+    resolveCard(card({ type: "Defend", value: 0, special: dot }), a, d);
     expect(d.tickEffects()).toBe(8);
     expect(d.tickEffects()).toBe(8);
     expect(d.tickEffects()).toBe(8);
@@ -125,13 +156,112 @@ describe("aura and specials", () => {
   });
 });
 
+describe("combos", () => {
+  test("a second card of the same element resonates", () => {
+    const a = fighter("A");
+    const d = fighter("D");
+    resolveCard(card({ value: 10 }), a, d);
+    expect(previewAttackDamage(card({ value: 10 }), a, d)).toBe(10 + RESONANCE_BONUS);
+    resolveCard(card({ value: 10 }), a, d);
+    expect(d.HP).toBe(100 - 20 - RESONANCE_BONUS);
+  });
+
+  test("two elements in one turn trigger their synergy once per turn", () => {
+    const a = fighter("A");
+    const d = fighter("D");
+    resolveCard(card({ element: "Fire", value: 0 }), a, d);
+    expect(pendingSynergies(card({ element: "Water" }), a).map((s) => s.id)).toEqual(["steam-explosion"]);
+    d.addShield(20);
+    const { synergies } = resolveCard(card({ element: "Water", value: 0 }), a, d);
+    expect(synergies).toEqual(["Steam Explosion"]);
+    expect(d.HP).toBe(92); // 8 damage through the shield
+    expect(d.shield).toBe(20);
+    expect(pendingSynergies(card({ element: "Water" }), a)).toEqual([]);
+    a.startTurn();
+    expect(a.turnPlays).toEqual([]);
+  });
+
+  test("Firestorm burns the foe", () => {
+    const a = fighter("A");
+    const d = fighter("D");
+    resolveCard(card({ element: "Air", type: "Defend", value: 0 }), a, d);
+    resolveCard(card({ element: "Fire", type: "Defend", value: 0 }), a, d);
+    expect(d.pendingDotDamage()).toBe(12);
+  });
+});
+
+describe("keywords", () => {
+  const kw = (type, value) => ({ keyword: { type, name: type, value } });
+
+  test("pierce ignores shield; drain heals for half the damage dealt", () => {
+    const a = fighter("A");
+    const d = fighter("D");
+    d.addShield(20);
+    a.HP = 50;
+    resolveCard(card({ value: 20, ...kw("pierce") }), a, d);
+    expect(d.HP).toBe(80);
+    expect(d.shield).toBe(20);
+    a.turnPlays = [];
+    resolveCard(card({ value: 30, ...kw("drain") }), a, d);
+    expect(d.HP).toBe(70); // 20 absorbed by shield
+    expect(a.HP).toBe(55);
+  });
+
+  test("chain grows with cards played this turn; finisher hits low foes harder", () => {
+    const a = fighter("A");
+    const d = fighter("D");
+    a.turnPlays = ["Water", "Earth"];
+    expect(previewAttackDamage(card({ element: "Air", value: 10, ...kw("chain", 4) }), a, d)).toBe(18);
+    a.turnPlays = [];
+    expect(previewAttackDamage(card({ value: 10, ...kw("finisher") }), a, d)).toBe(10);
+    d.HP = 50;
+    expect(previewAttackDamage(card({ value: 10, ...kw("finisher") }), a, d)).toBe(15);
+  });
+
+  test("thorns hit the next attacker back, once", () => {
+    const a = fighter("A");
+    const d = fighter("D");
+    resolveCard(card({ type: "Defend", value: 0, ...kw("thorns", 6) }), d, a);
+    resolveCard(card({ value: 10 }), a, d);
+    expect(a.HP).toBe(94);
+    a.turnPlays = [];
+    resolveCard(card({ value: 10 }), a, d);
+    expect(a.HP).toBe(94);
+  });
+
+  test("overflow turns excess healing into shield; cleanse removes burns and weakness", () => {
+    const a = fighter("A");
+    a.HP = 95;
+    a.addEffect({ type: "damage-over-time", value: 3, remaining: 2 });
+    a.addEffect({ type: "debuff", value: 5 });
+    resolveCard(card({ type: "Heal", value: 10, ...kw("overflow") }), a, fighter());
+    expect(a.HP).toBe(100);
+    expect(a.shield).toBe(5);
+    resolveCard(card({ type: "Heal", element: "Water", value: 0, ...kw("cleanse") }), a, fighter());
+    expect(a.effects).toEqual([]);
+  });
+
+  test("swift draws a card", () => {
+    const a = new Entity("A", { cards: [card(), card(), card()], handSize: 1 });
+    a.fillHand();
+    const played = a.takeCard(0);
+    resolveCard({ ...played, ...kw("swift") }, a, fighter());
+    expect(a.hand).toHaveLength(1);
+  });
+});
+
 describe("deck", () => {
-  test("played cards are discarded, the hand refills and discards reshuffle", () => {
+  test("played cards are discarded, the hand refills at the end of the turn and discards reshuffle", () => {
     const cards = Array.from({ length: 4 }, (_, i) => card({ name: `C${i}` }));
     const e = new Entity("E", { cards, handSize: 3 });
     e.fillHand();
     expect(e.hand).toHaveLength(3);
-    for (let i = 0; i < 10; i++) e.takeCard(0);
+    e.takeCard(0);
+    expect(e.hand).toHaveLength(2);
+    for (let i = 0; i < 10; i++) {
+      e.takeCard(0);
+      e.endTurn();
+    }
     expect(e.hand).toHaveLength(3);
     expect(e.deck.length + e.discard.length + e.hand.length).toBe(4);
     expect(new Set(e.hand.map((c) => c.uid)).size).toBe(3);
@@ -139,97 +269,144 @@ describe("deck", () => {
 });
 
 describe("AI", () => {
+  const firstCard = (ai, player) => {
+    const [uid] = ai.planTurn(player);
+    return ai.hand.find((c) => c.uid === uid);
+  };
+
   test("takes the lethal attack", () => {
     const ai = new AI({ cards: [] });
     const player = fighter("Player");
     player.HP = 15;
+    ai.aura = 3;
     ai.hand = [
-      card({ type: "Heal", value: 30 }),
-      card({ type: "Attack", value: 16 }),
-      card({ type: "Defend", value: 30 }),
+      card({ type: "Heal", value: 30, uid: 1 }),
+      card({ type: "Attack", value: 16, uid: 2 }),
+      card({ type: "Defend", value: 30, uid: 3 }),
     ];
-    expect(ai.chooseCard(player)).toBe(1);
+    expect(firstCard(ai, player).uid).toBe(2);
   });
 
-  test("prefers a big hit over stacking more protection than it needs", () => {
+  test("plays several cards when it can pay for them", () => {
     const ai = new AI({ cards: [] });
     const player = fighter("Player");
-    ai.aura = 2;
-    ai.addEffect({ type: "buff", value: 13 });
-    player.addEffect({ type: "buff", value: 13 });
-    ai.hand = [
-      card({ type: "Defend", value: 28, cost: 1, special: { name: "Debuff", type: "debuff", value: 16 } }),
-      card({ type: "Attack", element: "Earth", value: 30, cost: 3 }),
-    ];
-    expect(ai.chooseCard(player)).toBe(1);
+    ai.aura = 3;
+    ai.hand = [card({ cost: 1, value: 8, uid: 1 }), card({ cost: 1, value: 8, uid: 2, element: "Earth" }), card({ cost: 1, value: 8, uid: 3, element: "Air" })];
+    expect(ai.planTurn(player)).toHaveLength(3);
+  });
+
+  test("never plans more than it can afford", () => {
+    const ai = new AI({ cards: [] });
+    ai.aura = 3;
+    ai.hand = [card({ cost: 2, uid: 1 }), card({ cost: 2, uid: 2 }), card({ cost: 3, uid: 3 })];
+    for (const plan of enumeratePlans(ai, fighter("Player"))) {
+      const cost = plan.uids.reduce((sum, uid) => sum + ai.hand.find((c) => c.uid === uid).cost, 0);
+      expect(cost).toBeLessThanOrEqual(3);
+    }
   });
 
   test("uses the element that counters the player's stance", () => {
     const ai = new AI({ cards: [] });
     const player = fighter("Player");
     player.stance = "Fire";
+    ai.aura = 3;
     ai.hand = [
-      card({ element: "Air", value: 20 }),
-      card({ element: "Water", value: 20 }),
-      card({ element: "Earth", value: 20 }),
+      card({ element: "Air", value: 20, uid: 1 }),
+      card({ element: "Water", value: 20, uid: 2 }),
+      card({ element: "Earth", value: 20, uid: 3 }),
     ];
-    expect(ai.hand[ai.chooseCard(player)].element).toBe("Water");
+    expect(firstCard(ai, player).element).toBe("Water");
   });
 });
 
 describe("GameEngine", () => {
-  test("fatigue escalates", () => {
+  test("fatigue ramps up gently", () => {
     expect(fatigueDamage(1)).toBe(0);
-    expect(fatigueDamage(15)).toBeGreaterThan(0);
-    expect(fatigueDamage(16)).toBeGreaterThan(fatigueDamage(15));
+    expect(fatigueDamage(10)).toBeGreaterThan(0);
+    expect(fatigueDamage(11)).toBeGreaterThan(fatigueDamage(10));
   });
 
-  test("enforces turn order", () => {
+  test("the first player alternates: you, then the AI, then you…", () => {
+    expect([1, 2, 3, 4].map(firstInRound)).toEqual(["player", "ai", "player", "ai"]);
+    const game = new GameEngine();
+    const order = [];
+    while (game.round <= 3 && !game.winner) {
+      order.push(`${game.round}:${game.turn}`);
+      if (game.turn === "player") game.playerEndTurn();
+      else game.aiPlay();
+    }
+    expect(order).toEqual(["1:player", "1:ai", "2:ai", "2:player", "3:player", "3:ai"]);
+  });
+
+  test("you can play several cards in a turn until you run out of aura", () => {
     const game = new GameEngine();
     expect(game.aiPlay()).toBe(false);
-    expect(game.playerPlay(0)).toBe(true);
-    expect(game.playerPlay(0)).toBe(false);
-    expect(game.aiPlay()).toBe(true);
-    expect(game.round).toBe(2);
+    expect(game.player.aura).toBe(AURA_PER_TURN);
+    let played = 0;
+    for (;;) {
+      const index = game.player.hand.findIndex((c) => canAfford(c, game.player));
+      if (index < 0) break;
+      expect(game.playerPlay(index)).toBe(true);
+      played += 1;
+    }
+    expect(played).toBeGreaterThanOrEqual(1);
+    expect(game.turn).toBe("player");
+    const unaffordable = game.player.hand.findIndex((c) => !canAfford(c, game.player));
+    if (unaffordable >= 0) expect(game.playerPlay(unaffordable)).toBe(false);
+    expect(game.playerEndTurn()).toBe(true);
+    expect(game.turn).toBe("ai");
+    expect(game.player.hand).toHaveLength(5);
   });
 
-  test("skipping passes the turn, keeps the hand and still decays shield", () => {
+  test("the AI shows its intent during your turn and then plays exactly that", () => {
+    for (let g = 0; g < 20; g++) {
+      const game = new GameEngine();
+      const intent = game.getState().intent;
+      expect(intent).not.toBeNull();
+      const planned = intent.cards.map((c) => c.uid);
+      game.playerEndTurn();
+      const before = game.log.length;
+      game.aiPlay();
+      const playedNames = game.log.slice(before).filter((l) => l.actor === "AI" && / (hits|raises|restores) /.test(l.text)).length;
+      expect(playedNames).toBeGreaterThanOrEqual(planned.length);
+      for (const uid of planned) expect(game.ai.discard.some((c) => c.uid === uid) || game.winner).toBeTruthy();
+    }
+  });
+
+  test("ending the turn without playing keeps the hand", () => {
     const game = new GameEngine();
     const hand = game.player.hand.map((c) => c.uid);
-    game.player.shield = 20;
-    expect(game.aiPlay()).toBe(false);
-    expect(game.playerSkip()).toBe(true);
-    expect(game.turn).toBe("ai");
+    expect(game.playerEndTurn()).toBe(true);
     expect(game.player.hand.map((c) => c.uid)).toEqual(hand);
-    expect(game.player.shield).toBe(10);
-    expect(game.lastPlayed.Player).toBeNull();
-    expect(game.log[game.log.length - 1].text).toMatch(/skips the turn/);
-    expect(game.playerSkip()).toBe(false); // not your turn
-    expect(game.aiPlay()).toBe(true);
-    expect(game.round).toBe(2);
+    expect(game.log.some((l) => /passes/.test(l.text))).toBe(true);
+    expect(game.playerEndTurn()).toBe(false); // not your turn
   });
 
-  test("a player who only skips still reaches the end of the game", () => {
+  test("a player who never plays still reaches the end of the game", () => {
     const game = new GameEngine();
     while (!game.winner) {
-      if (game.turn === "player") game.playerSkip();
+      if (game.turn === "player") game.playerEndTurn();
       else game.aiPlay();
-      expect(game.round).toBeLessThan(40);
+      expect(game.round).toBeLessThan(30);
     }
     expect(game.winner).toBe("AI");
   });
 
   test("random games always finish with a winner and integer stats", () => {
-    for (let g = 0; g < 100; g++) {
+    for (let g = 0; g < 60; g++) {
       const game = new GameEngine();
       while (!game.winner) {
-        if (game.turn === "player") game.playerPlay(Math.floor(Math.random() * game.player.hand.length));
-        else game.aiPlay();
-        expect(game.round).toBeLessThan(40);
+        if (game.turn === "player") {
+          const options = game.player.hand.map((c, i) => i).filter((i) => canAfford(game.player.hand[i], game.player));
+          if (options.length && Math.random() < 0.8) game.playerPlay(options[Math.floor(Math.random() * options.length)]);
+          else game.playerEndTurn();
+        } else game.aiPlay();
+        expect(game.round).toBeLessThan(30);
       }
       for (const e of [game.player, game.ai]) {
         expect(Number.isInteger(e.HP)).toBe(true);
         expect(Number.isInteger(e.shield)).toBe(true);
+        expect(e.aura).toBeLessThanOrEqual(MAX_AURA);
       }
     }
   });

@@ -5,6 +5,24 @@ import { sanitizeCard } from "../cards/core/migrate";
 import { withCustom } from "../cards/core/registry";
 
 const STORAGE_KEY = "element-clash/profile";
+// Everything the game saves in the browser lives under this prefix
+// (profile, match logs, …), so "clear all data" can find it all.
+const STORAGE_PREFIX = "element-clash/";
+
+/** Removes every key the game has saved in this browser. */
+function clearStoredData() {
+  try {
+    const storage = window.localStorage;
+    const keys = [];
+    for (let i = 0; i < storage.length; i++) {
+      const key = storage.key(i);
+      if (key?.startsWith(STORAGE_PREFIX)) keys.push(key);
+    }
+    keys.forEach((key) => storage.removeItem(key));
+  } catch {
+    // Storage unavailable: nothing was saved, so there is nothing to clear.
+  }
+}
 
 function loadProfile() {
   try {
@@ -81,6 +99,11 @@ export function ProfileProvider({ children, initialProfile }) {
         return reward;
       },
       resetProgress() {
+        commit(progression.createProfile());
+      },
+      /** Deletes everything saved (profile, custom cards, settings, match logs) and starts fresh. */
+      clearAllData() {
+        clearStoredData();
         commit(progression.createProfile());
       },
 

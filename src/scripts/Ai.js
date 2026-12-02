@@ -1,11 +1,11 @@
 import Entity from "./Entity";
-import { resolveCard } from "./rules";
+import { canAfford, resolveCard } from "./rules";
 
 const WIN_SCORE = 1_000_000;
 
-// Rough size of a typical attack (card values are 10–30), used to judge how
-// much of a shield / block / debuff will actually matter next turn.
-const EXPECTED_ATTACK = 22;
+// Rough damage of a typical turn (card values are 8–24, about two cards a
+// turn), used to judge how much a shield / block / debuff will matter.
+const EXPECTED_ATTACK = 20;
 
 /** Damage `entity` is protected from on the next hit, capped at what `attacker` will likely deal. */
 function preventedDamage(entity, attacker) {
@@ -54,10 +54,32 @@ export function evaluatePosition(me, them, style = DEFAULT_STYLE) {
   );
 }
 
+/**
+ * Every order of cards `me` can afford this turn, each simulated to the end
+ * and scored. Includes the empty plan (end the turn without playing).
+ * Returns [{ uids, score }].
+ */
+export function enumeratePlans(me, them, style) {
+  const plans = [];
+  const visit = (self, foe, uids) => {
+    plans.push({ uids, score: evaluatePosition(self, foe, style) });
+    if (self.isDefeated() || foe.isDefeated()) return;
+    self.hand.forEach((card, index) => {
+      if (!canAfford(card, self)) return;
+      const nextSelf = self.cloneForSimulation();
+      const nextFoe = foe.cloneForSimulation();
+      resolveCard(nextSelf.takeCard(index), nextSelf, nextFoe);
+      visit(nextSelf, nextFoe, [...uids, card.uid]);
+    });
+  };
+  visit(me.cloneForSimulation(), them.cloneForSimulation(), []);
+  return plans;
+}
+
 export default class AI extends Entity {
   /**
-   * options.randomChance: chance to play a random card instead of the best one.
-   * options.noise: random jitter added to each card's score (sloppier play).
+   * options.randomChance: chance to play a random turn instead of the best one.
+   * options.noise: random jitter added to each plan's score (sloppier play).
    * options.style: personality weights, see DEFAULT_STYLE.
    */
   constructor({ randomChance = 0, noise = 0.5, style, ...options } = {}) {
@@ -67,27 +89,37 @@ export default class AI extends Entity {
     this.style = { ...DEFAULT_STYLE, ...style };
   }
 
-  /** Simulates every card in hand and scores the resulting position. */
-  evaluateHand(opponent) {
-    return this.hand.map((card, index) => {
-      const me = this.cloneForSimulation();
-      const them = opponent.cloneForSimulation();
-      resolveCard(card, me, them);
-      return { index, card, score: evaluatePosition(me, them, this.style) };
-    });
-  }
+  /**
+   * Chooses the cards (by uid, in order) to play this turn against `opponent`.
+   * beforeTurn: plan the *next* turn — simulates its start (aura, shield
+   * decay, burns) first. Used to show the AI's intent during your turn.
+   */
+  planTurn(opponent, { beforeTurn = false } = {}) {
+    const me = this.cloneForSimulation();
+    if (beforeTurn) me.startTurn();
 
-  /** Index of the card the AI wants to play. */
-  chooseCard(opponent) {
-    if (this.hand.length && Math.random() < (this.randomChance ?? 0)) {
-      return Math.floor(Math.random() * this.hand.length);
-    }
+    if (Math.random() < (this.randomChance ?? 0)) return randomPlan(me);
+
     let best = null;
-    for (const option of this.evaluateHand(opponent)) {
+    for (const plan of enumeratePlans(me, opponent, this.style)) {
       // Jitter: tiny by default so ties vary; larger on easier difficulties.
-      const score = option.score + Math.random() * (this.noise ?? 0.5);
-      if (!best || score > best.score) best = { ...option, score };
+      const score = plan.score + Math.random() * (this.noise ?? 0.5);
+      if (!best || score > best.score) best = { ...plan, score };
     }
-    return best ? best.index : -1;
+    return best ? best.uids : [];
+  }
+}
+
+/** A sloppy turn: random affordable cards, sometimes stopping early. */
+function randomPlan(me) {
+  const self = me.cloneForSimulation();
+  const uids = [];
+  for (;;) {
+    const options = self.hand.map((card, index) => ({ card, index })).filter(({ card }) => canAfford(card, self));
+    if (!options.length || (uids.length && Math.random() < 0.3)) return uids;
+    const { card, index } = options[Math.floor(Math.random() * options.length)];
+    self.takeCard(index);
+    self.spendAura(card.cost ?? 0);
+    uids.push(card.uid);
   }
 }

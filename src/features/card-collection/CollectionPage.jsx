@@ -156,7 +156,7 @@ export default function CollectionPage() {
                 </select>
               </div>
             </div>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2 wide:grid-cols-3">
               <select className="ec-input" value={filters.family} onChange={(e) => set("family", e.target.value)} aria-label="Card type">
                 <option value="">All types</option>
                 {FAMILY_IDS.map((f) => (
@@ -173,7 +173,7 @@ export default function CollectionPage() {
                   </option>
                 ))}
               </select>
-              <select className="ec-input" value={filters.rarity} onChange={(e) => set("rarity", e.target.value)} aria-label="Rarity">
+              <select className="ec-input col-span-2 wide:col-span-1" value={filters.rarity} onChange={(e) => set("rarity", e.target.value)} aria-label="Rarity">
                 <option value="">All rarities</option>
                 {RARITY_IDS.map((r) => (
                   <option key={r} value={r}>

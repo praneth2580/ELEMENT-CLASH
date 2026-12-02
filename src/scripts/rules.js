@@ -1,29 +1,47 @@
 // Core rules of Element Clash. Everything here is plain JS with no React,
 // so it can be unit-tested and reused by the AI to simulate moves.
+//
+// A turn: you get AURA_PER_TURN aura, then play as many cards as you can pay
+// for (each card costs its aura cost), then end your turn and draw back up to
+// HAND_SIZE. Cards of the same element played in one turn resonate; cards of
+// two different elements trigger that pair's synergy (see synergies.js).
+
+import { findSynergy } from "../cards/elements/synergies";
 
 export const MAX_HP = 100;
-export const MAX_AURA = 10;
-export const AURA_PER_ROUND = 2;
-export const MAX_SHIELD = 50;
-export const HAND_SIZE = 3;
+// Aura: +AURA_PER_TURN at the start of your turn. Unspent aura carries over,
+// up to MAX_AURA, so saving for a big turn is possible but capped.
+export const AURA_PER_TURN = 3;
+export const MAX_AURA = 6;
+export const MAX_SHIELD = 30;
+export const HAND_SIZE = 5;
 // Every deck has the same mix of card types so matches stay aggressive.
 export const DECK_COMPOSITION = { Attack: 10, Defend: 5, Heal: 5 };
-export const MAX_ROUNDS = 30;
+export const MAX_ROUNDS = 20;
 
 // Shield is short-lived: at the start of your turn you keep only this fraction.
 export const SHIELD_RETAIN = 0.5;
 
-// Fatigue: from this round on, both sides lose FATIGUE_STEP more HP each round
-// (round FATIGUE_START: 2, next round: 4, ...), ignoring block and shield.
-export const FATIGUE_START = 15;
-export const FATIGUE_STEP = 2;
+// A second card of the same element in one turn gets this much extra value.
+export const RESONANCE_BONUS = 3;
+
+// Fatigue: from round FATIGUE_START on, both sides lose HP at the start of
+// every round, FATIGUE_STEP more each round (round 7: 1, round 8: 2, …),
+// ignoring block and shield. It ramps up gently instead of hitting a cliff.
+export const FATIGUE_START = 7;
+export const FATIGUE_STEP = 1;
 
 export function fatigueDamage(round) {
   return round < FATIGUE_START ? 0 : (round - FATIGUE_START + 1) * FATIGUE_STEP;
 }
 
+/** Who acts first in a round: you in odd rounds, your opponent in even rounds. */
+export function firstInRound(round) {
+  return round % 2 === 1 ? "player" : "ai";
+}
+
 export const ADVANTAGE_MULTIPLIER = 1.5;
-export const DISADVANTAGE_MULTIPLIER = 0.75;
+export const DISADVANTAGE_MULTIPLIER = 0.5;
 
 // Each element beats the next one in the cycle:
 // Fire > Air > Earth > Water > Fire
@@ -49,73 +67,138 @@ export function matchupLabel(multiplier) {
   return "neutral";
 }
 
+/** The stance that takes reduced damage from `attackElement`. */
+export function resistingStance(attackElement) {
+  return Object.keys(BEATS).find((el) => BEATS[el] === attackElement) ?? null;
+}
+
 export function sumEffects(effects, type) {
   return effects.filter((e) => e.type === type).reduce((sum, e) => sum + (e.value || 0), 0);
 }
 
-/**
- * Damage an attack card would deal right now, without consuming any effects.
- * Works with entities or with the plain stats objects from getStats().
- */
-export function previewAttackDamage(card, attacker, defender) {
-  const base = Math.max(
-    0,
-    card.value + sumEffects(attacker.effects, "buff") - sumEffects(attacker.effects, "debuff")
-  );
-  return Math.round(base * elementMultiplier(card.element, defender.stance));
+/** Whether `entity` has enough aura to play `card`. */
+export function canAfford(card, entity) {
+  return Boolean(card) && entity.aura >= (card.cost ?? 0);
+}
+
+/** Elements already played by `entity` this turn. */
+const turnElements = (entity) => entity.turnPlays ?? [];
+
+/** Extra value from playing a second card of the same element this turn. */
+export function resonanceBonus(card, attacker) {
+  return turnElements(attacker).includes(card.element) ? RESONANCE_BONUS : 0;
+}
+
+/** Synergies `card` would trigger if `attacker` played it now (not yet used this turn). */
+export function pendingSynergies(card, attacker) {
+  const used = attacker.turnSynergies ?? [];
+  const found = [];
+  for (const element of new Set(turnElements(attacker))) {
+    const synergy = findSynergy(element, card.element);
+    if (synergy?.duel && !used.includes(synergy.id) && !found.includes(synergy)) found.push(synergy);
+  }
+  return found;
+}
+
+/** Main value (shield / healing) of a non-attack card, with resonance. */
+export function mainValue(card, attacker) {
+  return card.value + resonanceBonus(card, attacker);
 }
 
 /**
- * Plays `card` from `attacker` against `defender`, mutating both.
- * The card's main effect always resolves. Its special effect only triggers
- * if the attacker has at least `card.cost` aura, which is then spent.
+ * Damage an attack card would deal right now (before block and shield),
+ * without consuming any effects. Works with entities or getStats() objects.
+ */
+export function previewAttackDamage(card, attacker, defender) {
+  return attackBreakdown(card, attacker, defender).damage;
+}
+
+function attackBreakdown(card, attacker, defender) {
+  const multiplier = elementMultiplier(card.element, defender.stance);
+  const boost = sumEffects(attacker.effects, "buff");
+  const weaken = sumEffects(attacker.effects, "debuff");
+  const resonance = resonanceBonus(card, attacker);
+  const keyword = card.keyword?.type;
+  const chain = keyword === "chain" ? (card.keyword.value ?? 0) * turnElements(attacker).length : 0;
+  let base = Math.max(0, card.value + resonance + chain + boost - weaken);
+  const finisher = keyword === "finisher" && defender.HP <= defender.maxHP / 2;
+  if (finisher) base *= 1.5;
+  return { damage: Math.round(base * multiplier), multiplier, boost, weaken, resonance, chain, finisher };
+}
+
+/**
+ * Plays `card` from `attacker` against `defender`, mutating both: pays its
+ * aura cost, resolves the main effect, the special, the keyword, then any
+ * resonance / synergy with cards played earlier this turn.
  *
- * Returns { lines, specialTriggered } where lines describe what happened.
+ * Returns { lines, synergies, resonance } where lines describe what happened.
  */
 export function resolveCard(card, attacker, defender) {
   const lines = [];
   const who = attacker.label;
   const icon = ELEMENT_ICONS[card.element] || "";
   const type = card.type.toLowerCase();
+  const keyword = card.keyword?.type;
+  const synergies = pendingSynergies(card, attacker);
+  const resonance = resonanceBonus(card, attacker);
 
-  const specialTriggered = Boolean(card.special) && attacker.aura >= card.cost;
-  if (specialTriggered) attacker.spendAura(card.cost);
+  attacker.spendAura(card.cost ?? 0);
 
   if (type === "attack") {
-    const multiplier = elementMultiplier(card.element, defender.stance);
-    const boost = attacker.consumeEffects("buff");
-    const weaken = attacker.consumeEffects("debuff");
-    const damage = Math.round(Math.max(0, card.value + boost - weaken) * multiplier);
-    const hit = defender.takeDamage(damage);
+    const a = attackBreakdown(card, attacker, defender);
+    attacker.consumeEffects("buff");
+    attacker.consumeEffects("debuff");
+    const hit = defender.takeDamage(a.damage, { pierce: keyword === "pierce" });
 
-    let text = `${who}'s ${icon} ${card.name} hits for ${damage}`;
+    let text = `${who}'s ${icon} ${card.name} hits for ${a.damage}`;
     const notes = [];
-    if (multiplier > 1) notes.push("super effective!");
-    if (multiplier < 1) notes.push("not very effective");
-    if (boost) notes.push(`+${boost} boost`);
-    if (weaken) notes.push(`-${weaken} weakened`);
+    if (a.multiplier > 1) notes.push("super effective!");
+    if (a.multiplier < 1) notes.push("not very effective");
+    if (a.resonance) notes.push(`+${a.resonance} resonance`);
+    if (a.chain) notes.push(`+${a.chain} chain`);
+    if (a.finisher) notes.push("finisher");
+    if (a.boost) notes.push(`+${a.boost} boost`);
+    if (a.weaken) notes.push(`-${a.weaken} weakened`);
+    if (keyword === "pierce") notes.push("pierces shield");
     if (hit.blocked) notes.push(`${hit.blocked} blocked`);
     if (hit.absorbed) notes.push(`${hit.absorbed} absorbed by shield`);
     if (notes.length) text += ` (${notes.join(", ")})`;
     lines.push(`${text}.`);
+
+    const thorns = defender.consumeEffects("thorns");
+    if (thorns) {
+      const back = attacker.loseHP(thorns);
+      lines.push(`🌵 Thorns! ${who} takes ${back} damage back.`);
+    }
+    if (keyword === "drain" && hit.dealt > 0) {
+      const healed = attacker.heal(Math.floor(hit.dealt / 2));
+      if (healed) lines.push(`🩸 ${who} drains ${healed} HP.`);
+    }
   } else if (type === "defend") {
-    const gained = attacker.addShield(card.value);
-    lines.push(`${who}'s ${icon} ${card.name} raises ${gained} shield.`);
+    const gained = attacker.addShield(card.value + resonance);
+    lines.push(`${who}'s ${icon} ${card.name} raises ${gained} shield${resonance ? " (resonance)" : ""}.`);
   } else if (type === "heal") {
-    const healed = attacker.heal(card.value);
-    lines.push(`${who}'s ${icon} ${card.name} restores ${healed} HP.`);
+    const amount = card.value + resonance;
+    const healed = attacker.heal(amount);
+    lines.push(`${who}'s ${icon} ${card.name} restores ${healed} HP${resonance ? " (resonance)" : ""}.`);
+    if (keyword === "overflow" && amount > healed) {
+      const gained = attacker.addShield(amount - healed);
+      if (gained) lines.push(`💧 Overflow: ${who} gains ${gained} shield.`);
+    }
   }
 
-  if (specialTriggered) {
-    lines.push(applySpecial(card.special, attacker, defender));
-  } else if (card.special) {
-    lines.push(
-      `${who} lacked aura (${attacker.aura}/${card.cost}) to trigger ${card.special.name}.`
-    );
+  if (card.special) lines.push(applySpecial(card.special, attacker, defender));
+  const keywordLine = applyKeyword(card, attacker);
+  if (keywordLine) lines.push(keywordLine);
+
+  for (const synergy of synergies) {
+    attacker.turnSynergies = [...(attacker.turnSynergies ?? []), synergy.id];
+    lines.push(applySynergy(synergy, attacker, defender));
   }
 
+  attacker.turnPlays = [...turnElements(attacker), card.element];
   attacker.stance = card.element;
-  return { lines, specialTriggered };
+  return { lines, synergies: synergies.map((s) => s.name), resonance };
 }
 
 function applySpecial(special, attacker, defender) {
@@ -140,11 +223,67 @@ function applySpecial(special, attacker, defender) {
       const duration = Math.max(1, special.duration || 1);
       const perTick = Math.ceil(value / duration);
       defender.addEffect({ type, value: perTick, remaining: duration });
-      return `✨ ${defender.label} will take ${perTick} damage for ${duration} round${
-        duration > 1 ? "s" : ""
-      }.`;
+      return `✨ ${defender.label} will take ${perTick} damage for ${duration} turn${duration > 1 ? "s" : ""}.`;
     }
     default:
       return `✨ ${special.name} had no effect.`;
+  }
+}
+
+/** Keywords that act after the main effect (attack keywords resolve during the hit). */
+function applyKeyword(card, attacker) {
+  const keyword = card.keyword;
+  switch (keyword?.type) {
+    case "swift":
+      return attacker.drawCard() ? `💨 Swift: ${attacker.label} draws a card.` : null;
+    case "thorns":
+      attacker.addEffect({ type: "thorns", value: keyword.value ?? 5 });
+      return `🌵 ${attacker.label} grows thorns (${keyword.value ?? 5}).`;
+    case "fortify":
+      attacker.addEffect({ type: "fortify", value: 1 });
+      return `🏰 ${attacker.label}'s shield is fortified until their next turn.`;
+    case "energize":
+      attacker.addEffect({ type: "energize", value: 1 });
+      return `⚡ ${attacker.label} will gain 1 extra aura next turn.`;
+    case "cleanse": {
+      const before = attacker.effects.length;
+      attacker.effects = attacker.effects.filter((e) => e.type !== "damage-over-time" && e.type !== "debuff");
+      return before !== attacker.effects.length ? `🫧 ${attacker.label} is cleansed.` : null;
+    }
+    default:
+      return null;
+  }
+}
+
+function applySynergy(synergy, attacker, defender) {
+  const d = synergy.duel;
+  const head = `🌀 ${synergy.name}!`;
+  switch (d.kind) {
+    case "burn":
+      defender.addEffect({ type: "damage-over-time", value: d.value, remaining: d.duration });
+      return `${head} ${defender.label} burns for ${d.value} a turn for ${d.duration} turns.`;
+    case "root":
+      defender.addEffect({ type: "root", value: d.value });
+      return `${head} ${defender.label} gets ${d.value} less aura next turn.`;
+    case "chill":
+      defender.addEffect({ type: "debuff", value: d.value });
+      return `${head} ${defender.label}'s next attack deals -${d.value}.`;
+    case "blast": {
+      const hit = defender.takeDamage(d.value, { pierce: true });
+      return `${head} ${hit.dealt} damage straight through the shield.`;
+    }
+    case "shatter": {
+      const broken = Math.ceil(defender.shield / 2);
+      defender.shield -= broken;
+      const hit = defender.takeDamage(d.value);
+      return `${head} ${broken ? `${broken} shield shattered, ` : ""}${hit.dealt} damage.`;
+    }
+    case "veil": {
+      attacker.addEffect({ type: "block", value: d.value });
+      const drew = attacker.drawCard();
+      return `${head} ${attacker.label} will block ${d.value}${drew ? " and draws a card" : ""}.`;
+    }
+    default:
+      return `${head}`;
   }
 }

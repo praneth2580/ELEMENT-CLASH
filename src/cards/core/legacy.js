@@ -5,6 +5,7 @@
 
 import { FACTION_FOR_ELEMENT } from "../data/factions";
 import { CARD_SCHEMA_VERSION, defaultVisual } from "./schema";
+import { KEYWORDS, describeKeyword } from "../../scripts/keywords";
 
 const SUBTYPE_FOR_TYPE = { Attack: "Attack", Defend: "Utility", Heal: "Healing" };
 const PRIMARY_FOR_TYPE = { Attack: "damage", Defend: "shield", Heal: "healingPower" };
@@ -30,7 +31,7 @@ export function specialToAbility(special, cost, cardId) {
     case "damage-over-time": {
       const duration = Math.max(1, special.duration || 1);
       const perTick = Math.ceil(special.value / duration);
-      return { ...base, icon: "burn", target: "enemy", effects: [{ type: "burn", value: perTick, duration }], description: `Burn the foe for ${special.value} damage over ${duration} round${duration > 1 ? "s" : ""}.` };
+      return { ...base, icon: "burn", target: "enemy", effects: [{ type: "burn", value: perTick, duration }], description: `Burn the foe for ${special.value} damage over ${duration} turn${duration > 1 ? "s" : ""}.` };
     }
     case "heal":
       return { ...base, icon: "heart", target: "self", effects: [{ type: "healing", value: special.value }], description: `Heal ${special.value} more HP.` };
@@ -43,6 +44,25 @@ export function specialToAbility(special, cost, cardId) {
     default:
       return { ...base, icon: "sparkle", target: "self", effects: [], description: special.name };
   }
+}
+
+/** A duel keyword (Pierce, Thorns, …) as a display ability; the duel engine resolves it. */
+export function keywordToAbility(keyword, cardId) {
+  const def = keyword && KEYWORDS[keyword.type];
+  if (!def) return null;
+  return {
+    id: `${cardId}:keyword`,
+    name: keyword.name ?? def.name,
+    trigger: "manual",
+    conditions: [],
+    modifiers: {},
+    cooldown: 0,
+    engine: true,
+    icon: def.icon,
+    target: "self",
+    effects: def.effects(keyword.value),
+    description: describeKeyword(keyword),
+  };
 }
 
 const MAIN_SENTENCE = {
@@ -64,6 +84,7 @@ export function fromLegacy(card, extra = {}) {
     [primary]: card.value,
   };
   const special = specialToAbility(card.special, card.cost, card.id);
+  const keyword = keywordToAbility(card.keyword, card.id);
   const def = {
     schemaVersion: CARD_SCHEMA_VERSION,
     id: card.id,
@@ -74,10 +95,10 @@ export function fromLegacy(card, extra = {}) {
     element: card.element,
     rarity: card.rarity,
     faction: FACTION_FOR_ELEMENT[card.element] ?? "Unaligned",
-    tags: [card.type.toLowerCase(), card.special?.type].filter(Boolean),
+    tags: [card.type.toLowerCase(), card.special?.type, card.keyword?.type].filter(Boolean),
     origin: "legacy",
     stats,
-    abilities: special ? [special] : [],
+    abilities: [keyword, special].filter(Boolean),
     battle: {
       id: card.id,
       name: card.name,
@@ -87,6 +108,7 @@ export function fromLegacy(card, extra = {}) {
       value: card.value,
       cost: card.cost,
       ...(card.special ? { special: { ...card.special } } : {}),
+      ...(card.keyword ? { keyword: { ...card.keyword } } : {}),
     },
     ...extra,
   };
@@ -101,7 +123,7 @@ export const isLegacyRecord = (raw) =>
 export function toBattleCard(def) {
   if (!def?.battle) return null;
   const b = def.battle;
-  return { ...b, ...(b.special ? { special: { ...b.special } } : {}) };
+  return { ...b, ...(b.special ? { special: { ...b.special } } : {}), ...(b.keyword ? { keyword: { ...b.keyword } } : {}) };
 }
 
 export const isDuelReady = (def) => Boolean(def?.battle);

@@ -56,8 +56,8 @@ export default function Stats() {
               const r = stats.byOpponent[d.id] ?? { played: 0, wins: 0, losses: 0, draws: 0 };
               return (
                 <tr key={d.id} className="border-t border-slate-800">
-                  <td className="px-3 py-2 sm:px-4">
-                    <span className="flex min-w-0 items-center gap-2">
+                  <td className="w-full max-w-0 px-3 py-2 sm:px-4">
+                    <span className="flex min-w-0 items-center gap-2" title={d.name}>
                       <Portrait portrait={d.portrait} size={28} /> <span className="truncate">{d.name}</span>
                     </span>
                   </td>

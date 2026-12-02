@@ -2,7 +2,7 @@ import { shuffle } from "../functions";
 import { getCard } from "./cardPool";
 import { buildThemedDeck } from "./deckRules";
 import {
-  AURA_PER_ROUND,
+  AURA_PER_TURN,
   HAND_SIZE,
   MAX_AURA,
   MAX_HP,
@@ -36,6 +36,8 @@ export default class Entity {
     this.aura = 0;
     this.effects = [];
     this.stance = null; // element of the last card played
+    this.turnPlays = []; // elements played this turn (for resonance and synergies)
+    this.turnSynergies = []; // synergy ids already triggered this turn
     this.handSize = handSize;
     // `cards`: the deck as card ids or card objects. Defaults to a random deck.
     this.deck = shuffle((cards ?? buildThemedDeck()).map(instantiate));
@@ -46,6 +48,8 @@ export default class Entity {
   // ---- cards -------------------------------------------------------------
 
   drawCard() {
+    // Simulated copies (AI planning) can't know what they'd draw, so they don't.
+    if (this.simulated) return null;
     if (this.deck.length === 0) {
       if (this.discard.length === 0) return null;
       this.deck = shuffle(this.discard);
@@ -62,29 +66,53 @@ export default class Entity {
     }
   }
 
-  /** Removes the card at `index` from the hand, discards it and refills the hand. */
+  /** Removes the card at `index` from the hand and discards it. The hand refills at the end of the turn. */
   takeCard(index) {
     const [card] = this.hand.splice(index, 1);
     if (!card) return null;
     this.discard.push(card);
-    this.fillHand();
     return card;
+  }
+
+  // ---- turns -----------------------------------------------------------------
+
+  /**
+   * Start of this entity's turn: shield wears off (unless fortified), thorns
+   * expire, aura recharges (+energize, −root), burns tick.
+   * Returns { aura, dot, fortified } for the battle log.
+   */
+  startTurn() {
+    const fortified = this.consumeEffects("fortify") > 0;
+    if (!fortified) this.decayShield();
+    this.consumeEffects("thorns");
+    const before = this.aura;
+    const energy = AURA_PER_TURN + this.consumeEffects("energize") - this.consumeEffects("root");
+    this.gainAura(Math.max(0, energy));
+    const dot = this.tickEffects();
+    this.turnPlays = [];
+    this.turnSynergies = [];
+    return { aura: this.aura - before, dot, fortified };
+  }
+
+  /** End of this entity's turn: draw back up to the hand size. */
+  endTurn() {
+    this.fillHand();
   }
 
   // ---- stats ---------------------------------------------------------------
 
   /**
    * Applies `amount` damage: block effects reduce it first, then shield absorbs
-   * what is left, then HP takes the rest.
+   * what is left (unless `pierce`), then HP takes the rest.
    */
-  takeDamage(amount) {
+  takeDamage(amount, { pierce = false } = {}) {
     let remaining = Math.max(0, Math.round(amount));
 
     const blockAvailable = this.consumeEffects("block");
     const blocked = Math.min(blockAvailable, remaining);
     remaining -= blocked;
 
-    const absorbed = Math.min(this.shield, remaining);
+    const absorbed = pierce ? 0 : Math.min(this.shield, remaining);
     this.shield -= absorbed;
     remaining -= absorbed;
 
@@ -111,12 +139,12 @@ export default class Entity {
     return gained;
   }
 
-  /** Called at the start of this entity's turn: shield wears off. */
+  /** Shield wears off (called at the start of this entity's turn). */
   decayShield() {
     this.shield = Math.floor(this.shield * SHIELD_RETAIN);
   }
 
-  gainAura(amount = AURA_PER_ROUND) {
+  gainAura(amount = AURA_PER_TURN) {
     this.aura = Math.min(MAX_AURA, this.aura + amount);
   }
 
@@ -152,7 +180,7 @@ export default class Entity {
       .reduce((sum, e) => sum + e.value * e.remaining, 0);
   }
 
-  /** Called at the start of each round: ticks damage-over-time effects. */
+  /** Called at the start of this entity's turn: ticks damage-over-time effects. */
   tickEffects() {
     let damage = 0;
     this.effects = this.effects.filter((effect) => {
@@ -166,14 +194,17 @@ export default class Entity {
 
   // ---- snapshots -------------------------------------------------------------
 
-  /** Copy of the combat state (no deck), used by the AI to simulate moves. */
+  /** Copy of the combat state (no deck, so draws do nothing), used by the AI to simulate moves. */
   cloneForSimulation() {
     const copy = Object.create(Object.getPrototypeOf(this));
     Object.assign(copy, this, {
       effects: this.effects.map((e) => ({ ...e })),
       hand: [...this.hand],
+      turnPlays: [...this.turnPlays],
+      turnSynergies: [...this.turnSynergies],
       deck: [],
       discard: [],
+      simulated: true,
     });
     return copy;
   }
@@ -187,6 +218,8 @@ export default class Entity {
       shield: this.shield,
       aura: this.aura,
       stance: this.stance,
+      turnPlays: [...this.turnPlays],
+      turnSynergies: [...this.turnSynergies],
       effects: this.effects.map((e) => ({ ...e })),
       hand: [...this.hand],
       deckCount: this.deck.length,

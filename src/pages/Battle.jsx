@@ -10,10 +10,22 @@ import { Button, LevelBadge, Modal, XpBar } from "../components/ui";
 import { effectiveBattleCard, getProgress } from "../cards/progression/cardProgression";
 import { buildMatchLog, saveLog, snapshot as timelinePoint } from "../scripts/matchLogs";
 import useGame from "../hooks/useGame";
+import useFitCards from "../hooks/useFitCards";
 import { validateDeck } from "../scripts/deckRules";
 import { getOpponent, buildOpponentDeck, pickLine } from "../scripts/opponents";
 import { AI_SPEEDS, canOpenPack, getLevel } from "../scripts/progression";
-import { elementMultiplier, matchupLabel, previewAttackDamage } from "../scripts/rules";
+import { describeKeyword } from "../scripts/keywords";
+import {
+  ELEMENT_ICONS,
+  canAfford,
+  elementMultiplier,
+  mainValue,
+  matchupLabel,
+  pendingSynergies,
+  previewAttackDamage,
+  resistingStance,
+  resonanceBonus,
+} from "../scripts/rules";
 import { useProfile } from "../state/ProfileContext";
 import "../Battle.css";
 import "../Card.css";
@@ -21,6 +33,8 @@ import "../Card.css";
 /** Plain-language explanation of what a card will do right now. */
 function cardTooltip(card, player, opponent) {
   const lines = [];
+  const cost = `Costs ${card.cost} aura${canAfford(card, player) ? "" : ` (you have ${player.aura})`}`;
+  lines.push(cost);
   if (card.type === "Attack") {
     const multiplier = elementMultiplier(card.element, opponent.stance);
     let line = `Deals ${previewAttackDamage(card, player, opponent)} damage`;
@@ -28,16 +42,58 @@ function cardTooltip(card, player, opponent) {
     if (multiplier < 1) line += ` (weak vs ${opponent.stance})`;
     lines.push(line);
   } else if (card.type === "Defend") {
-    lines.push(`Raises ${card.value} shield`);
+    lines.push(`Raises ${mainValue(card, player)} shield`);
   } else if (card.type === "Heal") {
-    lines.push(`Restores ${card.value} HP`);
+    lines.push(`Restores ${mainValue(card, player)} HP`);
   }
-  if (card.special) {
-    const ready = player.aura >= card.cost;
-    lines.push(`Special: ${describeSpecial(card.special)} — costs ${card.cost} aura ${ready ? "(ready)" : `(you have ${player.aura})`}`);
-  }
+  if (card.keyword) lines.push(`${card.keyword.name}: ${describeKeyword(card.keyword)}`);
+  if (card.special) lines.push(`Special: ${describeSpecial(card.special)}`);
+  const combo = comboLabel(card, player);
+  if (combo) lines.push(`Combo: ${combo}`);
   lines.push(`Sets your stance to ${card.element}`);
   return lines.join(" · ");
+}
+
+/** The combo `card` would trigger if played now ("Firestorm", "Resonance +3"), or "". */
+function comboLabel(card, player) {
+  const names = pendingSynergies(card, player).map((s) => s.name);
+  const resonance = resonanceBonus(card, player);
+  if (resonance) names.push(`Resonance +${resonance}`);
+  return names.join(" + ");
+}
+
+const TYPE_ICON = { Attack: "sword", Defend: "shield", Heal: "heart" };
+
+/** What the opponent will do on its next turn (its intent), as small chips. */
+function IntentStrip({ intent, opponent, aiTurn, player }) {
+  if (!intent) return null;
+  const attack = intent.cards.find((c) => c.type === "Attack");
+  const resist = attack ? resistingStance(attack.element) : null;
+  return (
+    <div
+      className="flex shrink-0 flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded border border-rose-900/60 bg-rose-950/30 px-2 py-1 text-xs text-slate-300 land:py-0.5"
+      aria-label={`${opponent.shortName}'s intent`}
+    >
+      <span className="font-semibold uppercase tracking-wider text-rose-300">
+        <Icon name="eye" /> {aiTurn ? "Playing" : "Next turn"}
+      </span>
+      {intent.cards.length === 0 ? (
+        <span className="italic text-slate-400">saving aura</span>
+      ) : (
+        intent.cards.map((c) => (
+          <span key={c.uid} className="ec-tag !text-[11px]" title={c.name}>
+            <Icon name={TYPE_ICON[c.type]} /> {ELEMENT_ICONS[c.element]} {c.value}
+          </span>
+        ))
+      )}
+      {intent.damage > 0 && (
+        <span className="font-bold text-rose-200">≈{intent.damage} damage to you</span>
+      )}
+      {!aiTurn && resist && player.stance !== resist && (
+        <span className="text-slate-400">· end on {ELEMENT_ICONS[resist]} {resist} to resist</span>
+      )}
+    </div>
+  );
 }
 
 /** Lines wrapped in *asterisks* are narration (what a beast does), not speech. */
@@ -120,8 +176,8 @@ function useChatter(state, opponent) {
     }
     const foeLost = p.ai.HP - state.ai.HP;
     const youLost = p.player.HP - state.player.HP;
-    if (foeLost >= 22) say("tookBig");
-    else if (youLost >= 22) say("dealtBig");
+    if (foeLost >= 15) say("tookBig");
+    else if (youLost >= 15) say("dealtBig");
     else if (!saidLow.current && state.ai.HP > 0 && state.ai.HP < state.ai.maxHP * 0.3) {
       saidLow.current = true;
       say("low");
@@ -240,7 +296,7 @@ function BattleView({ deck, opponent }) {
   const touch = useTouchFirst();
   const [selected, setSelected] = useState(null); // touch: index of the card being inspected
 
-  const { state, playCard, skipTurn, restart, forfeit } = useGame({
+  const { state, playCard, endTurn, restart, forfeit } = useGame({
     engineConfig: {
       // Upgraded cards (levels, upgrades, evolution) go in as card objects;
       // the engine plays them exactly like the originals.
@@ -252,23 +308,35 @@ function BattleView({ deck, opponent }) {
     aiDelay: AI_SPEEDS[profile.settings.aiSpeed] ?? AI_SPEEDS.normal,
     paused,
   });
-  const { player, ai, turn, round, winner, log, lastPlayed, matchId } = state;
+  const { player, ai, turn, round, winner, log, lastPlayed, matchId, intent, firstThisRound } = state;
   const playerTurn = turn === "player" && !winner && !paused;
   const aiThinking = turn === "ai" && !winner && !paused;
   const latest = stripEmoji(log[log.length - 1]?.text ?? "");
+  const canPlayAny = player.hand.some((c) => canAfford(c, player));
+  const handCount = player.hand.length;
+  // Size the cards to the space the layout leaves them (see useFitCards).
+  const fieldRef = useRef(null);
+  const handRef = useRef(null);
+  // Field: two cards plus the "VS" divider and its second gap; room for the "… played" labels.
+  // The field gives way first on a cramped screen (it's clipped, never pushing the hand off).
+  useFitCards(fieldRef, "--field-fs", { cols: 2, extraW: 48, extraH: 18, min: 2, max: 6.2, reserve: false });
+  // Hand: sized for the cards actually held (at least three, so a short hand doesn't balloon);
+  // bigger hands may go smaller so they still fit a phone's width.
+  useFitCards(handRef, "--hand-fs", { cols: Math.max(3, handCount), min: handCount > 3 ? 3 : 4.4, max: 10, capHeight: true });
 
   const line = useChatter(state, opponent);
   const foeFx = useFloaters(ai, matchId);
   const youFx = useFloaters(player, matchId);
 
-  // Round banner
+  // Round banner: the round and who goes first (it alternates every round).
   const [banner, setBanner] = useState(null);
   useEffect(() => {
     if (winner) return undefined;
-    setBanner(round === 1 ? `${opponent.name}` : `Round ${round}`);
-    const t = setTimeout(() => setBanner(null), 1100);
+    const first = firstThisRound === "player" ? "You go first" : `${opponent.shortName} goes first`;
+    setBanner(round === 1 ? `${opponent.name} · ${first}` : `Round ${round} · ${first}`);
+    const t = setTimeout(() => setBanner(null), 1300);
     return () => clearTimeout(t);
-  }, [round, matchId, winner, opponent.name]);
+  }, [round, matchId, winner, firstThisRound, opponent.name, opponent.shortName]);
 
   // Cards the player has played this match (for card XP and mastery).
   const played = useRef({ matchId, ids: [], skips: 0 });
@@ -276,10 +344,11 @@ function BattleView({ deck, opponent }) {
     if (played.current.matchId !== matchId) played.current = { matchId, ids: [], skips: 0 };
     if (lastPlayed.Player) played.current.ids.push(lastPlayed.Player.id);
   }, [lastPlayed.Player, matchId]);
-  const skip = useCallback(() => {
-    if (played.current.matchId === matchId) played.current.skips += 1;
-    skipTurn();
-  }, [skipTurn, matchId]);
+  // Ending a turn without playing anything counts as a skip in the match log.
+  const finishTurn = useCallback(() => {
+    if (played.current.matchId === matchId && player.turnPlays.length === 0) played.current.skips += 1;
+    endTurn();
+  }, [endTurn, matchId, player.turnPlays.length]);
 
   // Timeline for the match log: both sides' HP, shield and aura after every action.
   const timeline = useRef({ matchId, points: [] });
@@ -357,18 +426,19 @@ function BattleView({ deck, opponent }) {
   // Mouse: click plays. Touch: first tap inspects, second tap on the same card plays.
   function handleCardTap(index) {
     if (!playerTurn) return;
-    if (!touch || selected === index) play(index);
-    else setSelected(index);
+    if (!touch || selected === index) {
+      if (canAfford(player.hand[index], player)) play(index);
+    } else setSelected(index);
   }
   const selectedCard = selected !== null ? player.hand[selected] : null;
 
-  // Keyboard: 1–3 plays a card, Esc opens the menu (the menu's own Esc closes it).
+  // Keyboard: 1–5 plays a card, E (or S) ends the turn, Esc opens the menu (the menu's own Esc closes it).
   useEffect(() => {
     function onKey(event) {
       if (event.key === "Escape" && !winner && !menuOpen && !logOpen) setMenuOpen(true);
-      if (playerTurn && event.key.toLowerCase() === "s") {
+      if (playerTurn && ["e", "s"].includes(event.key.toLowerCase())) {
         setSelected(null);
-        skip();
+        finishTurn();
         return;
       }
       const index = Number(event.key) - 1;
@@ -379,148 +449,172 @@ function BattleView({ deck, opponent }) {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [playerTurn, player.hand.length, playCard, skip, winner, menuOpen, logOpen]);
+  }, [playerTurn, player.hand.length, playCard, finishTurn, winner, menuOpen, logOpen]);
+
+  // This turn's chain of elements and combos, e.g. "🔥 → 🌪️ · Firestorm".
+  const chain = player.turnPlays.length
+    ? `${player.turnPlays.map((el) => ELEMENT_ICONS[el]).join(" → ")}${
+        lastPlayed.Player?.synergies?.length ? ` · ${lastPlayed.Player.synergies.join(", ")}` : ""
+      }`
+    : "";
 
   const status = winner
     ? "Game over"
     : paused
     ? "Paused"
     : playerTurn
-    ? "Your turn"
-    : `${opponent.shortName} is thinking…`;
+    ? `Your turn · ${player.aura} aura`
+    : `${opponent.shortName}'s turn…`;
 
   return (
     <div className="battle-bg min-h-[100dvh] text-slate-100" style={{ "--foe-glow": `${opponent.portrait.bg[1]}33` }}>
-      <div className="mx-auto flex min-h-[100dvh] max-w-6xl flex-col px-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-[calc(0.5rem+env(safe-area-inset-top))] short:pb-[calc(0.125rem+env(safe-area-inset-bottom))] short:pt-[calc(0.25rem+env(safe-area-inset-top))] sm:px-4 sm:pb-3 sm:pt-3 lg:grid lg:grid-cols-[1fr_19rem] lg:items-start lg:gap-4">
-        {/* One column, top to bottom: foe → battlefield → you → hand. Mirrors how the phone is held. */}
-        <main className="flex flex-1 flex-col gap-2 short:gap-1.5 sm:gap-3 lg:min-h-[calc(100dvh-1.5rem)]">
-          {/* Top bar */}
-          <header className="grid grid-cols-[auto_1fr_auto] items-center gap-2">
-            <Button size="sm" onClick={() => setMenuOpen(true)} disabled={Boolean(winner)} aria-label="Menu">
-              <Icon name="menu" />
-              <span className="hidden sm:inline">Menu</span>
-            </Button>
-            <div className="min-w-0 text-center">
-              <div className="ec-title text-sm leading-tight text-amber-100 sm:text-base">Round {round}</div>
-              <div className={`truncate text-xs ${playerTurn ? "text-amber-300" : "text-slate-400"}`}>{status}</div>
-            </div>
-            <Button size="sm" variant="ghost" className="lg:hidden" onClick={() => setLogOpen(true)} aria-label="Battle log">
-              <Icon name="scroll" />
-              <span className="hidden sm:inline">Log</span>
-            </Button>
-            <div className="hidden text-right text-xs text-slate-400 lg:block">
-              <div className="font-semibold text-slate-200">{deck.name}</div>
-              <ElementLegend />
-            </div>
-          </header>
+      {/* The duel always fits the screen: the battlefield and hand cards are sized
+          from the space left over (useFitCards), so nothing needs scrolling. */}
+      <div className="mx-auto flex h-[100dvh] max-w-6xl flex-col px-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-[calc(0.5rem+env(safe-area-inset-top))] short:pb-[calc(0.125rem+env(safe-area-inset-bottom))] short:pt-[calc(0.25rem+env(safe-area-inset-top))] sm:px-4 sm:pb-3 sm:pt-3 land:pb-[calc(0.375rem+env(safe-area-inset-bottom))] land:pl-[max(0.75rem,env(safe-area-inset-left))] land:pr-[max(0.75rem,env(safe-area-inset-right))] land:pt-[calc(0.375rem+env(safe-area-inset-top))] lg:grid lg:grid-cols-[minmax(0,1fr)_19rem] lg:grid-rows-[minmax(0,1fr)] lg:gap-4">
+        {/* Phones: one column, top to bottom — foe, battlefield, you, hand — the way the
+            phone is held. Landscape phones: the board on the left, the hand on the right. */}
+        <main className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 short:gap-1.5 sm:gap-3 land:flex-row land:gap-3">
+          <div className="contents land:flex land:min-h-0 land:min-w-0 land:flex-[1.2] land:flex-col land:gap-1.5">
+            {/* Top bar */}
+            <header className="grid grid-cols-[auto_1fr_auto] items-center gap-2">
+              <Button size="sm" onClick={() => setMenuOpen(true)} disabled={Boolean(winner)} aria-label="Menu">
+                <Icon name="menu" />
+                <span className="hidden sm:inline">Menu</span>
+              </Button>
+              <div className="min-w-0 text-center">
+                <div className="ec-title text-sm leading-tight text-amber-100 sm:text-base">Round {round}</div>
+                <div className={`truncate text-xs ${playerTurn ? "text-amber-300" : "text-slate-400"}`}>{status}</div>
+              </div>
+              <Button size="sm" variant="ghost" className="lg:hidden" onClick={() => setLogOpen(true)} aria-label="Battle log">
+                <Icon name="scroll" />
+                <span className="hidden sm:inline">Log</span>
+              </Button>
+              <div className="hidden text-right text-xs text-slate-400 lg:block">
+                <div className="font-semibold text-slate-200">{deck.name}</div>
+                <ElementLegend />
+              </div>
+            </header>
 
-          {/* Opponent: portrait, what they say, their face-down hand */}
-          <section className="flex items-center gap-2 sm:gap-3">
-            <div className={`shrink-0 ${aiThinking ? "anim-think" : ""}`}>
-              <Portrait
-                portrait={opponent.portrait}
-                size={68}
-                title={opponent.name}
-                className="h-12 w-12 drop-shadow-xl short:h-10 short:w-10 sm:h-[68px] sm:w-[68px]"
-              />
-            </div>
-            <div className="flex min-h-[2.5rem] min-w-0 flex-1 items-center pl-1 short:min-h-[2.25rem] sm:min-h-[2.75rem]">
-              {line ? (
-                <div key={line} className={speechClass(line)} role="status">
-                  {lineText(line)}
-                </div>
-              ) : aiThinking ? (
-                <div className="speech inline-block" aria-label="Thinking">
-                  <span className="thinking-dots">
-                    <span />
-                    <span />
-                    <span />
-                  </span>
-                </div>
-              ) : null}
-            </div>
-            <div className="flex shrink-0 -space-x-3 pr-1 sm:-space-x-4" aria-label={`${ai.hand.length} cards in hand`}>
-              {ai.hand.map((card, i) => (
-                <div key={card.uid} className="anim-deal" style={{ transform: `rotate(${(i - 1) * 8}deg)` }}>
-                  <CardBack size="back" />
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <div className="relative">
-            <Floaters items={foeFx.items} />
-            <div key={`foe-hit-${foeFx.hits}`} className={foeFx.hits ? "anim-hit" : ""}>
-              <StatusPanel stats={ai} title={opponent.name} active={aiThinking} />
-            </div>
-          </div>
-
-          {/* Battlefield: their last card vs yours, side by side */}
-          <section
-            className="flex flex-1 flex-col items-center justify-center gap-1.5 ec-panel px-2 py-2 short:gap-1 short:py-1.5 sm:gap-2 sm:p-3"
-            aria-label="Battlefield"
-          >
-            <div className="flex items-center justify-center gap-3 sm:gap-6">
-              {[
-                [`${opponent.shortName} played`, lastPlayed.AI, "anim-slam-down"],
-                null,
-                ["You played", lastPlayed.Player, "anim-slam-up"],
-              ].map((slot, i) =>
-                slot === null ? (
-                  <span key="vs" className="font-display text-sm font-black tracking-widest text-amber-600/70" aria-hidden="true">
-                    VS
-                  </span>
-                ) : (
-                  <div key={slot[0]} className="flex flex-col items-center gap-1">
-                    <span className="max-w-[7rem] truncate text-[10px] uppercase tracking-widest text-slate-500 short:hidden">{slot[0]}</span>
-                    {slot[1] ? (
-                      <div key={slot[1].uid} className={`${slot[2]} ${slot[1].specialTriggered ? "special-burst" : ""}`}>
-                        <Card {...slot[1]} size="field" specialReady={slot[1].specialTriggered} />
-                      </div>
-                    ) : (
-                      <div className="field-slot">
-                        <Icon name="neutral" />
-                      </div>
-                    )}
+            {/* Opponent: portrait, what they say, their face-down hand and their status.
+                Phones stack the status under the portrait row; wider and landscape screens
+                put it all on one row and float the speech bubble over the battlefield. */}
+            <section className="relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 short:gap-y-1.5 sm:gap-x-3 sm:gap-y-3 land:gap-y-0 lg:gap-y-0">
+              <div className={`col-start-1 row-start-1 ${aiThinking ? "anim-think" : ""}`}>
+                <Portrait
+                  portrait={opponent.portrait}
+                  size={68}
+                  title={opponent.name}
+                  className="h-12 w-12 drop-shadow-xl short:h-10 short:w-10 sm:h-[68px] sm:w-[68px] land:h-11 land:w-11"
+                />
+              </div>
+              <div className="col-start-2 row-start-1 flex min-h-[2.5rem] min-w-0 items-center pl-1 short:min-h-[2.25rem] sm:min-h-[2.75rem] land:pointer-events-none land:absolute land:left-10 land:top-full land:z-30 land:mt-1 land:min-h-0 land:max-w-[85%] lg:pointer-events-none lg:absolute lg:left-16 lg:top-full lg:z-30 lg:mt-1 lg:min-h-0 lg:max-w-[70%]">
+                {line ? (
+                  <div key={line} className={speechClass(line)} role="status">
+                    {lineText(line)}
                   </div>
-                )
-              )}
-            </div>
-            <p className="line-clamp-2 min-h-[2rem] w-full short:line-clamp-1 short:min-h-0 rounded border border-slate-800 bg-black/40 px-3 py-1 text-center text-xs font-medium leading-snug text-slate-200 sm:min-h-[1.75rem] sm:text-sm">
-              {latest}
-            </p>
-          </section>
+                ) : aiThinking ? (
+                  <div className="speech inline-block" aria-label="Thinking">
+                    <span className="thinking-dots">
+                      <span />
+                      <span />
+                      <span />
+                    </span>
+                  </div>
+                ) : null}
+              </div>
+              <div className="col-start-3 row-start-1 flex -space-x-3 pr-1 sm:-space-x-4 land:hidden" aria-label={`${ai.hand.length} cards in hand`}>
+                {ai.hand.map((card, i) => (
+                  <div key={card.uid} className="anim-deal" style={{ transform: `rotate(${(i - (ai.hand.length - 1) / 2) * 7}deg)` }}>
+                    <CardBack size="back" />
+                  </div>
+                ))}
+              </div>
+              <div className="relative col-span-3 row-start-2 min-w-0 land:col-span-1 land:col-start-2 land:row-start-1 lg:col-span-1 lg:col-start-2 lg:row-start-1">
+                <Floaters items={foeFx.items} />
+                <div key={`foe-hit-${foeFx.hits}`} className={foeFx.hits ? "anim-hit" : ""}>
+                  <StatusPanel stats={ai} title={opponent.name} active={aiThinking} />
+                </div>
+              </div>
+            </section>
 
-          <div className="relative">
-            <Floaters items={youFx.items} />
-            <div key={`you-hit-${youFx.hits}`} className={youFx.hits ? "anim-hit" : ""}>
-              <StatusPanel
-                stats={player}
-                title={profile.playerName}
-                active={playerTurn}
-                avatar={<Portrait portrait={PLAYER_PORTRAIT} size={36} title="You" className="h-7 w-7 sm:h-9 sm:w-9" />}
-              />
+            {/* What the opponent will do next — plan your turn around it. */}
+            <IntentStrip intent={intent} opponent={opponent} aiTurn={turn === "ai"} player={player} />
+
+            {/* Battlefield: their last card vs yours, side by side */}
+            <section
+              className="ec-panel flex min-h-0 flex-1 flex-col gap-1.5 overflow-hidden px-2 py-2 short:gap-1 short:py-1.5 sm:gap-2 sm:p-3 land:gap-1 land:py-1.5"
+              aria-label="Battlefield"
+            >
+              <div ref={fieldRef} className="flex min-h-0 flex-1 items-center justify-center gap-3 sm:gap-6">
+                {[
+                  [`${opponent.shortName} played`, lastPlayed.AI, "anim-slam-down"],
+                  null,
+                  ["You played", lastPlayed.Player, "anim-slam-up"],
+                ].map((slot, i) =>
+                  slot === null ? (
+                    <span key="vs" className="font-display text-sm font-black tracking-widest text-amber-600/70" aria-hidden="true">
+                      VS
+                    </span>
+                  ) : (
+                    <div key={slot[0]} className="flex flex-col items-center gap-1">
+                      <span className="max-w-[7rem] truncate text-[10px] uppercase tracking-widest text-slate-500 short:hidden land:hidden">{slot[0]}</span>
+                      {slot[1] ? (
+                        <div key={slot[1].uid} className={`${slot[2]} ${slot[1].specialTriggered ? "special-burst" : ""}`}>
+                          <Card {...slot[1]} size="field" specialReady={slot[1].specialTriggered} />
+                        </div>
+                      ) : (
+                        <div className="field-slot">
+                          <Icon name="neutral" />
+                        </div>
+                      )}
+                    </div>
+                  )
+                )}
+              </div>
+              <p className="line-clamp-2 min-h-[2rem] w-full shrink-0 rounded border border-slate-800 bg-black/40 px-3 py-1 text-center text-xs font-medium leading-snug text-slate-200 short:line-clamp-1 short:min-h-0 sm:min-h-[1.75rem] sm:text-sm land:line-clamp-1 land:min-h-0 land:text-xs">
+                {latest}
+              </p>
+            </section>
+
+            <div className="relative">
+              <Floaters items={youFx.items} />
+              <div key={`you-hit-${youFx.hits}`} className={youFx.hits ? "anim-hit" : ""}>
+                <StatusPanel
+                  stats={player}
+                  title={profile.playerName}
+                  active={playerTurn}
+                  avatar={<Portrait portrait={PLAYER_PORTRAIT} size={36} title="You" className="h-7 w-7 sm:h-9 sm:w-9 land:h-7 land:w-7" />}
+                />
+              </div>
             </div>
           </div>
 
           {/* Hand */}
-          <section>
-            <div className="mb-3 flex min-h-[2.75rem] items-center justify-center gap-2 text-center text-xs short:mb-2 short:min-h-[2.5rem] text-slate-400 sm:text-sm">
+          <div className="contents land:flex land:min-h-0 land:min-w-0 land:flex-1 land:flex-col land:justify-center land:gap-1">
+            <div className="flex min-h-[2.75rem] shrink-0 items-center justify-center gap-2 text-center text-xs text-slate-400 short:min-h-[2.5rem] sm:text-sm land:min-h-[2.5rem] land:text-xs">
               {touch && selectedCard && playerTurn ? (
                 <>
-                  <p className="min-w-0 flex-1 text-left leading-snug text-slate-200">
+                  <p className="min-w-0 flex-1 text-left leading-snug text-slate-200 land:line-clamp-3">
                     <b>{selectedCard.name}:</b> {cardTooltip(selectedCard, player, ai)}
                   </p>
-                  <Button variant="primary" size="sm" className="shrink-0" onClick={() => play(selected)}>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    className="shrink-0"
+                    onClick={() => play(selected)}
+                    disabled={!canAfford(selectedCard, player)}
+                  >
                     <Icon name="play" /> Play
                   </Button>
                 </>
               ) : (
                 <p className="min-w-0 flex-1">
                   {playerTurn
-                    ? touch
-                      ? "Tap a card to see what it does, tap again to play."
-                      : "Choose a card (1–3) or skip (S). Glowing cards trigger their special."
+                    ? chain
+                      ? `This turn: ${chain}`
+                      : touch
+                      ? "Tap a card to see it, tap again to play. Play as many as your aura allows."
+                      : "Play cards (1–5) while you have aura, then end your turn (E). Glowing cards trigger a combo."
                     : winner
                     ? "Game over."
                     : paused
@@ -528,34 +622,38 @@ function BattleView({ deck, opponent }) {
                     : `Waiting for ${opponent.shortName}…`}
                 </p>
               )}
-              {/* Skip: pass the turn and keep your hand (e.g. to hold back a special). */}
+              {/* End turn: unspent aura carries over; you draw back up to a full hand. */}
               {playerTurn && !(touch && selectedCard) && (
                 <Button
                   size="sm"
-                  variant="ghost"
+                  variant={canPlayAny ? "ghost" : "primary"}
                   className="shrink-0 border-slate-700"
                   onClick={() => {
                     setSelected(null);
-                    skip();
+                    finishTurn();
                   }}
-                  title="Pass this turn and keep your hand (S)"
+                  title="End your turn (E). Unspent aura carries over."
                 >
-                  <Icon name="forward" /> Skip
+                  <Icon name="forward" /> End turn
                 </Button>
               )}
             </div>
-            <div className="flex justify-center gap-2 sm:gap-5">
+            {/* Top padding leaves room for the number badges and a lifted (selected) card. */}
+            <div ref={handRef} className="flex min-h-0 flex-[1.5] items-end justify-center gap-2 pt-3 short:flex-[1.2] sm:gap-5 lg:flex-[1.2] land:flex-1 land:items-center land:gap-2">
               {player.hand.map((card, index) => {
                 const isAttack = card.type === "Attack";
                 const isSelected = touch && selected === index;
+                const affordable = canAfford(card, player);
+                const combo = playerTurn && affordable ? comboLabel(card, player) : "";
+                const shown = isAttack ? previewAttackDamage(card, player, ai) : mainValue(card, player);
                 return (
                   <div key={card.uid} className="anim-deal" style={{ animationDelay: `${index * 90}ms` }}>
                     <button
                       onClick={() => handleCardTap(index)}
-                      disabled={!playerTurn}
-                      aria-label={`Play ${card.name} (${index + 1})`}
+                      disabled={!playerTurn || (!touch && !affordable)}
+                      aria-label={`Play ${card.name} (${index + 1})${affordable ? "" : ", not enough aura"}`}
                       aria-pressed={touch ? isSelected : undefined}
-                      className={`relative rounded-2xl transition duration-200 ${playerTurn ? "" : "cursor-not-allowed opacity-50"} ${
+                      className={`relative rounded-2xl transition duration-200 ${playerTurn && affordable ? "" : "cursor-not-allowed opacity-50"} ${
                         isSelected ? "hand-selected" : ""
                       }`}
                       data-tooltip-id={touch ? undefined : "card-tip"}
@@ -570,9 +668,10 @@ function BattleView({ deck, opponent }) {
                         <Card
                           {...card}
                           size="hand"
-                          specialReady={Boolean(card.special) && player.aura >= card.cost}
+                          specialReady={Boolean(combo)}
+                          badge={combo || undefined}
                           matchup={isAttack ? matchupLabel(elementMultiplier(card.element, ai.stance)) : undefined}
-                          displayValue={isAttack ? previewAttackDamage(card, player, ai) : undefined}
+                          displayValue={shown}
                         />
                       </TiltCard>
                     </button>
@@ -581,10 +680,10 @@ function BattleView({ deck, opponent }) {
               })}
             </div>
             {!touch && <Tooltip id="card-tip" className="max-w-xs" />}
-          </section>
+          </div>
         </main>
 
-        <aside className="hidden lg:sticky lg:top-3 lg:block lg:self-start">
+        <aside className="hidden min-h-0 lg:block">
           <BattleLog log={log} />
         </aside>
       </div>
