@@ -113,9 +113,14 @@ export default function CollectionPage() {
       title="Collection"
       wide
       actions={
+        <>
+        <Link to="/analysis?scope=collection" className="hidden items-center gap-1.5 rounded-md border border-slate-700 px-2.5 py-1.5 font-display text-xs font-bold uppercase tracking-[0.1em] text-slate-300 hover:border-amber-500/60 hover:text-amber-200 sm:inline-flex">
+          <Icon name="stats" /> Analysis
+        </Link>
         <Link to="/workshop" className="hidden items-center gap-1.5 rounded-md border border-slate-700 px-2.5 py-1.5 font-display text-xs font-bold uppercase tracking-[0.1em] text-slate-300 hover:border-amber-500/60 hover:text-amber-200 sm:inline-flex">
           <Icon name="workshop" /> Workshop
         </Link>
+        </>
       }
     >
       <div className="grid gap-4 lg:grid-cols-[1fr_19rem]">

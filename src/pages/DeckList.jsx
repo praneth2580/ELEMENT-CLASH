@@ -84,7 +84,7 @@ export default function DeckList() {
                 <Icon name="aura" /> avg {avgCost.toFixed(1)}
               </p>
               {!valid && <p className="mt-1 text-xs text-rose-300">{errors[0]}</p>}
-              <div className="mt-auto grid grid-cols-3 gap-2 pt-4 sm:flex sm:flex-wrap">
+              <div className="mt-auto grid grid-cols-2 gap-2 pt-4 sm:flex sm:flex-wrap">
                 <Link
                   to={`/decks/${deck.id}`}
                   className="inline-flex min-h-[40px] items-center justify-center rounded-xl bg-slate-700 px-3 py-2 text-sm font-semibold hover:bg-slate-600 active:scale-[0.97] sm:min-h-0 sm:py-1.5"
@@ -94,6 +94,12 @@ export default function DeckList() {
                 <Button size="sm" disabled={full} onClick={() => newDeck(`${deck.name} copy`.slice(0, 40), [...deck.cards])}>
                   Duplicate
                 </Button>
+                <Link
+                  to={`/analysis?deck=${deck.id}`}
+                  className="inline-flex min-h-[40px] items-center justify-center rounded-xl border border-slate-700 px-3 py-2 text-sm font-semibold text-slate-300 hover:border-amber-500/60 sm:min-h-0 sm:py-1.5"
+                >
+                  Analyse
+                </Link>
                 <Button size="sm" variant="ghost" onClick={() => setToDelete(deck)}>
                   Delete
                 </Button>

@@ -95,6 +95,10 @@ export default function HowToPlay() {
           <p>When an attack lands, block is used first, then shield absorbs, then HP takes the rest.</p>
           <p>Shield loses half its value at the start of your turn, so it protects best against the next hit.</p>
           <p>
+            You may <b>skip</b> a turn instead of playing: you keep your hand (shield still wears off). Specials trigger automatically when you
+            have the aura, so skipping is how you hold a card back for later.
+          </p>
+          <p>
             From round {FATIGUE_START}, fatigue drains both sides a little more each round. If round {MAX_ROUNDS} passes, whoever has more HP wins.
           </p>
         </Section>

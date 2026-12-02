@@ -193,6 +193,32 @@ describe("GameEngine", () => {
     expect(game.round).toBe(2);
   });
 
+  test("skipping passes the turn, keeps the hand and still decays shield", () => {
+    const game = new GameEngine();
+    const hand = game.player.hand.map((c) => c.uid);
+    game.player.shield = 20;
+    expect(game.aiPlay()).toBe(false);
+    expect(game.playerSkip()).toBe(true);
+    expect(game.turn).toBe("ai");
+    expect(game.player.hand.map((c) => c.uid)).toEqual(hand);
+    expect(game.player.shield).toBe(10);
+    expect(game.lastPlayed.Player).toBeNull();
+    expect(game.log[game.log.length - 1].text).toMatch(/skips the turn/);
+    expect(game.playerSkip()).toBe(false); // not your turn
+    expect(game.aiPlay()).toBe(true);
+    expect(game.round).toBe(2);
+  });
+
+  test("a player who only skips still reaches the end of the game", () => {
+    const game = new GameEngine();
+    while (!game.winner) {
+      if (game.turn === "player") game.playerSkip();
+      else game.aiPlay();
+      expect(game.round).toBeLessThan(40);
+    }
+    expect(game.winner).toBe("AI");
+  });
+
   test("random games always finish with a winner and integer stats", () => {
     for (let g = 0; g < 100; g++) {
       const game = new GameEngine();

@@ -8,6 +8,7 @@ import Portrait, { PLAYER_PORTRAIT } from "../components/Portrait";
 import Icon from "../components/Icon";
 import { Button, LevelBadge, Modal, XpBar } from "../components/ui";
 import { effectiveBattleCard, getProgress } from "../cards/progression/cardProgression";
+import { buildMatchLog, saveLog, snapshot as timelinePoint } from "../scripts/matchLogs";
 import useGame from "../hooks/useGame";
 import { validateDeck } from "../scripts/deckRules";
 import { getOpponent, buildOpponentDeck, pickLine } from "../scripts/opponents";
@@ -239,7 +240,7 @@ function BattleView({ deck, opponent }) {
   const touch = useTouchFirst();
   const [selected, setSelected] = useState(null); // touch: index of the card being inspected
 
-  const { state, playCard, restart, forfeit } = useGame({
+  const { state, playCard, skipTurn, restart, forfeit } = useGame({
     engineConfig: {
       // Upgraded cards (levels, upgrades, evolution) go in as card objects;
       // the engine plays them exactly like the originals.
@@ -270,11 +271,24 @@ function BattleView({ deck, opponent }) {
   }, [round, matchId, winner, opponent.name]);
 
   // Cards the player has played this match (for card XP and mastery).
-  const played = useRef({ matchId, ids: [] });
+  const played = useRef({ matchId, ids: [], skips: 0 });
   useEffect(() => {
-    if (played.current.matchId !== matchId) played.current = { matchId, ids: [] };
+    if (played.current.matchId !== matchId) played.current = { matchId, ids: [], skips: 0 };
     if (lastPlayed.Player) played.current.ids.push(lastPlayed.Player.id);
   }, [lastPlayed.Player, matchId]);
+  const skip = useCallback(() => {
+    if (played.current.matchId === matchId) played.current.skips += 1;
+    skipTurn();
+  }, [skipTurn, matchId]);
+
+  // Timeline for the match log: both sides' HP, shield and aura after every action.
+  const timeline = useRef({ matchId, points: [] });
+  useEffect(() => {
+    if (timeline.current.matchId !== state.matchId) timeline.current = { matchId: state.matchId, points: [] };
+    const point = timelinePoint(state);
+    const last = timeline.current.points[timeline.current.points.length - 1];
+    if (!last || JSON.stringify(last) !== JSON.stringify(point)) timeline.current.points.push(point);
+  }, [state]);
 
   // Record each finished match exactly once.
   const recorded = useRef(new Set());
@@ -292,10 +306,26 @@ function BattleView({ deck, opponent }) {
         forfeit: forfeited,
       });
       // Forfeits earn nothing — including card XP.
-      if (!forfeited && played.current.matchId === snapshot.matchId) recordCardUsage(played.current.ids, result);
-      setOutcome({ result, reward, forfeit: forfeited, xpBefore });
+      const mine = played.current.matchId === snapshot.matchId ? played.current : { ids: [], skips: 0 };
+      if (!forfeited) recordCardUsage(mine.ids, result);
+      const log = buildMatchLog({
+        opponent,
+        deckName: deck.name,
+        result,
+        forfeit: forfeited,
+        entries: snapshot.log,
+        // A forfeit zeroes your HP; that isn't damage, so the final point is left out.
+        timeline: [
+          ...(timeline.current.matchId === snapshot.matchId ? timeline.current.points : []),
+          ...(forfeited ? [] : [timelinePoint(snapshot)]),
+        ],
+        played: mine.ids,
+        skips: mine.skips,
+      });
+      saveLog(log);
+      setOutcome({ result, reward, forfeit: forfeited, xpBefore, logId: log.id });
     },
-    [recordMatch, recordCardUsage, opponent.id, deck.name, profile.xp]
+    [recordMatch, recordCardUsage, opponent, deck.name, profile.xp]
   );
 
   useEffect(() => {
@@ -336,6 +366,11 @@ function BattleView({ deck, opponent }) {
   useEffect(() => {
     function onKey(event) {
       if (event.key === "Escape" && !winner && !menuOpen && !logOpen) setMenuOpen(true);
+      if (playerTurn && event.key.toLowerCase() === "s") {
+        setSelected(null);
+        skip();
+        return;
+      }
       const index = Number(event.key) - 1;
       if (playerTurn && index >= 0 && index < player.hand.length) {
         setSelected(null);
@@ -344,7 +379,7 @@ function BattleView({ deck, opponent }) {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [playerTurn, player.hand.length, playCard, winner, menuOpen, logOpen]);
+  }, [playerTurn, player.hand.length, playCard, skip, winner, menuOpen, logOpen]);
 
   const status = winner
     ? "Game over"
@@ -481,17 +516,32 @@ function BattleView({ deck, opponent }) {
                   </Button>
                 </>
               ) : (
-                <p>
+                <p className="min-w-0 flex-1">
                   {playerTurn
                     ? touch
                       ? "Tap a card to see what it does, tap again to play."
-                      : "Choose a card (or press 1–3). Glowing cards trigger their special."
+                      : "Choose a card (1–3) or skip (S). Glowing cards trigger their special."
                     : winner
                     ? "Game over."
                     : paused
                     ? "Paused."
                     : `Waiting for ${opponent.shortName}…`}
                 </p>
+              )}
+              {/* Skip: pass the turn and keep your hand (e.g. to hold back a special). */}
+              {playerTurn && !(touch && selectedCard) && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="shrink-0 border-slate-700"
+                  onClick={() => {
+                    setSelected(null);
+                    skip();
+                  }}
+                  title="Pass this turn and keep your hand (S)"
+                >
+                  <Icon name="forward" /> Skip
+                </Button>
               )}
             </div>
             <div className="flex justify-center gap-2 sm:gap-5">
@@ -692,6 +742,11 @@ function Results({ outcome, opponent, round, player, ai, onRematch }) {
           </Button>
         )}
         <Button onClick={() => navigate("/play")}>Choose another duel</Button>
+        {outcome.logId && (
+          <Button onClick={() => navigate(`/logs?id=${outcome.logId}`)}>
+            <Icon name="scroll" /> View match log
+          </Button>
+        )}
         {canOpenPack(profile) && (
           <Button onClick={() => navigate("/collection")}>
             <Icon name="pack" /> Open packs

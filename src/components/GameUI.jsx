@@ -197,7 +197,8 @@ export function RulesSummary() {
         side with more HP wins.
       </li>
       <li>Touch: tap a card to see what it will do, tap it again to play it.</li>
-      <li>Keyboard: press 1–3 to play a card, Esc for the menu.</li>
+      <li>Skip passes your turn and keeps your hand — useful to hold a card back instead of spending aura on its special.</li>
+      <li>Keyboard: press 1–3 to play a card, S to skip, Esc for the menu.</li>
     </ul>
   );
 }

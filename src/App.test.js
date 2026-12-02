@@ -56,6 +56,38 @@ test("main menu → duel Pip: turns alternate, Pip talks, and a forfeit is recor
   expect(within(results).getByText(/forfeited/i)).toBeInTheDocument();
   expect(saved().stats).toMatchObject({ played: 1, losses: 1 });
   expect(saved().xp).toBe(0);
+
+  // The duel was logged, and the results link to it.
+  const logs = JSON.parse(window.localStorage.getItem("element-clash/match-logs"));
+  expect(logs).toHaveLength(1);
+  expect(logs[0]).toMatchObject({ opponentId: "pip", result: "loss", forfeit: true });
+  expect(logs[0].timeline[logs[0].timeline.length - 1].playerHP).toBeGreaterThan(0); // the forfeit isn't "damage"
+  expect(within(results).getByRole("button", { name: /view match log/i })).toBeInTheDocument();
+});
+
+test("skip passes the turn and keeps the hand; the log viewer shows the duel", () => {
+  const { unmount } = renderApp("/play?opponent=pip");
+  fireEvent.click(screen.getByRole("button", { name: /start duel/i }));
+  const before = screen.getAllByRole("button", { name: /^play /i }).map((b) => b.getAttribute("aria-label"));
+  fireEvent.click(screen.getByRole("button", { name: /skip/i }));
+  expect(screen.getByText(/pip is thinking/i)).toBeInTheDocument();
+  expect(screen.getAllByRole("button", { name: /^play /i }).map((b) => b.getAttribute("aria-label"))).toEqual(before);
+  act(() => jest.advanceTimersByTime(3000));
+  fireEvent.click(screen.getByRole("button", { name: /menu/i }));
+  fireEvent.click(screen.getByRole("button", { name: /^forfeit match/i }));
+  unmount();
+
+  renderApp("/logs");
+  expect(screen.getAllByText("Pip Emberwick").length).toBeGreaterThan(0);
+  expect(screen.getByText(/health over the duel/i)).toBeInTheDocument();
+  expect(screen.getAllByText(/skips the turn/i).length).toBeGreaterThan(0);
+});
+
+test("card analysis describes a deck", () => {
+  renderApp("/analysis");
+  expect(screen.getByText(/aura cost curve/i)).toBeInTheDocument();
+  expect(screen.getByText(/power per aura cost/i)).toBeInTheDocument();
+  expect(screen.getAllByText("20").length).toBeGreaterThan(0); // 20-card starter deck
 });
 
 test("locked rivals can't be picked and the battle route needs a setup", () => {

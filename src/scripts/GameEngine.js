@@ -117,6 +117,20 @@ export default class GameEngine {
     return true;
   }
 
+  /**
+   * Player passes the turn without playing a card (keeps their hand). The
+   * turn still starts, so shield decays as usual — skipping can't be used to
+   * hoard shield. Useful to hold a card back instead of spending aura on its
+   * special. Returns false if not allowed.
+   */
+  playerSkip() {
+    if (this.winner || this.turn !== "player") return false;
+    this.player.decayShield();
+    this.addLog(this.player.name, `${this.player.label} skips the turn.`);
+    this.turn = "ai";
+    return true;
+  }
+
   /** AI chooses and plays a card, then the next round starts. */
   aiPlay() {
     if (this.winner || this.turn !== "ai") return false;

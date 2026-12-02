@@ -1,0 +1,82 @@
+/* Element Clash service worker — makes the game installable and playable offline.
+ *
+ * Strategies:
+ *  - Page loads (navigations): network first, falling back to the cached app
+ *    shell when offline. New deploys are picked up on the next visit.
+ *  - Hashed build files (/static/…): cache first — their names change on
+ *    every build, so a cached copy is never stale.
+ *  - Other same-origin files (icons, manifest) and Google Fonts: stale-while-
+ *    revalidate — instant from cache, refreshed in the background.
+ * Bump VERSION to drop every old cache on the next activation.
+ */
+const VERSION = "v2";
+const SHELL_CACHE = `ec-shell-${VERSION}`;
+const ASSET_CACHE = `ec-assets-${VERSION}`;
+const SCOPE = self.registration.scope; // e.g. https://host/ELEMENT-CLASH/
+const SHELL = ["./", "index.html", "manifest.json", "favicon.ico", "logos/android/android-launchericon-192-192.png"].map((p) => new URL(p, SCOPE).href);
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches
+      .open(SHELL_CACHE)
+      .then((cache) => cache.addAll(SHELL))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== SHELL_CACHE && k !== ASSET_CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
+
+async function networkFirst(request) {
+  const cache = await caches.open(SHELL_CACHE);
+  try {
+    const response = await fetch(request);
+    if (response.ok) cache.put(new URL("index.html", SCOPE).href, response.clone());
+    return response;
+  } catch {
+    return (await cache.match(new URL("index.html", SCOPE).href)) || (await cache.match(new URL("./", SCOPE).href)) || Response.error();
+  }
+}
+
+async function cacheFirst(request) {
+  const cache = await caches.open(ASSET_CACHE);
+  const hit = await cache.match(request);
+  if (hit) return hit;
+  const response = await fetch(request);
+  if (response.ok) cache.put(request, response.clone());
+  return response;
+}
+
+async function staleWhileRevalidate(request) {
+  const cache = await caches.open(ASSET_CACHE);
+  const hit = await cache.match(request);
+  const refresh = fetch(request)
+    .then((response) => {
+      if (response.ok || response.type === "opaque") cache.put(request, response.clone());
+      return response;
+    })
+    .catch(() => hit);
+  return hit || refresh;
+}
+
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  if (request.method !== "GET") return;
+  const url = new URL(request.url);
+
+  if (request.mode === "navigate" && url.href.startsWith(SCOPE)) {
+    event.respondWith(networkFirst(request));
+  } else if (url.origin === self.location.origin && url.href.startsWith(SCOPE)) {
+    event.respondWith(url.pathname.includes("/static/") ? cacheFirst(request) : staleWhileRevalidate(request));
+  } else if (FONT_HOSTS.includes(url.hostname)) {
+    event.respondWith(staleWhileRevalidate(request));
+  }
+});

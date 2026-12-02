@@ -14,6 +14,8 @@ import GameDev from "./pages/GameDev";
 import CardGenerator from "./pages/CardGenerator";
 import CardsDemo from "./pages/CardsDemo";
 import WorkshopPage from "./features/card-workshop/WorkshopPage";
+import LogViewer from "./pages/LogViewer";
+import CardAnalysis from "./pages/CardAnalysis";
 
 export function AppRoutes() {
   return (
@@ -28,6 +30,8 @@ export function AppRoutes() {
       <Route path="/workshop" element={<WorkshopPage />} />
       <Route path="/workshop/:designId" element={<WorkshopPage />} />
       <Route path="/stats" element={<Stats />} />
+      <Route path="/logs" element={<LogViewer />} />
+      <Route path="/analysis" element={<CardAnalysis />} />
       <Route path="/how-to-play" element={<HowToPlay />} />
       <Route path="/settings" element={<Settings />} />
       {/* Developer tools */}

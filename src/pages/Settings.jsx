@@ -3,11 +3,14 @@ import { Link } from "react-router-dom";
 import { Button, Chip, Modal, Screen } from "../components/ui";
 import { AI_SPEEDS } from "../scripts/progression";
 import { useProfile } from "../state/ProfileContext";
+import Icon from "../components/Icon";
+import useInstallPrompt from "../hooks/useInstallPrompt";
 
 export default function Settings() {
   const { profile, updateSettings, resetProgress, setPlayerName } = useProfile();
   const [confirmReset, setConfirmReset] = useState(false);
   const [resetDone, setResetDone] = useState(false);
+  const app = useInstallPrompt();
 
   return (
     <Screen title="Settings">
@@ -36,6 +39,28 @@ export default function Settings() {
               </Chip>
             ))}
           </div>
+        </section>
+
+        <section className="ec-panel p-4 sm:p-5">
+          <h2 className="ec-title text-sm text-amber-200">Install the app</h2>
+          <p className="mb-3 text-sm text-slate-400">
+            Play full-screen from your home screen or desktop, and offline once it has loaded. Progress stays on this device.
+          </p>
+          {app.installed ? (
+            <p className="text-sm text-emerald-300">
+              <Icon name="check" /> You're playing the installed app.
+            </p>
+          ) : app.installable ? (
+            <Button variant="primary" className="w-full sm:w-auto" onClick={() => app.install()}>
+              <Icon name="download" /> Install Element Clash
+            </Button>
+          ) : app.ios ? (
+            <p className="text-sm text-slate-300">
+              On iPhone or iPad: tap <b>Share</b>, then <b>Add to Home Screen</b>.
+            </p>
+          ) : (
+            <p className="text-sm text-slate-500">Your browser hasn't offered installation yet — try Chrome or Edge, or use its menu's "Install" option.</p>
+          )}
         </section>
 
         <section className="ec-panel p-4 sm:p-5">

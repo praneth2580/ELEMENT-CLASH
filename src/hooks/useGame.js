@@ -22,6 +22,10 @@ export default function useGame({ engineConfig, aiDelay = 1100, paused = false }
     [engine, sync]
   );
 
+  const skipTurn = useCallback(() => {
+    if (engine.playerSkip()) sync();
+  }, [engine, sync]);
+
   const restart = useCallback(() => {
     engine.reset();
     sync();
@@ -44,5 +48,5 @@ export default function useGame({ engineConfig, aiDelay = 1100, paused = false }
     return () => clearTimeout(timer);
   }, [paused, state.turn, state.winner, state.round, aiDelay, engine, sync]);
 
-  return { state, playCard, restart, forfeit, engine };
+  return { state, playCard, skipTurn, restart, forfeit, engine };
 }

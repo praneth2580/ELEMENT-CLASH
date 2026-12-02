@@ -1,6 +1,6 @@
 import React from "react";
 import Icon from "../components/Icon";
-import { Screen, StatTile } from "../components/ui";
+import { ButtonLink, Screen, StatTile } from "../components/ui";
 import { CARDS } from "../scripts/cardPool";
 import Portrait from "../components/Portrait";
 import { getOpponent, opponentsUpTo } from "../scripts/opponents";
@@ -20,7 +20,14 @@ export default function Stats() {
   const { stats, history } = profile;
 
   return (
-    <Screen title="Stats">
+    <Screen
+      title="Stats"
+      actions={
+        <ButtonLink to="/logs" size="sm">
+          <Icon name="scroll" /> <span className="hidden sm:inline">Match logs</span>
+        </ButtonLink>
+      }
+    >
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
         <StatTile label="Matches" icon="swords" value={stats.played} />
         <StatTile label="Win rate" icon="trophy" value={pct(stats.wins, stats.played)} hint={`${stats.wins}W · ${stats.losses}L · ${stats.draws}D`} />

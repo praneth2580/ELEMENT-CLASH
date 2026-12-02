@@ -8,6 +8,7 @@ import { FEATURES, milestonesAt, nextMilestone } from "../scripts/journey";
 import { getOpponent } from "../scripts/opponents";
 import { nextChallenge, uniqueOwned } from "../scripts/progression";
 import { useProfile } from "../state/ProfileContext";
+import useInstallPrompt from "../hooks/useInstallPrompt";
 
 const MENU = [
   { to: "/play", icon: "swords", label: "Duel", hint: "Pick any unlocked opponent" },
@@ -59,6 +60,7 @@ function Logo() {
 export default function MainMenu() {
   const { profile, level } = useProfile();
   const { stats } = profile;
+  const app = useInstallPrompt();
   const challenger = nextChallenge(profile);
   const beaten = profile.stats.byOpponent[challenger.id]?.wins > 0;
   const upcoming = nextMilestone(level);
@@ -82,6 +84,11 @@ export default function MainMenu() {
           </div>
           <div className="no-scrollbar -mx-3 mt-3 flex items-center gap-2 overflow-x-auto px-3 sm:mx-0 sm:mt-0 sm:flex-wrap sm:overflow-visible sm:px-0">
             <ShardBadge className="hidden sm:inline-flex" />
+            {app.installable && !app.installed && (
+              <button type="button" onClick={() => app.install()} className="ec-tag !border-amber-500/60 !text-amber-200">
+                <Icon name="download" /> Install app
+              </button>
+            )}
             {profile.freePacks > 0 && (
               <Link to="/collection" className="ec-tag !border-fuchsia-500/60 !text-fuchsia-200">
                 <Icon name="pack" /> {profile.freePacks} free pack{profile.freePacks > 1 ? "s" : ""}
