@@ -7,6 +7,7 @@ import { deckSlots, isUnlocked } from "../scripts/journey";
 import { canCreateDeck } from "../scripts/progression";
 import { useProfile } from "../state/ProfileContext";
 import { DeckElements } from "./MatchSetup";
+import Tip from "../components/Tip";
 
 export default function DeckList() {
   const { profile, level, createDeck, deleteDeck } = useProfile();
@@ -41,6 +42,9 @@ export default function DeckList() {
         </Button>
       }
     >
+      <Tip id="decks" title="Building a deck" className="mb-4">
+        Two elements that chain into each other make combos much more frequent. Not sure where to start? Open a deck and use auto-fill.
+      </Tip>
       <p className="mb-4 text-xs text-slate-400 sm:text-sm">
         A deck has exactly 20 cards with at least 6 Attacks. You can include up to 3 copies of Common and
         Uncommon cards, 2 of Rare and Epic, and 1 of each Legendary — as long as you own them.{" "}

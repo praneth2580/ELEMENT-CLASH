@@ -58,6 +58,16 @@ export default function HowToPlay() {
   return (
     <Screen title="How to Play">
       <div className="space-y-4">
+        <Panel gold className="flex flex-col items-center gap-3 p-4 text-center sm:flex-row sm:text-left">
+          <p className="flex-1 text-sm text-slate-300">
+            <b className="text-amber-200">Learn by playing.</b> A guided practice duel against Pip shows you aura, combos, intent and turns one step at a
+            time. Nothing is recorded.
+          </p>
+          <ButtonLink variant="primary" to="/battle" state={{ mode: "practice", tutorial: true, returnTo: "/how-to-play" }}>
+            <Icon name="play" /> Play the tutorial
+          </ButtonLink>
+        </Panel>
+
         <Section icon="target" title="Goal">
           <p>Duel an AI opponent. Both start with {MAX_HP} HP — bring theirs to 0 to win.</p>
         </Section>

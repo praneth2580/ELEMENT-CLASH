@@ -20,6 +20,7 @@ import CardsDemo from "./pages/CardsDemo";
 import WorkshopPage from "./features/card-workshop/WorkshopPage";
 import LogViewer from "./pages/LogViewer";
 import CardAnalysis from "./pages/CardAnalysis";
+import { AudioDirector } from "./audio";
 
 /** Each new screen opens at its top, not at the scroll position of the last one.
  * A layout effect, so screens that scroll themselves on mount (the Journey's
@@ -36,6 +37,7 @@ export function AppRoutes() {
   return (
     <>
       <ScrollToTop />
+      <AudioDirector />
       <Routes>
         <Route path="/" element={<MainMenu />} />
         <Route path="/play" element={<MatchSetup />} />

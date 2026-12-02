@@ -274,29 +274,6 @@ export function LightGlow({ id, x, y, pal, size = 11 }) {
   );
 }
 
-/**
- * A filter that makes a flat vector subject look painted: canvas texture
- * laid over its surface, and edges nudged by the same texture so they're
- * not perfectly sharp. Coordinates are the subject's own (around 0,0).
- */
-export function PaintFilter({ id, strength = 0.45, wobble = 1.4 }) {
-  return (
-    <filter id={id} filterUnits="userSpaceOnUse" x="-130" y="-130" width="260" height="260" colorInterpolationFilters="sRGB">
-      <feImage href={TEXTURES.canvas} x="-130" y="-130" width="48" height="48" preserveAspectRatio="none" result="tile" />
-      <feTile in="tile" result="tex" />
-      <feImage href={TEXTURES.rock} x="-130" y="-130" width="70" height="70" preserveAspectRatio="none" result="tile2" />
-      <feTile in="tile2" result="tex2" />
-      <feDisplacementMap in="SourceGraphic" in2="tex" scale={wobble} xChannelSelector="R" yChannelSelector="G" result="wobbly" />
-      <feBlend in="tex" in2="tex2" mode="multiply" result="mixed" />
-      <feComposite in="mixed" in2="wobbly" operator="in" result="painted" />
-      <feComponentTransfer in="painted" result="soft">
-        <feFuncA type="linear" slope={strength} />
-      </feComponentTransfer>
-      <feBlend in="soft" in2="wobbly" mode="overlay" />
-    </filter>
-  );
-}
-
 /** Sky gradient with a warm/cool glow on the horizon below the light. */
 export function Sky({ id, pal, light, horizon }) {
   return (

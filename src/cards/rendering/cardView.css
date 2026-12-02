@@ -909,12 +909,6 @@
   .cv-grid > * { contain-intrinsic-size: auto 150px auto 265px; } /* size-sm at 7.5px */
 }
 
-/* The paint filter (textured subjects) is invisible on the tiniest cards: skip its cost there. */
-.card.size-xs .ca-paint,
-.card.size-back .ca-paint {
-  filter: none;
-}
-
 /* Endless card stars, beside the evolution mark */
 .cv-stars {
   color: #ffd76a;

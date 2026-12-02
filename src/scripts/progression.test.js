@@ -291,3 +291,20 @@ describe("progression", () => {
     }
   });
 });
+
+describe("settings", () => {
+  test("new players get sound on and the tutorial still to come", () => {
+    expect(createProfile().settings).toMatchObject({ muted: false, tutorialDone: false, tipsSeen: [] });
+  });
+
+  test("volumes are clamped, junk is dropped, and older saves that have played skip the tutorial", () => {
+    const veteran = sanitizeProfile({
+      ...createProfile(),
+      stats: { ...createProfile().stats, played: 12 },
+      settings: { aiSpeed: "fast", sfxVolume: 3, musicVolume: "loud", muted: "yes", tipsSeen: ["rift", "rift", 4] },
+    });
+    expect(veteran.settings).toMatchObject({ aiSpeed: "fast", sfxVolume: 1, musicVolume: 0.35, muted: false, tutorialDone: true, tipsSeen: ["rift"] });
+    expect(sanitizeProfile({ ...createProfile(), settings: null }).settings.tutorialDone).toBe(false);
+    expect(sanitizeProfile({ ...createProfile(), settings: { tutorialDone: false } }).settings.tutorialDone).toBe(false);
+  });
+});

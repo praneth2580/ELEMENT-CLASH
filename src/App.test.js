@@ -16,8 +16,13 @@ function renderApp(path = "/", profile = createProfile()) {
 }
 
 const atLevel = (level) => ({ ...createProfile(), xp: xpForLevel(level) });
-// A profile that has met Pip in the story (so he can be challenged in free Duel).
-const metPip = (base = createProfile()) => ({ ...base, story: { ...base.story, met: ["pip"] } });
+// A profile that has met Pip in the story (so he can be challenged in free Duel),
+// and so has already had the battle tutorial.
+const metPip = (base = createProfile()) => ({
+  ...base,
+  story: { ...base.story, met: ["pip"] },
+  settings: { ...base.settings, tutorialDone: true },
+});
 const saved = () => JSON.parse(window.localStorage.getItem("element-clash/profile"));
 
 beforeEach(() => {
@@ -107,6 +112,60 @@ test("free duel with Pip: turns alternate, Pip talks, and a forfeit is recorded"
   expect(logs[0]).toMatchObject({ opponentId: "pip", result: "loss", forfeit: true });
   expect(logs[0].timeline[logs[0].timeline.length - 1].playerHP).toBeGreaterThan(0); // the forfeit isn't "damage"
   expect(within(results).getByRole("button", { name: /view match log/i })).toBeInTheDocument();
+});
+
+test("tutorial: replayed from Settings, it coaches a practice duel step by step and records nothing", () => {
+  renderApp("/settings", { ...createProfile(), settings: { ...createProfile().settings, tutorialDone: true } });
+  fireEvent.click(screen.getByRole("button", { name: /replay the tutorial/i }));
+  const coach = () => screen.getByRole("dialog", { name: /tutorial/i });
+
+  // Explanations wait for "Next" (and Pip waits with them).
+  expect(within(coach()).getByText(/^win the duel$/i)).toBeInTheDocument();
+  fireEvent.click(within(coach()).getByRole("button", { name: /^next$/i }));
+  expect(within(coach()).getByText(/^cards cost aura$/i)).toBeInTheDocument();
+  fireEvent.click(within(coach()).getByRole("button", { name: /^next$/i }));
+  expect(within(coach()).getByText(/^read their intent$/i)).toBeInTheDocument();
+  fireEvent.click(within(coach()).getByRole("button", { name: /^next$/i }));
+
+  // Steps that ask you to act wait for you to do it.
+  expect(within(coach()).getByText(/^play a card$/i)).toBeInTheDocument();
+  expect(within(coach()).queryByRole("button", { name: /^next$/i })).toBeNull();
+  fireEvent.click(screen.getAllByRole("button", { name: /^play /i })[0]);
+  expect(within(coach()).getByText(/^chain elements$/i)).toBeInTheDocument();
+  fireEvent.click(within(coach()).getByRole("button", { name: /^next$/i }));
+  expect(within(coach()).getByText(/^end your turn$/i)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /end turn/i }));
+  expect(within(coach()).getByText(/^their move$/i)).toBeInTheDocument();
+  letAiPlay();
+  expect(within(coach()).getByText(/^turns alternate$/i)).toBeInTheDocument();
+  fireEvent.click(within(coach()).getByRole("button", { name: /^next$/i }));
+  fireEvent.click(within(coach()).getByRole("button", { name: /let's go/i }));
+  expect(screen.queryByRole("dialog", { name: /tutorial/i })).toBeNull();
+
+  // Practice keeps nothing; "Done" goes back to where you came from.
+  fireEvent.click(screen.getByRole("button", { name: /^menu$/i }));
+  fireEvent.click(screen.getByRole("button", { name: /^forfeit match/i }));
+  fireEvent.click(within(screen.getByRole("dialog", { name: /defeat/i })).getByRole("button", { name: /^done$/i }));
+  expect(screen.getByRole("heading", { name: /settings/i })).toBeInTheDocument();
+  expect(saved().stats.played).toBe(0);
+  expect(window.localStorage.getItem("element-clash/match-logs")).toBeNull();
+});
+
+test("tutorial: a new player's first duel is coached until they skip it", () => {
+  renderApp("/play?opponent=pip", { ...createProfile(), story: { ...createProfile().story, met: ["pip"] } });
+  fireEvent.click(screen.getByRole("button", { name: /start duel/i }));
+  expect(screen.getByRole("dialog", { name: /tutorial/i })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /skip tutorial/i }));
+  expect(screen.queryByRole("dialog", { name: /tutorial/i })).toBeNull();
+  expect(saved().settings.tutorialDone).toBe(true);
+});
+
+test("settings: sound can be muted and the volumes are saved", () => {
+  renderApp("/settings");
+  fireEvent.change(screen.getByRole("slider", { name: /music volume/i }), { target: { value: "20" } });
+  fireEvent.click(screen.getByRole("button", { name: /muted/i }));
+  expect(saved().settings).toMatchObject({ musicVolume: 0.2, muted: true });
+  expect(screen.getByRole("slider", { name: /effects volume/i })).toBeDisabled();
 });
 
 test("ending the turn without playing keeps the hand; the log viewer shows the duel", () => {

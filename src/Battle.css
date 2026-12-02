@@ -231,3 +231,32 @@
   background: radial-gradient(circle, rgba(212, 171, 74, 0.06), transparent 70%);
   font-size: 1.5rem;
 }
+
+/* ---- tutorial coach ---------------------------------------------------------- */
+.coach-ring {
+  border: 2px solid rgba(252, 211, 77, 0.9);
+  box-shadow: 0 0 0 4px rgba(252, 211, 77, 0.15), 0 0 28px 4px rgba(252, 211, 77, 0.35);
+  transition: top 0.25s ease, left 0.25s ease, width 0.25s ease, height 0.25s ease;
+  animation: coach-pulse 1.6s ease-in-out infinite;
+}
+@keyframes coach-pulse {
+  50% {
+    box-shadow: 0 0 0 7px rgba(252, 211, 77, 0.08), 0 0 36px 8px rgba(252, 211, 77, 0.45);
+  }
+}
+.coach-panel {
+  animation: coach-in 0.25s ease-out;
+}
+@keyframes coach-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coach-ring,
+  .coach-panel {
+    animation: none;
+    transition: none;
+  }
+}

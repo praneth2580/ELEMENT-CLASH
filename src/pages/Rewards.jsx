@@ -3,6 +3,7 @@ import Icon from "../components/Icon";
 import { Button, Chip, Modal, Panel, Screen, SectionTitle } from "../components/ui";
 import { chestContents, chestTier, trackStatus } from "../scripts/rewards";
 import { useProfile } from "../state/ProfileContext";
+import Tip from "../components/Tip";
 
 const PREVIEW = 8;
 
@@ -45,6 +46,10 @@ export default function Rewards() {
   return (
     <Screen title="Rewards">
       <div className="space-y-4">
+        <Tip id="rewards" title="Rewards never run out">
+          Every duel earns Essence. Each full bar opens a chest, and the track goes on forever. Titles you earn can be worn — they show beside
+          your name in battle.
+        </Tip>
         <Panel gold className="p-4 sm:p-5">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
@@ -80,6 +85,7 @@ export default function Rewards() {
             className="mt-4 w-full sm:w-auto"
             disabled={status.ready <= 0}
             onClick={() => setOpened(claimChest())}
+            data-sfx="chest"
           >
             <Icon name="pack" /> {status.ready > 0 ? `Open chest ${status.claimed + 1}${status.ready > 1 ? ` (${status.ready} ready)` : ""}` : "No chest ready yet"}
           </Button>

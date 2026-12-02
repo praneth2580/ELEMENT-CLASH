@@ -24,7 +24,8 @@
     "test": "react-scripts test",
     "eject": "react-scripts eject",
     "art:textures": "node tools/generate-art-textures.mjs",
-    "art:subjects": "node tools/render-subjects.mjs"
+    "art:subjects": "node tools/render-subjects.mjs",
+    "sim": "jest --config tools/sim/jest.config.js --verbose=false"
   },
   "eslintConfig": {
     "extends": [

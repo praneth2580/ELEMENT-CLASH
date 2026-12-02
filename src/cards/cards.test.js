@@ -466,3 +466,13 @@ describe("rendering", () => {
     expect(container).toHaveTextContent("Deal 99 damage");
   });
 });
+
+describe("card art subjects", () => {
+  test("every subject the workshop offers has a pre-rendered image", () => {
+    // eslint-disable-next-line global-require
+    const { EMBLEM_IDS } = require("./rendering/CardArtwork");
+    // eslint-disable-next-line global-require
+    const SUBJECT_IMAGES = require("./rendering/subjects.js").default;
+    expect(EMBLEM_IDS.filter((id) => !SUBJECT_IMAGES[id])).toEqual([]);
+  });
+});

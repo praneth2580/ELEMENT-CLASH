@@ -9,6 +9,7 @@ import { isDeckPlayable } from "../scripts/progression";
 import { REST_HEAL, REST_SHARE, riftDuelReward, riftEndBonus, riftFoe, riftMaxHp, riftRank } from "../scripts/rift";
 import { BOONS } from "../scripts/traits";
 import { useProfile } from "../state/ProfileContext";
+import Tip from "../components/Tip";
 
 const RANK_LABEL = { foe: "Foe", elite: "Elite", boss: "Boss" };
 
@@ -32,6 +33,7 @@ function BoonCard({ id, stacks = 0, onChoose }) {
     <button
       type="button"
       onClick={onChoose}
+      data-sfx="boon"
       className="ec-panel group flex flex-col items-center gap-2 p-4 text-center transition hover:-translate-y-0.5 hover:border-amber-400/70"
       aria-label={`Choose ${boon.name}`}
     >
@@ -246,6 +248,12 @@ export default function Rift() {
   const unlockAt = FEATURES.rift.level;
   return (
     <Screen title="The Rift">
+      {level >= unlockAt && (
+        <Tip id="rift" title="How the Rift works" className="mb-4">
+          A run is a chain of duels against ever-stronger foes. Your HP carries over (with a short rest between duels), and every win lets you
+          pick a boon. One loss ends the run — the deeper you got, the bigger the reward.
+        </Tip>
+      )}
       {level < unlockAt ? (
         <Panel className="mx-auto max-w-lg p-6 text-center">
           <Icon name="lock" size="2rem" className="text-slate-500" />

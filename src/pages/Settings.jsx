@@ -5,6 +5,54 @@ import { AI_SPEEDS } from "../scripts/progression";
 import { useProfile } from "../state/ProfileContext";
 import Icon from "../components/Icon";
 import useInstallPrompt from "../hooks/useInstallPrompt";
+import { audioSupported, sfx } from "../audio";
+
+/** A 0–100 slider over a 0–1 volume. Plays a sample once you let go, so you hear the new level. */
+function VolumeSlider({ label, value, disabled, onChange, sample }) {
+  return (
+    <label className="flex items-center gap-3">
+      <span className="w-24 shrink-0 text-sm text-slate-300">{label}</span>
+      <input
+        type="range"
+        min={0}
+        max={100}
+        step={5}
+        value={Math.round(value * 100)}
+        disabled={disabled}
+        onChange={(e) => onChange(Number(e.target.value) / 100)}
+        onPointerUp={sample}
+        onKeyUp={sample}
+        className="flex-1 accent-amber-400 disabled:opacity-40"
+        aria-label={`${label} volume`}
+      />
+      <span className="w-10 text-right text-sm tabular-nums text-slate-400">{Math.round(value * 100)}%</span>
+    </label>
+  );
+}
+
+function SoundSettings({ settings, updateSettings }) {
+  const { muted, sfxVolume, musicVolume } = settings;
+  return (
+    <section className="ec-panel p-4 sm:p-5">
+      <h2 className="ec-title text-sm text-amber-200">Sound</h2>
+      <p className="mb-3 text-sm text-slate-400">
+        {audioSupported() ? "Effects and music are made live in your browser." : "Your browser can't play the game's sound."}
+      </p>
+      <div className="space-y-3">
+        <div className="flex gap-2">
+          <Chip active={!muted} onClick={() => updateSettings({ muted: false })}>
+            <Icon name="sound" /> Sound on
+          </Chip>
+          <Chip active={muted} onClick={() => updateSettings({ muted: true })}>
+            <Icon name="mute" /> Muted
+          </Chip>
+        </div>
+        <VolumeSlider label="Effects" value={sfxVolume} disabled={muted} onChange={(v) => updateSettings({ sfxVolume: v })} sample={() => sfx("combo")} />
+        <VolumeSlider label="Music" value={musicVolume} disabled={muted} onChange={(v) => updateSettings({ musicVolume: v })} />
+      </div>
+    </section>
+  );
+}
 
 export default function Settings() {
   const { profile, updateSettings, resetProgress, clearAllData, setPlayerName } = useProfile();
@@ -41,6 +89,16 @@ export default function Settings() {
               </Chip>
             ))}
           </div>
+        </section>
+
+        <SoundSettings settings={profile.settings} updateSettings={updateSettings} />
+
+        <section className="ec-panel p-4 sm:p-5">
+          <h2 className="ec-title text-sm text-amber-200">Tutorial</h2>
+          <p className="mb-3 text-sm text-slate-400">A guided practice duel against Pip that walks through aura, combos, intent and turns. Nothing is recorded.</p>
+          <Button onClick={() => navigate("/battle", { state: { mode: "practice", tutorial: true, returnTo: "/settings" } })}>
+            <Icon name="book" /> Replay the tutorial
+          </Button>
         </section>
 
         <section className="ec-panel p-4 sm:p-5">

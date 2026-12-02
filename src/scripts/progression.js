@@ -42,6 +42,35 @@ export function starterCollection() {
   );
 }
 
+// ---- settings --------------------------------------------------------------------
+
+/** Settings for a new player: sound on, the battle tutorial still to come. */
+export const defaultSettings = () => ({
+  aiSpeed: "normal",
+  lastOpponentId: "pip",
+  sfxVolume: 0.7,
+  musicVolume: 0.35,
+  muted: false,
+  tutorialDone: false,
+  tipsSeen: [],
+});
+
+const volume = (v, fallback) => (Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : fallback);
+
+function sanitizeSettings(raw = {}, stats) {
+  const d = defaultSettings();
+  return {
+    aiSpeed: ["fast", "normal", "slow"].includes(raw.aiSpeed) ? raw.aiSpeed : d.aiSpeed,
+    lastOpponentId: isOpponentId(raw.lastOpponentId) ? raw.lastOpponentId : d.lastOpponentId,
+    sfxVolume: volume(raw.sfxVolume, d.sfxVolume),
+    musicVolume: volume(raw.musicVolume, d.musicVolume),
+    muted: raw.muted === true,
+    // Saves from before the tutorial existed: anyone who has played already knows the ropes.
+    tutorialDone: typeof raw.tutorialDone === "boolean" ? raw.tutorialDone : stats.played > 0,
+    tipsSeen: Array.isArray(raw.tipsSeen) ? [...new Set(raw.tipsSeen.filter((t) => typeof t === "string"))].slice(0, 100) : [],
+  };
+}
+
 /** Two ready-to-play decks built only from the starter collection. */
 export function starterDecks() {
   const commons = CARDS.filter((card) => card.rarity === "Common");
@@ -84,7 +113,7 @@ export function createProfile() {
     activeDeckId: decks[0].id,
     stats: emptyStats(),
     history: [],
-    settings: { aiSpeed: "normal", lastOpponentId: "pip" },
+    settings: defaultSettings(),
     cardProgress: {},
     customCards: [],
     favourites: [],
@@ -180,10 +209,7 @@ export function sanitizeProfile(raw) {
     activeDeckId: decks.some((d) => d.id === raw.activeDeckId) ? raw.activeDeckId : decks[0]?.id ?? null,
     stats,
     history: Array.isArray(raw.history) ? raw.history.filter((h) => h && h.opponentId).slice(0, HISTORY_LENGTH) : [],
-    settings: {
-      aiSpeed: ["fast", "normal", "slow"].includes(raw.settings?.aiSpeed) ? raw.settings.aiSpeed : "normal",
-      lastOpponentId: isOpponentId(raw.settings?.lastOpponentId) ? raw.settings.lastOpponentId : "pip",
-    },
+    settings: sanitizeSettings(raw.settings && typeof raw.settings === "object" ? raw.settings : {}, stats),
     cardProgress,
     customCards,
     favourites: Array.isArray(raw.favourites) ? [...new Set(raw.favourites.filter((id) => registry.get(id)))] : [],

@@ -10,6 +10,7 @@ import { CHAPTERS } from "../story/chapters";
 import { allyBoons, currentBeat, currentDuel, sceneLines, storyFinished } from "../scripts/story";
 import { isDeckPlayable } from "../scripts/progression";
 import { useProfile } from "../state/ProfileContext";
+import { sfx } from "../audio";
 
 const ENDING_NAMES = { balance: "Balance restored", crowned: "The new Sovereign", free: "The free winds" };
 
@@ -38,6 +39,7 @@ function LinePlayer({ lines, playerName, onDone, end }) {
     function onKey(e) {
       if ((e.key === "Enter" || e.key === " ") && !(last && end)) {
         e.preventDefault();
+        sfx("tick");
         next();
       }
     }
@@ -48,7 +50,7 @@ function LinePlayer({ lines, playerName, onDone, end }) {
   const [speaker, text] = lines[Math.min(i, lines.length - 1)] ?? ["narrator", ""];
   return (
     <div className="space-y-3">
-      <button type="button" className="block w-full text-left" onClick={() => !(last && end) && next()} aria-label="Next line">
+      <button type="button" className="block w-full text-left" onClick={() => !(last && end) && next()} aria-label="Next line" data-sfx="tick">
         <DialogueLine speaker={speaker} text={text} playerName={playerName} />
       </button>
       {last && end ? (
@@ -64,7 +66,7 @@ function LinePlayer({ lines, playerName, onDone, end }) {
                 Skip
               </Button>
             )}
-            <Button size="sm" variant="primary" onClick={next}>
+            <Button size="sm" variant="primary" onClick={next} data-sfx="tick">
               {last ? "Continue" : "Next"} <Icon name="forward" />
             </Button>
           </div>
@@ -83,6 +85,7 @@ function ChoiceButtons({ choice, onChoose }) {
           key={o.id}
           type="button"
           onClick={() => onChoose(o)}
+          data-sfx="choice"
           className="block w-full rounded-md border border-amber-500/40 bg-slate-950/80 px-4 py-3 text-left transition hover:border-amber-300 hover:bg-amber-400/10"
         >
           <span className="font-semibold text-amber-50">{o.label}</span>

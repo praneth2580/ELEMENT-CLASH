@@ -53,8 +53,8 @@ export function DataTable({ columns, rows }) {
       <table className="w-full text-left text-xs">
         <thead className="sticky top-0 bg-slate-950 text-slate-500">
           <tr>
-            {columns.map((c) => (
-              <th key={c} className="px-2 py-1.5 font-semibold">
+            {columns.map((c, i) => (
+              <th key={i} className="px-2 py-1.5 font-semibold">
                 {c}
               </th>
             ))}

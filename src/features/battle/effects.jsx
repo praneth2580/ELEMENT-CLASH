@@ -1,0 +1,158 @@
+// Battle-screen effects: floating damage numbers, the opponent's chatter,
+// touch detection, the tilting hand cards and victory confetti.
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Icon from "../../components/Icon";
+import { pickLine } from "../../scripts/opponents";
+
+let floaterId = 0;
+
+/** Floating "-12" / "+8" numbers and a hit counter (for the shake) from stat changes. */
+export function useFloaters(stats, matchId) {
+  const prev = useRef({ stats, matchId });
+  const [items, setItems] = useState([]);
+  const [hits, setHits] = useState(0);
+  const timers = useRef([]);
+
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
+  useEffect(() => {
+    const p = prev.current;
+    prev.current = { stats, matchId };
+    if (p.matchId !== matchId || p.stats === stats) return;
+    const dHP = stats.HP - p.stats.HP;
+    const dShield = stats.shield - p.stats.shield;
+    const out = [];
+    if (dHP < 0) out.push({ text: `${dHP}`, kind: "damage" });
+    if (dHP > 0) out.push({ text: `+${dHP}`, kind: "heal" });
+    if (dShield > 0) out.push({ text: `+${dShield}`, kind: "shield" });
+    if (dShield < 0) out.push({ text: `${dShield}`, kind: "shield-loss" });
+    if (!out.length) return;
+    const stamped = out.map((o) => ({ ...o, id: floaterId++ }));
+    const ids = stamped.map((s) => s.id);
+    setItems((current) => [...current, ...stamped]);
+    if (dHP < 0) setHits((h) => h + 1);
+    timers.current.push(setTimeout(() => setItems((current) => current.filter((i) => !ids.includes(i.id))), 1400));
+  }, [stats, matchId]);
+
+  return { items, hits };
+}
+
+/** What the opponent says, reacting to the match. */
+export function useChatter(state, opponent) {
+  const [line, setLine] = useState(null);
+  const prev = useRef(null);
+  const saidLow = useRef(false);
+  const timer = useRef(null);
+
+  const say = useCallback(
+    (event, hold = 4000) => {
+      const text = pickLine(opponent, event);
+      if (!text) return;
+      setLine(text);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setLine(null), hold);
+    },
+    [opponent]
+  );
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  useEffect(() => {
+    const p = prev.current;
+    prev.current = state;
+    if (!p || p.matchId !== state.matchId) {
+      saidLow.current = false;
+      say("intro", 5000);
+      return;
+    }
+    if (state.winner && !p.winner) {
+      if (state.winner === "AI") say("win", 60000);
+      else if (state.winner === "Player") say("lose", 60000);
+      return;
+    }
+    const foeLost = p.ai.HP - state.ai.HP;
+    const youLost = p.player.HP - state.player.HP;
+    if (foeLost >= 15) say("tookBig");
+    else if (youLost >= 15) say("dealtBig");
+    else if (!saidLow.current && state.ai.HP > 0 && state.ai.HP < state.ai.maxHP * 0.3) {
+      saidLow.current = true;
+      say("low");
+    }
+  }, [state, say]);
+
+  return line;
+}
+
+/** True on touch-first devices (no hover): cards are tapped to inspect, tapped again to play. */
+export function useTouchFirst() {
+  const [touch] = useState(
+    () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(hover: none)").matches
+  );
+  return touch;
+}
+
+// ---- small components ------------------------------------------------------------
+
+export function TiltCard({ children, active }) {
+  const ref = useRef(null);
+  const set = (rx, ry, lift) => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.setProperty("--rx", `${rx}deg`);
+    el.style.setProperty("--ry", `${ry}deg`);
+    el.style.setProperty("--lift", `${lift}px`);
+  };
+  return (
+    <div
+      ref={ref}
+      className="tilt"
+      onMouseMove={(e) => {
+        if (!active) return;
+        const r = e.currentTarget.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        set(-y * 14, x * 18, -14);
+      }}
+      onMouseLeave={() => set(0, 0, 0)}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function Floaters({ items }) {
+  return (
+    <div className="floaters" aria-hidden="true">
+      {items.map((f) => (
+        <span key={f.id} className={`floater ${f.kind}`}>
+          {f.text}
+          {f.kind.startsWith("shield") && <Icon name="shield" className="ml-1" />}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+const CONFETTI_COLORS = ["#f97316", "#38bdf8", "#84cc16", "#e2e8f0", "#facc15", "#f472b6"];
+export function Confetti() {
+  const pieces = useMemo(
+    () =>
+      Array.from({ length: 48 }, (_, i) => ({
+        left: Math.random() * 100,
+        delay: Math.random() * 0.8,
+        duration: 2.2 + Math.random() * 1.4,
+        color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+      })),
+    []
+  );
+  return (
+    <div className="confetti" aria-hidden="true">
+      {pieces.map((p, i) => (
+        <i
+          key={i}
+          style={{ left: `${p.left}%`, background: p.color, animationDelay: `${p.delay}s`, animationDuration: `${p.duration}s` }}
+        />
+      ))}
+    </div>
+  );
+}
