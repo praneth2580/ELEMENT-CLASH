@@ -1,7 +1,8 @@
 // Developer showcase: every card family, element theme, rarity finish,
 // frame / background / finish / layout variant and card state, plus the
 // card back and every portrait. Used to check the renderer visually.
-import React from "react";
+import React, { createContext, useContext } from "react";
+import { useSearchParams } from "react-router-dom";
 import Card, { CardBack } from "../components/Card";
 import Portrait, { PLAYER_PORTRAIT } from "../components/Portrait";
 import { Screen, SectionTitle } from "../components/ui";
@@ -21,7 +22,13 @@ const variant = (card, patch) => {
   return { ...c, ...patch, visual: { ...c.visual, ...(patch.visual ?? {}) } };
 };
 
+// ?only=<words> shows just the sections whose title contains them (e.g.
+// #/demo?only=illustrations), handy for checking one part of the renderer.
+const OnlyContext = createContext("");
+
 function Row({ title, children }) {
+  const only = useContext(OnlyContext);
+  if (only && !title.toLowerCase().includes(only)) return null;
   return (
     <section className="mb-10">
       <SectionTitle>{title}</SectionTitle>
@@ -45,6 +52,15 @@ function encounterSamples() {
 }
 
 export default function CardsDemo() {
+  const [params] = useSearchParams();
+  return (
+    <OnlyContext.Provider value={(params.get("only") ?? "").toLowerCase()}>
+      <Showcase />
+    </OnlyContext.Provider>
+  );
+}
+
+function Showcase() {
   const byFamily = FAMILY_IDS.map((f) => BASE_CARDS.find((c) => c.family === f && c.origin === "base") ?? BASE_CARDS.find((c) => c.family === f));
   const sample = BASE_CARDS.find((c) => c.id === "char-ember-knight");
   const spell = BASE_CARDS[0];

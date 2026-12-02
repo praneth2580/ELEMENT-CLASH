@@ -1,16 +1,19 @@
 import React, { useId } from "react";
 import { ELEMENT_THEMES } from "../themes/themes";
+import { Grade, PaintFilter } from "./sceneKit";
+import { buildScene } from "./scenes";
 
 // Painterly card illustrations, drawn as layered SVG.
 //
 // Every illustration is built the same way, back to front:
-//   1. sky        — a deep gradient with a light source (sun, moon, window)
-//   2. far layers — mountains / sea / clouds / pillars fading into the haze
-//   3. light      — god rays and a halo behind the subject
+//   1. sky        — gradient, horizon glow and a soft sun or moon
+//   2. landscape  — the element's scene (scenes.jsx), assembled from the
+//                   scene kit: textured ridges, clouds, water, trees, ruins
+//   3. light      — a halo behind the subject
 //   4. subject    — backlit: dark body, rim light on its edges, glowing
 //                   details (eyes, runes, blades, magic)
-//   5. foreground — fog, embers, motes, foreground rocks or flames
-//   6. grade      — vignette and a warm/cool colour wash
+//   5. foreground — mist and particles in front of the subject
+//   6. grade      — colour wash, canvas texture, film grain and vignette
 //
 // Details vary per card (seeded from its art seed), so no two cards match.
 // Artwork is purely visual: nothing here reads or changes gameplay data.
@@ -43,234 +46,6 @@ function mix(a, b, amount) {
 }
 
 const range = (n, fn) => Array.from({ length: n }, (_, i) => fn(i));
-
-// ===================================================================== scenes
-// Each scene receives { r (seeded random), c (colours), u (gradient/filter ids) }.
-
-function FireScene({ r, c, u }) {
-  const ridge = (y, h, jag, fill, op) => {
-    let d = `M0 ${y}`;
-    for (let x = 0; x <= 200; x += 12 + r() * 10) d += ` L${x.toFixed(1)} ${(y - r() * h - (r() < jag ? h * 0.6 : 0)).toFixed(1)}`;
-    return <path d={`${d} L200 ${y} V150 H0 Z`} fill={fill} opacity={op} />;
-  };
-  const vx = 130 + r() * 40;
-  return (
-    <g>
-      <circle cx={vx - 70} cy={38} r={30} fill={c.halo} opacity="0.18" />
-      {ridge(92, 22, 0.3, mix(c.sky[1], c.sky[2], 0.25), 0.55)}
-      {ridge(104, 18, 0.2, mix(c.sky[0], c.sky[1], 0.55), 0.85)}
-      {/* volcano with a glowing crater and lava runs */}
-      <path d={`M${vx - 46} 112 L${vx - 8} 56 L${vx + 8} 54 L${vx + 48} 112 Z`} fill="#1c0603" />
-      <path d={`M${vx - 8} 56 L${vx + 8} 54 L${vx + 4} 60 L${vx - 4} 61 Z`} fill={c.accent} filter={`url(#${u.glow})`} />
-      <path d={`M${vx - 2} 60 C${vx - 6} 74 ${vx - 14} 86 ${vx - 22} 108 M${vx + 3} 60 C${vx + 6} 78 ${vx + 2} 92 ${vx + 10} 110`} stroke="#ff8a3a" strokeWidth="1.2" fill="none" filter={`url(#${u.glow})`} opacity="0.9" />
-      {/* smoke plume */}
-      <g filter={`url(#${u.soft})`} className="ca-anim ca-drift-slow" opacity="0.55">
-        {range(5, (i) => (
-          <ellipse key={i} cx={vx - 4 - i * 10 + r() * 6} cy={44 - i * 8} rx={8 + i * 5} ry={5 + i * 2.5} fill="#2b1410" />
-        ))}
-      </g>
-      {/* cracked basalt plain */}
-      <path d="M0 116 Q50 106 100 114 T200 110 V150 H0 Z" fill="#110402" />
-      {range(4, (i) => {
-        const x = 10 + r() * 180;
-        return <path key={i} d={`M${x} 124 l${4 + r() * 6} ${3 + r() * 4} l${-2 + r() * 8} ${4 + r() * 4} l${6 + r() * 8} ${2 + r() * 3}`} stroke="#ff7a2f" strokeWidth="0.8" fill="none" opacity="0.85" filter={`url(#${u.glow})`} />;
-      })}
-      {/* foreground flames at the edges */}
-      {[8, 190, 20 + r() * 20, 170 - r() * 20].map((x, i) => {
-        const h = 26 + r() * 24;
-        const w = 14 + r() * 8;
-        return (
-          <g key={i} className="ca-anim ca-flicker" style={{ animationDelay: `${r() * 1.4}s` }} filter={`url(#${u.glow})`}>
-            <path d={`M${x} 152 C${x - w} ${152 - h * 0.45} ${x - w / 3} ${152 - h * 0.75} ${x} ${152 - h} C${x + w / 3} ${152 - h * 0.75} ${x + w} ${152 - h * 0.45} ${x} 152 Z`} fill="#c2410c" opacity="0.8" />
-            <path d={`M${x} 152 C${x - w / 2} ${152 - h * 0.35} ${x - w / 6} ${152 - h * 0.5} ${x} ${152 - h * 0.62} C${x + w / 6} ${152 - h * 0.5} ${x + w / 2} ${152 - h * 0.35} ${x} 152 Z`} fill="#ffd08a" opacity="0.9" />
-          </g>
-        );
-      })}
-    </g>
-  );
-}
-
-function WaterScene({ r, c, u }) {
-  const mx = 40 + r() * 120;
-  const wave = (y, amp, color, op, cls, crest) => {
-    const phase = r() * 40;
-    const d = `M${-60 + phase} ${y} q12.5 ${-amp} 25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0`;
-    return (
-      <g className={`ca-anim ${cls}`}>
-        <path d={`${d} V150 H-60 Z`} fill={color} opacity={op} />
-        <path d={d} fill="none" stroke={crest} strokeWidth="0.8" strokeOpacity="0.55" />
-      </g>
-    );
-  };
-  return (
-    <g>
-      {range(14, (i) => (
-        <circle key={i} className="ca-anim ca-twinkle" cx={r() * 200} cy={r() * 60} r={0.4 + r() * 0.7} fill="#e6f6ff" style={{ animationDelay: `${r() * 2}s` }} />
-      ))}
-      {/* moon and halo */}
-      <circle cx={mx} cy={30} r={34} fill={c.halo} opacity="0.12" />
-      <circle cx={mx} cy={30} r={13} fill="#e9f7ff" />
-      <circle cx={mx + 4} cy={27} r={11} fill="#cbe9f7" opacity="0.5" />
-      {/* distant sea cliffs */}
-      <path d={`M0 96 L10 74 L24 70 L32 82 L40 96 Z`} fill={mix(c.sky[0], c.sky[1], 0.6)} />
-      <path d={`M150 98 L160 66 L176 60 L186 72 L200 70 V98 Z`} fill={mix(c.sky[0], c.sky[1], 0.45)} />
-      {/* moonlight path on the water */}
-      <g opacity="0.75">
-        {range(9, (i) => (
-          <rect key={i} className="ca-anim ca-shimmer" x={mx - 6 - i * 1.6 + r() * 4} y={98 + i * 5} width={10 + i * 3} height="1.2" rx="0.6" fill="#e9f7ff" style={{ animationDelay: `${r() * 2}s` }} />
-        ))}
-      </g>
-      {wave(98, 4, "#05263a", 0.95, "ca-drift-slow", "#7fdcff")}
-      {wave(112, 6, "#063450", 0.95, "ca-drift", "#a8e8ff")}
-      {wave(128, 8, "#0a4766", 0.95, "ca-drift-slow", "#c9f1ff")}
-      <rect x="0" y="86" width="200" height="22" fill={c.sky[1]} opacity="0.25" filter={`url(#${u.soft})`} />
-      {range(6, (i) => (
-        <circle key={i} className="ca-anim ca-rise" cx={10 + r() * 180} cy={118 + r() * 28} r={0.8 + r() * 1.6} fill="none" stroke="#c9f1ff" strokeWidth="0.6" style={{ animationDelay: `${r() * 3}s` }} />
-      ))}
-    </g>
-  );
-}
-
-function EarthScene({ r, c, u }) {
-  const layer = (base, h, fill) => {
-    let d = `M0 ${base}`;
-    for (let x = 0; x <= 210; x += 22 + r() * 18) d += ` L${x.toFixed(1)} ${(base - h * (0.4 + r() * 0.6)).toFixed(1)}`;
-    return <path d={`${d} L210 ${base} V150 H0 Z`} fill={fill} />;
-  };
-  const pines = (y, n, fill) =>
-    range(n, (i) => {
-      const x = (i / n) * 200 + r() * 12;
-      const h = 10 + r() * 12;
-      return <path key={i} d={`M${x} ${y - h} L${x + h * 0.32} ${y} L${x - h * 0.32} ${y} Z M${x} ${y - h * 1.25} L${x + h * 0.22} ${y - h * 0.5} L${x - h * 0.22} ${y - h * 0.5} Z`} fill={fill} />;
-    });
-  return (
-    <g>
-      {/* low sun and god rays */}
-      <circle cx="150" cy="40" r="16" fill="#fff0c4" opacity="0.85" />
-      <circle cx="150" cy="40" r="40" fill={c.halo} opacity="0.18" />
-      <g opacity="0.16">
-        {range(5, (i) => (
-          <path key={i} d={`M150 40 L${-20 + i * 38} 150 L${-6 + i * 38} 150 Z`} fill="#fff6d6" />
-        ))}
-      </g>
-      {layer(86, 34, mix(c.sky[1], c.sky[2], 0.55))}
-      {layer(100, 30, mix(c.sky[0], c.sky[1], 0.75))}
-      {pines(104, 16, mix(c.sky[0], "#000000", 0.2))}
-      {layer(118, 18, "#0c1307")}
-      <rect x="0" y="94" width="200" height="18" fill={c.sky[2]} opacity="0.18" filter={`url(#${u.soft})`} />
-      {/* glowing crystal clusters */}
-      {[18 + r() * 20, 170 - r() * 20].map((x, k) => (
-        <g key={k} className="ca-anim ca-shimmer" style={{ animationDelay: `${k * 0.8}s` }}>
-          {[-7, 0, 6].map((dx, i) => {
-            const h = 12 + r() * 16;
-            const lean = (dx / 7) * 4;
-            return (
-              <g key={i}>
-                <path d={`M${x + dx - 3} 140 L${x + dx + lean} ${140 - h} L${x + dx + 3} 140 Z`} fill={c.accent} opacity="0.9" />
-                <path d={`M${x + dx + lean} ${140 - h} L${x + dx + 3} 140 L${x + dx} 140 Z`} fill="#ffffff" opacity="0.35" />
-              </g>
-            );
-          })}
-          <ellipse cx={x} cy={140} rx={14} ry={4} fill={c.accent} opacity="0.35" filter={`url(#${u.soft})`} />
-        </g>
-      ))}
-      <path d="M0 136 Q60 128 120 134 T200 132 V150 H0 Z" fill="#070b04" />
-      {range(8, (i) => (
-        <circle key={i} className="ca-anim ca-rise" cx={10 + r() * 180} cy={80 + r() * 60} r={0.6 + r() * 0.9} fill="#f6ffd6" opacity="0.8" style={{ animationDelay: `${r() * 3}s` }} />
-      ))}
-    </g>
-  );
-}
-
-function AirScene({ r, c, u }) {
-  const cloudBank = (y, s, top, bottom, op, cls) => (
-    <g className={`ca-anim ${cls}`} opacity={op}>
-      {range(9, (i) => {
-        const x = -20 + i * 28 + r() * 10;
-        const rr = (10 + r() * 10) * s;
-        return <circle key={i} cx={x} cy={y - r() * 6} r={rr} fill={`url(#${u.cloud})`} />;
-      })}
-      <rect x="-30" y={y} width="260" height="60" fill={bottom} />
-      <rect x="-30" y={y - 2} width="260" height="4" fill={top} opacity="0.4" />
-    </g>
-  );
-  const rock = (x, y, s) => (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <path d="M-14 0 L14 0 L8 8 L3 18 L-2 12 L-6 16 L-10 6 Z" fill={mix(c.sky[0], "#000000", 0.3)} />
-      <path d="M-15 0 Q0 -4 15 0 L14 2 L-14 2 Z" fill="#5f8f6a" />
-    </g>
-  );
-  return (
-    <g>
-      <circle cx="160" cy="26" r="40" fill="#ffffff" opacity="0.18" />
-      <circle cx="160" cy="26" r="12" fill="#ffffff" opacity="0.9" />
-      {rock(36 + r() * 20, 50 + r() * 10, 0.8)}
-      {rock(150 + r() * 20, 64 + r() * 8, 0.55)}
-      {range(3, (i) => {
-        const x = 30 + r() * 140;
-        const y = 22 + r() * 30;
-        return <path key={i} d={`M${x} ${y} q3 -2.5 6 0 q3 -2.5 6 0`} fill="none" stroke="#1d2836" strokeWidth="0.9" opacity="0.7" />;
-      })}
-      {cloudBank(102, 1, "#ffffff", mix(c.sky[2], "#ffffff", 0.3), 0.55, "ca-drift-slow")}
-      {range(4, (i) => (
-        <path
-          key={i}
-          className="ca-anim ca-swirl"
-          d={`M${-10 + r() * 20} ${62 + i * 14} C 50 ${44 + i * 14}, 90 ${94 + i * 10}, 140 ${66 + i * 12} S 200 ${54 + i * 14}, 215 ${70 + i * 10}`}
-          fill="none"
-          stroke="#ffffff"
-          strokeOpacity={0.5 - i * 0.09}
-          strokeWidth={1.6 - i * 0.3}
-          strokeLinecap="round"
-          strokeDasharray="34 22"
-          style={{ animationDelay: `${i * 0.4}s` }}
-        />
-      ))}
-      {cloudBank(126, 1.3, "#ffffff", mix(c.sky[1], "#ffffff", 0.15), 0.9, "ca-drift")}
-    </g>
-  );
-}
-
-function NeutralScene({ r, c, u }) {
-  return (
-    <g>
-      {/* arched window pouring light into the hall */}
-      <path d="M86 98 V44 Q100 22 114 44 V98 Z" fill={c.halo} opacity="0.35" />
-      <path d="M90 98 V46 Q100 30 110 46 V98 Z" fill="#fff6dc" opacity="0.35" />
-      <path d="M100 30 V98 M90 64 H110" stroke="#0b0c10" strokeWidth="1.5" />
-      <g opacity="0.12">
-        <path d="M88 52 L40 150 L160 150 L112 52 Z" fill="#fff6dc" />
-      </g>
-      {/* receding pillars */}
-      {[-1, 1].map((side) =>
-        range(3, (i) => {
-          const x = 100 + side * (24 + i * 26);
-          const w = 8 + i * 6;
-          return (
-            <g key={`${side}${i}`}>
-              <rect x={x - w / 2} y={20 - i * 12} width={w} height={130} fill={mix("#15171c", "#000000", i * 0.15)} />
-              <rect x={side < 0 ? x + w / 2 - 1.5 : x - w / 2} y={20 - i * 12} width="1.5" height={130} fill={c.accent} opacity={0.25 - i * 0.05} />
-            </g>
-          );
-        })
-      )}
-      {/* floor and rune circle */}
-      <path d="M0 112 L200 112 V150 H0 Z" fill="#0c0d10" />
-      {range(6, (i) => (
-        <line key={i} x1={100} y1={112} x2={-60 + i * 64} y2={150} stroke="#ffffff" strokeOpacity="0.05" />
-      ))}
-      <g filter={`url(#${u.glow})`}>
-        <ellipse cx="100" cy="130" rx="62" ry="12" fill="none" stroke={c.accent} strokeWidth="1.2" opacity="0.7" />
-        <ellipse cx="100" cy="130" rx="50" ry="9" fill="none" stroke={c.accent} strokeWidth="0.7" strokeDasharray="3 4" opacity="0.6" className="ca-anim ca-swirl" />
-      </g>
-      {range(10, (i) => (
-        <circle key={i} className="ca-anim ca-twinkle" cx={70 + r() * 60} cy={40 + r() * 80} r={0.6 + r() * 0.6} fill="#fff6dc" style={{ animationDelay: `${r() * 2}s` }} />
-      ))}
-    </g>
-  );
-}
-
-const SCENES = { Fire: FireScene, Water: WaterScene, Earth: EarthScene, Air: AirScene, Neutral: NeutralScene };
 
 // =================================================================== subjects
 // Drawn around (0,0). `p` = { u: ids, c: colours, element }.
@@ -899,9 +674,23 @@ const AUTO_EMBLEM = {
   Trap: { Damage: "spikes", Counter: "runeCircle", Immobilize: "roots", Debuff: "hex", Defensive: "dome" },
 };
 
+// Spells are the most common cards, so each subtype draws from a pool of
+// fitting subjects (picked by the card's seed) instead of all sharing one.
+const SPELL_POOLS = {
+  Attack: ["sword", "blade", "spikes", "orb", "hex", "beast"],
+  Healing: ["chalice", "crystal", "healer", "rally"],
+  Utility: ["shield", "dome", "armour", "runeCircle", "helmet"],
+  Buff: ["rally", "crystal", "ring"],
+  Debuff: ["hex", "chains", "mirror"],
+  Control: ["chains", "roots", "runeCircle"],
+  Counter: ["mirror", "shield"],
+};
+
 export function autoEmblem(card) {
   if (card.family === "Field") return null;
   if (card.family === "Relic") return "crystal";
+  const pool = card.family === "Spell" && SPELL_POOLS[card.subtype];
+  if (pool) return pool[hashString(String(card.visual?.art?.seed ?? card.id ?? card.name ?? "")) % pool.length];
   return AUTO_EMBLEM[card.family]?.[card.subtype] ?? "crystal";
 }
 
@@ -936,17 +725,20 @@ export default function CardArtwork({ card, className = "" }) {
     ["sky", "halo", "glow", "soft", "body", "cloth", "armour", "rim", "metal", "steel", "gold", "wing", "orb", "vortex", "glass", "cloud", "bark", "vig", "grade"].map((k) => [k, `${uid}-${k}`])
   );
 
-  const Scene = SCENES[sceneId] ?? NeutralScene;
+  const scene = buildScene(sceneId, r, `${uid}-sc`);
   const emblemId = visual.art?.emblem && visual.art.emblem !== "auto" ? visual.art.emblem : autoEmblem(card);
   const Subject = emblemId ? SUBJECTS[emblemId] : null;
   const Feature = card.family === "Field" ? FIELD_FEATURES[card.subtype] : null;
   const place = PLACEMENT[card.family] ?? PLACEMENT.Spell;
   const pos = visual.artPosition ?? { x: 0, y: 0, scale: 1 };
   const sparkles = ["Epic", "Legendary", "Mythic"].includes(card.rarity);
+  // Small seeded shifts so subjects don't sit in exactly the same spot on every card.
+  const jitter = { x: (r() - 0.5) * 16, y: (r() - 0.5) * 4, s: 0.94 + r() * 0.1 };
 
   return (
     <svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice" className={`card-art-svg ${className}`} aria-hidden="true">
       <defs>
+        <PaintFilter id={`${uid}-paint`} />
         <linearGradient id={u.sky} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={sc.sky[0]} />
           <stop offset="0.55" stopColor={sc.sky[1]} />
@@ -1052,18 +844,23 @@ export default function CardArtwork({ card, className = "" }) {
         </linearGradient>
       </defs>
 
-      {/* 1–2: sky and scenery */}
-      <rect width="200" height="150" fill={`url(#${u.sky})`} />
-      <Scene r={r} c={sc} u={u} />
+      {/* 1–2: sky and scenery (built from the scene kit) */}
+      {scene.back}
       {Feature && <Feature r={r} c={c} u={u} />}
 
-      {/* 3–4: light behind the subject, then the subject */}
+      {/* 3–4: light behind the subject, then the subject, slightly off-centre */}
       {Subject && (
-        <g transform={`translate(${100 + pos.x} ${place.y + pos.y}) scale(${place.s * pos.scale})`}>
-          <circle r="70" fill={`url(#${u.halo})`} />
-          <Subject u={u} c={c} element={card.element} />
+        <g transform={`translate(${100 + jitter.x + pos.x} ${place.y + jitter.y + pos.y}) scale(${place.s * jitter.s * pos.scale})`}>
+          <circle r="70" fill={`url(#${u.halo})`} opacity="0.75" />
+          {card.family !== "Character" && <ellipse cy="44" rx="34" ry="5" fill="#000000" opacity="0.35" filter={`url(#${u.soft})`} />}
+          <g className="ca-paint" filter={`url(#${uid}-paint)`}>
+            <Subject u={u} c={c} element={card.element} />
+          </g>
         </g>
       )}
+
+      {/* foreground mist and particles pass in front of the subject */}
+      {scene.front}
 
       {/* 5: rarity sparkles */}
       {sparkles &&
@@ -1073,9 +870,8 @@ export default function CardArtwork({ card, className = "" }) {
           return <Glint key={i} x={x} y={y} s={0.9} />;
         })}
 
-      {/* 6: grade and vignette */}
-      <rect width="200" height="150" fill={`url(#${u.grade})`} />
-      <rect width="200" height="150" fill={`url(#${u.vig})`} />
+      {/* 6: colour wash, canvas, grain and vignette */}
+      <Grade id={`${uid}-gr`} pal={scene.pal} r={r} />
     </svg>
   );
 }

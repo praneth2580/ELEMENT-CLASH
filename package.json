@@ -22,7 +22,8 @@
     "predeploy": "npm run build",
     "deploy": "gh-pages -d build",
     "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "eject": "react-scripts eject",
+    "art:textures": "node tools/generate-art-textures.mjs"
   },
   "eslintConfig": {
     "extends": [

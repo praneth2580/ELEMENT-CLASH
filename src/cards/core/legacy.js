@@ -14,12 +14,16 @@ const TARGET_FOR_TYPE = { Attack: "enemy", Defend: "self", Heal: "self" };
 
 export const primaryStatFor = (battleType) => PRIMARY_FOR_TYPE[battleType];
 
+// Display names for the duel specials, chosen so the rules text that follows
+// doesn't repeat them ("Block — 3 damage from the next hit", not "Block Block …").
+const SPECIAL_LABELS = { "damage-over-time": "Burn", heal: "Mend", block: "Block", buff: "Empower", debuff: "Weaken" };
+
 /** The legacy special as a modular ability (same numbers the engine uses). */
 export function specialToAbility(special, cost, cardId) {
   if (!special) return null;
   const base = {
     id: `${cardId}:special`,
-    name: special.name,
+    name: SPECIAL_LABELS[special.type] ?? special.name,
     trigger: "manual",
     conditions: [],
     modifiers: {},
@@ -31,12 +35,12 @@ export function specialToAbility(special, cost, cardId) {
     case "damage-over-time": {
       const duration = Math.max(1, special.duration || 1);
       const perTick = Math.ceil(special.value / duration);
-      return { ...base, icon: "burn", target: "enemy", effects: [{ type: "burn", value: perTick, duration }], description: `Burn the foe for ${special.value} damage over ${duration} turn${duration > 1 ? "s" : ""}.` };
+      return { ...base, icon: "burn", target: "enemy", effects: [{ type: "burn", value: perTick, duration }], description: `${special.value} damage to the foe over ${duration} turn${duration > 1 ? "s" : ""}.` };
     }
     case "heal":
-      return { ...base, icon: "heart", target: "self", effects: [{ type: "healing", value: special.value }], description: `Heal ${special.value} more HP.` };
+      return { ...base, icon: "heart", target: "self", effects: [{ type: "healing", value: special.value }], description: `Also restore ${special.value} HP.` };
     case "block":
-      return { ...base, icon: "shield", target: "self", effects: [{ type: "shield", value: special.value }], description: `Block ${special.value} damage from the next hit.` };
+      return { ...base, icon: "shield", target: "self", effects: [{ type: "shield", value: special.value }], description: `Stop ${special.value} damage from the next hit.` };
     case "buff":
       return { ...base, icon: "buff", target: "self", effects: [{ type: "buff", value: special.value }], description: `Your next attack deals +${special.value}.` };
     case "debuff":

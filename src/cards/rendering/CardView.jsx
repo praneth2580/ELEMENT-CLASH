@@ -1,4 +1,4 @@
-import React, { memo } from "react";
+import React, { memo, useLayoutEffect, useRef } from "react";
 import Icon from "../../components/Icon";
 import { abilityCostLine, describeAbility, resolveAbilities } from "../abilities/abilities";
 import { ATTRIBUTES, enumLabel } from "../attributes/registry";
@@ -61,12 +61,12 @@ const CostOrb = ({ value, title }) => (
   </div>
 );
 
-// Long names step down in size so they fit the plate on two lines at most.
-const nameSize = (name = "") => (name.length > 24 ? "is-xlong" : name.length > 15 ? "is-long" : "");
-
+// Names stay on one line; fitCard() shrinks long ones to fit the plate.
 const NamePlate = ({ name, element }) => (
   <div className="cv-name">
-    <span className={`cv-name-text ${nameSize(name)}`}>{name}</span>
+    <span className="cv-name-text" title={name}>
+      {name}
+    </span>
     <span className="cv-name-el" title={element}>
       <Icon name={ELEMENT_THEMES[element]?.icon ?? "neutral"} />
     </span>
@@ -314,7 +314,77 @@ const LAYOUTS = {
   Trap: TrapLayout,
 };
 
-const MATCHUP_TEXT = { strong: "▲ ×1.5", weak: "▼ ×0.75" };
+const MATCHUP_TEXT = { strong: "▲ ×1.5", weak: "▼ ×0.5" };
+
+// ---------------------------------------------------------------- fitting
+// Cards are sized in em, so whether the text fits doesn't depend on the
+// card's size — only on its content. Each card is measured once it's laid
+// out: a long name shrinks to one line, and if the rules text overflows its
+// box the text steps down and the art window gives up some height.
+
+const FIT_STEPS = [
+  { text: 1, art: 1 },
+  { text: 0.94, art: 1 },
+  { text: 0.9, art: 0.9 },
+  { text: 0.85, art: 0.82 },
+  { text: 0.8, art: 0.74 },
+  { text: 0.75, art: 0.68 },
+  { text: 0.7, art: 0.62 },
+];
+
+/** Fits a rendered card's name and text. Returns false if it isn't laid out yet. */
+export function fitCard(root) {
+  if (!root || !root.clientHeight) return false;
+  const name = root.querySelector(".cv-name-text");
+  if (name && name.clientWidth) {
+    name.style.fontSize = "";
+    // Exact (fractional) widths: scrollWidth rounds, and a 0.4px overflow still gets an ellipsis.
+    const range = document.createRange();
+    range.selectNodeContents(name);
+    const textWidth = range.getBoundingClientRect().width;
+    const box = name.getBoundingClientRect().width;
+    if (textWidth > box - 0.5) {
+      const base = parseFloat(getComputedStyle(name).fontSize) / parseFloat(getComputedStyle(name.parentElement).fontSize);
+      name.style.fontSize = `${(base * Math.max(0.62, (box - 2) / textWidth)).toFixed(3)}em`;
+    }
+  }
+  const text = root.querySelector(".cv-text");
+  if (text) {
+    for (const step of FIT_STEPS) {
+      root.style.setProperty("--text-fit", step.text);
+      root.style.setProperty("--art-fit", step.art);
+      if (text.scrollHeight <= text.clientHeight + 1) break;
+    }
+  }
+  return true;
+}
+
+/** Fits the card now if it's laid out, otherwise as soon as it scrolls into view. */
+function useFitCard(ref, deps) {
+  useLayoutEffect(() => {
+    const root = ref.current;
+    if (!root) return undefined;
+    const fitted = fitCard(root);
+    let observer;
+    if (!fitted && typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting) && fitCard(root)) observer.disconnect();
+      });
+      observer.observe(root);
+    }
+    // Web fonts change text metrics: fit again whenever one finishes loading.
+    let cancelled = false;
+    const refit = () => !cancelled && fitCard(root);
+    document.fonts?.ready?.then(refit);
+    document.fonts?.addEventListener?.("loadingdone", refit);
+    return () => {
+      cancelled = true;
+      observer?.disconnect();
+      document.fonts?.removeEventListener?.("loadingdone", refit);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
+}
 const STAGE_MARK = ["", "Ascended", "Awakened"];
 
 /**
@@ -336,6 +406,8 @@ function CardView({
   className = "",
   style,
 }) {
+  const rootRef = useRef(null);
+  useFitCard(rootRef, [card, displayValue, size]);
   if (!card) return null;
   const theme = cardTheme(card);
   const Layout = LAYOUTS[card.family] ?? SpellLayout;
@@ -355,7 +427,7 @@ function CardView({
     .join(" ");
 
   return (
-    <div className={classes} style={{ ...theme.style, ...style }} data-rarity={card.rarity}>
+    <div ref={rootRef} className={classes} style={{ ...theme.style, ...style }} data-rarity={card.rarity}>
       <div className="cv-frame">
         <div className="cv-inner">
           <Layout card={card} displayValue={displayValue} />
