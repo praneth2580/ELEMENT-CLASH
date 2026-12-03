@@ -1,15 +1,22 @@
 {
   "files": {
-    "main.css": "/ELEMENT-CLASH/static/css/main.c665da38.css",
-    "main.js": "/ELEMENT-CLASH/static/js/main.fde50166.js",
+    "main.css": "/ELEMENT-CLASH/static/css/main.af632515.css",
+    "main.js": "/ELEMENT-CLASH/static/js/main.13e6baf8.js",
     "static/js/453.e2fcaec1.chunk.js": "/ELEMENT-CLASH/static/js/453.e2fcaec1.chunk.js",
+    "static/media/rock.png": "/ELEMENT-CLASH/static/media/rock.ae02901de04e82d05189.png",
+    "static/media/grain.png": "/ELEMENT-CLASH/static/media/grain.c89a46d5ab7b23c01b8e.png",
+    "static/media/foliage.png": "/ELEMENT-CLASH/static/media/foliage.3ca1efb1cbc3f3a4c55d.png",
+    "static/media/fog.png": "/ELEMENT-CLASH/static/media/fog.7198423bd3729f76b431.png",
+    "static/media/ripples.png": "/ELEMENT-CLASH/static/media/ripples.639ca8b3f2045f13ca2b.png",
+    "static/media/clouds.png": "/ELEMENT-CLASH/static/media/clouds.8ae1d6cac6eeee49e5d9.png",
+    "static/media/canvas.png": "/ELEMENT-CLASH/static/media/canvas.61f7d9db991b71377588.png",
     "index.html": "/ELEMENT-CLASH/index.html",
-    "main.c665da38.css.map": "/ELEMENT-CLASH/static/css/main.c665da38.css.map",
-    "main.fde50166.js.map": "/ELEMENT-CLASH/static/js/main.fde50166.js.map",
+    "main.af632515.css.map": "/ELEMENT-CLASH/static/css/main.af632515.css.map",
+    "main.13e6baf8.js.map": "/ELEMENT-CLASH/static/js/main.13e6baf8.js.map",
     "453.e2fcaec1.chunk.js.map": "/ELEMENT-CLASH/static/js/453.e2fcaec1.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.c665da38.css",
-    "static/js/main.fde50166.js"
+    "static/css/main.af632515.css",
+    "static/js/main.13e6baf8.js"
   ]
 }
