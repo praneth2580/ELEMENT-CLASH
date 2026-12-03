@@ -286,6 +286,14 @@ function DeckShowcase({ profile }) {
   );
 }
 
+// The install button says what installing means on this device.
+const INSTALL_LABELS = {
+  prompt: { icon: "download", label: "Install the app" },
+  ios: { icon: "addSquare", label: "Add to Home Screen" },
+  "mac-safari": { icon: "download", label: "Add to Dock" },
+  menu: { icon: "download", label: "Install the app" },
+};
+
 export default function MainMenu() {
   const { profile, level } = useProfile();
   useDocumentTitle(null);
@@ -386,9 +394,9 @@ export default function MainMenu() {
           ))}
         </nav>
 
-        {app.installable && !app.installed && (
-          <button type="button" onClick={() => app.install()} className="ec-tag mx-auto mt-4 flex !border-amber-500/60 !text-amber-200">
-            <Icon name="download" /> Install the app
+        {app.mode && (
+          <button type="button" onClick={app.install} className="ec-tag mx-auto mt-4 flex !border-amber-500/60 !text-amber-200">
+            <Icon name={INSTALL_LABELS[app.mode].icon} /> {INSTALL_LABELS[app.mode].label}
           </button>
         )}
       </div>

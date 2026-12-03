@@ -1,9 +1,10 @@
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Icon from "../../components/Icon";
 import { Button, Chip, ElementIcon, Modal, Panel, Screen } from "../../components/ui";
 import CardView from "../../cards/rendering/CardView";
-import LazyMount from "../../components/LazyMount";
+import { ArtAsPicture, usePrefetchArt } from "../../cards/rendering/CardArtwork";
+import VirtualGrid, { CardSlot } from "../../components/VirtualGrid";
 import { ELEMENT_IDS } from "../../cards/elements/elements";
 import { masteryLevel } from "../../cards/progression/cardProgression";
 import { isDuelReady } from "../../cards/core/legacy";
@@ -19,6 +20,8 @@ import CardDetailsModal from "../card-details/CardDetailsModal";
 import { EMPTY_COLLECTION_FILTERS, OWNERSHIP_OPTIONS, SORTS, completionStats, queryCollection } from "./collectionQuery";
 
 const LEVEL_FILTERS = [0, 2, 3, 5, 8];
+const rowKey = (row) => row.def.id;
+const columnWidth = (viewport) => (viewport >= 640 ? 150 : 140);
 
 function Completion({ stats }) {
   const pct = stats.overall.total ? Math.round((stats.overall.have / stats.overall.total) * 100) : 0;
@@ -108,6 +111,56 @@ export default function CollectionPage() {
   const all = registry.all();
   const rows = useMemo(() => queryCollection(all, profile, filters), [all, profile, filters]);
   const stats = useMemo(() => completionStats(all, profile), [all, profile]);
+  // Every card's art, drawn ahead in idle time, so scrolling finds it ready.
+  const allArt = useMemo(() => queryCollection(all, profile, EMPTY_COLLECTION_FILTERS).map((row) => row.card), [all, profile]);
+  usePrefetchArt(allArt);
+
+  // One card holder of the grid; `ready` is false while the card waits its turn to be built.
+  const renderCard = useCallback(
+    ({ def, card, progress, owned, limit, favourite }, ready) => (
+      <div className="flex flex-col items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => setInspect(def.id)}
+          aria-label={`${def.name} details`}
+          className="rounded-xl transition-transform hover:-translate-y-1 active:scale-95"
+        >
+          {ready ? (
+            <CardView
+              card={card}
+              progress={owned ? progress : undefined}
+              mastery={owned ? masteryLevel(progress) : 0}
+              size="sm"
+              locked={!owned}
+              count={`${owned}/${limit}`}
+            />
+          ) : (
+            <CardSlot />
+          )}
+        </button>
+        <span className="flex min-h-[32px] items-center gap-2 whitespace-nowrap text-[11px] text-slate-500">
+          <button
+            type="button"
+            onClick={() => toggleFavourite(def.id)}
+            aria-label={favourite ? `Unfavourite ${def.name}` : `Favourite ${def.name}`}
+            aria-pressed={favourite}
+            className={`flex h-8 w-8 items-center justify-center rounded-full border bg-slate-950/90 ${
+              favourite ? "border-amber-400 text-amber-300" : "border-slate-700 text-slate-600 hover:text-slate-300"
+            }`}
+          >
+            <Icon name="star" filled={favourite} />
+          </button>
+          {owned > 0 && progress.level > 1 && <span className="text-amber-300">Lv {progress.level}</span>}
+          {!isDuelReady(def) && (
+            <span title="Collection only — not playable in duels yet">
+              <Icon name="book" /> Collection
+            </span>
+          )}
+        </span>
+      </div>
+    ),
+    [toggleFavourite]
+  );
 
   return (
     <Screen
@@ -211,48 +264,9 @@ export default function CollectionPage() {
             )}
           </p>
 
-          <div className="cv-grid grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] justify-items-center gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] sm:gap-x-4">
-            {rows.map(({ def, card, progress, owned, limit, favourite }) => (
-              <div key={def.id} className="relative flex flex-col items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setInspect(def.id)}
-                  aria-label={`${def.name} details`}
-                  className="rounded-xl transition-transform hover:-translate-y-1 active:scale-95"
-                >
-                  <LazyMount>
-                    <CardView
-                      card={card}
-                      progress={owned ? progress : undefined}
-                      mastery={owned ? masteryLevel(progress) : 0}
-                      size="sm"
-                      locked={!owned}
-                      count={`${owned}/${limit}`}
-                    />
-                  </LazyMount>
-                </button>
-                <span className="flex min-h-[32px] items-center gap-2 text-[11px] text-slate-500">
-                  <button
-                    type="button"
-                    onClick={() => toggleFavourite(def.id)}
-                    aria-label={favourite ? `Unfavourite ${def.name}` : `Favourite ${def.name}`}
-                    aria-pressed={favourite}
-                    className={`flex h-8 w-8 items-center justify-center rounded-full border bg-slate-950/90 ${
-                      favourite ? "border-amber-400 text-amber-300" : "border-slate-700 text-slate-600 hover:text-slate-300"
-                    }`}
-                  >
-                    <Icon name="star" filled={favourite} />
-                  </button>
-                  {owned > 0 && progress.level > 1 && <span className="text-amber-300">Lv {progress.level}</span>}
-                  {!isDuelReady(def) && (
-                    <span title="Collection only — not playable in duels yet">
-                      <Icon name="book" /> Collection
-                    </span>
-                  )}
-                </span>
-              </div>
-            ))}
-          </div>
+          <ArtAsPicture>
+            <VirtualGrid items={rows} itemKey={rowKey} renderItem={renderCard} minColumnWidth={columnWidth} columnGap={12} rowGap={20} />
+          </ArtAsPicture>
           {rows.length === 0 && <p className="py-10 text-center text-slate-400">No cards match these filters.</p>}
         </section>
 

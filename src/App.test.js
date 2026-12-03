@@ -354,6 +354,8 @@ test("workshop advanced mode: build a trap from scratch, save it, and it persist
 
 test("collection: card details show layers and favourites are saved", () => {
   renderApp("/collection", atLevel(5));
+  // The grid only builds the cards near the screen, so find the card first.
+  fireEvent.change(screen.getByRole("searchbox", { name: /search cards/i }), { target: { value: "ember knight" } });
   fireEvent.click(screen.getByRole("button", { name: /ember knight details/i }));
   const dialog = screen.getByRole("dialog", { name: /ember knight/i });
   expect(within(dialog).getByText(/collection only/i)).toBeInTheDocument();

@@ -1,4 +1,5 @@
-import React, { useId } from "react";
+import React, { createContext, useContext, useEffect, useId, useRef, useSyncExternalStore } from "react";
+import { prefetchSnapshots, requestSnapshot, snapshotsSupported, snapshotUrl, subscribeSnapshots } from "./artSnapshots";
 import { ELEMENT_THEMES } from "../themes/themes";
 import { Grade, mix } from "./sceneKit";
 import { buildScene } from "./scenes";
@@ -200,8 +201,55 @@ const PLACEMENT = {
  * <CardArtwork card={def} />
  * Reads card.element / family / subtype / id / rarity and card.visual
  * (art.scene, art.emblem, art.seed, artPosition).
+ *
+ * Inside <ArtAsPicture> (long card grids) the art is shown as a cached picture
+ * of itself — one image instead of ~250 SVG elements (see artSnapshots.js).
  */
-export default function CardArtwork({ card, className = "" }) {
+export default function CardArtwork(props) {
+  const asPicture = useContext(PictureContext);
+  return asPicture && snapshotsSupported ? <ArtPicture {...props} /> : <LiveArtwork {...props} />;
+}
+
+const PictureContext = createContext(false);
+
+/** Card art inside is drawn as cached pictures: for grids of many cards. */
+export const ArtAsPicture = ({ children }) => <PictureContext.Provider value={true}>{children}</PictureContext.Provider>;
+
+/** Everything the illustration depends on. */
+const artKey = (card) =>
+  JSON.stringify([card.id, card.name, card.element, card.family, card.subtype, card.rarity, card.visual?.art, card.visual?.artPosition, card.visual?.variant]);
+
+const isTall = (card) => card.visual?.variant === "full-art";
+
+/** Makes pictures of these cards' art in idle time, ready for when a grid scrolls to them. */
+export function usePrefetchArt(cards) {
+  useEffect(() => {
+    prefetchSnapshots(cards.map((card) => ({ key: artKey(card), render: () => <LiveArtwork card={card} />, tall: isTall(card) })));
+  }, [cards]);
+}
+
+function ArtPicture({ card, className = "" }) {
+  const key = artKey(card);
+  const url = useSyncExternalStore(subscribeSnapshots, () => snapshotUrl(key));
+  const arrived = useRef(url === undefined); // fade in only a picture that arrives while shown
+  useEffect(() => {
+    if (url === undefined) requestSnapshot(key, () => <LiveArtwork card={card} />, { tall: isTall(card) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, url]);
+  if (url === null) return <LiveArtwork card={card} className={className} />; // couldn't be drawn: show it live
+  const theme = ELEMENT_THEMES[card.element] ?? ELEMENT_THEMES.Neutral;
+  if (!url)
+    return (
+      <span
+        className={`card-art-svg card-art-pending ${className}`}
+        style={{ background: `radial-gradient(circle at 50% 55%, ${theme.art.halo}55, transparent 70%), #0b0d12` }}
+        aria-hidden="true"
+      />
+    );
+  return <img src={url} alt="" className={`card-art-svg card-art-img ${arrived.current ? "card-art-fade" : ""} ${className}`} decoding="async" draggable={false} />;
+}
+
+function LiveArtwork({ card, className = "" }) {
   const uid = useId().replace(/:/g, "");
   const visual = card.visual ?? {};
   const sceneId = visual.art?.scene ?? card.element ?? "Neutral";
@@ -231,15 +279,17 @@ export default function CardArtwork({ card, className = "" }) {
           <stop offset="1" stopColor={c.halo} stopOpacity="0" />
         </radialGradient>
         {/* Fixed user-space regions: a bounding-box region collapses to nothing on
-            perfectly straight lines (the Field features' beams and rays). */}
-        <filter id={u.glow} filterUnits="userSpaceOnUse" x="-250" y="-250" width="700" height="650">
+            perfectly straight lines (the Field features' beams and rays). The region
+            covers the picture both in its own space (0–200 × 0–150) and in the subject's
+            (centred, about ±115 × ±90) — and no more, since a blur's cost grows with it. */}
+        <filter id={u.glow} filterUnits="userSpaceOnUse" x="-120" y="-95" width="340" height="260">
           <feGaussianBlur stdDeviation="1.8" result="b" />
           <feMerge>
             <feMergeNode in="b" />
             <feMergeNode in="SourceGraphic" />
           </feMerge>
         </filter>
-        <filter id={u.soft} filterUnits="userSpaceOnUse" x="-250" y="-250" width="700" height="650">
+        <filter id={u.soft} filterUnits="userSpaceOnUse" x="-120" y="-95" width="340" height="260">
           <feGaussianBlur stdDeviation="3.5" />
         </filter>
       </defs>

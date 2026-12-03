@@ -9,7 +9,7 @@
  *    revalidate — instant from cache, refreshed in the background.
  * Bump VERSION to drop every old cache on the next activation.
  */
-const VERSION = "v3"; // bump to replace every cached file (e.g. after new icons)
+const VERSION = "v4"; // bump to replace every cached file (e.g. after new icons)
 const SHELL_CACHE = `ec-shell-${VERSION}`;
 const ASSET_CACHE = `ec-assets-${VERSION}`;
 const SCOPE = self.registration.scope; // e.g. https://host/ELEMENT-CLASH/
@@ -28,7 +28,8 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== SHELL_CACHE && k !== ASSET_CACHE).map((k) => caches.delete(k))))
+      // (The game's own picture cache, ec-card-art, manages itself.)
+      .then((keys) => Promise.all(keys.filter((k) => k !== SHELL_CACHE && k !== ASSET_CACHE && k !== "ec-card-art").map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

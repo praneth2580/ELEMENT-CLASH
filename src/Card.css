@@ -207,7 +207,7 @@
   .tilt { transition: none; }
 }
 
-/* Where a card will be drawn once it scrolls near (see LazyMount). */
+/* Where a card will be drawn once it scrolls near (see VirtualGrid). */
 .card-slot {
   border-radius: 1.05em;
   background: linear-gradient(180deg, rgba(30, 36, 48, 0.6), rgba(14, 17, 23, 0.6));

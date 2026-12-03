@@ -7,6 +7,8 @@ import { FACTION_IDS } from "../../cards/data/factions";
 import { ELEMENT_IDS } from "../../cards/elements/elements";
 import { RARITY_IDS } from "../../cards/rarities/rarities";
 import CardView from "../../cards/rendering/CardView";
+import { ArtAsPicture } from "../../cards/rendering/CardArtwork";
+import VirtualGrid, { CardSlot } from "../../components/VirtualGrid";
 import { FAMILIES, FAMILY_IDS } from "../../cards/types/families";
 import { VALIDATION_STATES, validateCard } from "../../cards/validation/validateCard";
 import { useProfile } from "../../state/ProfileContext";
@@ -25,6 +27,8 @@ import { changeType, copyForEditing, exportCard, exportFileName, importCards, ne
 // ability and visual setting, step by step). Designs are saved in the player's profile (drafts or saved
 // cards). They are never duel-ready: the duel engine only plays the
 // original duel cards, and custom balance is unproven.
+
+const designKey = (card) => card.id;
 
 const STEPS = [
   { id: "identity", label: "Identity", icon: "user" },
@@ -76,20 +80,27 @@ function DesignList() {
           </div>
         </Panel>
       ) : (
-        <div className="cv-grid grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] justify-items-center gap-x-4 gap-y-6">
-          {designs.map((c) => {
-            const v = validateCard(c);
-            return (
-              <Link key={c.id} to={`/workshop/${c.id}`} className="flex flex-col items-center gap-2 transition-transform hover:-translate-y-1" aria-label={`Edit ${c.name}`}>
-                <CardView card={c} size="sm" />
-                <span className="flex flex-wrap justify-center gap-1">
-                  {c.meta?.status === "draft" && <span className="ec-tag">Draft</span>}
-                  <ValidationBadge state={v.state} />
-                </span>
-              </Link>
-            );
-          })}
-        </div>
+        <ArtAsPicture>
+          <VirtualGrid
+            items={designs}
+            itemKey={designKey}
+            minColumnWidth={150}
+            columnGap={16}
+            rowGap={24}
+            renderItem={(c, ready) => {
+              const v = validateCard(c);
+              return (
+                <Link to={`/workshop/${c.id}`} className="flex flex-col items-center gap-2 transition-transform hover:-translate-y-1" aria-label={`Edit ${c.name}`}>
+                  {ready ? <CardView card={c} size="sm" /> : <CardSlot />}
+                  <span className="flex flex-wrap justify-center gap-1">
+                    {c.meta?.status === "draft" && <span className="ec-tag">Draft</span>}
+                    <ValidationBadge state={v.state} />
+                  </span>
+                </Link>
+              );
+            }}
+          />
+        </ArtAsPicture>
       )}
 
       <ImportModal

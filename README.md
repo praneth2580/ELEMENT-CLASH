@@ -213,13 +213,19 @@ Card illustrations are drawn in SVG ([`src/cards/rendering/`](src/cards/renderin
 
 `#/demo?only=illustrations` (or any section name) shows one part of the card showcase.
 
+**Long card grids** (Collection, Deck Builder, Workshop) stay smooth on phones in two ways:
+
+- [`VirtualGrid`](src/components/VirtualGrid.jsx) works like Android's RecyclerView: only the rows on screen (plus two either side) exist, rows are a fixed pool of holders reused as you scroll, and new cards are built a few per frame, nearest the screen first, with a cheap placeholder until then.
+- Inside `<ArtAsPicture>`, card art is shown as a picture of itself: one image instead of ~250 SVG elements. [`artSnapshots.js`](src/cards/rendering/artSnapshots.js) draws each card's art once (off the page, at the screen's pixel density), keeps it in the browser's cache for later visits, and the Collection draws the rest of the cards ahead in idle time.
+
 ## 🏷️ Logo, Icons & Sharing
 
-- **Emblem**: [`public/logo.svg`](public/logo.svg) (the four elements around a gilded star) and a pared-down [`public/logo-small.svg`](public/logo-small.svg) for favicons and other tiny sizes.
+- **Emblem**: [`public/logo.svg`](public/logo.svg) (a compass star whose four points are fire, air, water and earth, around a gold heart — bold flat shapes so it reads at any size) and a pared-down [`public/logo-small.svg`](public/logo-small.svg) for favicons and other tiny sizes.
 - **Icons**: `npm run icons` ([`tools/icons/build-icons.mjs`](tools/icons/build-icons.mjs), uses headless Chrome) renders every icon listed in `public/logos/icons.json` (Android, iOS, Windows tiles and splash screens), the maskable icons, `logo.png`, `favicon.ico` and the 1200×630 link preview `og-image.png`. `npm run icons -- og` rebuilds just the preview. After changing icons, bump `VERSION` in `public/service-worker.js` so installed copies pick them up.
 - **Search & link previews**: `public/index.html` has the page title and description, a canonical URL, Open Graph and Twitter Card tags, and `VideoGame` structured data. Until the game loads, the page shows the emblem and a short description (also what crawlers that don't run JavaScript see). `public/robots.txt` points to `public/sitemap.xml`.
 - **Site address**: `REACT_APP_SITE_URL` in [`.env`](.env) feeds the canonical and preview URLs. If the game moves to its own domain, change it there and in `robots.txt` / `sitemap.xml`.
 - Each screen sets the browser tab's title (e.g. "Collection · Element Clash").
+- **Installing**: [`src/pwa.js`](src/pwa.js) works out how this browser installs apps — the browser's own dialog (Chrome, Edge, Samsung Internet), Share → Add to Home Screen (iPhone/iPad), File → Add to Dock (Safari on Mac) or the menu (Firefox on Android) — and the home screen's button says the right thing ("Install the app", "Add to Home Screen"…). [`InstallPrompt`](src/components/InstallPrompt.jsx) suggests installing on its own once a player has finished two duels, on the home screen only; "Not now" waits 3, 7, then 21 days, and it stops after the fourth or "Don't ask again". Nothing shows once the app is installed.
 
 ## 🧑‍💻 Built With
 

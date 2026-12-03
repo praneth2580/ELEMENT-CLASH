@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import Card from "../components/Card";
-import LazyMount from "../components/LazyMount";
+import { ArtAsPicture } from "../cards/rendering/CardArtwork";
+import VirtualGrid, { CardSlot } from "../components/VirtualGrid";
 import CardFilters, { EMPTY_FILTERS } from "../components/CardFilters";
 import { Button, Chip, LockedNotice, Screen } from "../components/ui";
 import { isUnlocked } from "../scripts/journey";
@@ -21,6 +22,8 @@ import { useProfile } from "../state/ProfileContext";
 import "../Card.css";
 
 const TYPE_ICONS = { Attack: "sword", Defend: "shield", Heal: "heart" };
+const cardKey = (card) => card.id;
+const columnWidth = (viewport) => (viewport >= 640 ? 150 : 140);
 
 export default function DeckBuilder() {
   const { deckId } = useParams();
@@ -210,30 +213,36 @@ function DeckEditor({ deck }) {
             )}{" "}
             Badge shows copies in deck / copies you can use.
           </p>
-          <div className="cv-grid grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] justify-items-center gap-x-3 gap-y-4 sm:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] sm:gap-4">
-            {shown.map((card) => {
-              const owned = collection[card.id] || 0;
-              const usable = Math.min(owned, copyLimit(card));
-              const check = canAddCard(deck.cards, card, collection);
-              return (
-                <button
-                  key={card.id}
-                  type="button"
-                  onClick={() => add(card)}
-                  disabled={!check.ok}
-                  title={check.ok ? `Add ${card.name}` : check.reason}
-                  aria-label={`Add ${card.name}`}
-                  className={`rounded-2xl transition-transform ${
-                    check.ok ? "hover:-translate-y-1 active:scale-95" : "cursor-not-allowed opacity-50"
-                  }`}
-                >
-                  <LazyMount>
-                    <Card {...card} size="sm" locked={owned === 0} count={`${counts[card.id] || 0}/${usable}`} />
-                  </LazyMount>
-                </button>
-              );
-            })}
-          </div>
+          {/* Re-created when the deck changes, which redraws the visible cards' counts;
+              scrolling alone doesn't re-create it, so held cards aren't redrawn. */}
+          <ArtAsPicture>
+            <VirtualGrid
+              items={shown}
+              itemKey={cardKey}
+              minColumnWidth={columnWidth}
+              columnGap={12}
+              rowGap={16}
+              renderItem={(card, ready) => {
+                const owned = collection[card.id] || 0;
+                const usable = Math.min(owned, copyLimit(card));
+                const check = canAddCard(deck.cards, card, collection);
+                return (
+                  <button
+                    type="button"
+                    onClick={() => add(card)}
+                    disabled={!check.ok}
+                    title={check.ok ? `Add ${card.name}` : check.reason}
+                    aria-label={`Add ${card.name}`}
+                    className={`rounded-2xl transition-transform ${
+                      check.ok ? "hover:-translate-y-1 active:scale-95" : "cursor-not-allowed opacity-50"
+                    }`}
+                  >
+                    {ready ? <Card {...card} size="sm" locked={owned === 0} count={`${counts[card.id] || 0}/${usable}`} /> : <CardSlot />}
+                  </button>
+                );
+              }}
+            />
+          </ArtAsPicture>
           {shown.length === 0 && (
             <p className="py-8 text-center text-slate-400">
               No cards match.{ownedOnly && " Try turning off “Owned only”."}

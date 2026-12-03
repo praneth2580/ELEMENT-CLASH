@@ -313,6 +313,17 @@
   width: 100%;
   height: 100%;
 }
+/* The art as a cached picture (card grids): cropped like the SVG's "slice". */
+.card-art-img {
+  object-fit: cover;
+  user-select: none;
+}
+.card-art-fade {
+  animation: art-in 0.25s ease-out;
+}
+@keyframes art-in {
+  from { opacity: 0; }
+}
 .cv-art-tall { height: calc(14.6em * var(--art-fit, 1)); }
 .cv-art-arch { height: calc(10.6em * var(--art-fit, 1)); border-radius: 5em 5em 0.45em 0.45em; }
 .cv-art-hazard {
@@ -911,16 +922,6 @@
   display: none;
 }
 
-/* Large card grids: cards scrolled out of view skip layout and painting.
-   The placeholder needs a width as well as a height — a single value sets
-   both, and a 250px-wide placeholder pushed the grid off narrow screens. */
-.cv-grid > * {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 140px auto 250px; /* size-sm card (7px) + favourite row */
-}
-@media (min-width: 640px) {
-  .cv-grid > * { contain-intrinsic-size: auto 150px auto 265px; } /* size-sm at 7.5px */
-}
 
 /* Endless card stars, beside the evolution mark */
 .cv-stars {

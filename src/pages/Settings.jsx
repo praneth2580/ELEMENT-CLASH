@@ -5,6 +5,8 @@ import { AI_SPEEDS } from "../scripts/progression";
 import { useProfile } from "../state/ProfileContext";
 import Icon from "../components/Icon";
 import useInstallPrompt from "../hooks/useInstallPrompt";
+import { InstallSteps } from "../components/InstallPrompt";
+import { isStandalone } from "../pwa";
 import { audioSupported, sfx } from "../audio";
 
 /** A 0–100 slider over a 0–1 volume. Plays a sample once you let go, so you hear the new level. */
@@ -108,18 +110,19 @@ export default function Settings() {
           </p>
           {app.installed ? (
             <p className="text-sm text-emerald-300">
-              <Icon name="check" /> You're playing the installed app.
+              <Icon name="check" /> {isStandalone() ? "You're playing the installed app." : "Installed on this device — open it from your home screen or apps."}
             </p>
-          ) : app.installable ? (
-            <Button variant="primary" className="w-full sm:w-auto" onClick={() => app.install()}>
+          ) : app.mode === "prompt" ? (
+            <Button variant="primary" className="w-full sm:w-auto" onClick={app.install}>
               <Icon name="download" /> Install Element Clash
             </Button>
-          ) : app.ios ? (
-            <p className="text-sm text-slate-300">
-              On iPhone or iPad: tap <b>Share</b>, then <b>Add to Home Screen</b>.
-            </p>
+          ) : app.mode ? (
+            <InstallSteps mode={app.mode} />
           ) : (
-            <p className="text-sm text-slate-500">Your browser hasn't offered installation yet — try Chrome or Edge, or use its menu's "Install" option.</p>
+            <p className="text-sm text-slate-500">
+              This browser can't install apps, or hasn't offered to yet. Open the game in Chrome, Edge or Samsung Internet (or Safari on iPhone, iPad and Mac), or look for
+              "Install" in the browser's menu.
+            </p>
           )}
         </section>
 

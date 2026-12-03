@@ -58,6 +58,8 @@ const P = {
   eye: "M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z M12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z",
   copy: "M8.5 8.5h11v11h-11Z M15.5 8.5V4.5h-11v11h4",
   download: "M12 4v11 M7 10.5l5 5 5-5 M4.5 19.5h15",
+  share: "M12 3.5v11 M8.5 7 12 3.5 15.5 7 M8 10.5H6v10h12v-10h-2", // iOS share
+  addSquare: "M4.5 4.5h15v15h-15Z M12 8.5v7 M8.5 12h7", // add to home screen
   upload: "M12 15.5v-11 M7 9l5-5 5 5 M4.5 19.5h15",
   save: "M5 4h11.5L20 7.5V20H5Z M8 4v5h7V4 M8 20v-6h8v6",
   trash: "M4.5 7h15 M9.5 7V4.5h5V7 M6.5 7l1 13h9l1-13 M10 11v5.5 M14 11v5.5",

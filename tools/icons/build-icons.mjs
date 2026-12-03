@@ -153,7 +153,7 @@ async function main() {
     await render(emblem(w, h, framing(src, w, h)), w, h, out);
   });
   // Maskable: Android may crop to a circle, squircle or square — keep the emblem in the safe zone.
-  for (const size of [192, 512]) jobs.push(() => render(emblem(size, size, { scale: 0.74, backdrop: true }), size, size, join(PUBLIC, `logos/maskable-${size}.png`)));
+  for (const size of [192, 512]) jobs.push(() => render(emblem(size, size, { scale: 0.8, backdrop: true }), size, size, join(PUBLIC, `logos/maskable-${size}.png`)));
   jobs.push(() => render(emblem(1024, 1024), 1024, 1024, join(PUBLIC, "logo.png")));
   const favicons = [16, 32, 48].map((size) => ({ size, file: join(tmp, `favicon-${size}.png`) }));
   for (const f of favicons) jobs.push(() => render(emblem(f.size, f.size), f.size, f.size, f.file));
