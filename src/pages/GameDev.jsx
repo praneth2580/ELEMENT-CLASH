@@ -18,12 +18,11 @@ function bestPlan(me, them) {
  */
 export default function GameDev() {
   const { state, playCard, endTurn, restart, engine } = useGame({ aiDelay: 500 });
-  const { player, ai, turn, round, winner, log, intent, firstThisRound } = state;
+  const { player, ai, turn, round, winner, log } = state;
   const playerTurn = turn === "player" && !winner;
 
   // At most a few hundred simulations; fine to recompute on every render.
   const suggestion = playerTurn ? bestPlan(engine.player, engine.ai) : null;
-  const planned = new Set((intent?.cards ?? []).map((c) => c.uid));
 
   function autoPlay() {
     for (const uid of suggestion?.uids ?? []) {
@@ -41,7 +40,7 @@ export default function GameDev() {
           <ElementLegend />
           <div className="flex items-center gap-3 text-sm">
             <span>
-              Round {round} ({firstThisRound} first) · Turn: <strong>{winner ? `over (${winner})` : turn}</strong>
+              Round {round} · Turn: <strong>{winner ? `over (${winner})` : turn}</strong>
             </span>
             <button onClick={autoPlay} disabled={!playerTurn} className="rounded bg-sky-600 px-3 py-1 font-semibold disabled:opacity-40">
               Auto-play my turn
@@ -84,12 +83,9 @@ export default function GameDev() {
           </StatusPanel>
 
           <StatusPanel stats={ai} title="AI" active={turn === "ai" && !winner}>
-            <p className="mt-2 font-mono text-xs text-slate-400">
-              intent: {intent?.cards.length ? intent.cards.map((c) => c.name).join(" → ") : "end turn"} · ≈{intent?.damage ?? 0} dmg to you
-            </p>
             <div className="mt-4 flex flex-wrap justify-center gap-3">
               {ai.hand.map((card) => (
-                <div key={card.uid} className={`card-mini rounded-2xl ${planned.has(card.uid) ? "ring-2 ring-rose-400" : ""}`}>
+                <div key={card.uid} className="card-mini rounded-2xl">
                   <Card {...card} />
                 </div>
               ))}

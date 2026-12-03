@@ -82,7 +82,7 @@ describe("the Rift", () => {
     p = res.profile;
     expect(res.reward.runOver).toBe(false);
     expect(p.rift.current.depth).toBe(2);
-    expect(p.rift.current.hp).toBe(85); // 40 + rest (15 + half of the missing 60)
+    expect(p.rift.current.hp).toBe(76); // 40 + rest (15 + 35% of the missing 60)
     expect(p.shards).toBeGreaterThan(shards);
     expect(p.track.essence).toBeGreaterThan(0);
     expect(p.rift.current.offer).toEqual(boonOffer(1234, 1));

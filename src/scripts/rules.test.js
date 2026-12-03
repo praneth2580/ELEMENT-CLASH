@@ -4,7 +4,6 @@ import {
   canAfford,
   elementMultiplier,
   fatigueDamage,
-  firstInRound,
   pendingSynergies,
   previewAttackDamage,
   resolveCard,
@@ -178,9 +177,56 @@ describe("combos", () => {
     expect(synergies).toEqual(["Steam Explosion"]);
     expect(d.HP).toBe(92); // 8 damage through the shield
     expect(d.shield).toBe(20);
-    expect(pendingSynergies(card({ element: "Water" }), a)).toEqual([]);
+    expect(pendingSynergies(card({ element: "Earth" }), a).map((s) => s.id)).toEqual(["magma-surge", "mudslide"]);
     a.startTurn();
     expect(a.turnPlays).toEqual([]);
+  });
+
+  test("the combo depends on each element's intensity this turn, never on luck", () => {
+    const a = fighter("A");
+    const d = fighter("D");
+    const play = (element) => resolveCard(card({ element, value: 0 }), a, d).combos.map((c) => c.id);
+    expect(play("Fire")).toEqual([]);
+    expect(play("Air")).toEqual(["firestorm"]); // one of each: the base synergy
+    expect(play("Air")).toEqual(["ember-gust"]); // more wind than fire
+    expect(play("Fire")).toEqual(["inferno-cyclone"]); // two of each: the fusion
+    expect(play("Fire")).toEqual([]); // each combo once per turn
+    // Leading with two of one element goes straight to the leaning form.
+    a.startTurn();
+    play("Fire");
+    play("Fire");
+    expect(pendingSynergies(card({ element: "Air" }), a).map((s) => s.id)).toEqual(["wildfire"]);
+  });
+
+  test("every pair has a base synergy and three stronger forms, all different", () => {
+    const { COMBOS, SYNERGIES } = require("../cards/elements/synergies");
+    expect(SYNERGIES).toHaveLength(6);
+    expect(COMBOS).toHaveLength(24);
+    expect(new Set(COMBOS.map((c) => c.id)).size).toBe(24);
+    for (const c of COMBOS) expect(c.text).toMatch(/\.$/);
+  });
+
+  test("combo effects: ward, mend, drain and surge", () => {
+    const a = fighter("A");
+    const d = fighter("D");
+    a.HP = 80;
+    // Fire, Earth, Earth → Obsidian Wall (ward 10)
+    resolveCard(card({ element: "Fire", value: 0 }), a, d);
+    resolveCard(card({ element: "Earth", value: 0 }), a, d); // magma surge
+    const before = a.shield;
+    expect(resolveCard(card({ element: "Earth", value: 0 }), a, d).combos.map((c) => c.id)).toEqual(["obsidian-wall"]);
+    expect(a.shield).toBe(before + 10);
+    // Earth, Air, Air → Razor Winds (drain 7)
+    a.startTurn();
+    a.shield = 0;
+    d.shield = 0;
+    const hp = d.HP;
+    resolveCard(card({ element: "Earth", value: 0 }), a, d);
+    resolveCard(card({ element: "Air", value: 0 }), a, d);
+    const ownHp = a.HP;
+    resolveCard(card({ element: "Air", value: 0 }), a, d);
+    expect(d.HP).toBe(hp - 7 - RESONANCE_BONUS); // the second Air card also resonates
+    expect(a.HP).toBe(ownHp + 3);
   });
 
   test("Firestorm burns the foe", () => {
@@ -328,8 +374,7 @@ describe("GameEngine", () => {
     expect(fatigueDamage(11)).toBeGreaterThan(fatigueDamage(10));
   });
 
-  test("the first player alternates: you, then the AI, then you…", () => {
-    expect([1, 2, 3, 4].map(firstInRound)).toEqual(["player", "ai", "player", "ai"]);
+  test("turns strictly alternate: you, then the AI, then you…", () => {
     const game = new GameEngine();
     const order = [];
     while (game.round <= 3 && !game.winner) {
@@ -337,7 +382,7 @@ describe("GameEngine", () => {
       if (game.turn === "player") game.playerEndTurn();
       else game.aiPlay();
     }
-    expect(order).toEqual(["1:player", "1:ai", "2:ai", "2:player", "3:player", "3:ai"]);
+    expect(order).toEqual(["1:player", "1:ai", "2:player", "2:ai", "3:player", "3:ai"]);
   });
 
   test("you can play several cards in a turn until you run out of aura", () => {
@@ -360,21 +405,17 @@ describe("GameEngine", () => {
     expect(game.player.hand).toHaveLength(5);
   });
 
-  test("the AI shows its intent during your turn and then plays exactly that", () => {
+  test("the AI keeps its plan hidden and decides at the start of its own turn", () => {
     for (let g = 0; g < 20; g++) {
       const game = new GameEngine();
-      const intent = game.getState().intent;
-      expect(intent).not.toBeNull();
-      const planned = intent.cards.map((c) => c.uid);
+      expect(game.getState()).not.toHaveProperty("intent");
+      expect(game.aiPlan).toBeNull();
       game.playerEndTurn();
-      const before = game.log.length;
       game.aiPlay();
-      const playedNames = game.log.slice(before).filter((l) => l.actor === "AI" && / (hits|raises|restores) /.test(l.text)).length;
-      expect(playedNames).toBeGreaterThanOrEqual(planned.length);
-      for (const uid of planned) expect(game.ai.discard.some((c) => c.uid === uid) || game.winner).toBeTruthy();
+      expect(game.ai.turnPlays.length > 0 || game.log.some((l) => / passes\./.test(l.text)) || game.winner).toBeTruthy();
+      expect(game.aiPlan).toBeNull();
     }
   });
-
   test("ending the turn without playing keeps the hand", () => {
     const game = new GameEngine();
     const hand = game.player.hand.map((c) => c.uid);

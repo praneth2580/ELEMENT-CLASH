@@ -260,3 +260,249 @@
     transition: none;
   }
 }
+
+/* ---- hand: an overlapping fan ---------------------------------------------------
+   Each card after the first overlaps the one before it (a card is 20em wide; 11em
+   of each shows). Cards tilt and drop along an arc; the one you point at or tap rises. */
+.hand-fan > .fan-card {
+  position: relative;
+  margin-left: calc(var(--hand-fs, 8px) * -9);
+  transform: translateY(calc(var(--hand-fs, 8px) * var(--drop, 0))) rotate(var(--tilt, 0deg));
+  transform-origin: 50% 110%;
+  transition: transform 0.2s ease;
+  /* the tilted corners of the outer cards hang a little below the row */
+  margin-bottom: calc(var(--hand-fs, 8px) * 1.2);
+}
+.hand-fan > .fan-card:first-child {
+  margin-left: 0;
+}
+.hand-fan > .fan-card:focus-within,
+.hand-fan > .fan-card.is-selected {
+  transform: translateY(calc(var(--hand-fs, 8px) * -2.5)) rotate(0deg);
+  z-index: 50 !important;
+}
+@media (hover: hover) {
+  .hand-fan > .fan-card:hover {
+    transform: translateY(calc(var(--hand-fs, 8px) * -2.5)) rotate(0deg);
+    z-index: 50 !important;
+  }
+}
+.hand-fan .card {
+  box-shadow: -6px 0 14px -6px rgba(0, 0, 0, 0.8);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hand-fan > .fan-card {
+    transition: none;
+  }
+}
+
+/* ---- the card table ---------------------------------------------------------------
+   A dark wooden room, a green felt table with a carved wooden rim, and brass-edged
+   nameplates for the two seats. */
+.table-room {
+  background:
+    var(--ec-grain),
+    radial-gradient(ellipse 120% 70% at 50% 45%, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.55) 100%),
+    repeating-linear-gradient(92deg, rgba(255, 255, 255, 0.018) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(88deg, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 23px),
+    linear-gradient(180deg, #2a1a10, #1a100a 60%, #120b06);
+}
+.table-felt {
+  background:
+    var(--ec-grain),
+    radial-gradient(ellipse 70% 55% at 50% 50%, rgba(255, 255, 255, 0.07), transparent 70%),
+    radial-gradient(ellipse 110% 90% at 50% 50%, #1f5c45 0%, #17483a 45%, #0e2f25 80%, #0a241c 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(212, 171, 74, 0.35),
+    inset 0 0 48px rgba(0, 0, 0, 0.55),
+    inset 0 2px 0 rgba(255, 255, 255, 0.05),
+    0 0 0 6px #5b3a1f,
+    0 0 0 7px #7a5230,
+    0 0 0 9px #2b190c,
+    0 22px 40px -12px rgba(0, 0, 0, 0.9);
+}
+/* A faint ring on the felt where cards are played */
+.table-felt::before {
+  content: "";
+  position: absolute;
+  inset: 22% 8%;
+  border: 1px solid rgba(212, 171, 74, 0.1);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.table-engraving {
+  color: rgba(220, 255, 235, 0.28);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+}
+.seat-plate {
+  background: linear-gradient(180deg, rgba(10, 14, 12, 0.72), rgba(6, 9, 8, 0.82));
+  box-shadow: inset 0 0 0 1px rgba(212, 171, 74, 0.28), 0 6px 16px -6px rgba(0, 0, 0, 0.8);
+}
+.seat-plate.is-active {
+  box-shadow: inset 0 0 0 1px rgba(252, 211, 77, 0.75), 0 0 18px -4px rgba(252, 211, 77, 0.45), 0 6px 16px -6px rgba(0, 0, 0, 0.8);
+}
+
+/* Cards swept off the table when a turn ends */
+.table-leave {
+  animation: table-leave 0.65s ease-in forwards;
+}
+@keyframes table-leave {
+  to {
+    transform: translateX(40%) translateY(-12%) rotate(calc(var(--tilt, 0deg) + 14deg)) scale(0.85);
+    opacity: 0;
+  }
+}
+
+/* ---- combos ------------------------------------------------------------------------ */
+/* The cards that made a combo glow in their element's colour */
+.combo-glow {
+  border-radius: 12px;
+  animation: combo-glow 1.6s ease-out;
+}
+@keyframes combo-glow {
+  0%,
+  60% {
+    filter: drop-shadow(0 0 10px var(--glow)) drop-shadow(0 0 22px var(--glow)) brightness(1.15);
+  }
+  100% {
+    filter: none;
+  }
+}
+.combo-burst {
+  animation: combo-fade 2.2s ease-out forwards;
+}
+@keyframes combo-fade {
+  0%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.combo-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.2);
+  background: radial-gradient(circle, color-mix(in srgb, var(--c1) 55%, transparent) 0%, color-mix(in srgb, var(--c2) 35%, transparent) 45%, transparent 70%);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c2) 70%, transparent), 0 0 40px 10px color-mix(in srgb, var(--c1) 50%, transparent);
+  animation: combo-ring 1.1s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+.is-fusion .combo-ring {
+  animation-duration: 1.5s;
+}
+@keyframes combo-ring {
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.6);
+    opacity: 0;
+  }
+}
+.combo-sparks i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  border-radius: 50%;
+  background: var(--c1);
+  box-shadow: 0 0 8px var(--c1);
+  opacity: 0;
+  animation: combo-spark 1s ease-out forwards;
+  animation-delay: var(--d);
+}
+.combo-sparks i:nth-child(even) {
+  background: var(--c2);
+  box-shadow: 0 0 8px var(--c2);
+}
+@keyframes combo-spark {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateX(0);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(min(30vw, 160px));
+  }
+}
+.combo-name {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 2px 0;
+  opacity: 0;
+  animation: combo-name 2.2s ease-out forwards;
+}
+.combo-tier {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--c2) 60%, white);
+}
+.combo-title {
+  font-family: Cinzel, Georgia, serif;
+  font-size: clamp(1.1rem, 4.5vw, 1.7rem);
+  font-weight: 800;
+  white-space: nowrap;
+  color: #fff8e6;
+  text-shadow: 0 0 12px var(--c1), 0 0 24px var(--c2), 0 2px 0 rgba(0, 0, 0, 0.8);
+}
+.is-fusion .combo-title {
+  font-size: clamp(1.3rem, 6vw, 2.2rem);
+}
+.combo-name.is-small .combo-title {
+  font-size: clamp(0.9rem, 3.5vw, 1.2rem);
+}
+@keyframes combo-name {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  15% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  25%,
+  80% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.05) translateY(-8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .combo-ring,
+  .combo-sparks,
+  .table-leave {
+    display: none;
+  }
+  .combo-name,
+  .combo-burst,
+  .combo-glow {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* On a narrow table the opponent's speech sits over their nameplate, so keep it short. */
+@media (max-width: 1023px) {
+  .seat-speech .speech {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 0.75rem;
+    padding: 0.35rem 0.6rem;
+  }
+}

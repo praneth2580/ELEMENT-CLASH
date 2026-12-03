@@ -45,7 +45,7 @@ function DesignList() {
   const designs = profile.customCards.filter((c) => c.origin === "custom");
 
   return (
-    <Screen title="Card Workshop" back="/collection" backLabel="Collection" wide tabs={false}>
+    <Screen title="Card Workshop" back="/collection" backLabel="Collection" wide>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-2xl text-sm text-slate-400">
           Design your own cards: pick a type, element, role and rarity and the card is generated for you — or switch to Advanced to
@@ -447,7 +447,6 @@ function Editor({ initial, isSaved, startMode = "advanced" }) {
       back="/workshop"
       backLabel="Designs"
       wide
-      tabs={false}
       actions={
         <Button size="sm" onClick={() => save("draft")} className="hidden sm:inline-flex" title="Save as draft">
           <Icon name="save" /> {dirty || !saved ? "Save draft" : "Saved"}

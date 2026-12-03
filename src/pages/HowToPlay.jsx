@@ -60,7 +60,7 @@ export default function HowToPlay() {
       <div className="space-y-4">
         <Panel gold className="flex flex-col items-center gap-3 p-4 text-center sm:flex-row sm:text-left">
           <p className="flex-1 text-sm text-slate-300">
-            <b className="text-amber-200">Learn by playing.</b> A guided practice duel against Pip shows you aura, combos, intent and turns one step at a
+            <b className="text-amber-200">Learn by playing.</b> A guided practice duel against Pip shows you aura, combos and turns one step at a
             time. Nothing is recorded.
           </p>
           <ButtonLink variant="primary" to="/battle" state={{ mode: "practice", tutorial: true, returnTo: "/how-to-play" }}>
@@ -89,21 +89,13 @@ export default function HowToPlay() {
 
         <Section icon="hourglass" title="Rounds and turns">
           <p>
-            Every round both sides take one turn. <b>You go first in odd rounds, your opponent in even rounds</b> — so at the turn of a round
-            the same side acts twice in a row (you get two turns back to back after rounds 2, 4, 6…, and so do they after rounds 1, 3, 5…).
+            Turns simply alternate: <b>you take a turn, then your opponent takes theirs</b>. One of each makes a round, and you always move
+            first.
           </p>
           <p>
             At the start of your turn you gain <b>{AURA_PER_TURN} aura</b>. Every card costs aura to play (the gold orb). Play as many cards as you
             can pay for, in any order, then <b>end your turn</b>. Unspent aura carries over, up to {MAX_AURA}, so you can save for a big turn. At the
             end of your turn you draw back up to {HAND_SIZE} cards.
-          </p>
-        </Section>
-
-        <Section icon="eye" title="Your opponent's intent">
-          <p>
-            Your opponent decides its next turn before you play yours, and shows it: the cards it will play and roughly how much damage that will do
-            to you as things stand. It sticks to that plan. Use it — raise a shield before a big hit, end your turn on an element that resists the
-            incoming attack, or race them if they're about to heal.
           </p>
         </Section>
 
@@ -136,13 +128,25 @@ export default function HowToPlay() {
             <b>Resonance:</b> a second card of the same element in one turn gets +{RESONANCE_BONUS} to its damage, shield or healing.
           </p>
           <p>
-            <b>Synergies:</b> playing cards of two different elements in the same turn triggers their synergy (once per pair per turn). Cards that
-            would trigger a combo glow in your hand.
+            <b>Element combos:</b> playing two different elements in the same turn sets off a combo. Which one depends on each element's{" "}
+            <b>intensity</b> — how many cards of it you've played this turn, counting the new card — never on luck: one of each gives the base
+            combo, two or more of one gives the form that leans that way, and two or more of each gives the pair's <b>fusion</b>. Each combo
+            fires once per turn, so a chain like 🔥 🌪️ 🌪️ 🔥 sets off three. Cards that would set one off glow in your hand.
           </p>
           <ul className="grid gap-2 sm:grid-cols-2">
-            {SYNERGIES.filter((syn) => syn.duel).map((syn) => (
-              <Tile key={syn.id} icon="fusion" name={`${syn.name} (${syn.elements.join(" + ")})`}>
-                {syn.duel.text}
+            {SYNERGIES.map((syn) => (
+              <Tile key={syn.id} icon="fusion" name={`${syn.elements.join(" + ")}`}>
+                <span className="block">
+                  <b>{syn.name}</b> (one of each): {syn.text}
+                </span>
+                {syn.elements.map((el) => (
+                  <span key={el} className="block">
+                    <b>{syn.forms[el].name}</b> (more {el}): {syn.forms[el].text}
+                  </span>
+                ))}
+                <span className="block">
+                  <b>{syn.forms.fusion.name}</b> (two+ of each): {syn.forms.fusion.text}
+                </span>
               </Tile>
             ))}
           </ul>

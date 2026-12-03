@@ -57,10 +57,16 @@ const RECIPES = {
   },
   shieldBreak: (c, o, { at }) => noise(c, o, { at, decay: 0.25, gain: 0.12, filter: { type: "highpass", freq: 3000, to: 1200 } }),
   heal: (c, o, { at }) => arpeggio(c, o, { at, root: C5, steps: [0, 4, 7, 12], gap: 0.06, decay: 0.4, gain: 0.08, wet: 0.55 }),
-  combo(c, o, { at }) {
-    const steps = Array.from({ length: 6 }, (_, i) => PENTATONIC[(i * 3 + 2) % PENTATONIC.length] + 12);
+  // tier: 1 base combo, 2 a leaning form, 3 a fusion — each a little grander.
+  combo(c, o, { at, tier = 1 }) {
+    const steps = Array.from({ length: 4 + tier * 2 }, (_, i) => PENTATONIC[(i * 3 + 2) % PENTATONIC.length] + 12);
     arpeggio(c, o, { at, root: C5, steps, gap: 0.045, type: "triangle", decay: 0.28, gain: 0.07, wet: 0.65 });
     tone(c, o, { at, freq: 220, to: 440, attack: 0.05, decay: 0.45, gain: 0.08, wet: 0.4 });
+    if (tier >= 2) [0, 7, 12].forEach((s) => tone(c, o, { at: at + 0.3, freq: hz(C5 + s), attack: 0.02, decay: 0.8, gain: 0.04, wet: 0.6 }));
+    if (tier >= 3) {
+      tone(c, o, { at, freq: 90, to: 40, decay: 0.7, gain: 0.3 });
+      noise(c, o, { at, attack: 0.05, decay: 0.9, gain: 0.12, wet: 0.6, filter: { type: "bandpass", freq: 300, to: 3000, q: 1 } });
+    }
   },
   turn: (c, o, { at }) => arpeggio(c, o, { at, root: 79, steps: [0, 7], gap: 0.11, decay: 0.6, gain: 0.08, wet: 0.5 }),
   foeTurn: (c, o, { at }) => tone(c, o, { at, freq: hz(62), decay: 0.4, gain: 0.06, wet: 0.4 }),

@@ -15,7 +15,7 @@ import { addEssence } from "./rewards";
 
 // After each won duel you rest: REST_HEAL HP plus REST_SHARE of what's missing.
 export const REST_HEAL = 15;
-export const REST_SHARE = 0.5;
+export const REST_SHARE = 0.35;
 export const restHeal = (hp, maxHp) => REST_HEAL + Math.round((maxHp - hp) * REST_SHARE);
 export const BOON_CHOICES = 3;
 
@@ -25,11 +25,11 @@ export const emptyRift = () => ({ best: 0, runs: 0, clearedTotal: 0, current: nu
 export const riftRank = (depth) => (depth % 10 === 0 ? "boss" : depth % 5 === 0 ? "elite" : "foe");
 
 /**
- * Modifier stacks at a depth: one more every 4 depths, plus an accelerating
- * term (depth² / 400) so boons can never outgrow the Rift for good, plus
+ * Modifier stacks at a depth: one more every 3 depths, plus an accelerating
+ * term (depth² / 300) so boons can never outgrow the Rift for good, plus
  * extra on elites and bosses. Unbounded.
  */
-export const riftModifierStacks = (depth) => Math.floor(depth / 4) + Math.floor((depth * depth) / 400) + { foe: 0, elite: 1, boss: 2 }[riftRank(depth)];
+export const riftModifierStacks = (depth) => Math.floor(depth / 3) + Math.floor((depth * depth) / 300) + { foe: 0, elite: 1, boss: 2 }[riftRank(depth)];
 
 /** The journey level a depth's foe is built like (accuracy, deck rarity, HP): one level deeper per depth. */
 export const riftFoeLevel = (depth) => 2 + depth;
@@ -43,8 +43,8 @@ export function riftFoe(seed, depth) {
     modifierCount: riftModifierStacks(depth),
     id: `rift-${depth}`,
   });
-  // Early Rift foes are lighter so a run can find its feet; full HP by depth 10.
-  const maxHP = Math.round(foe.maxHP * Math.min(1, 0.5 + depth * 0.05));
+  // Early Rift foes are lighter so a run can find its feet; full HP by depth 6.
+  const maxHP = Math.round(foe.maxHP * Math.min(1, 0.7 + depth * 0.05));
   return { ...foe, maxHP, title: `${foe.title} · Rift depth ${depth}`, unlockLevel: 1, rift: true };
 }
 

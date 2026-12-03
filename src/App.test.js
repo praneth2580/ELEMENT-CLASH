@@ -63,7 +63,7 @@ test("story: begin from the main menu, read the opening, fight Pip; a loss lets 
   expect(screen.getByRole("button", { name: /^fight$/i })).toBeInTheDocument();
 });
 
-test("free duel with Pip: turns alternate, Pip talks, and a forfeit is recorded", () => {
+test("free duel with Pip: you and Pip take turns, Pip talks, and a forfeit is recorded", () => {
   renderApp("/play?opponent=pip", metPip());
   expect(screen.getByRole("heading", { name: "Pip Emberwick" })).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: /start duel/i }));
@@ -72,7 +72,6 @@ test("free duel with Pip: turns alternate, Pip talks, and a forfeit is recorded"
   expect(screen.getByRole("status")).toHaveTextContent(/./);
   const hand = screen.getAllByRole("button", { name: /^play /i });
   expect(hand).toHaveLength(5);
-  expect(screen.getByLabelText(/pip's intent/i)).toBeInTheDocument();
 
   // Playing a card spends aura but keeps the turn; you end it yourself.
   expect(screen.getByText(/your turn · 3 aura/i)).toBeInTheDocument();
@@ -82,17 +81,19 @@ test("free duel with Pip: turns alternate, Pip talks, and a forfeit is recorded"
   fireEvent.click(screen.getByRole("button", { name: /end turn/i }));
   expect(screen.getByText(/pip's turn/i)).toBeInTheDocument();
 
-  // Pip ends round 1 and, going first in round 2, plays again before you.
+  // Pip takes his turn, then round 2 starts with yours.
   letAiPlay();
   expect(screen.getAllByText(/^round 2$/i).length).toBeGreaterThan(0);
   expect(screen.getByText(/your turn · 5 aura/i)).toBeInTheDocument(); // 2 left over + 3 new
   expect(screen.getAllByRole("button", { name: /^play /i })).toHaveLength(5);
 
-  // Keyboard shortcuts: 1 plays a card, E ends the turn. That ends round 2, and
-  // you go first in round 3 — a second turn in a row (aura is capped at 6).
+  // Keyboard shortcuts: 1 plays a card, E ends the turn. Pip replies, then
+  // round 3 is yours again (aura is capped at 6).
   fireEvent.keyDown(window, { key: "1" });
   expect(screen.getAllByRole("button", { name: /^play /i })).toHaveLength(4);
   fireEvent.keyDown(window, { key: "e" });
+  expect(screen.getByText(/pip's turn/i)).toBeInTheDocument();
+  letAiPlay();
   expect(screen.getAllByText(/^round 3$/i).length).toBeGreaterThan(0);
   expect(screen.getByText(/your turn · 6 aura/i)).toBeInTheDocument();
   fireEvent.keyDown(window, { key: "e" });
@@ -124,8 +125,6 @@ test("tutorial: replayed from Settings, it coaches a practice duel step by step 
   fireEvent.click(within(coach()).getByRole("button", { name: /^next$/i }));
   expect(within(coach()).getByText(/^cards cost aura$/i)).toBeInTheDocument();
   fireEvent.click(within(coach()).getByRole("button", { name: /^next$/i }));
-  expect(within(coach()).getByText(/^read their intent$/i)).toBeInTheDocument();
-  fireEvent.click(within(coach()).getByRole("button", { name: /^next$/i }));
 
   // Steps that ask you to act wait for you to do it.
   expect(within(coach()).getByText(/^play a card$/i)).toBeInTheDocument();
@@ -137,7 +136,7 @@ test("tutorial: replayed from Settings, it coaches a practice duel step by step 
   fireEvent.click(screen.getByRole("button", { name: /end turn/i }));
   expect(within(coach()).getByText(/^their move$/i)).toBeInTheDocument();
   letAiPlay();
-  expect(within(coach()).getByText(/^turns alternate$/i)).toBeInTheDocument();
+  expect(within(coach()).getByText(/^round by round$/i)).toBeInTheDocument();
   fireEvent.click(within(coach()).getByRole("button", { name: /^next$/i }));
   fireEvent.click(within(coach()).getByRole("button", { name: /let's go/i }));
   expect(screen.queryByRole("dialog", { name: /tutorial/i })).toBeNull();

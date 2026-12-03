@@ -1,5 +1,5 @@
 import React, { useEffect, useId } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { FEATURES, levelProgress } from "../scripts/journey";
 import { useProfile } from "../state/ProfileContext";
 import Icon from "./Icon";
@@ -136,57 +136,8 @@ export function LockedNotice({ feature }) {
   );
 }
 
-const TABS = [
-  { to: "/", icon: "home", label: "Home", end: true },
-  { to: "/play", icon: "swords", label: "Duel" },
-  { to: "/journey", icon: "map", label: "Journey" },
-  { to: "/collection", icon: "collection", label: "Cards" },
-  { to: "/decks", icon: "deck", label: "Decks" },
-];
-
-/** Bottom tab bar for phones (hidden from md up, where the header back link is enough). */
-export function TabBar() {
-  return (
-    <nav
-      aria-label="Sections"
-      className="fixed inset-x-0 bottom-0 z-20 border-t border-amber-500/25 bg-[linear-gradient(180deg,#12151c,#090b10)] pb-safe-b shadow-[0_-8px_24px_rgba(0,0,0,.6)] md:hidden"
-    >
-      <ul className="mx-auto flex max-w-lg">
-        {TABS.map((tab) => (
-          <li key={tab.to} className="flex-1">
-            <NavLink
-              to={tab.to}
-              end={tab.end}
-              className={({ isActive }) =>
-                `relative flex h-16 flex-col items-center justify-center gap-1 font-display text-[10px] font-bold uppercase tracking-[0.12em] transition-colors ${
-                  isActive ? "text-amber-300" : "text-slate-500 active:text-slate-200"
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  {isActive && <span className="absolute inset-x-5 top-0 h-0.5 bg-gradient-to-r from-transparent via-amber-400 to-transparent" />}
-                  <Icon name={tab.icon} size="1.45rem" className={isActive ? "drop-shadow-[0_0_6px_rgba(212,171,74,.8)]" : ""} />
-                  {tab.label}
-                </>
-              )}
-            </NavLink>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
-
-/** Bottom padding that keeps content clear of the tab bar on phones. */
-export const TAB_BAR_SPACE = "pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-8";
-
-/**
- * Page frame used by every menu screen. Top-level screens (back = "/") get the
- * phone tab bar; nested screens (e.g. the deck editor) just get a back link.
- */
-export function Screen({ title, back = "/", backLabel = "Menu", actions, children, wide = false, tabs }) {
-  const showTabs = tabs ?? back === "/";
+/** Page frame used by every menu screen: a header with a back link, then the content. */
+export function Screen({ title, back = "/", backLabel = "Menu", actions, children, wide = false }) {
   return (
     <div className="min-h-[100dvh] text-slate-100">
       <header className="sticky top-0 z-10 border-b border-amber-500/20 bg-[linear-gradient(180deg,rgba(18,21,28,.97),rgba(9,11,16,.94))] pt-safe-t shadow-[0_8px_20px_-10px_rgba(0,0,0,.9)] backdrop-blur">
@@ -217,13 +168,10 @@ export function Screen({ title, back = "/", backLabel = "Menu", actions, childre
         <div className="h-px bg-gradient-to-r from-transparent via-amber-500/40 to-transparent" />
       </header>
       <main
-        className={`mx-auto px-3 py-4 sm:px-4 sm:py-6 ${wide ? "max-w-7xl" : "max-w-5xl"} ${
-          showTabs ? TAB_BAR_SPACE : "pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
-        }`}
+        className={`mx-auto px-3 py-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-4 sm:py-6 ${wide ? "max-w-7xl" : "max-w-5xl"}`}
       >
         {children}
       </main>
-      {showTabs && <TabBar />}
     </div>
   );
 }

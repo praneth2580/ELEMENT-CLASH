@@ -17,30 +17,33 @@ function playUids(g, uids) {
   return plays;
 }
 
-/** Like the AI, but also reads the AI's revealed intent and scores each line after that reply. */
+/** Looks one turn ahead: tries its best few lines and keeps the one that holds up best after the AI's best reply. */
 function smartPlan(g) {
-  const intent = g.aiPlan || [];
-  const plans = [];
-  const visit = (me, foe, uids) => {
-    const a = foe.cloneForSimulation();
-    const m = me.cloneForSimulation();
-    a.startTurn();
-    for (const uid of intent) {
-      const i = a.hand.findIndex((c) => c.uid === uid);
-      if (i >= 0 && canAfford(a.hand[i], a)) resolveCard(a.takeCard(i), a, m);
+  const candidates = enumeratePlans(g.player, g.ai, DEFAULT_STYLE)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 6);
+  let pick = null;
+  for (const plan of candidates) {
+    const m = g.player.cloneForSimulation();
+    const a = g.ai.cloneForSimulation();
+    for (const uid of plan.uids) {
+      const i = m.hand.findIndex((c) => c.uid === uid);
+      if (i >= 0 && canAfford(m.hand[i], m)) resolveCard(m.takeCard(i), m, a);
     }
-    plans.push({ uids, score: evaluatePosition(m, a, DEFAULT_STYLE) + (foe.isDefeated() ? 1e6 : 0) });
-    if (foe.isDefeated()) return;
-    me.hand.forEach((c, i) => {
-      if (!canAfford(c, me)) return;
-      const m2 = me.cloneForSimulation();
-      const f2 = foe.cloneForSimulation();
-      resolveCard(m2.takeCard(i), m2, f2);
-      visit(m2, f2, [...uids, c.uid]);
-    });
-  };
-  visit(g.player.cloneForSimulation(), g.ai.cloneForSimulation(), []);
-  return best(plans).uids;
+    let score;
+    if (a.isDefeated()) score = 1e6;
+    else {
+      a.startTurn();
+      const reply = best(enumeratePlans(a, m, DEFAULT_STYLE)).uids;
+      for (const uid of reply) {
+        const i = a.hand.findIndex((c) => c.uid === uid);
+        if (i >= 0 && canAfford(a.hand[i], a)) resolveCard(a.takeCard(i), a, m);
+      }
+      score = evaluatePosition(m, a, DEFAULT_STYLE);
+    }
+    if (!pick || score > pick.score) pick = { uids: plan.uids, score };
+  }
+  return pick ? pick.uids : [];
 }
 
 /** Plays random affordable cards until none are left. */

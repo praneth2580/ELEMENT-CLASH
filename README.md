@@ -11,12 +11,12 @@ Welcome to **Element Clash**, a fast-paced 2D elemental card battler where you s
 - **Seven AI rivals with personalities**: each has a name, an illustrated portrait, a bio, a favourite element, their own deck style, a play style that changes how the AI thinks, and lines of dialogue that react to the duel
 - **Journey (levels 1–15)**: win XP from duels; each level unlocks new rivals, features (Deck Builder, Card Packs, Crafting), deck slots, shards and free packs — all shown on a timeline
 - **Illustrated cards**: animated SVG art per element (flames, waves, mountains, wind) with sword / shield / heart emblems, rarity frames and gems, holographic shine on Epic and Legendary cards
-- **Animated battles**: cards are dealt in and slammed onto the field, 3D tilt on hover, floating damage numbers, hit shakes, round banners, speech bubbles, confetti and level-up celebrations
+- **Animated battles**: a card-table layout (felt, wooden rim, your hand fanned out, the opponent's hand as a face-down pile), cards dealt in and slammed onto the table and swept off when the turn ends, combo bursts that light up the cards that made them, 3D tilt on hover, floating damage numbers, hit shakes, round banners, speech bubbles, confetti and level-up celebrations
 - **Deck builder**, **collection** with packs and crafting, **stats** per rival
 - **100 unique cards** across four elements, five rarities and five special effects
 - **Elemental advantage**: Fire > Air > Earth > Water > Fire
 - **Sound and music, made live in the browser**: every effect (card plays per element, hits, shields, combos, chests, level-ups) and the ambient music are synthesised with the Web Audio API — no audio files. The music changes with the screen and, in battle, with the opponent's element. Volume and mute are in Settings.
-- **Tutorial**: a new player's first duel is coached step by step (aura, intent, playing cards, combos, ending the turn, alternating rounds). Replay it any time as a practice duel from How to Play or Settings; a few one-time tips explain the other screens.
+- **Tutorial**: a new player's first duel is coached step by step (aura, playing cards, combos, ending the turn, rounds and fatigue). Replay it any time as a practice duel from How to Play or Settings; a few one-time tips explain the other screens.
 - Pause menu, forfeit, rematch, keyboard shortcuts (1–5 to play, E to end your turn, Esc for the menu)
 - Progress is saved in your browser (localStorage)
 
@@ -56,7 +56,7 @@ XP per level grows by 50 each level (100, 150, 200, …). Wins give more XP than
 
 ## 📖 How to Play
 
-**Rounds and turns.** Every round both sides take a turn. You go first in odd rounds and the AI goes first in even rounds, so at each round change one side gets two turns in a row.
+**Rounds and turns.** Turns alternate: you take a turn, then the AI takes its turn. One of each is a round, and you always move first.
 
 **Aura and cards.** At the start of your turn you gain 🌟 3 aura. Every card costs 1–3 aura. Play as many cards as you can pay for, in any order, then end your turn. Unspent aura carries over (max 6). You hold 5 cards and draw back up to 5 at the end of your turn. Played cards go to a discard pile, which is reshuffled when the deck runs out.
 
@@ -68,20 +68,20 @@ XP per level grows by 50 each level (100, 150, 200, …). Wins give more XP than
 
 Every card also has a **special** that triggers whenever it's played (heal, block, buff, debuff or burn). Uncommon and better cards also have a **keyword**: Pierce, Drain, Chain, Finisher, Swift, Thorns, Fortify, Energize, Cleanse or Overflow.
 
-**Intent.** The AI decides its next turn before you play yours. It shows you the cards it will play and roughly how much damage they'll do, and it sticks to that plan.
+**The table.** The cards a side plays stay on the table until its turn ends; then the table is cleared and the other side plays. The AI decides its turn only when its turn starts, so you never see its plan, only its HP, effects and hand size.
 
-**Stance & elemental advantage.** The element of the last card someone played is their *stance*. Attacks against a stance your element beats deal **×1.5** damage; attacks against a stance that beats yours deal **×0.5**. End your turn on an element that resists the attack the AI has announced.
+**Stance & elemental advantage.** The element of the last card someone played is their *stance*. Attacks against a stance your element beats deal **×1.5** damage; attacks against a stance that beats yours deal **×0.5**. End your turn on an element that resists what the AI is likely to play.
 
-**Combos.** A second card of the same element in one turn gets **+3** (*resonance*). Cards of two different elements in the same turn trigger that pair's **synergy**, once per pair per turn:
+**Combos.** A second card of the same element in one turn gets **+3** (*resonance*). Cards of two different elements in the same turn set off that pair's combo. Which combo it is depends on the elements' **intensity** (how many cards of each you've played this turn), never on chance. One of each sets off the base combo; two or more of one element sets off the form leaning that way; two or more of both sets off the pair's fusion. Each combo fires at most once per turn, so one long chain can set off several (e.g. 🔥 🌪️ 🌪️ 🔥 → Firestorm, Ember Gust, Inferno Cyclone). A combo flashes over the table and lights up the cards that made it.
 
-| Synergy | Elements | Effect |
-|---|---|---|
-| Firestorm | 🔥 + 🌪️ | Burn 4 a turn for 3 turns |
-| Steam Explosion | 🔥 + 💧 | 8 damage that ignores shield |
-| Magma Surge | 🔥 + 🌿 | Break half the foe's shield, then 5 damage |
-| Mudslide | 💧 + 🌿 | The foe gets 1 less aura next turn |
-| Frost Cyclone | 💧 + 🌪️ | The foe's next attack deals −6 |
-| Sandstorm | 🌿 + 🌪️ | Block 6 and draw a card |
+| Pair | Base | Leaning one way | Leaning the other | Fusion |
+|---|---|---|---|---|
+| 🔥 + 🌪️ | Firestorm: burn 4 ×3 turns | Wildfire 🔥: burn 6 ×3 turns | Ember Gust 🌪️: 6 piercing, +1 aura next turn | Inferno Cyclone: 8 piercing, burn 5 ×3 |
+| 🔥 + 💧 | Steam Explosion: 8 piercing | Boiling Burst 🔥: 10 piercing, burn 2 ×2 | Steam Veil 💧: 8 shield, heal 4 | Geyser: 14 piercing |
+| 🔥 + 🌿 | Magma Surge: half their shield, then 5 | Lava Flow 🔥: shatter 6, burn 3 ×2 | Obsidian Wall 🌿: 10 shield | Volcanic Eruption: shatter 10, burn 3 ×3 |
+| 💧 + 🌿 | Mudslide: −1 foe aura | Quagmire 💧: −1 foe aura, heal 6 | Landslide 🌿: shatter 8 | Primordial Flood: −2 foe aura, shatter 6 |
+| 💧 + 🌪️ | Frost Cyclone: their next attack −6 | Hailstorm 💧: 6 piercing, −4 | Blizzard 🌪️: their next attack −10 | Absolute Zero: 6 piercing, −8, −1 foe aura |
+| 🌿 + 🌪️ | Sandstorm: block 6, draw | Dust Bulwark 🌿: block 9, draw | Razor Winds 🌪️: drain 7 | Desert Tempest: block 6 + draw, −6, 6 piercing |
 
 **Damage order.** Block is used first, then shield absorbs, then HP. Shield loses half its value at the start of your turn.
 
@@ -114,7 +114,7 @@ The story engine ([`story.js`](src/scripts/story.js)) is data-driven: a chapter 
 | Thorned | Thorns 3 every turn |
 | Warded | Blocks 4 of the first hit each turn |
 
-**The Rift** (level 4). An endless roguelike run: one deck against a seeded chain of foes, an elite every 5 depths and a boss every 10, modifiers stacking ever faster. HP carries over (after each win you rest: 15 HP + half of what's missing), and after every win you pick 1 of 3 stacking **boons** (Fury, Bulwark, Stoneskin, Mending, Second Wind, Focus, Spiked Armour, Vitality, Respite, Greed). Each win pays shards and Essence; when the run ends you get a bonus of 2·depth² + 10·depth Essence.
+**The Rift** (level 4). An endless roguelike run: one deck against a seeded chain of foes, an elite every 5 depths and a boss every 10, modifiers stacking ever faster. HP carries over (after each win you rest: 15 HP + about a third of what's missing), and after every win you pick 1 of 3 stacking **boons** (Fury, Bulwark, Stoneskin, Mending, Second Wind, Focus, Spiked Armour, Vitality, Respite, Greed). Each win pays shards and Essence; when the run ends you get a bonus of 2·depth² + 10·depth Essence.
 
 **Reward track.** Every duel earns **Essence**, which fills an endless track of chests ([`rewards.js`](src/scripts/rewards.js)): chest *n* costs 100 + 25·(*n*−1) Essence and holds 50 + 12·*n* shards, a pack every 3rd chest, a generated **title** every 5th, and a ×3 jackpot every 10th. Tiers climb forever: Bronze, Silver, Gold, Platinum, Diamond, Mythic I, II, III…
 
@@ -169,7 +169,7 @@ src/
     keywords.js           # card keywords (Pierce, Thorns, …)
     Entity.js             # HP, shield, aura, effects, deck/hand/discard
     Player.js, Ai.js      # Ai.js plans a whole turn by simulating every affordable card order
-    GameEngine.js         # alternating turn order, rounds, AI intent, fatigue, winner, battle log
+    GameEngine.js         # turn order (you, then the AI), rounds, fatigue, winner, battle log
     traits.js             # foe modifiers and Rift boons, as traits the engine applies
     rift.js               # the Rift: seeded runs, boons, rewards
     story.js              # story progress: beats, choices, flags, rivals met, chapter rewards
@@ -185,7 +185,8 @@ src/
                           # music, AudioDirector (settings, button clicks, music per screen), useBattleSounds
   features/battle/        # the duel screen's parts: modes.js (journey / rift / story / practice —
                           # setup, recording, results), useMatchRecording, results/, effects,
-                          # IntentStrip, tutorial/ (coach steps and overlay)
+                          # TableCards (the table and combo bursts), CombatantBar (seats),
+                          # tutorial/ (coach steps and overlay)
   state/ProfileContext.jsx  # profile in React + localStorage persistence
   hooks/useGame.js        # connects the engine to React, runs AI turns
   components/             # Card + CardArt (SVG card art), Portrait (SVG characters),

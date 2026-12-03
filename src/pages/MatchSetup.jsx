@@ -230,8 +230,8 @@ export default function MatchSetup() {
             </div>
           </section>
 
-          {/* Sticks above the tab bar on phones so it's always one tap away */}
-          <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 -mx-3 border-t border-slate-800 bg-slate-950/90 px-3 py-3 backdrop-blur sm:-mx-4 sm:px-4 md:static md:mx-0 md:flex md:justify-end md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
+          {/* Sticks to the bottom on phones so it's always one tap away */}
+          <div className="sticky bottom-0 z-10 -mx-3 border-t border-slate-800 bg-slate-950/90 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:-mx-4 sm:px-4 md:static md:mx-0 md:flex md:justify-end md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
             <Button variant="primary" size="lg" className="w-full md:w-auto" disabled={!deckId} onClick={start}>
               <Icon name="swords" /> Start duel
             </Button>

@@ -66,7 +66,7 @@ function Showcase() {
   const spell = BASE_CARDS[0];
 
   return (
-    <Screen title="Card Showcase" back="/settings" backLabel="Settings" wide tabs={false}>
+    <Screen title="Card Showcase" back="/settings" backLabel="Settings" wide>
       <Row title="Card families">
         {byFamily.map((c) => (
           <Labelled key={c.id} label={c.family}>

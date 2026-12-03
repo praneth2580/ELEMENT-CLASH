@@ -22,12 +22,6 @@ export const TUTORIAL_STEPS = [
     text: "The number in a card's corner is its aura cost. You gain 3 aura every turn and unspent aura carries over (up to 6) — saving up for a big turn is allowed.",
   },
   {
-    id: "intent",
-    target: "intent",
-    title: "Read their intent",
-    text: "{foe} always shows what they'll play next turn. A big hit coming? Raise a shield first. Attacks against a foe's element show ▲ when they hit harder.",
-  },
-  {
     id: "play",
     target: "hand",
     title: "Play a card",
@@ -40,7 +34,7 @@ export const TUTORIAL_STEPS = [
     id: "combo",
     target: "hint",
     title: "Chain elements",
-    text: "Cards you play in one turn form a chain, shown here. A glowing card with a badge would trigger a combo — a bonus for playing the right elements in order.",
+    text: "Cards you play in one turn form a chain, shown here. Two different elements in one turn set off a combo; play more of one element and the combo grows stronger, more of both and the pair fuses.",
   },
   {
     id: "end",
@@ -54,14 +48,14 @@ export const TUTORIAL_STEPS = [
     id: "watch",
     target: "field",
     title: "Their move",
-    text: "Now {foe} plays — watch the battlefield. Damage, healing and shields float over each side as they happen.",
+    text: "Your cards are swept off the table and {foe} plays theirs. Damage, healing and shields float over each side as they happen.",
     done: (state, start) => (state.turn === "player" && state.round > start.round) || Boolean(state.winner),
   },
   {
     id: "rounds",
     target: "you",
-    title: "Turns alternate",
-    text: "Who moves first swaps every round. You opened round 1, so {foe} opened round 2 and played twice in a row — and now you get two turns back to back. Plan for it!",
+    title: "Round by round",
+    text: "You move, then {foe} moves — that's a round. Unspent aura carries over, and from round 7 fatigue starts wearing both sides down, so don't stall for too long.",
   },
   {
     id: "finish",

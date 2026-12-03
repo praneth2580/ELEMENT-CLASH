@@ -158,7 +158,7 @@ export function StatusPanel({ stats, title, active, children, avatar, className 
 }
 
 /** A foe's modifiers (endless journey, Rift) as chips; hover / long-press for details. */
-export function ModifierChips({ modifiers, className = "" }) {
+export function ModifierChips({ modifiers, className = "", iconsOnly = false }) {
   if (!modifiers?.length) return null;
   return (
     <div className={`flex flex-wrap gap-1 ${className}`} aria-label="Modifiers">
@@ -167,7 +167,8 @@ export function ModifierChips({ modifiers, className = "" }) {
         if (!def) return null;
         return (
           <span key={m.id} className="ec-tag !border-rose-700/60 !text-[11px] !text-rose-200" title={def.describe(m.stacks)}>
-            <Icon name={def.icon} /> {def.name}
+            <Icon name={def.icon} /> {iconsOnly ? null : def.name}
+            {iconsOnly && <span className="sr-only">{def.name}</span>}
             {m.stacks > 1 && <b className="ml-0.5">×{m.stacks}</b>}
           </span>
         );
@@ -213,13 +214,12 @@ export function BattleLog({ log, bare = false }) {
 export function RulesSummary() {
   return (
     <ul className="list-disc space-y-1 pl-4 text-sm text-slate-300">
-      <li>Every round both sides take a turn. You go first in odd rounds, your opponent in even rounds.</li>
+      <li>Turns alternate: you play your turn, then your opponent plays theirs. One of each is a round.</li>
       <li>
         At the start of your turn you gain {AURA_PER_TURN} aura (max {MAX_AURA}, unspent aura carries over). Each
         card costs aura — play as many as you can pay for, then end your turn and draw back up to {HAND_SIZE}.
       </li>
       <li>Attack deals damage · Defend raises shield · Heal restores HP. Every card's special always triggers.</li>
-      <li>Your opponent shows its next turn (its intent) before you play — plan around it.</li>
       <li>
         The element of the last card someone played is their <b>stance</b>. Attacking a stance your
         element beats deals ×1.5; attacking one that beats you deals ×{DISADVANTAGE_MULTIPLIER}.

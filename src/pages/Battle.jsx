@@ -3,7 +3,7 @@ import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { Tooltip } from "react-tooltip";
 import "react-tooltip/dist/react-tooltip.css";
 import Card, { CardBack } from "../components/Card";
-import { BattleLog, ElementLegend, ModifierChips, RulesSummary, StatusPanel, stripEmoji } from "../components/GameUI";
+import { BattleLog, ElementLegend, ModifierChips, RulesSummary, stripEmoji } from "../components/GameUI";
 import Portrait, { PLAYER_PORTRAIT } from "../components/Portrait";
 import Icon from "../components/Icon";
 import { Button, Modal } from "../components/ui";
@@ -16,7 +16,8 @@ import { ELEMENT_ICONS, canAfford, elementMultiplier, mainValue, matchupLabel, p
 import { useProfile } from "../state/ProfileContext";
 import { cardTooltip, comboLabel } from "../features/battle/cardInfo";
 import { Confetti, Floaters, TiltCard, useChatter, useFloaters, useTouchFirst } from "../features/battle/effects";
-import IntentStrip from "../features/battle/IntentStrip";
+import CombatantBar from "../features/battle/CombatantBar";
+import TableCards, { tableWidth } from "../features/battle/TableCards";
 import { resolveBattle } from "../features/battle/modes";
 import { RESULT_TEXT } from "../features/battle/results/shared";
 import { lineText, speechClass } from "../features/battle/speech";
@@ -43,6 +44,34 @@ export default function Battle() {
 }
 
 // ---- the battle ---------------------------------------------------------------------
+
+// Hand fan: each card after the first shows FAN_STEP of its 20em width.
+const FAN_STEP = 11;
+const FAN_TILT = 4; // degrees per card from the middle
+// Width in cards: the overlapping row, plus how far the tilted outer cards lean out.
+const fanWidth = (n) => {
+  const lean = 33 * Math.sin((((n - 1) / 2) * FAN_TILT * Math.PI) / 180);
+  return (20 + (n - 1) * FAN_STEP + 2 * lean) / 20;
+};
+// …and they follow an arc: the middle card rides highest (in em).
+const fanDrop = (offset) => Math.abs(offset) ** 1.6 * 0.9;
+// Room the arc, the tilt and a lifted card need above and below the cards.
+const fanPad = (n) => fanDrop((n - 1) / 2) + 3;
+/** The opponent's face-down hand as a small stack with a count. */
+function HandStack({ count }) {
+  return (
+    <div className="relative mr-1 shrink-0" aria-label={`${count} cards in hand`} title={`${count} cards in hand`}>
+      <div className="relative" style={{ width: "calc(var(--back-fs) * 20 + 8px)", height: "calc(var(--back-fs) * 30 + 4px)" }}>
+        {Array.from({ length: Math.min(count, 3) }, (_, i) => (
+          <div key={i} className="absolute" style={{ left: i * 4, top: (2 - i) * 2 }}>
+            <CardBack size="back" />
+          </div>
+        ))}
+      </div>
+      <span className="absolute -bottom-1 -right-1 rounded-full bg-slate-900 px-1.5 text-[10px] font-bold text-amber-200 ring-1 ring-amber-600/60">{count}</span>
+    </div>
+  );
+}
 
 function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
   const navigate = useNavigate();
@@ -71,7 +100,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
     // The opponent also waits while the tutorial is explaining something.
     paused: paused || tutorial.holdAi,
   });
-  const { player, ai, turn, round, winner, log, lastPlayed, matchId, intent, firstThisRound } = state;
+  const { player, ai, turn, round, winner, log, lastPlayed, matchId } = state;
   const playerTurn = turn === "player" && !winner && !paused;
   const aiThinking = turn === "ai" && !winner && !paused;
   const latest = stripEmoji(log[log.length - 1]?.text ?? "");
@@ -80,27 +109,26 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
   // Size the cards to the space the layout leaves them (see useFitCards).
   const fieldRef = useRef(null);
   const handRef = useRef(null);
-  // Field: two cards plus the "VS" divider and its second gap; room for the "… played" labels.
-  // The field gives way first on a cramped screen (it's clipped, never pushing the hand off).
-  useFitCards(fieldRef, "--field-fs", { cols: 2, extraW: 48, extraH: 18, min: 2, max: 6.2, reserve: false });
-  // Hand: sized for the cards actually held (at least three, so a short hand doesn't balloon);
-  // bigger hands may go smaller so they still fit a phone's width.
-  useFitCards(handRef, "--hand-fs", { cols: Math.max(3, handCount), min: handCount > 3 ? 3 : 4.4, max: 10, capHeight: true });
+  // Table: this turn's cards in an overlapping row (room for at least three). The
+  // table gives way first on a cramped screen (it's clipped, never pushing the hand off).
+  const tableCount = state.table.cards.length;
+  useFitCards(fieldRef, "--field-fs", { cols: tableWidth(Math.max(3, tableCount)), min: 2, max: 11, reserve: false });
+  // Hand: an overlapping fan, so it takes the width of one card plus a step per extra card.
+  useFitCards(handRef, "--hand-fs", { cols: fanWidth(Math.max(3, handCount)), padEm: fanPad(handCount), min: 3, max: 9, capHeight: true });
 
   const line = useChatter(state, opponent);
   useBattleSounds(state, opponent);
   const foeFx = useFloaters(ai, matchId);
   const youFx = useFloaters(player, matchId);
 
-  // Round banner: the round and who goes first (it alternates every round).
+  // Round banner: who you're facing, then each new round.
   const [banner, setBanner] = useState(null);
   useEffect(() => {
     if (winner) return undefined;
-    const first = firstThisRound === "player" ? "You go first" : `${opponent.shortName} goes first`;
-    setBanner(round === 1 ? `${opponent.name} · ${first}` : `Round ${round} · ${first}`);
+    setBanner(round === 1 ? `${opponent.name} · Round 1` : `Round ${round}`);
     const t = setTimeout(() => setBanner(null), 1300);
     return () => clearTimeout(t);
-  }, [round, matchId, winner, firstThisRound, opponent.name, opponent.shortName]);
+  }, [round, matchId, winner, opponent.name]);
 
   const { outcome, setOutcome, finishMatch, finishTurn } = useMatchRecording({ state, mode, opponent, deck, endTurn });
 
@@ -170,134 +198,95 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
     : `${opponent.shortName}'s turn…`;
 
   return (
-    <div className="battle-bg min-h-[100dvh] text-slate-100" style={{ "--foe-glow": `${opponent.portrait.bg[1]}33` }}>
-      {/* The duel always fits the screen: the battlefield and hand cards are sized
-          from the space left over (useFitCards), so nothing needs scrolling. */}
-      <div className="mx-auto flex h-[100dvh] max-w-6xl flex-col px-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-[calc(0.5rem+env(safe-area-inset-top))] short:pb-[calc(0.125rem+env(safe-area-inset-bottom))] short:pt-[calc(0.25rem+env(safe-area-inset-top))] sm:px-4 sm:pb-3 sm:pt-3 land:pb-[calc(0.375rem+env(safe-area-inset-bottom))] land:pl-[max(0.75rem,env(safe-area-inset-left))] land:pr-[max(0.75rem,env(safe-area-inset-right))] land:pt-[calc(0.375rem+env(safe-area-inset-top))] lg:grid lg:grid-cols-[minmax(0,1fr)_19rem] lg:grid-rows-[minmax(0,1fr)] lg:gap-4">
-        {/* Phones: one column, top to bottom — foe, battlefield, you, hand — the way the
-            phone is held. Landscape phones: the board on the left, the hand on the right. */}
-        <main className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 short:gap-1.5 sm:gap-3 land:flex-row land:gap-3">
+    <div className="battle-bg table-room min-h-[100dvh] text-slate-100" style={{ "--foe-glow": `${opponent.portrait.bg[1]}33` }}>
+      {/* One calm column (landscape phones: board left, hand right). The battlefield
+          and hand are sized from the space left over (useFitCards), so nothing scrolls. */}
+      <div className="mx-auto flex h-[100dvh] max-w-3xl flex-col lg:max-w-6xl px-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-[calc(0.5rem+env(safe-area-inset-top))] short:pb-[calc(0.125rem+env(safe-area-inset-bottom))] short:pt-[calc(0.25rem+env(safe-area-inset-top))] sm:px-4 sm:pb-3 sm:pt-3 land:max-w-6xl land:pb-[calc(0.375rem+env(safe-area-inset-bottom))] land:pl-[max(0.75rem,env(safe-area-inset-left))] land:pr-[max(0.75rem,env(safe-area-inset-right))] land:pt-[calc(0.375rem+env(safe-area-inset-top))]">
+        <main className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 short:gap-1.5 land:flex-row land:gap-3">
           <div className="contents land:flex land:min-h-0 land:min-w-0 land:flex-[1.2] land:flex-col land:gap-1.5">
             {/* Top bar */}
             <header className="grid grid-cols-[auto_1fr_auto] items-center gap-2">
-              <Button size="sm" onClick={() => setMenuOpen(true)} disabled={Boolean(winner)} aria-label="Menu">
+              <Button size="sm" variant="ghost" onClick={() => setMenuOpen(true)} disabled={Boolean(winner)} aria-label="Menu">
                 <Icon name="menu" />
-                <span className="hidden sm:inline">Menu</span>
               </Button>
               <div className="min-w-0 text-center">
-                <div className="ec-title text-sm leading-tight text-amber-100 sm:text-base">Round {round}</div>
+                <div className="ec-title text-sm leading-tight text-amber-100">Round {round}</div>
                 <div className={`truncate text-xs ${playerTurn ? "text-amber-300" : "text-slate-400"}`}>{status}</div>
               </div>
-              <Button size="sm" variant="ghost" className="lg:hidden" onClick={() => setLogOpen(true)} aria-label="Battle log">
+              <Button size="sm" variant="ghost" onClick={() => setLogOpen(true)} aria-label="Battle log">
                 <Icon name="scroll" />
-                <span className="hidden sm:inline">Log</span>
               </Button>
-              <div className="hidden text-right text-xs text-slate-400 lg:block">
-                <div className="font-semibold text-slate-200">{deck.name}</div>
-                <ElementLegend />
-              </div>
             </header>
 
-            {/* Opponent: portrait, what they say, their face-down hand and their status.
-                Phones stack the status under the portrait row; wider and landscape screens
-                put it all on one row and float the speech bubble over the battlefield. */}
-            <section className="relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 short:gap-y-1.5 sm:gap-x-3 sm:gap-y-3 land:gap-y-0 lg:gap-y-0">
-              <div className={`col-start-1 row-start-1 ${aiThinking ? "anim-think" : ""}`}>
-                <Portrait
-                  portrait={opponent.portrait}
-                  size={68}
-                  title={opponent.name}
-                  className="h-12 w-12 drop-shadow-xl short:h-10 short:w-10 sm:h-[68px] sm:w-[68px] land:h-11 land:w-11"
-                />
-              </div>
-              <div className="col-start-2 row-start-1 flex min-h-[2.5rem] min-w-0 items-center pl-1 short:min-h-[2.25rem] sm:min-h-[2.75rem] land:pointer-events-none land:absolute land:left-10 land:top-full land:z-30 land:mt-1 land:min-h-0 land:max-w-[85%] lg:pointer-events-none lg:absolute lg:left-16 lg:top-full lg:z-30 lg:mt-1 lg:min-h-0 lg:max-w-[70%]">
-                {line ? (
-                  <div key={line} className={speechClass(line)} role="status">
-                    {lineText(line)}
-                  </div>
-                ) : aiThinking ? (
-                  <div className="speech inline-block" aria-label="Thinking">
-                    <span className="thinking-dots">
-                      <span />
-                      <span />
-                      <span />
-                    </span>
-                  </div>
-                ) : null}
-              </div>
-              <div className="col-start-3 row-start-1 flex -space-x-3 pr-1 sm:-space-x-4 land:hidden" aria-label={`${ai.hand.length} cards in hand`}>
-                {ai.hand.map((card, i) => (
-                  <div key={card.uid} className="anim-deal" style={{ transform: `rotate(${(i - (ai.hand.length - 1) / 2) * 7}deg)` }}>
-                    <CardBack size="back" />
-                  </div>
-                ))}
-              </div>
-              <div data-coach="foe" className="relative col-span-3 row-start-2 min-w-0 land:col-span-1 land:col-start-2 land:row-start-1 lg:col-span-1 lg:col-start-2 lg:row-start-1">
+            {/* The card table: the opponent's seat at the far side, yours at the near side. */}
+            <section className="table-felt relative m-[9px] flex min-h-0 flex-1 flex-col gap-2 rounded-[1.75rem] p-2 sm:p-3 land:gap-1.5 lg:grid lg:grid-cols-[minmax(17rem,22rem)_1fr] lg:grid-rows-[auto_1fr_auto] lg:gap-x-6 lg:p-5">
+              {/* Opponent: just who they are, their health and their hand size. */}
+              <div className="relative mx-auto w-full max-w-md lg:col-start-1 lg:row-start-1" data-coach="foe">
                 <Floaters items={foeFx.items} />
                 <div key={`foe-hit-${foeFx.hits}`} className={foeFx.hits ? "anim-hit" : ""}>
-                  <StatusPanel stats={ai} title={opponent.name} active={aiThinking}>
-                    <ModifierChips modifiers={opponent.modifiers} className="mt-1.5 land:hidden" />
-                  </StatusPanel>
+                  <CombatantBar
+                    compact
+                    stats={ai}
+                    title={opponent.name}
+                    active={aiThinking}
+                    avatar={
+                      <div className={aiThinking ? "anim-think" : ""}>
+                        <Portrait portrait={opponent.portrait} size={44} title={opponent.name} className="h-9 w-9 drop-shadow-xl sm:h-11 sm:w-11 land:h-8 land:w-8" />
+                      </div>
+                    }
+                    aside={<HandStack count={ai.hand.length} />}
+                  >
+                    <ModifierChips modifiers={opponent.modifiers} iconsOnly />
+                  </CombatantBar>
+                </div>
+                {/* The opponent's speech: over the bottom of their nameplate (never over the cards
+                    on the table); on a wide table it hangs below the plate instead. */}
+                <div className="seat-speech pointer-events-none absolute bottom-1.5 left-12 right-2 z-30 flex text-sm sm:left-16 lg:bottom-auto lg:left-10 lg:right-auto lg:top-full lg:mt-1 lg:max-w-[85%]">
+                  {line ? (
+                    <div key={line} className={speechClass(line)} role="status">
+                      {lineText(line)}
+                    </div>
+                  ) : aiThinking ? (
+                    <div className="speech inline-block" aria-label="Thinking">
+                      <span className="thinking-dots">
+                        <span />
+                        <span />
+                        <span />
+                      </span>
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+
+              {/* This turn's cards. They stay until the turn ends, then the table is cleared. */}
+              <div data-coach="field" aria-label="Battlefield" className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1 overflow-hidden lg:col-start-2 lg:row-span-3 lg:row-start-1">
+                <div ref={fieldRef} className="flex min-h-0 w-full flex-1 items-center justify-center">
+                  <TableCards
+                    table={state.table}
+                    matchId={matchId}
+                    emptyText={winner ? "" : state.table.side === "player" ? "Your turn — play a card" : `${opponent.shortName} is thinking…`}
+                  />
+                </div>
+                <p className="line-clamp-1 w-full shrink-0 text-center text-[11px] text-emerald-50/50 sm:text-xs">{latest}</p>
+              </div>
+
+              <div className="relative mx-auto w-full max-w-md lg:col-start-1 lg:row-start-3" data-coach="you">
+                <Floaters items={youFx.items} />
+                <div key={`you-hit-${youFx.hits}`} className={youFx.hits ? "anim-hit" : ""}>
+                  <CombatantBar
+                    stats={player}
+                    title={title ? `${profile.playerName} · ${title}` : profile.playerName}
+                    active={playerTurn}
+                    avatar={<Portrait portrait={PLAYER_PORTRAIT} size={40} title="You" className="h-9 w-9 sm:h-10 sm:w-10 land:h-8 land:w-8" />}
+                  />
                 </div>
               </div>
             </section>
-
-            {/* What the opponent will do next — plan your turn around it. */}
-            <IntentStrip intent={intent} opponent={opponent} aiTurn={turn === "ai"} player={player} />
-
-            {/* Battlefield: their last card vs yours, side by side */}
-            <section
-              data-coach="field"
-              className="ec-panel flex min-h-0 flex-1 flex-col gap-1.5 overflow-hidden px-2 py-2 short:gap-1 short:py-1.5 sm:gap-2 sm:p-3 land:gap-1 land:py-1.5"
-              aria-label="Battlefield"
-            >
-              <div ref={fieldRef} className="flex min-h-0 flex-1 items-center justify-center gap-3 sm:gap-6">
-                {[
-                  [`${opponent.shortName} played`, lastPlayed.AI, "anim-slam-down"],
-                  null,
-                  ["You played", lastPlayed.Player, "anim-slam-up"],
-                ].map((slot, i) =>
-                  slot === null ? (
-                    <span key="vs" className="font-display text-sm font-black tracking-widest text-amber-600/70" aria-hidden="true">
-                      VS
-                    </span>
-                  ) : (
-                    <div key={slot[0]} className="flex flex-col items-center gap-1">
-                      <span className="max-w-[7rem] truncate text-[10px] uppercase tracking-widest text-slate-500 short:hidden land:hidden">{slot[0]}</span>
-                      {slot[1] ? (
-                        <div key={slot[1].uid} className={`${slot[2]} ${slot[1].specialTriggered ? "special-burst" : ""}`}>
-                          <Card {...slot[1]} size="field" specialReady={slot[1].specialTriggered} />
-                        </div>
-                      ) : (
-                        <div className="field-slot">
-                          <Icon name="neutral" />
-                        </div>
-                      )}
-                    </div>
-                  )
-                )}
-              </div>
-              <p className="line-clamp-2 min-h-[2rem] w-full shrink-0 rounded border border-slate-800 bg-black/40 px-3 py-1 text-center text-xs font-medium leading-snug text-slate-200 short:line-clamp-1 short:min-h-0 sm:min-h-[1.75rem] sm:text-sm land:line-clamp-1 land:min-h-0 land:text-xs">
-                {latest}
-              </p>
-            </section>
-
-            <div className="relative" data-coach="you">
-              <Floaters items={youFx.items} />
-              <div key={`you-hit-${youFx.hits}`} className={youFx.hits ? "anim-hit" : ""}>
-                <StatusPanel
-                  stats={player}
-                  title={title ? `${profile.playerName} · ${title}` : profile.playerName}
-                  active={playerTurn}
-                  avatar={<Portrait portrait={PLAYER_PORTRAIT} size={36} title="You" className="h-7 w-7 sm:h-9 sm:w-9 land:h-7 land:w-7" />}
-                />
-              </div>
-            </div>
           </div>
 
           {/* Hand */}
           <div className="contents land:flex land:min-h-0 land:min-w-0 land:flex-1 land:flex-col land:justify-center land:gap-1">
-            <div data-coach="hint" className="flex min-h-[2.75rem] shrink-0 items-center justify-center gap-2 text-center text-xs text-slate-400 short:min-h-[2.5rem] sm:text-sm land:min-h-[2.5rem] land:text-xs">
+            <div data-coach="hint" className="flex min-h-[2.5rem] shrink-0 items-center justify-center gap-2 text-center text-xs text-slate-400 sm:text-sm">
               {touch && selectedCard && playerTurn ? (
                 <>
                   <p className="min-w-0 flex-1 text-left leading-snug text-slate-200 land:line-clamp-3">
@@ -315,18 +304,8 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                   </Button>
                 </>
               ) : (
-                <p className="min-w-0 flex-1">
-                  {playerTurn
-                    ? chain
-                      ? `This turn: ${chain}`
-                      : touch
-                      ? "Tap a card to see it, tap again to play. Play as many as your aura allows."
-                      : "Play cards (1–5) while you have aura, then end your turn (E). Glowing cards trigger a combo."
-                    : winner
-                    ? "Game over."
-                    : paused
-                    ? "Paused."
-                    : `Waiting for ${opponent.shortName}…`}
+                <p className="min-w-0 flex-1 truncate text-left">
+                  {playerTurn ? (chain ? chain : canPlayAny ? "" : "Out of aura — end your turn.") : winner || paused ? "" : `${opponent.shortName} is playing…`}
                 </p>
               )}
               {/* End turn: unspent aura carries over; you draw back up to a full hand. */}
@@ -346,44 +325,51 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                 </Button>
               )}
             </div>
-            {/* Top padding leaves room for the number badges and a lifted (selected) card. */}
-            <div ref={handRef} data-coach="hand" className="flex min-h-0 flex-[1.5] items-end justify-center gap-2 pt-3 short:flex-[1.2] sm:gap-5 lg:flex-[1.2] land:flex-1 land:items-center land:gap-2">
+            {/* The hand fans out as an overlapping stack; the card under your pointer (or the one you tapped) rises. */}
+            <div
+              ref={handRef}
+              data-coach="hand"
+              className="hand-fan flex min-h-0 flex-[1.5] items-end justify-center short:flex-[1.2] land:flex-1 land:items-center lg:flex-[0.9]"
+            >
               {player.hand.map((card, index) => {
                 const isAttack = card.type === "Attack";
                 const isSelected = touch && selected === index;
                 const affordable = canAfford(card, player);
                 const combo = playerTurn && affordable ? comboLabel(card, player) : "";
                 const shown = isAttack ? previewAttackDamage(card, player, ai) : mainValue(card, player);
+                const offset = index - (handCount - 1) / 2;
+                const lift = fanDrop((handCount - 1) / 2) - fanDrop(offset);
                 return (
-                  <div key={card.uid} className="anim-deal" style={{ animationDelay: `${index * 90}ms` }}>
-                    <button
-                      onClick={() => handleCardTap(index)}
-                      data-sfx={touch && selected !== index ? "tick" : "none"}
-                      disabled={!playerTurn || (!touch && !affordable)}
-                      aria-label={`Play ${card.name} (${index + 1})${affordable ? "" : ", not enough aura"}`}
-                      aria-pressed={touch ? isSelected : undefined}
-                      className={`relative rounded-2xl transition duration-200 ${playerTurn && affordable ? "" : "cursor-not-allowed opacity-50"} ${
-                        isSelected ? "hand-selected" : ""
-                      }`}
-                      data-tooltip-id={touch ? undefined : "card-tip"}
-                      data-tooltip-content={touch ? undefined : cardTooltip(card, player, ai)}
-                    >
-                      {!touch && (
-                        <span className="absolute -top-2 left-1/2 z-10 -translate-x-1/2 rounded-full bg-slate-800 px-2 text-xs text-slate-200 ring-1 ring-slate-600">
-                          {index + 1}
-                        </span>
-                      )}
-                      <TiltCard active={playerTurn && !touch}>
-                        <Card
-                          {...card}
-                          size="hand"
-                          specialReady={Boolean(combo)}
-                          badge={combo || undefined}
-                          matchup={isAttack ? matchupLabel(elementMultiplier(card.element, ai.stance)) : undefined}
-                          displayValue={shown}
-                        />
-                      </TiltCard>
-                    </button>
+                  <div
+                    key={card.uid}
+                    className={`fan-card ${isSelected ? "is-selected" : ""}`}
+                    style={{ "--tilt": `${offset * FAN_TILT}deg`, "--drop": -lift, zIndex: index + 1 }}
+                  >
+                    <div className="anim-deal" style={{ animationDelay: `${index * 90}ms` }}>
+                      <button
+                        onClick={() => handleCardTap(index)}
+                        data-sfx={touch && selected !== index ? "tick" : "none"}
+                        disabled={!playerTurn || (!touch && !affordable)}
+                        aria-label={`Play ${card.name} (${index + 1})${affordable ? "" : ", not enough aura"}`}
+                        aria-pressed={touch ? isSelected : undefined}
+                        className={`relative block rounded-2xl transition duration-200 ${playerTurn && affordable ? "" : "cursor-not-allowed brightness-[.6] saturate-50"} ${
+                          isSelected ? "hand-selected" : ""
+                        }`}
+                        data-tooltip-id={touch ? undefined : "card-tip"}
+                        data-tooltip-content={touch ? undefined : cardTooltip(card, player, ai)}
+                      >
+                        <TiltCard active={playerTurn && !touch}>
+                          <Card
+                            {...card}
+                            size="hand"
+                            specialReady={Boolean(combo)}
+                            badge={combo || undefined}
+                            matchup={isAttack ? matchupLabel(elementMultiplier(card.element, ai.stance)) : undefined}
+                            displayValue={shown}
+                          />
+                        </TiltCard>
+                      </button>
+                    </div>
                   </div>
                 );
               })}
@@ -391,10 +377,6 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
             {!touch && <Tooltip id="card-tip" className="max-w-xs" />}
           </div>
         </main>
-
-        <aside className="hidden min-h-0 lg:block">
-          <BattleLog log={log} />
-        </aside>
       </div>
 
       {banner && (
@@ -403,7 +385,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
         </div>
       )}
 
-      {/* Battle log (phones/tablets; desktop shows it in the side column) */}
+      {/* Battle log */}
       <Modal open={logOpen} onClose={() => setLogOpen(false)} title="Battle log">
         <BattleLog log={log} bare />
         <Button className="mt-4 w-full" onClick={() => setLogOpen(false)}>

@@ -1,6 +1,6 @@
 import Player from "./Player";
 import AI from "./Ai";
-import { MAX_ROUNDS, canAfford, fatigueDamage, firstInRound, resolveCard } from "./rules";
+import { MAX_ROUNDS, canAfford, fatigueDamage, resolveCard } from "./rules";
 import { getOpponent } from "./opponents";
 import { modifierTraits } from "./traits";
 
@@ -9,15 +9,14 @@ const MAX_LOG_ENTRIES = 80;
 /**
  * Owns the whole match: both combatants, turn order, rounds, winner and log.
  *
- * Round flow: start of round (fatigue) → first side's turn → second side's
- * turn → next round. The first side alternates: you go first in odd rounds,
- * the AI in even rounds (so each side sometimes gets two turns in a row).
+ * Round flow: start of round (fatigue) → your turn → the AI's turn → next
+ * round. Turns strictly alternate: you, then the AI, then you…
  *
  * A turn: start (aura, shield decay, burns) → play any number of affordable
  * cards → end (draw back up to the hand size).
  *
- * The AI plans its next turn while you play yours and shows it as its
- * intent; it then plays exactly that plan, one card per aiStep().
+ * The AI plans its turn when the turn starts (its plan stays hidden) and
+ * plays it one card per aiStep().
  */
 export default class GameEngine {
   /**
@@ -54,11 +53,11 @@ export default class GameEngine {
 
     this.round = 0;
     this.turn = "player";
-    this.turnInRound = 0; // 0 = first turn of the round, 1 = second
     this.winner = null; // "Player" | "AI" | "draw" | null
     this.log = [];
     this.logId = 0;
     this.lastPlayed = { Player: null, AI: null };
+    this.table = { side: "player", cards: [] }; // cards played this turn; cleared when the turn ends
     this.aiPlan = null; // uids the AI will play (its intent)
 
     this.addLog("system", "Let the clash begin!");
@@ -74,13 +73,8 @@ export default class GameEngine {
     return side === "player" ? this.player : this.ai;
   }
 
-  get firstThisRound() {
-    return firstInRound(this.round);
-  }
-
   startRound() {
     this.round += 1;
-    this.turnInRound = 0;
 
     const fatigue = fatigueDamage(this.round);
     if (fatigue > 0) {
@@ -90,13 +84,13 @@ export default class GameEngine {
     }
     if (this.checkWinner()) return;
 
-    const first = this.firstThisRound;
-    this.addLog("system", `Round ${this.round}: ${first === "player" ? this.player.label : this.ai.label} goes first.`);
-    this.beginTurn(first);
+    this.addLog("system", `Round ${this.round} begins.`);
+    this.beginTurn("player");
   }
 
   beginTurn(side) {
     this.turn = side;
+    this.table = { side, cards: [] };
     const entity = this.entityFor(side);
     const { dot, regen } = entity.startTurn();
     if (dot > 0) this.addLog(entity.name, `☠️ ${entity.label} takes ${dot} damage over time.`);
@@ -106,30 +100,15 @@ export default class GameEngine {
       const lost = entity.loseHP(foe.traits.burnFoe);
       if (lost) this.addLog(foe.name, `🔥 ${foe.label}'s searing aura burns ${entity.label} for ${lost}.`);
     }
-    if (this.checkWinner()) return;
-
-    // You see what the AI will do on its next turn; the AI plans its own turn
-    // lazily (in aiStep) unless it already committed to one.
-    if (side === "player") this.aiPlan = this.ai.planTurn(this.player, { beforeTurn: true });
-    else if (this.aiPlan && !this.planAffordable(this.aiPlan)) this.aiPlan = null;
-  }
-
-  /** Whether the AI can still pay for every card of `uids` (root can cut its aura). */
-  planAffordable(uids) {
-    const cost = uids.reduce((sum, uid) => sum + (this.ai.hand.find((c) => c.uid === uid)?.cost ?? Infinity), 0);
-    return cost <= this.ai.aura;
+    this.checkWinner();
   }
 
   endTurn() {
     const entity = this.entityFor(this.turn);
     entity.endTurn();
     if (this.turn === "ai") this.aiPlan = null;
-    if (this.turnInRound === 0) {
-      this.turnInRound = 1;
-      this.beginTurn(this.turn === "player" ? "ai" : "player");
-    } else {
-      this.startRound();
-    }
+    if (this.turn === "player") this.beginTurn("ai");
+    else this.startRound();
   }
 
   checkWinner() {
@@ -162,8 +141,10 @@ export default class GameEngine {
     const card = attacker.hand[index];
     if (!canAfford(card, attacker)) return false;
     attacker.takeCard(index);
-    const { lines, synergies, resonance } = resolveCard(card, attacker, defender);
-    this.lastPlayed[attacker.name] = { ...card, specialTriggered: synergies.length > 0 || resonance > 0, synergies };
+    const { lines, synergies, combos, resonance } = resolveCard(card, attacker, defender);
+    const played = { ...card, specialTriggered: synergies.length > 0 || resonance > 0, synergies, combos, resonance };
+    this.lastPlayed[attacker.name] = played;
+    this.table = { ...this.table, cards: [...this.table.cards, played] };
     lines.forEach((line) => this.addLog(attacker.name, line));
     this.checkWinner();
     return true;
@@ -204,9 +185,7 @@ export default class GameEngine {
   /** Runs the AI's whole turn at once (tests, simulations). */
   aiPlay() {
     if (this.winner || this.turn !== "ai") return false;
-    const round = this.round;
-    const turnInRound = this.turnInRound;
-    while (!this.winner && this.turn === "ai" && this.round === round && this.turnInRound === turnInRound) this.aiStep();
+    while (!this.winner && this.turn === "ai") this.aiStep();
     return true;
   }
 
@@ -219,39 +198,18 @@ export default class GameEngine {
     return true;
   }
 
-  /**
-   * The AI's intent: the cards it will play on its next (or current) turn,
-   * and roughly how much damage that does to you as things stand now.
-   */
-  getIntent() {
-    if (this.winner || !this.aiPlan) return null;
-    const cards = this.aiPlan.map((uid) => this.ai.hand.find((c) => c.uid === uid)).filter(Boolean);
-    const me = this.ai.cloneForSimulation();
-    const you = this.player.cloneForSimulation();
-    if (this.turn === "player") me.startTurn();
-    const before = you.HP;
-    for (const card of cards) {
-      const index = me.hand.findIndex((c) => c.uid === card.uid);
-      if (index < 0 || !canAfford(card, me)) continue;
-      resolveCard(me.takeCard(index), me, you);
-    }
-    return { cards, damage: before - you.HP };
-  }
-
   getState() {
     return {
       matchId: this.matchId,
       opponentId: this.opponent.id,
       round: this.round,
       turn: this.turn,
-      turnInRound: this.turnInRound,
-      firstThisRound: this.firstThisRound,
       winner: this.winner,
       player: this.player.getStats(),
       ai: this.ai.getStats(),
-      intent: this.getIntent(),
       log: [...this.log],
       lastPlayed: { ...this.lastPlayed },
+      table: { side: this.table.side, cards: [...this.table.cards] },
     };
   }
 }

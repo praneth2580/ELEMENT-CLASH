@@ -32,7 +32,7 @@ export default function useBattleSounds(state, opponent) {
       const card = state.lastPlayed[side];
       if (card && card.uid !== p.lastPlayed[side]?.uid) {
         sfx("play", { element: card.element, foe: side === "AI" });
-        if (card.synergies?.length) sfx("combo", { delay: 0.08 });
+        if (card.combos?.length) sfx("combo", { delay: 0.08, tier: Math.max(...card.combos.map((c) => c.tier)) });
         delay = IMPACT;
       }
     }

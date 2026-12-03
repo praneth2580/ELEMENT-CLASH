@@ -4,9 +4,10 @@
 // A turn: you get AURA_PER_TURN aura, then play as many cards as you can pay
 // for (each card costs its aura cost), then end your turn and draw back up to
 // HAND_SIZE. Cards of the same element played in one turn resonate; cards of
-// two different elements trigger that pair's synergy (see synergies.js).
+// two different elements set off a combo, which depends on how many cards of
+// each element you've played this turn (see synergies.js).
 
-import { findSynergy } from "../cards/elements/synergies";
+import { comboFor } from "../cards/elements/synergies";
 
 export const MAX_HP = 100;
 // Aura: +AURA_PER_TURN at the start of your turn. Unspent aura carries over,
@@ -33,11 +34,6 @@ export const FATIGUE_STEP = 1;
 
 export function fatigueDamage(round) {
   return round < FATIGUE_START ? 0 : (round - FATIGUE_START + 1) * FATIGUE_STEP;
-}
-
-/** Who acts first in a round: you in odd rounds, your opponent in even rounds. */
-export function firstInRound(round) {
-  return round % 2 === 1 ? "player" : "ai";
 }
 
 export const ADVANTAGE_MULTIPLIER = 1.5;
@@ -89,13 +85,27 @@ export function resonanceBonus(card, attacker) {
   return turnElements(attacker).includes(card.element) ? RESONANCE_BONUS : 0;
 }
 
-/** Synergies `card` would trigger if `attacker` played it now (not yet used this turn). */
+/** How many cards of each element `entity` has played this turn. */
+export function elementIntensity(entity) {
+  const counts = {};
+  for (const element of turnElements(entity)) counts[element] = (counts[element] ?? 0) + 1;
+  return counts;
+}
+
+/**
+ * Combos `card` would set off if `attacker` played it now (not yet used this
+ * turn): for every other element already in the chain, the combo the two form
+ * at their intensities — counting this card.
+ */
 export function pendingSynergies(card, attacker) {
   const used = attacker.turnSynergies ?? [];
+  const counts = elementIntensity(attacker);
+  const mine = (counts[card.element] ?? 0) + 1;
   const found = [];
-  for (const element of new Set(turnElements(attacker))) {
-    const synergy = findSynergy(element, card.element);
-    if (synergy?.duel && !used.includes(synergy.id) && !found.includes(synergy)) found.push(synergy);
+  for (const [element, count] of Object.entries(counts)) {
+    if (element === card.element) continue;
+    const combo = comboFor(element, count, card.element, mine);
+    if (combo && !used.includes(combo.id) && !found.includes(combo)) found.push(combo);
   }
   return found;
 }
@@ -205,7 +215,12 @@ export function resolveCard(card, attacker, defender) {
 
   attacker.turnPlays = [...turnElements(attacker), card.element];
   attacker.stance = card.element;
-  return { lines, synergies: synergies.map((s) => s.name), resonance };
+  return {
+    lines,
+    synergies: synergies.map((s) => s.name),
+    combos: synergies.map((s) => ({ id: s.id, name: s.name, elements: s.elements, tier: s.tier, lean: s.lean })),
+    resonance,
+  };
 }
 
 function applySpecial(special, attacker, defender) {
@@ -263,34 +278,50 @@ function applyKeyword(card, attacker) {
 }
 
 function applySynergy(synergy, attacker, defender) {
-  const d = synergy.duel;
-  const head = `🌀 ${synergy.name}!`;
+  const parts = synergy.effects.map((d) => applyComboEffect(d, attacker, defender)).filter(Boolean);
+  return `🌀 ${synergy.name}! ${parts.join(" ")}`.trim();
+}
+
+/** One effect of a combo (see synergies.js for the kinds). Returns a log sentence. */
+function applyComboEffect(d, attacker, defender) {
   switch (d.kind) {
     case "burn":
       defender.addEffect({ type: "damage-over-time", value: d.value, remaining: d.duration });
-      return `${head} ${defender.label} burns for ${d.value} a turn for ${d.duration} turns.`;
+      return `${defender.label} burns for ${d.value} a turn for ${d.duration} turns.`;
     case "root":
       defender.addEffect({ type: "root", value: d.value });
-      return `${head} ${defender.label} gets ${d.value} less aura next turn.`;
+      return `${defender.label} gets ${d.value} less aura next turn.`;
     case "chill":
       defender.addEffect({ type: "debuff", value: d.value });
-      return `${head} ${defender.label}'s next attack deals -${d.value}.`;
+      return `${defender.label}'s next attack deals -${d.value}.`;
     case "blast": {
       const hit = defender.takeDamage(d.value, { pierce: true });
-      return `${head} ${hit.dealt} damage straight through the shield.`;
+      return `${hit.dealt} damage straight through the shield.`;
     }
     case "shatter": {
       const broken = Math.ceil(defender.shield / 2);
       defender.shield -= broken;
       const hit = defender.takeDamage(d.value);
-      return `${head} ${broken ? `${broken} shield shattered, ` : ""}${hit.dealt} damage.`;
+      return `${broken ? `${broken} shield shattered, ` : ""}${hit.dealt} damage.`;
     }
     case "veil": {
       attacker.addEffect({ type: "block", value: d.value });
       const drew = attacker.drawCard();
-      return `${head} ${attacker.label} will block ${d.value}${drew ? " and draws a card" : ""}.`;
+      return `${attacker.label} will block ${d.value}${drew ? " and draws a card" : ""}.`;
     }
+    case "ward":
+      return `${attacker.label} gains ${attacker.addShield(d.value)} shield.`;
+    case "mend":
+      return `${attacker.label} restores ${attacker.heal(d.value)} HP.`;
+    case "drain": {
+      const hit = defender.takeDamage(d.value);
+      const healed = attacker.heal(Math.floor(hit.dealt / 2));
+      return `${hit.dealt} damage${healed ? `, and ${attacker.label} heals ${healed}` : ""}.`;
+    }
+    case "surge":
+      attacker.addEffect({ type: "energize", value: d.value });
+      return `${attacker.label} gets +${d.value} aura next turn.`;
     default:
-      return `${head}`;
+      return "";
   }
 }

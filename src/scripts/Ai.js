@@ -91,12 +91,9 @@ export default class AI extends Entity {
 
   /**
    * Chooses the cards (by uid, in order) to play this turn against `opponent`.
-   * beforeTurn: plan the *next* turn — simulates its start (aura, shield
-   * decay, burns) first. Used to show the AI's intent during your turn.
    */
-  planTurn(opponent, { beforeTurn = false } = {}) {
+  planTurn(opponent) {
     const me = this.cloneForSimulation();
-    if (beforeTurn) me.startTurn();
 
     if (Math.random() < (this.randomChance ?? 0)) return randomPlan(me);
 
