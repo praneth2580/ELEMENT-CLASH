@@ -110,13 +110,18 @@
   50% { transform: scale(1); opacity: 1; }
 }
 
-/* Keep grids of small cards calm: animate only on hover. */
-.card.size-sm:not(:hover) .ca-anim,
-.card.size-xs .ca-anim,
-.card.size-back .ca-anim,
-.card.locked .ca-anim,
-.card.size-sm:not(:hover) .card-shine {
-  animation-play-state: paused;
+/* Ambient card motion (embers, stars, foil sheen, mythic rainbow) is costly:
+   every moving speck repaints the card's whole SVG illustration, filters and
+   all, on every frame — with a hand and a table full of cards that kept a
+   phone's CPU busy even when nothing was happening. So cards hold still, and
+   only the card you're looking at closely moves: a big one (details, pack
+   reveal, rewards) or the one under the pointer (or last tapped).
+   The motion is removed, not paused: a paused animation still gets a GPU
+   layer of its own, and a grid of cards with ten specks each was 800 layers. */
+.card:not(.size-lg):not(.size-pack):not(:hover) :is(.ca-anim, .card-shine, .rf-mythic),
+.card:not(.size-lg):not(.size-pack):not(:hover):is(.rf-mythic, .stage-2),
+.card.locked .ca-anim {
+  animation: none;
 }
 
 /* ==========================================================================
@@ -128,7 +133,6 @@
   transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0));
   transition: transform 0.15s ease-out;
   transform-style: preserve-3d;
-  will-change: transform;
 }
 
 /* Dealt into the hand */
@@ -201,4 +205,11 @@
     animation: none !important;
   }
   .tilt { transition: none; }
+}
+
+/* Where a card will be drawn once it scrolls near (see LazyMount). */
+.card-slot {
+  border-radius: 1.05em;
+  background: linear-gradient(180deg, rgba(30, 36, 48, 0.6), rgba(14, 17, 23, 0.6));
+  box-shadow: inset 0 0 0 0.1em rgba(212, 171, 74, 0.15);
 }

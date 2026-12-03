@@ -12,7 +12,7 @@ import useGame from "../hooks/useGame";
 import useFitCards from "../hooks/useFitCards";
 import { buildOpponentDeck } from "../scripts/opponents";
 import { AI_SPEEDS } from "../scripts/progression";
-import { ELEMENT_ICONS, canAfford, elementMultiplier, mainValue, matchupLabel, previewAttackDamage } from "../scripts/rules";
+import { ELEMENT_ICONS, HAND_SIZE, canAfford, elementMultiplier, mainValue, matchupLabel, previewAttackDamage } from "../scripts/rules";
 import { useProfile } from "../state/ProfileContext";
 import { cardTooltip, comboLabel } from "../features/battle/cardInfo";
 import { Confetti, Floaters, TiltCard, useChatter, useFloaters, useTouchFirst } from "../features/battle/effects";
@@ -114,7 +114,10 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
   const tableCount = state.table.cards.length;
   useFitCards(fieldRef, "--field-fs", { cols: tableWidth(Math.max(3, tableCount)), min: 2, max: 11, reserve: false });
   // Hand: an overlapping fan, so it takes the width of one card plus a step per extra card.
-  useFitCards(handRef, "--hand-fs", { cols: fanWidth(Math.max(3, handCount)), padEm: fanPad(handCount), min: 3, max: 9, capHeight: true });
+  // Sized for a full hand, so cards keep their size as you play them: rescaling
+  // the hand on every play would redraw every card in it.
+  const fanSlots = Math.max(HAND_SIZE, handCount);
+  useFitCards(handRef, "--hand-fs", { cols: fanWidth(fanSlots), padEm: fanPad(fanSlots), min: 3, max: 9, capHeight: true });
 
   const line = useChatter(state, opponent);
   useBattleSounds(state, opponent);
@@ -352,7 +355,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                         disabled={!playerTurn || (!touch && !affordable)}
                         aria-label={`Play ${card.name} (${index + 1})${affordable ? "" : ", not enough aura"}`}
                         aria-pressed={touch ? isSelected : undefined}
-                        className={`relative block rounded-2xl transition duration-200 ${playerTurn && affordable ? "" : "cursor-not-allowed brightness-[.6] saturate-50"} ${
+                        className={`relative block rounded-2xl transition-transform duration-200 ${playerTurn && affordable ? "" : "hand-dim cursor-not-allowed"} ${
                           isSelected ? "hand-selected" : ""
                         }`}
                         data-tooltip-id={touch ? undefined : "card-tip"}

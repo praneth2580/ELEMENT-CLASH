@@ -116,4 +116,19 @@ export function CardBack({ size = "xs", className = "" }) {
   );
 }
 
-export default Card;
+// Effects (special, keyword) arrive as fresh objects whenever the duel's state
+// is copied; compare what they say, not which object they are.
+const sameEffect = (a, b) => a === b || (a?.type === b?.type && a?.value === b?.value && a?.duration === b?.duration && a?.name === b?.name);
+
+/** Re-renders only when something the card shows has changed (a duel re-renders often). */
+function sameCard(prev, next) {
+  const keys = new Set([...Object.keys(prev), ...Object.keys(next)]);
+  for (const k of keys) {
+    if (k === "special" || k === "keyword") {
+      if (!sameEffect(prev[k], next[k])) return false;
+    } else if (prev[k] !== next[k]) return false;
+  }
+  return true;
+}
+
+export default React.memo(Card, sameCard);

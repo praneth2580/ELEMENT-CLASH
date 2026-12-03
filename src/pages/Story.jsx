@@ -249,7 +249,7 @@ export default function Story() {
               </div>
               <h2 className="font-display text-2xl font-bold text-amber-50 drop-shadow sm:text-3xl">{scenery.title}</h2>
             </div>
-            <div className="rounded-lg border border-amber-500/30 bg-slate-950/85 p-4 backdrop-blur-sm sm:p-5">{body}</div>
+            <div className="rounded-lg border border-amber-500/30 bg-slate-950/90 p-4 sm:p-5">{body}</div>
           </div>
         </section>
 

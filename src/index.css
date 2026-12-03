@@ -264,10 +264,19 @@ code {
 /* A chest waiting to be opened glows. */
 .chest-ready {
   border-color: rgba(232, 121, 249, 0.6);
+}
+/* The glow is drawn once; only its opacity pulses (no repaint per frame). */
+.chest-ready > .chest-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: 0 0 22px -4px rgba(232, 121, 249, 0.7);
+  opacity: 0;
   animation: chest-glow 2.2s ease-in-out infinite;
 }
 @keyframes chest-glow {
-  50% { box-shadow: 0 0 22px -4px rgba(232, 121, 249, 0.7); }
+  50% { opacity: 1; }
 }
 /* Your deck's best cards, fanned. */
 .deck-showcase { --back-fs: 3.9px; }
@@ -283,6 +292,6 @@ code {
   transform: translateX(calc(-50% + var(--i) * 40%)) rotate(calc(var(--i) * 10deg)) translateY(-3px);
 }
 @media (prefers-reduced-motion: reduce) {
-  .chest-ready { animation: none; }
+  .chest-ready > .chest-glow { animation: none; }
   .mode-tile-mark, .deck-showcase > div { transition: none; }
 }

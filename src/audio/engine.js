@@ -24,7 +24,9 @@ export function getCore() {
   if (core || !AudioCtx) return core;
   let ctx;
   try {
-    ctx = new AudioCtx();
+    // "balanced" uses bigger audio buffers than the default (lowest latency):
+    // far fewer wake-ups for a phone's CPU, and still quick enough for a card game.
+    ctx = new AudioCtx({ latencyHint: "balanced" });
   } catch {
     return null;
   }
@@ -40,9 +42,10 @@ export function getCore() {
   const music = ctx.createGain();
   music.connect(master);
 
-  // A short, dark hall: decaying stereo noise as the impulse response.
+  // A short, dark hall: decaying stereo noise as the impulse response. (Kept
+  // short: a convolver's cost grows with its length, all the time it runs.)
   const reverb = ctx.createConvolver();
-  reverb.buffer = impulse(ctx, 2.4, 3);
+  reverb.buffer = impulse(ctx, 1.6, 3);
   const reverbOut = ctx.createGain();
   reverbOut.gain.value = 0.5;
   reverb.connect(reverbOut).connect(master);
@@ -58,7 +61,7 @@ export function getCore() {
   // Go quiet while the tab is hidden.
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) ctx.suspend().catch(() => {});
-    else ctx.resume().catch(() => {});
+    else if (!silent()) ctx.resume().catch(() => {});
   });
   listeners.forEach((fn) => fn(core));
   return core;
@@ -77,7 +80,7 @@ function impulse(ctx, seconds, decay) {
 /** Called on every tap/key press: creates the audio graph and wakes it if the browser suspended it. */
 export function unlock() {
   const c = getCore();
-  if (c && c.ctx.state === "suspended" && !document.hidden) c.ctx.resume().catch(() => {});
+  if (c && c.ctx.state === "suspended" && !document.hidden && !silent()) c.ctx.resume().catch(() => {});
 }
 
 /** Runs `fn(core)` once the audio graph exists (now, or after the first tap). */
@@ -102,7 +105,13 @@ function applySettings() {
   set(core.master.gain, settings.muted ? 0 : 1);
   set(core.sfx.gain, settings.sfxVolume ** 2);
   set(core.music.gain, settings.musicVolume ** 2 * 0.8);
+  // With nothing to hear, stop the audio engine altogether (it costs CPU even
+  // when silent); it starts again as soon as a volume is turned up.
+  if (silent()) core.ctx.suspend().catch(() => {});
+  else if (core.ctx.state === "suspended" && !document.hidden) core.ctx.resume().catch(() => {});
 }
+
+const silent = () => settings.muted || (settings.sfxVolume === 0 && settings.musicVolume === 0);
 
 export const sfxAudible = () => Boolean(core) && !settings.muted && settings.sfxVolume > 0;
 export const musicAudible = () => !settings.muted && settings.musicVolume > 0;

@@ -550,7 +550,7 @@ function Editor({ initial, isSaved, startMode = "advanced" }) {
         </div>
 
         {/* Phone step controls */}
-        <div className="sticky bottom-0 z-10 -mx-3 mt-4 grid grid-cols-2 gap-2 border-t border-slate-800 bg-slate-950/95 px-3 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
+        <div className="sticky bottom-0 z-10 -mx-3 mt-4 grid grid-cols-2 gap-2 border-t border-slate-800 bg-slate-950 px-3 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden">
           <Button disabled={index === 0} onClick={() => setStep(STEPS[index - 1].id)}>
             <Icon name="back" /> Back
           </Button>

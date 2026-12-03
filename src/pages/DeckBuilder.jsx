@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import Card from "../components/Card";
+import LazyMount from "../components/LazyMount";
 import CardFilters, { EMPTY_FILTERS } from "../components/CardFilters";
 import { Button, Chip, LockedNotice, Screen } from "../components/ui";
 import { isUnlocked } from "../scripts/journey";
@@ -72,7 +73,7 @@ function DeckEditor({ deck }) {
       <div className="grid gap-3 sm:gap-4 lg:grid-cols-[1fr_20rem] lg:gap-6">
         {/* Deck panel: a sticky bar under the header on phones, right column on desktop */}
         <aside className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-[5] -mx-3 -mt-4 sm:-mx-4 sm:-mt-6 lg:static lg:order-last lg:mx-0 lg:mt-0">
-          <div className="max-h-[calc(100dvh-3.5rem-env(safe-area-inset-top))] space-y-3 overflow-y-auto overscroll-contain border-b border-slate-800 bg-slate-950/95 px-3 py-3 backdrop-blur sm:px-4 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:rounded-lg lg:border lg:border-amber-500/20 lg:bg-[#10131a] lg:p-4">
+          <div className="max-h-[calc(100dvh-3.5rem-env(safe-area-inset-top))] space-y-3 overflow-y-auto overscroll-contain border-b border-slate-800 bg-slate-950 px-3 py-3 sm:px-4 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:rounded-lg lg:border lg:border-amber-500/20 lg:bg-[#10131a] lg:p-4">
             {/* Always visible: count, progress, status */}
             <button
               type="button"
@@ -226,7 +227,9 @@ function DeckEditor({ deck }) {
                     check.ok ? "hover:-translate-y-1 active:scale-95" : "cursor-not-allowed opacity-50"
                   }`}
                 >
-                  <Card {...card} size="sm" locked={owned === 0} count={`${counts[card.id] || 0}/${usable}`} />
+                  <LazyMount>
+                    <Card {...card} size="sm" locked={owned === 0} count={`${counts[card.id] || 0}/${usable}`} />
+                  </LazyMount>
                 </button>
               );
             })}

@@ -140,7 +140,7 @@ export function LockedNotice({ feature }) {
 export function Screen({ title, back = "/", backLabel = "Menu", actions, children, wide = false }) {
   return (
     <div className="min-h-[100dvh] text-slate-100">
-      <header className="sticky top-0 z-10 border-b border-amber-500/20 bg-[linear-gradient(180deg,rgba(18,21,28,.97),rgba(9,11,16,.94))] pt-safe-t shadow-[0_8px_20px_-10px_rgba(0,0,0,.9)] backdrop-blur">
+      <header className="sticky top-0 z-10 border-b border-amber-500/20 bg-[linear-gradient(180deg,#12151c,#0a0c11)] pt-safe-t shadow-[0_8px_20px_-10px_rgba(0,0,0,.9)]">
         <div
           className={`mx-auto flex h-14 items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4 ${
             wide ? "max-w-7xl" : "max-w-5xl"
@@ -189,7 +189,7 @@ export function Modal({ open, onClose, title, children, wide = false, xwide = fa
   if (!open) return null;
   return (
     <div
-      className="modal-backdrop fixed inset-0 z-30 flex items-end justify-center bg-black/75 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="modal-backdrop fixed inset-0 z-30 flex items-end justify-center bg-black/80 sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div

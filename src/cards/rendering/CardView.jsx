@@ -332,10 +332,64 @@ const FIT_STEPS = [
   { text: 0.7, art: 0.62 },
 ];
 
+// Fitting measures the card, and every measurement makes the browser lay it
+// out again. Two things keep that cheap:
+//  - each step changes only what it must: the text's size (a variable on the
+//    text element) and the art window's height (a plain height, so the SVG
+//    illustration inside is resized, not restyled);
+//  - a fit is measured once per card text and reused (cards are sized in em,
+//    so it holds at every size): dealing, playing and re-rendering cards
+//    costs no measuring at all.
+const fitCache = new Map();
+
+// When a web font finishes loading, text metrics change: forget every fit and
+// refit the cards on screen — once per font load, on the next frame.
+const mountedCards = new Set();
+let refitQueued = false;
+if (typeof document !== "undefined" && document.fonts?.addEventListener) {
+  document.fonts.addEventListener("loadingdone", () => {
+    if (refitQueued) return;
+    refitQueued = true;
+    requestAnimationFrame(() => {
+      refitQueued = false;
+      fitCache.clear();
+      mountedCards.forEach((root) => fitCard(root));
+    });
+  });
+}
+
+/** The art window's height at a fit step (and width, for round windows), in em. */
+function sizeArt(art, base, scale) {
+  if (!art || !base) return;
+  art.style.height = scale === 1 ? "" : `${(base.h * scale).toFixed(3)}em`;
+  if (base.w) art.style.width = scale === 1 ? "" : `${(base.w * scale).toFixed(3)}em`;
+}
+
+function applyFit({ name, text, art }, fit) {
+  if (name) name.style.fontSize = fit.name;
+  if (text) text.style.setProperty("--text-fit", fit.text);
+  sizeArt(art, fit.artBase, fit.art);
+}
+
 /** Fits a rendered card's name and text. Returns false if it isn't laid out yet. */
 export function fitCard(root) {
-  if (!root || !root.clientHeight) return false;
-  const name = root.querySelector(".cv-name-text");
+  if (!root) return false;
+  // Tiny cards don't show their text: nothing to fit.
+  if (root.classList.contains("size-xs") || root.classList.contains("size-back")) return true;
+  const parts = { name: root.querySelector(".cv-name-text"), text: root.querySelector(".cv-text"), art: root.querySelector(".cv-art") };
+  const { name, text, art } = parts;
+  // What shapes the layout: family, rarity (frame), art window and the words — not
+  // the size (it all scales together) and not which digits (10 or 13 lay out alike).
+  const family = [...root.classList].find((c) => c.startsWith("fam-")) ?? "";
+  const words = (el) => (el?.textContent ?? "").replace(/\d/g, "0");
+  const key = `${family}|${root.dataset.rarity ?? ""}|${art?.className ?? ""}|${words(name)}|${words(text)}`;
+  const cached = fitCache.get(key);
+  if (cached) {
+    applyFit(parts, cached);
+    return true;
+  }
+  if (!root.clientHeight) return false;
+  const fit = { name: "", text: 1, art: 1, artBase: null };
   if (name && name.clientWidth) {
     name.style.fontSize = "";
     // Exact (fractional) widths: scrollWidth rounds, and a 0.4px overflow still gets an ellipsis.
@@ -345,17 +399,28 @@ export function fitCard(root) {
     const box = name.getBoundingClientRect().width;
     if (textWidth > box - 0.5) {
       const base = parseFloat(getComputedStyle(name).fontSize) / parseFloat(getComputedStyle(name.parentElement).fontSize);
-      name.style.fontSize = `${(base * Math.max(0.62, (box - 2) / textWidth)).toFixed(3)}em`;
+      fit.name = `${(base * Math.max(0.62, (box - 2) / textWidth)).toFixed(3)}em`;
+      name.style.fontSize = fit.name;
     }
   }
-  const text = root.querySelector(".cv-text");
   if (text) {
+    text.style.removeProperty("--text-fit");
+    if (art) {
+      art.style.height = "";
+      art.style.width = "";
+      const cs = getComputedStyle(art);
+      const em = parseFloat(cs.fontSize) || 1;
+      fit.artBase = { h: parseFloat(cs.height) / em, w: art.classList.contains("cv-art-round") ? parseFloat(cs.width) / em : 0 };
+    }
     for (const step of FIT_STEPS) {
-      root.style.setProperty("--text-fit", step.text);
-      root.style.setProperty("--art-fit", step.art);
+      fit.text = step.text;
+      fit.art = step.art;
+      text.style.setProperty("--text-fit", step.text);
+      sizeArt(art, fit.artBase, step.art);
       if (text.scrollHeight <= text.clientHeight + 1) break;
     }
   }
+  fitCache.set(key, fit);
   return true;
 }
 
@@ -364,23 +429,17 @@ function useFitCard(ref, deps) {
   useLayoutEffect(() => {
     const root = ref.current;
     if (!root) return undefined;
-    const fitted = fitCard(root);
+    mountedCards.add(root);
     let observer;
-    if (!fitted && typeof IntersectionObserver !== "undefined") {
+    if (!fitCard(root) && typeof IntersectionObserver !== "undefined") {
       observer = new IntersectionObserver((entries) => {
         if (entries.some((e) => e.isIntersecting) && fitCard(root)) observer.disconnect();
       });
       observer.observe(root);
     }
-    // Web fonts change text metrics: fit again whenever one finishes loading.
-    let cancelled = false;
-    const refit = () => !cancelled && fitCard(root);
-    document.fonts?.ready?.then(refit);
-    document.fonts?.addEventListener?.("loadingdone", refit);
     return () => {
-      cancelled = true;
+      mountedCards.delete(root);
       observer?.disconnect();
-      document.fonts?.removeEventListener?.("loadingdone", refit);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);

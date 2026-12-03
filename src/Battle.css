@@ -171,7 +171,28 @@
 /* Hand: the card you've tapped (touch screens) lifts and glows */
 .hand-selected {
   transform: translateY(-0.75rem);
-  filter: drop-shadow(0 0 10px #fbbf24);
+}
+/* The selected card's glow sits on its own layer; a filter on the card would
+   re-render its whole illustration. */
+.hand-selected::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: calc(var(--hand-fs) * 1.05);
+  box-shadow: 0 0 14px 3px #fbbf24;
+  pointer-events: none;
+}
+/* A card you can't play is shaded by an overlay (cheap to fade) rather than a
+   brightness/saturate filter (which re-renders the card's art). */
+.hand-dim::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  border-radius: calc(var(--hand-fs) * 1.05);
+  background: rgba(2, 6, 23, 0.5);
+  pointer-events: none;
 }
 
 /* Confetti on victory */

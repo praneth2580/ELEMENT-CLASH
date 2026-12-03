@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Icon from "../../components/Icon";
 import { Button, Chip, ElementIcon, Modal, Panel, Screen } from "../../components/ui";
 import CardView from "../../cards/rendering/CardView";
+import LazyMount from "../../components/LazyMount";
 import { ELEMENT_IDS } from "../../cards/elements/elements";
 import { masteryLevel } from "../../cards/progression/cardProgression";
 import { isDuelReady } from "../../cards/core/legacy";
@@ -219,14 +220,16 @@ export default function CollectionPage() {
                   aria-label={`${def.name} details`}
                   className="rounded-xl transition-transform hover:-translate-y-1 active:scale-95"
                 >
-                  <CardView
-                    card={card}
-                    progress={owned ? progress : undefined}
-                    mastery={owned ? masteryLevel(progress) : 0}
-                    size="sm"
-                    locked={!owned}
-                    count={`${owned}/${limit}`}
-                  />
+                  <LazyMount>
+                    <CardView
+                      card={card}
+                      progress={owned ? progress : undefined}
+                      mastery={owned ? masteryLevel(progress) : 0}
+                      size="sm"
+                      locked={!owned}
+                      count={`${owned}/${limit}`}
+                    />
+                  </LazyMount>
                 </button>
                 <span className="flex min-h-[32px] items-center gap-2 text-[11px] text-slate-500">
                   <button

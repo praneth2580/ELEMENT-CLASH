@@ -194,6 +194,7 @@ function ChestProgress({ profile }) {
       to="/rewards"
       className={`ec-panel relative flex items-center gap-3 px-3 py-3 transition hover:border-amber-500/40 sm:px-4 ${ready ? "chest-ready" : ""}`}
     >
+      {ready && <span className="chest-glow" aria-hidden="true" />}
       {ready && <Badge>{t.ready}</Badge>}
       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-slate-950 text-2xl" style={{ color: tier.color }}>
         <Icon name="pack" />

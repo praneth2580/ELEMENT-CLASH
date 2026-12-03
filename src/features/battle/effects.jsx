@@ -105,7 +105,9 @@ export function TiltCard({ children, active }) {
   return (
     <div
       ref={ref}
-      className="tilt"
+      // Only a card that can tilt gets the 3D transform: on touch screens, or
+      // off-turn, it stays a plain box instead of a layer of its own per card.
+      className={active ? "tilt" : undefined}
       onMouseMove={(e) => {
         if (!active) return;
         const r = e.currentTarget.getBoundingClientRect();

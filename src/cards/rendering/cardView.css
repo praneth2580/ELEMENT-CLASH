@@ -294,8 +294,9 @@
 }
 
 /* ---- artwork windows ---- */
-/* --art-fit / --text-fit are set by CardView when a card has more rules text
-   than fits: the art gives up some height and the text steps down a size. */
+/* When a card has more rules text than fits, CardView's fitCard steps the text
+   down (--text-fit, set on the text) and gives it some of the art's height (set
+   directly on the art window; --art-fit remains for hand-written overrides). */
 .cv-art {
   position: relative;
   height: calc(11.4em * var(--art-fit, 1));
@@ -828,13 +829,25 @@
   filter: drop-shadow(0 0.1em 0.2em #000);
 }
 
-/* Special ready: pulsing gold aura */
+/* Special ready: pulsing gold aura. The glow is drawn once on a layer of its
+   own and only its opacity pulses, so the GPU does the work — animating the
+   card's box-shadow would repaint the whole card on every frame. */
 .special-ready {
+  box-shadow: 0 0.7em 1.6em rgba(0, 0, 0, 0.7), 0 0 0.6em 0.15em #e2c46c;
+}
+.special-ready::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: 0 0 1.9em 0.5em #e2c46c;
+  opacity: 0;
+  will-change: opacity;
   animation: ready-glow 1.4s ease-in-out infinite alternate;
 }
 @keyframes ready-glow {
-  from { box-shadow: 0 0.7em 1.6em rgba(0, 0, 0, 0.7), 0 0 0.6em 0.15em #e2c46c; }
-  to { box-shadow: 0 0.7em 1.6em rgba(0, 0, 0, 0.7), 0 0 1.9em 0.5em #e2c46c; }
+  to { opacity: 1; }
 }
 
 /* ==========================================================================
@@ -876,7 +889,7 @@
   .rf-mythic,
   .stage-2,
   .card-shine,
-  .special-ready {
+  .special-ready::after {
     animation: none !important;
   }
 }
