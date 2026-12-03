@@ -4,7 +4,8 @@
 // Design:
 //  - 25 cards per element: 9 Attack, 8 Defend, 8 Heal.
 //  - Every card costs 1–3 aura to play (you get 3 a turn). Value follows the
-//    cost; rarity adds a little power on top and a higher cost.
+//    cost; rarity adds a little power on top and a higher cost. The Commons
+//    of each element and type cost 1, 2 and 3 (see spreadCommonCosts).
 //  - Common cards are simple: main effect + special. Uncommon and better also
 //    get a keyword (Pierce, Thorns, …) that gives them their own identity.
 //  - Names and ids never change with balance tweaks: the main random stream
@@ -169,6 +170,34 @@ export function generateCardPool(seed = 2580) {
         }
       }
     }
+  }
+  return spreadCommonCosts(cards);
+}
+
+// Commons used to all cost 1, so a starter deck was a pile of 1-aura cards.
+// Now the three Commons of each element and type cost 1, 2 and 3 (the
+// weakest the cheapest), and their numbers grow with the cost.
+const COMMON_VALUE_SCALE = { 1: 1, 2: 1.75, 3: 2.2 };
+const COMMON_SPECIAL_SCALE = { 1: 1, 2: 1.6, 3: 2 };
+const MAX_COMMON_SHIELD = 28; // under the shield cap of 30
+
+function spreadCommonCosts(cards) {
+  const groups = new Map();
+  for (const card of cards) {
+    if (card.rarity !== "Common") continue;
+    const key = `${card.element}/${card.type}`;
+    groups.set(key, [...(groups.get(key) ?? []), card]);
+  }
+  for (const group of groups.values()) {
+    [...group]
+      .sort((a, b) => a.value - b.value)
+      .forEach((card, i) => {
+        const cost = i + 1;
+        card.cost = cost;
+        card.value = Math.round(card.value * COMMON_VALUE_SCALE[cost]);
+        if (card.type === "Defend") card.value = Math.min(MAX_COMMON_SHIELD, card.value);
+        card.special.value = Math.max(1, Math.round(card.special.value * COMMON_SPECIAL_SCALE[cost]));
+      });
   }
   return cards;
 }

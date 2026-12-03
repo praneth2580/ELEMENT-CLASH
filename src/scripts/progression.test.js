@@ -1,3 +1,4 @@
+import cardsJson from "../cards.json";
 import { CARDS, COPY_LIMITS, getCard } from "./cardPool";
 import { generateCardPool, seededRandom } from "./cardFactory";
 import {
@@ -43,17 +44,18 @@ const allCards = Object.fromEntries(CARDS.map((c) => [c.id, COPY_LIMITS[c.rarity
 
 describe("card pool", () => {
   test("is generated deterministically from the seed and matches cards.json", () => {
-    expect(generateCardPool(2580)).toEqual(CARDS);
-    expect(generateCardPool(1)).not.toEqual(CARDS);
+    expect(generateCardPool(2580)).toEqual(cardsJson);
+    expect(generateCardPool(1)).not.toEqual(cardsJson);
   });
 
-  test("has 100 unique cards, balanced across elements, stronger at higher rarity", () => {
-    expect(new Set(CARDS.map((c) => c.id)).size).toBe(100);
+  test("has 100 unique spells, balanced across elements, stronger at higher rarity", () => {
+    const spells = CARDS.filter((c) => !c.board);
+    expect(new Set(spells.map((c) => c.id)).size).toBe(100);
     for (const el of ["Fire", "Water", "Earth", "Air"]) {
-      expect(CARDS.filter((c) => c.element === el)).toHaveLength(25);
+      expect(spells.filter((c) => c.element === el)).toHaveLength(25);
     }
     const avg = (rarity) => {
-      const list = CARDS.filter((c) => c.rarity === rarity && c.type === "Attack");
+      const list = spells.filter((c) => c.rarity === rarity && c.type === "Attack");
       return list.reduce((s, c) => s + c.value, 0) / list.length;
     };
     expect(avg("Legendary")).toBeGreaterThan(avg("Rare"));
@@ -114,13 +116,47 @@ describe("deck rules", () => {
       expect(validateDeck(deck).valid).toBe(true);
       expect(deck.every((id) => o.deck.rarities.includes(getCard(id).rarity))).toBe(true);
     }
+    // Brakk is all attack: his deck keeps every attack it can and brings board cards on top.
     const brakk = buildOpponentDeck("brakk");
-    expect(brakk.filter((id) => getCard(id).type === "Attack").length).toBe(14);
+    expect(brakk.filter((id) => getCard(id).type === "Attack" && !getCard(id).board).length).toBeGreaterThanOrEqual(10);
+    expect(brakk.filter((id) => getCard(id).board).length).toBeGreaterThanOrEqual(3);
   });
 
   test("Pip only uses Common cards", () => {
     const deck = buildOpponentDeck("pip");
     expect(deck.every((id) => getCard(id).rarity === "Common")).toBe(true);
+  });
+});
+
+describe("starting out", () => {
+  test("the starter decks are playable, mix 1, 2 and 3-aura cards, and bring board cards", () => {
+    const profile = createProfile();
+    for (const deck of profile.decks) {
+      expect(validateDeck(deck.cards, profile.collection).valid).toBe(true);
+      const costs = new Set(deck.cards.map((id) => getCard(id).cost));
+      expect([...costs].sort()).toEqual([1, 2, 3]);
+      expect(deck.cards.filter((id) => getCard(id).board).length).toBeGreaterThanOrEqual(5);
+    }
+  });
+
+  test("saves from before board cards (version 5) get the starter board cards, and keep everything else", () => {
+    const old = { ...createProfile(), version: 5, collection: { "lingering-flame-strike": 1 } };
+    const profile = sanitizeProfile(old);
+    expect(profile.collection["lingering-flame-strike"]).toBe(1);
+    expect(profile.collection["char-stonewarden"]).toBe(1);
+    expect(profile.collection["trap-spike-pit"]).toBe(2);
+    // A current save is left alone.
+    const now = sanitizeProfile({ ...createProfile(), collection: { "lingering-flame-strike": 1 } });
+    expect(now.collection).toEqual({ "lingering-flame-strike": 1 });
+  });
+
+  test("Clash stakes multiply a win's rewards and divide a loss's", () => {
+    const base = recordMatch(createProfile(), { result: "win", opponentId: "mara", rounds: 5, deckName: "D" }).reward;
+    const doubled = recordMatch(createProfile(), { result: "win", opponentId: "mara", rounds: 5, deckName: "D", stakes: 2 }).reward;
+    expect(doubled.shards).toBe(base.shards * 2);
+    const lost = recordMatch(createProfile(), { result: "loss", opponentId: "mara", rounds: 5, deckName: "D" }).reward;
+    const lostBig = recordMatch(createProfile(), { result: "loss", opponentId: "mara", rounds: 5, deckName: "D", stakes: 4 }).reward;
+    expect(lostBig.shards).toBe(Math.round(lost.shards / 4));
   });
 });
 

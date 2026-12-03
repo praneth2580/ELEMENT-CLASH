@@ -1,9 +1,12 @@
-// Predefined collectible cards for the families the duel engine can't play
-// yet (Character, Equipment, Relic, Field, Trap) plus Spell subtypes beyond
-// Attack / Healing / Utility. They live in the collection and workshop and
-// are clearly marked as not duel-ready. Written in schema v2.
+// Predefined collectible cards of the board families (Character, Equipment,
+// Relic, Field, Trap) plus Spell subtypes beyond Attack / Healing / Utility.
+// Written in schema v2. Their stats are collection (lore) stats; how each one
+// plays in a duel — cost, numbers, rules text — is its `duel` spec (see
+// duelSpecs.js).
 
-const card = (c) => ({ schemaVersion: 2, origin: "base", tags: [], abilities: [], description: "", ...c });
+import { DUEL_SPECS } from "./duelSpecs";
+
+const card = (c) => ({ schemaVersion: 2, origin: "base", tags: [], abilities: [], description: "", ...c, ...(DUEL_SPECS[c.id] ? { duel: DUEL_SPECS[c.id] } : {}) });
 
 export const PREDEFINED_CARDS = [
   // ---------------------------------------------------------------- Characters

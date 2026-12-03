@@ -1,4 +1,4 @@
-import { CARDS, copyLimit, getCard } from "./cardPool";
+import { BOARD_TYPES, CARDS, TYPE_ORDER, copyLimit, getCard } from "./cardPool";
 import { BEATS, DECK_COMPOSITION } from "./rules";
 
 export const DECK_SIZE = 20;
@@ -64,26 +64,48 @@ export function canAddCard(ids, card, collection) {
 /** Counts by type and element, average aura cost, and the most common elements. */
 export function deckSummary(ids) {
   const cards = ids.map(getCard).filter(Boolean);
-  const types = { Attack: 0, Defend: 0, Heal: 0 };
-  const elements = { Fire: 0, Water: 0, Earth: 0, Air: 0 };
+  const types = Object.fromEntries(TYPE_ORDER.map((t) => [t, 0]));
+  const elements = { Fire: 0, Water: 0, Earth: 0, Air: 0, Neutral: 0 };
   let cost = 0;
   for (const card of cards) {
-    types[card.type] += 1;
-    elements[card.element] += 1;
+    types[card.type] = (types[card.type] ?? 0) + 1;
+    elements[card.element] = (elements[card.element] ?? 0) + 1;
     cost += card.cost;
   }
+  const board = cards.filter((c) => c.board).length;
   const mainElements = Object.entries(elements)
-    .filter(([, n]) => n > 0)
+    .filter(([el, n]) => n > 0 && el !== "Neutral")
     .sort((a, b) => b[1] - a[1])
     .map(([el]) => el);
   return {
     size: cards.length,
     types,
+    board,
     elements,
     avgCost: cards.length ? cost / cards.length : 0,
     mainElements,
   };
 }
+
+/**
+ * A composition with `n` of its slots given to board cards (units, gear,
+ * relics, fields, traps), taken from the biggest groups so attacks stay the
+ * backbone of the deck.
+ */
+export function withBoardSlots(composition = DECK_COMPOSITION, n = 4) {
+  const out = { ...composition };
+  for (let i = 0; i < n; i++) {
+    // Defends and heals give way first (down to 3 each), then attacks.
+    const support = ["Defend", "Heal"].filter((t) => (out[t] ?? 0) > 3).sort((a, b) => out[b] - out[a])[0];
+    const type = support ?? "Attack";
+    if (!(out[type] > 0)) break;
+    out[type] -= 1;
+  }
+  out.Board = (composition.Board ?? 0) + n;
+  return out;
+}
+
+export { BOARD_TYPES };
 
 /** The element whose attacks are strong against `element`. */
 export function counterElement(element) {
@@ -109,9 +131,12 @@ export function buildThemedDeck({
   const available = (card) =>
     Math.min(copyLimit(card), collection ? collection[card.id] || 0 : Infinity) - (counts[card.id] || 0);
 
+  // "Board" in a composition means any card that comes from the board families
+  // (units, gear, relics, fields, traps and the newer spells).
+  const fits = (card, type) => (type === "Board" ? Boolean(card.board) : card.type === type && !card.board);
   for (const [type, wanted] of Object.entries(composition)) {
     for (let i = 0; i < wanted; i++) {
-      const options = pool.filter((card) => card.type === type && available(card) > 0);
+      const options = pool.filter((card) => fits(card, type) && available(card) > 0);
       if (options.length === 0) break;
       const weights = options.map(
         (card) => (elements.includes(card.element) ? 6 : 1) * (rarityWeights?.[card.rarity] ?? 1)

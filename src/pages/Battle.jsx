@@ -13,10 +13,15 @@ import useFitCards from "../hooks/useFitCards";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import { buildOpponentDeck } from "../scripts/opponents";
 import { AI_SPEEDS } from "../scripts/progression";
-import { ELEMENT_ICONS, HAND_SIZE, canAfford, elementMultiplier, mainValue, matchupLabel, previewAttackDamage } from "../scripts/rules";
+import { ARENAS } from "../scripts/arenas";
+import { BURSTS, burstElement, isBurstReady } from "../scripts/burst";
+import { HAND_SIZE, canAfford, elementMultiplier, guards, mainValue, matchupLabel, previewAttackDamage } from "../scripts/rules";
+import { MOODS } from "../scripts/temperament";
 import { useProfile } from "../state/ProfileContext";
-import { cardTooltip, comboLabel } from "../features/battle/cardInfo";
+import { cardTooltip } from "../features/battle/cardInfo";
+import { ArenaBadge, BurstFx, BurstMeter, UnitRow } from "../features/battle/Board";
 import { Confetti, Floaters, TiltCard, useChatter, useFloaters, useTouchFirst } from "../features/battle/effects";
+import useDragPlay from "../features/battle/useDragPlay";
 import CombatantBar from "../features/battle/CombatantBar";
 import TableCards, { tableWidth } from "../features/battle/TableCards";
 import { resolveBattle } from "../features/battle/modes";
@@ -46,8 +51,9 @@ export default function Battle() {
 
 // ---- the battle ---------------------------------------------------------------------
 
-// Hand fan: each card after the first shows FAN_STEP of its 20em width.
-const FAN_STEP = 11;
+// Hand fan: each card after the first shows FAN_STEP of its 20em width
+// (enough to read its name and cost).
+const FAN_STEP = 13;
 const FAN_TILT = 4; // degrees per card from the middle
 // Width in cards: the overlapping row, plus how far the tilted outer cards lean out.
 const fanWidth = (n) => {
@@ -58,10 +64,18 @@ const fanWidth = (n) => {
 const fanDrop = (offset) => Math.abs(offset) ** 1.6 * 0.9;
 // Room the arc, the tilt and a lifted card need above and below the cards.
 const fanPad = (n) => fanDrop((n - 1) / 2) + 3;
-/** The opponent's face-down hand as a small stack with a count. */
-function HandStack({ count }) {
+// With nothing left to play, the turn ends on its own after a moment.
+const AUTO_END_SECONDS = 3;
+
+/** The opponent's face-down hand as a small stack with a count; the card they're holding up rises. */
+function HandStack({ count, considering }) {
   return (
     <div className="relative mr-1 shrink-0" aria-label={`${count} cards in hand`} title={`${count} cards in hand`}>
+      {considering && (
+        <div className="foe-lift absolute z-10" style={{ left: 2, top: 0 }} aria-hidden="true">
+          <CardBack size="back" />
+        </div>
+      )}
       <div className="relative" style={{ width: "calc(var(--back-fs) * 20 + 8px)", height: "calc(var(--back-fs) * 30 + 4px)" }}>
         {Array.from({ length: Math.min(count, 3) }, (_, i) => (
           <div key={i} className="absolute" style={{ left: i * 4, top: (2 - i) * 2 }}>
@@ -86,7 +100,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
   const [selected, setSelected] = useState(null); // touch: index of the card being inspected
   const tutorial = useTutorial(coached);
 
-  const { state, playCard, endTurn, restart, forfeit } = useGame({
+  const { state, playCard, burst, swap, mulligan, clash, endTurn, restart, forfeit } = useGame({
     engineConfig: {
       // Upgraded cards (levels, upgrades, evolution) go in as card objects;
       // the engine plays them exactly like the originals.
@@ -101,13 +115,27 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
     // The opponent also waits while the tutorial is explaining something.
     paused: paused || tutorial.holdAi,
   });
-  const { player, ai, turn, round, winner, log, lastPlayed, matchId } = state;
+  const { player, ai, turn, round, winner, log, matchId, events } = state;
   useDocumentTitle(`Duel with ${opponent.name}`);
+  // Opening hand: pick cards to send back before the first move (not while the coach is teaching).
+  const [mulliganPicks, setMulliganPicks] = useState(null); // null: not choosing; a Set of indices
+  useEffect(() => {
+    setMulliganPicks(state.canMulligan && !coached ? new Set() : null);
+    // only when a match starts
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [matchId]);
+  const choosingHand = Boolean(mulliganPicks) && state.canMulligan;
+  const [swapMode, setSwapMode] = useState(false);
   const playerTurn = turn === "player" && !winner && !paused;
+  const canAct = playerTurn && !choosingHand;
   const aiThinking = turn === "ai" && !winner && !paused;
   const latest = stripEmoji(log[log.length - 1]?.text ?? "");
   const canPlayAny = player.hand.some((c) => canAfford(c, player));
+  const burstReady = isBurstReady(player.burst);
+  const burstInfo = BURSTS[burstElement(player.burst)];
   const handCount = player.hand.length;
+  const mood = MOODS[state.aiMood] ?? MOODS.focused;
+  const foePortrait = mood.mouth ? { ...opponent.portrait, mouth: mood.mouth } : opponent.portrait;
   // Size the cards to the space the layout leaves them (see useFitCards).
   const fieldRef = useRef(null);
   const handRef = useRef(null);
@@ -126,14 +154,15 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
   const foeFx = useFloaters(ai, matchId);
   const youFx = useFloaters(player, matchId);
 
-  // Round banner: who you're facing, then each new round.
+  // Round banner: who you're facing and where, then each new round.
   const [banner, setBanner] = useState(null);
+  const arena = ARENAS[state.arena];
   useEffect(() => {
     if (winner) return undefined;
-    setBanner(round === 1 ? `${opponent.name} · Round 1` : `Round ${round}`);
-    const t = setTimeout(() => setBanner(null), 1300);
+    setBanner(round === 1 ? { title: `${opponent.name} · Round 1`, sub: arena ? `${arena.name} — ${arena.text}` : null } : { title: `Round ${round}` });
+    const t = setTimeout(() => setBanner(null), round === 1 && arena ? 2600 : 1300);
     return () => clearTimeout(t);
-  }, [round, matchId, winner, opponent.name]);
+  }, [round, matchId, winner, opponent.name, arena]);
 
   const { outcome, setOutcome, finishMatch, finishTurn } = useMatchRecording({ state, mode, opponent, deck, endTurn });
 
@@ -149,58 +178,123 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
     restart();
   }
 
-  // Drop the inspected card whenever the turn passes or a new match starts.
+  // Drop the inspected card (and swap mode) whenever the turn passes or a new match starts.
   useEffect(() => {
-    if (!playerTurn) setSelected(null);
+    if (!playerTurn) {
+      setSelected(null);
+      setSwapMode(false);
+    }
   }, [playerTurn, matchId]);
 
-  function play(index) {
+  function play(index, target = null) {
     setSelected(null);
-    playCard(index);
+    playCard(index, { target });
+  }
+
+  function doSwap(index) {
+    setSelected(null);
+    setSwapMode(false);
+    swap(index);
+  }
+
+  function finishMulligan(indices) {
+    mulligan(indices);
+    setMulliganPicks(null);
   }
 
   // Mouse: click plays. Touch: first tap inspects, second tap on the same card plays.
+  // Choosing the opening hand, a tap marks a card to send back; in swap mode it swaps.
   function handleCardTap(index) {
-    if (!playerTurn) return;
+    if (choosingHand) {
+      const next = new Set(mulliganPicks);
+      if (next.has(index)) next.delete(index);
+      else next.add(index);
+      setMulliganPicks(next);
+      return;
+    }
+    if (!canAct) return;
+    if (swapMode) return doSwap(index);
     if (!touch || selected === index) {
       if (canAfford(player.hand[index], player)) play(index);
     } else setSelected(index);
   }
   const selectedCard = selected !== null ? player.hand[selected] : null;
 
-  // Keyboard: 1–5 plays a card, E (or S) ends the turn, Esc opens the menu (the menu's own Esc closes it).
+  // Drag a card: onto the table to play it, onto an enemy unit to aim an attack, onto the swap slot.
+  const { drag, bind } = useDragPlay({
+    enabled: canAct,
+    onDrop(index, target) {
+      const card = player.hand[index];
+      if (!card || !target) return;
+      if (target === "swap") return doSwap(index);
+      if (!canAfford(card, player)) return;
+      if (target.startsWith("unit:")) return play(index, card.type === "Attack" ? target.slice(5) : null);
+      if (target === "table") play(index);
+    },
+  });
+  const dragged = drag ? player.hand[drag.index] : null;
+  const aimingAtUnits = dragged?.type === "Attack" && ai.units.length > 0;
+
+  // Nothing left to do (no affordable card, no burst): the turn ends by itself after a few seconds.
+  const stuck = canAct && !canPlayAny && !burstReady && !drag && !swapMode && !tutorial.step;
+  const [autoEnd, setAutoEnd] = useState(null);
+  useEffect(() => {
+    if (!stuck) {
+      setAutoEnd(null);
+      return undefined;
+    }
+    let left = AUTO_END_SECONDS;
+    setAutoEnd(left);
+    const timer = setInterval(() => {
+      left -= 1;
+      if (left > 0) setAutoEnd(left);
+      else {
+        clearInterval(timer);
+        setAutoEnd(null);
+        finishTurn();
+      }
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [stuck, state, finishTurn]);
+
+  // Keyboard: 1–5 plays a card, B unleashes the burst, E (or S) ends the turn, Esc opens the menu.
   useEffect(() => {
     function onKey(event) {
       if (event.key === "Escape" && !winner && !menuOpen && !logOpen) setMenuOpen(true);
-      if (playerTurn && ["e", "s"].includes(event.key.toLowerCase())) {
+      if (!canAct) return;
+      const key = event.key.toLowerCase();
+      if (["e", "s"].includes(key)) {
         setSelected(null);
         finishTurn();
         return;
       }
+      if (key === "b" && burstReady) {
+        burst();
+        return;
+      }
       const index = Number(event.key) - 1;
-      if (playerTurn && index >= 0 && index < player.hand.length) {
+      if (index >= 0 && index < player.hand.length) {
         setSelected(null);
-        playCard(index);
+        if (swapMode) doSwap(index);
+        else playCard(index);
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [playerTurn, player.hand.length, playCard, finishTurn, winner, menuOpen, logOpen]);
-
-  // This turn's chain of elements and combos, e.g. "🔥 → 🌪️ · Firestorm".
-  const chain = player.turnPlays.length
-    ? `${player.turnPlays.map((el) => ELEMENT_ICONS[el]).join(" → ")}${
-        lastPlayed.Player?.synergies?.length ? ` · ${lastPlayed.Player.synergies.join(", ")}` : ""
-      }`
-    : "";
+    // doSwap only uses stable setters and swap()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canAct, swapMode, burstReady, burst, player.hand.length, playCard, finishTurn, winner, menuOpen, logOpen]);
 
   const status = winner
     ? "Game over"
     : paused
     ? "Paused"
+    : choosingHand
+    ? "Choose your opening hand"
     : playerTurn
     ? `Your turn · ${player.aura} aura`
     : `${opponent.shortName}'s turn…`;
+  const canClash = state.stakesEnabled && canAct && !state.clashed.Player && state.stakes < 4;
 
   return (
     <div className="battle-bg table-room min-h-[100dvh] text-slate-100" style={{ "--foe-glow": `${opponent.portrait.bg[1]}33` }}>
@@ -215,16 +309,37 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                 <Icon name="menu" />
               </Button>
               <div className="min-w-0 text-center">
-                <div className="ec-title text-sm leading-tight text-amber-100">Round {round}</div>
+                <div className="ec-title text-sm leading-tight text-amber-100">
+                  Round {round}
+                  {state.stakes > 1 && (
+                    <span className="stakes-badge ml-2" title={`Stakes ×${state.stakes}: a win pays ×${state.stakes}, a loss earns ÷${state.stakes}.`}>
+                      ×{state.stakes}
+                    </span>
+                  )}
+                </div>
                 <div className={`truncate text-xs ${playerTurn ? "text-amber-300" : "text-slate-400"}`}>{status}</div>
               </div>
-              <Button size="sm" variant="ghost" onClick={() => setLogOpen(true)} aria-label="Battle log">
-                <Icon name="scroll" />
-              </Button>
+              <div className="flex items-center gap-1">
+                {canClash && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="clash-btn"
+                    onClick={clash}
+                    title={`Clash! Double the stakes to ×${state.stakes * 2}: a win pays more, a loss earns less. Each side may Clash once.`}
+                  >
+                    <Icon name="swords" /> ×{state.stakes * 2}
+                  </Button>
+                )}
+                <Button size="sm" variant="ghost" onClick={() => setLogOpen(true)} aria-label="Battle log">
+                  <Icon name="scroll" />
+                </Button>
+              </div>
             </header>
+            <ArenaBadge arena={state.arena} field={state.field} round={round} />
 
             {/* The card table: the opponent's seat at the far side, yours at the near side. */}
-            <section className="table-felt relative m-[9px] flex min-h-0 flex-1 flex-col gap-2 rounded-[1.75rem] p-2 sm:p-3 land:gap-1.5 lg:grid lg:grid-cols-[minmax(17rem,22rem)_1fr] lg:grid-rows-[auto_1fr_auto] lg:gap-x-6 lg:p-5">
+            <section data-drop={drag ? "table" : undefined} className={`table-felt relative m-[9px] ${drag && !aimingAtUnits ? "is-drop" : ""} flex min-h-0 flex-1 flex-col gap-2 rounded-[1.75rem] p-2 sm:p-3 land:gap-1.5 lg:grid lg:grid-cols-[minmax(17rem,22rem)_1fr] lg:grid-rows-[auto_1fr_auto] lg:gap-x-6 lg:p-5`}>
               {/* Opponent: just who they are, their health and their hand size. */}
               <div className="relative mx-auto w-full max-w-md lg:col-start-1 lg:row-start-1" data-coach="foe">
                 <Floaters items={foeFx.items} />
@@ -235,15 +350,22 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                     title={opponent.name}
                     active={aiThinking}
                     avatar={
-                      <div className={aiThinking ? "anim-think" : ""}>
-                        <Portrait portrait={opponent.portrait} size={44} title={opponent.name} className="h-9 w-9 drop-shadow-xl sm:h-11 sm:w-11 land:h-8 land:w-8" />
+                      <div className={`relative ${aiThinking ? "anim-think" : ""}`}>
+                        <Portrait portrait={foePortrait} size={44} title={opponent.name} className="h-9 w-9 drop-shadow-xl sm:h-11 sm:w-11 land:h-8 land:w-8" />
+                        {mood.icon && (
+                          <span key={state.aiMood} className={`mood-badge mood-${state.aiMood}`} title={mood.label} aria-label={`${opponent.shortName} looks ${mood.label.toLowerCase()}`}>
+                            <Icon name={mood.icon} />
+                          </span>
+                        )}
                       </div>
                     }
-                    aside={<HandStack count={ai.hand.length} />}
+                    aside={<HandStack count={ai.hand.length} considering={aiThinking && state.aiIntent?.kind === "card"} />}
+                    burst={<BurstMeter stats={ai} noBleed={state.rules.noBleed} compact />}
                   >
                     <ModifierChips modifiers={opponent.modifiers} iconsOnly />
                   </CombatantBar>
                 </div>
+                <UnitRow units={ai.units} side="AI" targetable={aimingAtUnits} events={events} className="mt-1" />
                 {/* The opponent's speech: over the bottom of their nameplate (never over the cards
                     on the table); on a wide table it hangs below the plate instead. */}
                 <div className="seat-speech pointer-events-none absolute bottom-1.5 left-12 right-2 z-30 flex text-sm sm:left-16 lg:bottom-auto lg:left-10 lg:right-auto lg:top-full lg:mt-1 lg:max-w-[85%]">
@@ -276,6 +398,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
               </div>
 
               <div className="relative mx-auto w-full max-w-md lg:col-start-1 lg:row-start-3" data-coach="you">
+                <UnitRow units={player.units} side="Player" events={events} className="mb-1" />
                 <Floaters items={youFx.items} />
                 <div key={`you-hit-${youFx.hits}`} className={youFx.hits ? "anim-hit" : ""}>
                   <CombatantBar
@@ -283,6 +406,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                     title={title ? `${profile.playerName} · ${title}` : profile.playerName}
                     active={playerTurn}
                     avatar={<Portrait portrait={PLAYER_PORTRAIT} size={40} title="You" className="h-9 w-9 sm:h-10 sm:w-10 land:h-8 land:w-8" />}
+                    burst={<BurstMeter stats={player} noBleed={state.rules.noBleed} />}
                   />
                 </div>
               </div>
@@ -291,12 +415,26 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
 
           {/* Hand */}
           <div className="contents land:flex land:min-h-0 land:min-w-0 land:flex-1 land:flex-col land:justify-center land:gap-1">
-            <div data-coach="hint" className="flex min-h-[2.5rem] shrink-0 items-center justify-center gap-2 text-center text-xs text-slate-400 sm:text-sm">
-              {touch && selectedCard && playerTurn ? (
+            <div data-coach="hint" className="relative flex min-h-[2.5rem] shrink-0 items-center justify-center gap-2 text-center text-xs text-slate-400 sm:text-sm">
+              {choosingHand ? (
+                <>
+                  <p className="min-w-0 flex-1 text-left leading-snug text-slate-200">
+                    <b>Opening hand.</b> Tap cards to send them back and draw new ones.
+                  </p>
+                  <Button size="sm" variant="primary" className="shrink-0" onClick={() => finishMulligan([...mulliganPicks])}>
+                    <Icon name={mulliganPicks.size ? "refresh" : "check"} /> {mulliganPicks.size ? `Redraw ${mulliganPicks.size}` : "Keep"}
+                  </Button>
+                </>
+              ) : touch && selectedCard && canAct ? (
                 <>
                   <p className="min-w-0 flex-1 text-left leading-snug text-slate-200 land:line-clamp-3">
                     <b>{selectedCard.name}:</b> {cardTooltip(selectedCard, player, ai)}
                   </p>
+                  {!player.swapped && (
+                    <Button size="sm" className="shrink-0" onClick={() => doSwap(selected)} title="Once a turn: discard this card and draw another.">
+                      <Icon name="refresh" />
+                    </Button>
+                  )}
                   <Button
                     variant="primary"
                     size="sm"
@@ -309,16 +447,54 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                   </Button>
                 </>
               ) : (
-                <p className="min-w-0 flex-1 truncate text-left">
-                  {playerTurn ? (chain ? chain : canPlayAny ? "" : "Out of aura — end your turn.") : winner || paused ? "" : `${opponent.shortName} is playing…`}
-                </p>
+                <>
+                  <p className="min-w-0 flex-1 truncate text-left">
+                    {canAct
+                      ? swapMode
+                        ? "Pick a card to swap for a new one."
+                        : autoEnd
+                        ? `Nothing to play — ending your turn in ${autoEnd}…`
+                        : !canPlayAny && !burstReady
+                        ? "Out of aura — end your turn."
+                        : touch
+                        ? "Tap a card to read it, or drag it onto the table."
+                        : ""
+                      : winner || paused
+                      ? ""
+                      : `${opponent.shortName} is playing…`}
+                  </p>
+                  {canAct && burstReady && (
+                    <Button
+                      size="sm"
+                      variant="primary"
+                      className="burst-btn shrink-0"
+                      data-coach="burst"
+                      onClick={burst}
+                      title={`Unleash ${burstInfo.name} (B): ${burstInfo.text}`}
+                    >
+                      <Icon name={burstInfo.icon} /> {burstInfo.name}
+                    </Button>
+                  )}
+                  {canAct && !player.swapped && !touch && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className={`shrink-0 border-slate-700 ${swapMode ? "!border-amber-400 text-amber-200" : ""}`}
+                      onClick={() => setSwapMode((on) => !on)}
+                      title="Once a turn: discard a card and draw another. You can also drag a card onto the swap slot."
+                      aria-pressed={swapMode}
+                    >
+                      <Icon name="refresh" /> {swapMode ? "Cancel" : "Swap"}
+                    </Button>
+                  )}
+                </>
               )}
               {/* End turn: unspent aura carries over; you draw back up to a full hand. */}
-              {playerTurn && !(touch && selectedCard) && (
+              {canAct && !(touch && selectedCard) && (
                 <Button
                   size="sm"
-                  variant={canPlayAny ? "ghost" : "primary"}
-                  className="shrink-0 border-slate-700"
+                  variant={canPlayAny || burstReady ? "ghost" : "primary"}
+                  className={`shrink-0 border-slate-700 ${autoEnd ? "auto-end" : ""}`}
                   data-coach="endturn"
                   onClick={() => {
                     setSelected(null);
@@ -326,8 +502,14 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                   }}
                   title="End your turn (E). Unspent aura carries over."
                 >
-                  <Icon name="forward" /> End turn
+                  <Icon name="forward" /> End turn{autoEnd ? ` (${autoEnd})` : ""}
                 </Button>
+              )}
+              {/* While dragging: drop here to swap the card for a new one. */}
+              {drag && !player.swapped && (
+                <div data-drop="swap" className={`swap-slot ${drag.over === "swap" ? "is-over" : ""}`}>
+                  <Icon name="refresh" /> Swap
+                </div>
               )}
             </div>
             {/* The hand fans out as an overlapping stack; the card under your pointer (or the one you tapped) rises. */}
@@ -338,55 +520,78 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
             >
               {player.hand.map((card, index) => {
                 const isAttack = card.type === "Attack";
-                const isSelected = touch && selected === index;
+                const marked = choosingHand && mulliganPicks.has(index);
+                const isSelected = (touch && selected === index) || marked;
                 const affordable = canAfford(card, player);
-                const combo = playerTurn && affordable ? comboLabel(card, player) : "";
-                const shown = isAttack ? previewAttackDamage(card, player, ai) : mainValue(card, player);
+                const isDragged = drag?.index === index;
+                const shown = isAttack ? previewAttackDamage(card, player, ai) : card.board ? undefined : mainValue(card, player);
+                const guard = guards(ai)[0];
                 const offset = index - (handCount - 1) / 2;
                 const lift = fanDrop((handCount - 1) / 2) - fanDrop(offset);
                 return (
                   <div
                     key={card.uid}
-                    className={`fan-card ${isSelected ? "is-selected" : ""}`}
+                    className={`fan-card ${isSelected ? "is-selected" : ""} ${isDragged ? "is-dragged" : ""}`}
                     style={{ "--tilt": `${offset * FAN_TILT}deg`, "--drop": -lift, zIndex: index + 1 }}
                   >
                     <div className="anim-deal" style={{ animationDelay: `${index * 90}ms` }}>
                       <button
+                        {...bind(index)}
                         onClick={() => handleCardTap(index)}
                         data-sfx={touch && selected !== index ? "tick" : "none"}
-                        disabled={!playerTurn || (!touch && !affordable)}
-                        aria-label={`Play ${card.name} (${index + 1})${affordable ? "" : ", not enough aura"}`}
-                        aria-pressed={touch ? isSelected : undefined}
-                        className={`relative block rounded-2xl transition-transform duration-200 ${playerTurn && affordable ? "" : "hand-dim cursor-not-allowed"} ${
-                          isSelected ? "hand-selected" : ""
-                        }`}
-                        data-tooltip-id={touch ? undefined : "card-tip"}
-                        data-tooltip-content={touch ? undefined : cardTooltip(card, player, ai)}
+                        disabled={choosingHand ? false : !canAct || (!touch && !affordable && !swapMode)}
+                        aria-label={
+                          choosingHand
+                            ? `${marked ? "Keep" : "Redraw"} ${card.name}`
+                            : swapMode
+                            ? `Swap ${card.name}`
+                            : `Play ${card.name} (${index + 1})${affordable ? "" : ", not enough aura"}`
+                        }
+                        aria-pressed={touch || choosingHand ? isSelected : undefined}
+                        className={`hand-card relative block rounded-2xl transition-transform duration-200 ${
+                          choosingHand || swapMode || (canAct && affordable) ? "" : "hand-dim cursor-not-allowed"
+                        } ${isSelected ? "hand-selected" : ""}`}
+                        data-tooltip-id={touch || drag ? undefined : "card-tip"}
+                        data-tooltip-content={touch || drag ? undefined : cardTooltip(card, player, ai)}
                       >
-                        <TiltCard active={playerTurn && !touch}>
+                        <TiltCard active={canAct && !touch && !drag}>
                           <Card
                             {...card}
                             size="hand"
-                            specialReady={Boolean(combo)}
-                            badge={combo || undefined}
-                            matchup={isAttack ? matchupLabel(elementMultiplier(card.element, ai.stance)) : undefined}
+                            matchup={isAttack ? matchupLabel(state.rules.noStance ? 1 : elementMultiplier(card.element, guard ? guard.element : ai.stance)) : undefined}
                             displayValue={shown}
                           />
                         </TiltCard>
+                        {marked && (
+                          <span className="mulligan-mark" aria-hidden="true">
+                            <Icon name="refresh" />
+                          </span>
+                        )}
                       </button>
                     </div>
                   </div>
                 );
               })}
+              {/* The card being dragged follows the pointer (inside the hand, so it keeps the hand's card size). */}
+              {drag && dragged && (
+                <div className={`drag-ghost ${drag.over ? "is-over" : ""}`} style={{ left: drag.x - drag.dx, top: drag.y - drag.dy }} aria-hidden="true">
+                  <Card {...dragged} size="hand" />
+                </div>
+              )}
             </div>
             {!touch && <Tooltip id="card-tip" className="max-w-xs" />}
           </div>
         </main>
       </div>
 
+      <BurstFx events={events} />
+
       {banner && (
-        <div className="turn-banner" key={`${matchId}-${round}`} aria-hidden="true">
-          <div>{banner}</div>
+        <div className={`turn-banner ${banner.sub ? "is-long" : ""}`} key={`${matchId}-${round}`} aria-hidden="true">
+          <div>
+            {banner.title}
+            {banner.sub && <small className="turn-banner-sub">{banner.sub}</small>}
+          </div>
         </div>
       )}
 

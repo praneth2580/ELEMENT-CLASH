@@ -1,20 +1,47 @@
 // Bot players for the balance simulations.
 
 import GameEngine from "../../src/scripts/GameEngine";
-import { enumeratePlans, evaluatePosition, DEFAULT_STYLE } from "../../src/scripts/Ai";
+import { enumeratePlans, evaluatePosition, simulate, DEFAULT_STYLE } from "../../src/scripts/Ai";
 import { canAfford, resolveCard } from "../../src/scripts/rules";
+import { isBurstReady } from "../../src/scripts/burst";
 
 const best = (plans) => plans.reduce((a, b) => (b.score > a.score ? b : a));
 
-/** Plays the given card uids in order; returns how many were played. */
-function playUids(g, uids) {
+/** Plays the given steps ({ uid, target }) in order; returns how many cards were played. */
+function playSteps(g, steps) {
   let plays = 0;
-  for (const uid of uids) {
+  for (const { uid, target } of steps) {
     const i = g.player.hand.findIndex((c) => c.uid === uid);
-    if (i >= 0 && g.playerPlay(i)) plays++;
+    if (i >= 0 && g.playerPlay(i, { target })) plays++;
     if (g.winner) break;
   }
   return plays;
+}
+
+/** Bots unleash a full burst as soon as it's ready (it changes the hand, so the turn is planned again after it). */
+function burstIfReady(g) {
+  if (!g.winner && isBurstReady(g.player.burst)) g.playerBurst();
+}
+
+/** Plays a turn: burst whenever the meter is full, otherwise the plan `plan(g)` returns. */
+const withBurst = (plan) => (g) => {
+  let plays = 0;
+  for (let pass = 0; pass < 4 && !g.winner; pass++) {
+    burstIfReady(g);
+    const steps = g.winner ? [] : plan(g);
+    if (!steps.length) break;
+    plays += playSteps(g, steps);
+    if (!isBurstReady(g.player.burst)) break; // it filled mid-turn: unleash and plan again
+  }
+  burstIfReady(g);
+  return plays;
+};
+
+function applySteps(me, foe, steps) {
+  for (const { uid, target } of steps) {
+    const i = me.hand.findIndex((c) => c.uid === uid);
+    if (i >= 0 && canAfford(me.hand[i], me)) resolveCard(me.takeCard(i), me, foe, { target });
+  }
 }
 
 /** Looks one turn ahead: tries its best few lines and keeps the one that holds up best after the AI's best reply. */
@@ -24,42 +51,38 @@ function smartPlan(g) {
     .slice(0, 6);
   let pick = null;
   for (const plan of candidates) {
-    const m = g.player.cloneForSimulation();
-    const a = g.ai.cloneForSimulation();
-    for (const uid of plan.uids) {
-      const i = m.hand.findIndex((c) => c.uid === uid);
-      if (i >= 0 && canAfford(m.hand[i], m)) resolveCard(m.takeCard(i), m, a);
-    }
+    const [m, a] = simulate(g.player, g.ai);
+    applySteps(m, a, plan.steps);
     let score;
     if (a.isDefeated()) score = 1e6;
     else {
       a.startTurn();
-      const reply = best(enumeratePlans(a, m, DEFAULT_STYLE)).uids;
-      for (const uid of reply) {
-        const i = a.hand.findIndex((c) => c.uid === uid);
-        if (i >= 0 && canAfford(a.hand[i], a)) resolveCard(a.takeCard(i), a, m);
-      }
+      applySteps(a, m, best(enumeratePlans(a, m, DEFAULT_STYLE)).steps);
       score = evaluatePosition(m, a, DEFAULT_STYLE);
     }
-    if (!pick || score > pick.score) pick = { uids: plan.uids, score };
+    if (!pick || score > pick.score) pick = { steps: plan.steps, score };
   }
-  return pick ? pick.uids : [];
+  return pick ? pick.steps : [];
 }
 
 /** Plays random affordable cards until none are left. */
 function randomTurn(g) {
+  burstIfReady(g);
   let plays = 0;
   for (;;) {
     const options = g.player.hand.map((c, i) => ({ c, i })).filter((o) => canAfford(o.c, g.player));
-    if (!options.length || g.winner) return plays;
+    if (!options.length || g.winner) {
+      burstIfReady(g);
+      return plays;
+    }
     g.playerPlay(options[Math.floor(Math.random() * options.length)].i);
     plays++;
   }
 }
 
 export const POLICIES = {
-  smart: (g) => playUids(g, smartPlan(g)),
-  greedy: (g) => playUids(g, best(enumeratePlans(g.player, g.ai, DEFAULT_STYLE)).uids),
+  smart: withBurst(smartPlan),
+  greedy: withBurst((g) => best(enumeratePlans(g.player, g.ai, DEFAULT_STYLE)).steps),
   random: randomTurn,
 };
 
@@ -82,7 +105,7 @@ export function playDuel(config, policy = "greedy") {
     rounds: g.round,
     hpLeft: g.player.HP,
     winnerHP: g.winner === "Player" ? g.player.HP : g.ai.HP,
-    synergies: g.log.filter((l) => l.text.includes("🌀")).length,
+    bursts: g.log.filter((l) => l.text.includes("unleashes")).length,
     fatigue: g.log.some((l) => l.text.includes("Fatigue")),
     ...stats,
   };

@@ -1,5 +1,6 @@
-// A seat at the card table: a nameplate with portrait, name, aura and HP (with
-// shield), and — only when there is something to show — stance and effects.
+// A seat at the card table: a nameplate with portrait, name, aura, HP (with
+// shield) and the Element Burst meter, and — only when there is something to
+// show — stance, effects, gear, relics and traps.
 // Effects of the same kind are merged into one chip so a pile of burns reads
 // as one number. `compact` (the opponent) keeps just HP and small effect icons:
 // you don't need every detail of the other side.
@@ -9,6 +10,7 @@ import Icon from "../../components/Icon";
 import { ElementIcon } from "../../components/ui";
 import { ENGINE_EFFECT_STATUS, STATUS_EFFECTS } from "../../cards/abilities/statusEffects";
 import { AURA_PER_TURN, BEATS, MAX_AURA } from "../../scripts/rules";
+import { KitChips } from "./Board";
 
 const GOOD = new Set(["block", "buff", "thorns", "fortify", "energize"]);
 const ICONS = { energize: "aura" };
@@ -58,11 +60,14 @@ function chipTitle(g) {
   return status?.description ?? chipText(g);
 }
 
-export default function CombatantBar({ stats, title, active, avatar, aside, children, compact = false, className = "" }) {
+export default function CombatantBar({ stats, title, active, avatar, aside, burst, children, compact = false, className = "" }) {
   const hpPct = Math.max(0, Math.round((stats.HP / stats.maxHP) * 100));
   const hpColor = hpPct > 50 ? "from-emerald-500 to-emerald-400" : hpPct > 25 ? "from-amber-500 to-amber-400" : "from-rose-600 to-rose-500";
   const effects = groupEffects(stats.effects);
-  const extras = (!compact && stats.stance) || effects.length > 0 || children;
+  const cap = stats.auraCap ?? MAX_AURA;
+  const pips = Math.max(cap, stats.aura);
+  const kit = (stats.equipment ? 1 : 0) + (stats.relics?.length ?? 0) + (stats.traps?.length ?? 0);
+  const extras = (!compact && stats.stance && stats.stance !== "Neutral") || effects.length > 0 || kit > 0 || children;
 
   return (
     <section
@@ -76,14 +81,16 @@ export default function CombatantBar({ stats, title, active, avatar, aside, chil
             {!compact && (
             <span
               className="flex shrink-0 items-center gap-1 text-xs"
-              title={`Aura pays for cards: +${AURA_PER_TURN} every turn, unspent aura carries over (max ${MAX_AURA}).`}
+              title={`Aura pays for cards: +${AURA_PER_TURN} every turn, unspent aura carries over (max ${cap}).`}
               aria-label={`${stats.aura} aura`}
             >
               <span className="flex gap-0.5">
-                {Array.from({ length: MAX_AURA }, (_, i) => (
+                {Array.from({ length: pips }, (_, i) => (
                   <span
                     key={i}
-                    className={`inline-block h-2 w-2 rotate-45 transition-colors duration-500 ${i < stats.aura ? "bg-amber-400 shadow-[0_0_6px_#fbbf24]" : "bg-slate-700"}`}
+                    className={`inline-block h-2 w-2 rotate-45 transition-colors duration-500 ${
+                      i < stats.aura ? (i >= cap ? "bg-sky-300 shadow-[0_0_6px_#7dd3fc]" : "bg-amber-400 shadow-[0_0_6px_#fbbf24]") : "bg-slate-700"
+                    }`}
                   />
                 ))}
               </span>
@@ -110,13 +117,14 @@ export default function CombatantBar({ stats, title, active, avatar, aside, chil
               )}
             </div>
           </div>
+          {burst}
         </div>
         {aside}
       </div>
 
       {extras && (
         <div className="mt-1.5 flex flex-wrap items-center gap-1 land:mt-1">
-          {!compact && stats.stance && (
+          {!compact && stats.stance && stats.stance !== "Neutral" && (
             <span
               className="ec-tag !text-[11px]"
               title={`Stance: ${stats.stance}. ${Object.keys(BEATS).find((k) => BEATS[k] === stats.stance)} attacks deal ×1.5 against it.`}
@@ -134,6 +142,7 @@ export default function CombatantBar({ stats, title, active, avatar, aside, chil
               {compact ? chipNumber(g) : chipText(g)}
             </span>
           ))}
+          <KitChips stats={stats} foe={compact} />
           {children}
         </div>
       )}

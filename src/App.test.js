@@ -31,10 +31,15 @@ beforeEach(() => {
 });
 afterEach(() => jest.useRealTimers());
 
-// The AI plays one card per step, each after a delay; let it play until it's your turn again.
+// The AI takes its turn in small steps (thinks, picks a card up, plays it), each
+// after a pause; let it play until it's your turn again.
 const letAiPlay = () => {
-  for (let i = 0; i < 12 && !screen.queryByText(/your turn ·/i); i++) act(() => jest.advanceTimersByTime(1500));
+  for (let i = 0; i < 40 && !screen.queryByText(/your turn ·/i); i++) act(() => jest.advanceTimersByTime(1500));
 };
+
+// A free duel opens with your opening hand: keep it.
+const keepHand = () => fireEvent.click(screen.getByRole("button", { name: /^keep$/i }));
+const aura = () => Number(screen.getByText(/your turn · \d+ aura/i).textContent.match(/(\d+) aura/)[1]);
 
 test("story: begin from the main menu, read the opening, fight Pip; a loss lets you try again", () => {
   renderApp("/", { ...createProfile(), playerName: "Ash" });
@@ -68,34 +73,46 @@ test("free duel with Pip: you and Pip take turns, Pip talks, and a forfeit is re
   expect(screen.getByRole("heading", { name: "Pip Emberwick" })).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: /start duel/i }));
 
-  // Pip introduces himself.
+  // Pip introduces himself. First, your opening hand: send cards back or keep it.
   expect(screen.getByRole("status")).toHaveTextContent(/./);
+  expect(screen.getByText(/choose your opening hand/i)).toBeInTheDocument();
+  expect(screen.getAllByRole("button", { name: /^redraw /i })).toHaveLength(5);
+  keepHand();
   const hand = screen.getAllByRole("button", { name: /^play /i });
   expect(hand).toHaveLength(5);
 
+  // Free duels are fought on a random battlefield; two of them change these numbers.
+  const nexus = Boolean(screen.queryAllByText(/ley nexus/i).length); // +1 aura a turn, up to 8
+  const grotto = Boolean(screen.queryAllByText(/tidepool grotto/i).length); // an extra card a turn
+  const gain = nexus ? 4 : 3;
+
   // Playing a card spends aura but keeps the turn; you end it yourself.
-  expect(screen.getByText(/your turn · 3 aura/i)).toBeInTheDocument();
+  expect(aura()).toBe(gain);
+  const draws = (button) => /tempest rally/i.test(button.getAttribute("aria-label")); // plays, then draws a card
   fireEvent.click(hand[0]);
-  expect(screen.getByText(/your turn · 2 aura/i)).toBeInTheDocument();
-  expect(screen.getAllByRole("button", { name: /^play /i })).toHaveLength(4);
+  const left = aura();
+  expect(left).toBeLessThan(gain);
+  expect(screen.getAllByRole("button", { name: /^play /i })).toHaveLength(draws(hand[0]) ? 5 : 4);
   fireEvent.click(screen.getByRole("button", { name: /end turn/i }));
   expect(screen.getByText(/pip's turn/i)).toBeInTheDocument();
 
   // Pip takes his turn, then round 2 starts with yours.
   letAiPlay();
   expect(screen.getAllByText(/^round 2$/i).length).toBeGreaterThan(0);
-  expect(screen.getByText(/your turn · 5 aura/i)).toBeInTheDocument(); // 2 left over + 3 new
-  expect(screen.getAllByRole("button", { name: /^play /i })).toHaveLength(5);
+  expect(aura()).toBe(left + gain); // unspent aura carries over
+  const held = grotto ? 6 : 5; // back up to 5 cards
+  expect(screen.getAllByRole("button", { name: /^play /i })).toHaveLength(held);
 
   // Keyboard shortcuts: 1 plays a card, E ends the turn. Pip replies, then
-  // round 3 is yours again (aura is capped at 6).
+  // round 3 is yours again (aura is capped at 6, or 8 on the Ley Nexus).
+  const first = screen.getAllByRole("button", { name: /^play /i })[0];
   fireEvent.keyDown(window, { key: "1" });
-  expect(screen.getAllByRole("button", { name: /^play /i })).toHaveLength(4);
+  expect(screen.getAllByRole("button", { name: /^play /i })).toHaveLength(draws(first) ? held : held - 1);
   fireEvent.keyDown(window, { key: "e" });
   expect(screen.getByText(/pip's turn/i)).toBeInTheDocument();
   letAiPlay();
   expect(screen.getAllByText(/^round 3$/i).length).toBeGreaterThan(0);
-  expect(screen.getByText(/your turn · 6 aura/i)).toBeInTheDocument();
+  expect(aura()).toBeLessThanOrEqual(nexus ? 8 : 6);
   fireEvent.keyDown(window, { key: "e" });
   expect(screen.getByText(/pip's turn/i)).toBeInTheDocument();
 
@@ -130,7 +147,7 @@ test("tutorial: replayed from Settings, it coaches a practice duel step by step 
   expect(within(coach()).getByText(/^play a card$/i)).toBeInTheDocument();
   expect(within(coach()).queryByRole("button", { name: /^next$/i })).toBeNull();
   fireEvent.click(screen.getAllByRole("button", { name: /^play /i })[0]);
-  expect(within(coach()).getByText(/^chain elements$/i)).toBeInTheDocument();
+  expect(within(coach()).getByText(/^charge your burst$/i)).toBeInTheDocument();
   fireEvent.click(within(coach()).getByRole("button", { name: /^next$/i }));
   expect(within(coach()).getByText(/^end your turn$/i)).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: /end turn/i }));
@@ -170,6 +187,7 @@ test("settings: sound can be muted and the volumes are saved", () => {
 test("ending the turn without playing keeps the hand; the log viewer shows the duel", () => {
   const { unmount } = renderApp("/play?opponent=pip", metPip());
   fireEvent.click(screen.getByRole("button", { name: /start duel/i }));
+  keepHand();
   const before = screen.getAllByRole("button", { name: /^play /i }).map((b) => b.getAttribute("aria-label"));
   fireEvent.click(screen.getByRole("button", { name: /end turn/i }));
   expect(screen.getByText(/pip's turn/i)).toBeInTheDocument();
@@ -212,6 +230,7 @@ test("the Rift: start a run, fight the first foe, forfeit, and the run ends with
   expect(saved().rift.current.depth).toBe(1);
 
   fireEvent.click(screen.getByRole("button", { name: /^fight$/i }));
+  keepHand();
   expect(screen.getAllByRole("button", { name: /^play /i }).length).toBeGreaterThan(0);
   fireEvent.click(screen.getByRole("button", { name: /^menu$/i }));
   expect(screen.getByText(/ends your rift run/i)).toBeInTheDocument();
@@ -358,7 +377,7 @@ test("collection: card details show layers and favourites are saved", () => {
   fireEvent.change(screen.getByRole("searchbox", { name: /search cards/i }), { target: { value: "ember knight" } });
   fireEvent.click(screen.getByRole("button", { name: /ember knight details/i }));
   const dialog = screen.getByRole("dialog", { name: /ember knight/i });
-  expect(within(dialog).getByText(/collection only/i)).toBeInTheDocument();
+  expect(within(dialog).getByText(/duel-ready/i)).toBeInTheDocument();
   expect(within(dialog).getAllByText(/attack/i).length).toBeGreaterThan(0);
 
   fireEvent.click(within(dialog).getByRole("tab", { name: /progress/i }));

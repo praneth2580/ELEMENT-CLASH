@@ -12,7 +12,8 @@ import { CRAFT_COST, PACK_COST, PACK_SIZE } from "../scripts/progression";
 import { FEATURES, FIRST_WIN_XP } from "../scripts/journey";
 import { SCALING_START_LEVEL } from "../scripts/encounters";
 import { BOONS, BOON_IDS, MODIFIERS, MODIFIER_IDS } from "../scripts/traits";
-import { SYNERGIES } from "../cards/elements/synergies";
+import { ARENAS, ARENA_IDS } from "../scripts/arenas";
+import { BLEED_FROM, BURSTS } from "../scripts/burst";
 import { KEYWORDS, KEYWORD_IDS } from "../scripts/keywords";
 import {
   ADVANTAGE_MULTIPLIER,
@@ -24,7 +25,7 @@ import {
   MAX_HP,
   MAX_ROUNDS,
   MAX_SHIELD,
-  RESONANCE_BONUS,
+  MAX_UNITS,
 } from "../scripts/rules";
 
 function Section({ icon, title, children }) {
@@ -60,7 +61,7 @@ export default function HowToPlay() {
       <div className="space-y-4">
         <Panel gold className="flex flex-col items-center gap-3 p-4 text-center sm:flex-row sm:text-left">
           <p className="flex-1 text-sm text-slate-300">
-            <b className="text-amber-200">Learn by playing.</b> A guided practice duel against Pip shows you aura, combos and turns one step at a
+            <b className="text-amber-200">Learn by playing.</b> A guided practice duel against Pip shows you aura, cards, the Element Burst and turns one step at a
             time. Nothing is recorded.
           </p>
           <ButtonLink variant="primary" to="/battle" state={{ mode: "practice", tutorial: true, returnTo: "/how-to-play" }}>
@@ -97,6 +98,23 @@ export default function HowToPlay() {
             can pay for, in any order, then <b>end your turn</b>. Unspent aura carries over, up to {MAX_AURA}, so you can save for a big turn. At the
             end of your turn you draw back up to {HAND_SIZE} cards.
           </p>
+          <p>
+            Drag a card onto the table to play it (or click it; on a touch screen, tap to read it and tap again to play). Once a turn you may{" "}
+            <b>swap</b> a card — discard it and draw another — and before your first move you can send back any cards of your opening hand. When
+            you can't afford anything, your turn ends by itself after a few seconds.
+          </p>
+        </Section>
+
+        <Section icon="field" title="Battlefields">
+          <p>Every free duel, Rift depth and story duel is fought somewhere, and the place bends one rule for both sides:</p>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {ARENA_IDS.map((id) => (
+              <Tile key={id} icon={ARENAS[id].icon} name={ARENAS[id].name}>
+                {ARENAS[id].text}
+              </Tile>
+            ))}
+          </ul>
+          <p>A Field card laid down during a duel adds its own rule on top for a few rounds.</p>
         </Section>
 
         <Section icon="deck" title="Reading a duel card">
@@ -123,33 +141,42 @@ export default function HowToPlay() {
           </p>
         </Section>
 
-        <Section icon="fusion" title="Combos">
+        <Section icon="bolt" title="Element Burst">
           <p>
-            <b>Resonance:</b> a second card of the same element in one turn gets +{RESONANCE_BONUS} to its damage, shield or healing.
-          </p>
-          <p>
-            <b>Element combos:</b> playing two different elements in the same turn sets off a combo. Which one depends on each element's{" "}
-            <b>intensity</b> — how many cards of it you've played this turn, counting the new card — never on luck: one of each gives the base
-            combo, two or more of one gives the form that leans that way, and two or more of each gives the pair's <b>fusion</b>. Each combo
-            fires once per turn, so a chain like 🔥 🌪️ 🌪️ 🔥 sets off three. Cards that would set one off glow in your hand.
+            Every aura you spend fills your <b>burst meter</b> — a 3-aura card fills it three times as much as a 1-aura card. When it's full, unleash
+            it at any moment of your turn. It costs nothing, and takes the element you've spent the most aura on this charge:
           </p>
           <ul className="grid gap-2 sm:grid-cols-2">
-            {SYNERGIES.map((syn) => (
-              <Tile key={syn.id} icon="fusion" name={`${syn.elements.join(" + ")}`}>
-                <span className="block">
-                  <b>{syn.name}</b> (one of each): {syn.text}
-                </span>
-                {syn.elements.map((el) => (
-                  <span key={el} className="block">
-                    <b>{syn.forms[el].name}</b> (more {el}): {syn.forms[el].text}
-                  </span>
-                ))}
-                <span className="block">
-                  <b>{syn.forms.fusion.name}</b> (two+ of each): {syn.forms.fusion.text}
-                </span>
+            {Object.entries(BURSTS).map(([element, b]) => (
+              <Tile key={element} icon={b.icon} name={`${b.name} (${element})`}>
+                {b.text}
               </Tile>
             ))}
           </ul>
+          <p>
+            Holding a full meter is a risk: below {Math.round(BLEED_FROM * 100)}% HP your meter <b>bleeds</b> a little at the start of each of your
+            turns — the lower your HP, the faster. Your opponent has a meter too.
+          </p>
+        </Section>
+
+        <Section icon="character" title="Units, gear, relics, fields and traps">
+          <p>
+            <b>Units</b> (Character cards) stay on your side — up to {MAX_UNITS} — and strike at the end of each of your turns, starting the turn
+            after they arrive (Swift units strike at once). An enemy <b>Guard</b> must be struck first, by your units and your attacks. Drag an
+            attack onto an enemy unit to hit it instead of its owner.
+          </p>
+          <p>
+            <b>Equipment</b> takes your one gear slot for a few turns (or attacks). <b>Relics</b> (up to two) act on their own until their charges
+            run out. <b>Traps</b> (up to two) are laid face down and spring when their condition is met — the enemy sees only that something is
+            there. A <b>Field</b> card changes the battlefield for both sides for a few rounds; a new one replaces it.
+          </p>
+        </Section>
+
+        <Section icon="swords" title="Clash: raising the stakes">
+          <p>
+            In free duels either side may call <b>Clash</b> once, on their turn: the stakes double (×4 if both clash). A win pays its shards and XP
+            times the stakes; a loss earns that much less. Your opponent clashes when it likes its chances — bolder ones sooner.
+          </p>
         </Section>
 
         <Section icon="sparkle" title="Specials and keywords">
@@ -196,8 +223,8 @@ export default function HowToPlay() {
 
         <Section icon="collection" title="Card types and rarities">
           <p>
-            The collection holds six card types. Duels currently use <b>Spell</b> cards (Attack, Healing and Utility); the other types are
-            collectible, upgradeable and designable in the workshop, and are marked <i>Collection only</i>.
+            The collection holds six card types, and all the base cards can be played in duels: the original Attack, Shield and Heal spells,
+            and the board cards above. Workshop designs are collection only for now.
           </p>
           <ul className="grid gap-2 sm:grid-cols-2">
             {FAMILY_IDS.map((f) => (

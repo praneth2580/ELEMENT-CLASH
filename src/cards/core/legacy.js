@@ -130,4 +130,4 @@ export function toBattleCard(def) {
   return { ...b, ...(b.special ? { special: { ...b.special } } : {}), ...(b.keyword ? { keyword: { ...b.keyword } } : {}) };
 }
 
-export const isDuelReady = (def) => Boolean(def?.battle);
+export const isDuelReady = (def) => Boolean(def?.battle || def?.duel);

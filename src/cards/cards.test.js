@@ -66,12 +66,14 @@ describe("registry and migration", () => {
     expect(results.filter(([, v]) => v.budget.ratio > 1).map(([id]) => id)).toEqual(["char-ashen-wyrm"]);
   });
 
-  test("base definitions are frozen and new families are not duel-ready", () => {
+  test("base definitions are frozen; board cards are duel-ready through their duel spec", () => {
     const knight = byId("char-ember-knight");
     expect(Object.isFrozen(knight)).toBe(true);
     expect(Object.isFrozen(knight.stats)).toBe(true);
-    expect(isDuelReady(knight)).toBe(false);
-    expect(toBattleCard(knight)).toBeNull();
+    expect(isDuelReady(knight)).toBe(true);
+    expect(knight.duel).toMatchObject({ kind: "unit", cost: 3, attack: 5, health: 14 });
+    expect(toBattleCard(knight)).toBeNull(); // not a legacy spell
+    expect(BASE_CARDS.every(isDuelReady)).toBe(true);
   });
 
   test("collection codes and custom lookups", () => {
@@ -412,7 +414,7 @@ describe("collection queries", () => {
     expect(q({ rarity: "Mythic" })).toHaveLength(2);
     expect(q({ ownership: "owned" }).every((r) => r.owned > 0)).toBe(true);
     expect(q({ ownership: "favourites" }).map((r) => r.def.id)).toEqual(["char-ember-knight"]);
-    expect(q({ ownership: "duel" })).toHaveLength(100);
+    expect(q({ ownership: "duel" })).toHaveLength(BASE_CARDS.length);
     expect(q({ search: "tidecaller" })).toHaveLength(1);
     expect(q({ minLevel: 2 })).toHaveLength(0);
   });
@@ -454,10 +456,15 @@ describe("rendering", () => {
     }
   });
 
-  test("abilities render their rules text", () => {
-    const { container } = render(<CardView card={byId("char-tidecaller")} size="lg" />);
+  test("abilities render their rules text; board cards show their duel rules and cost", () => {
+    const { container, unmount } = render(<CardView card={{ ...byId("char-tidecaller"), duel: undefined }} size="lg" />);
     expect(container).toHaveTextContent("Undertow");
     expect(container).toHaveTextContent(/if the enemy is Freeze/);
+    unmount();
+    const unit = render(<CardView card={byId("char-tidecaller")} size="lg" />).container;
+    expect(unit).toHaveTextContent("At the end of your turn, restore 4 HP.");
+    expect(unit).toHaveTextContent(/Unit/);
+    expect(unit.querySelector(".cv-cost")).toHaveTextContent("3");
   });
 
   test("legacy card fields still render through the adapter", () => {

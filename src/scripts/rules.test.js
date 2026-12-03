@@ -1,18 +1,24 @@
 import {
   AURA_PER_TURN,
-  RESONANCE_BONUS,
   canAfford,
+  cardCost,
+  createContext,
   elementMultiplier,
   fatigueDamage,
-  pendingSynergies,
   previewAttackDamage,
   resolveCard,
+  unitsStrike,
   MAX_AURA,
   MAX_SHIELD,
+  MAX_UNITS,
 } from "./rules";
 import Entity from "./Entity";
 import AI, { enumeratePlans } from "./Ai";
 import GameEngine from "./GameEngine";
+import { ARENAS, combineRules } from "./arenas";
+import { BURST_MAX, bleedFor, burstElement, chargeFor, isBurstReady, unleashBurst } from "./burst";
+import { getCard } from "./cardPool";
+import { moodFor, moodStyle, temperamentOf } from "./temperament";
 
 const card = (overrides = {}) => ({
   name: "Test Card",
@@ -138,7 +144,7 @@ describe("aura and turns", () => {
     expect(a.effects).toHaveLength(0);
 
     resolveCard(card({ type: "Defend", value: 0, special: { name: "Debuff", type: "debuff", value: 15 } }), d, a);
-    a.turnPlays = []; // a new turn: no resonance
+    a.turnPlays = [];
     resolveCard(card({ element: "Earth", value: 20 }), a, d);
     expect(d.HP).toBe(65);
   });
@@ -157,84 +163,304 @@ describe("aura and turns", () => {
   });
 });
 
-describe("combos", () => {
-  test("a second card of the same element resonates", () => {
-    const a = fighter("A");
-    const d = fighter("D");
-    resolveCard(card({ value: 10 }), a, d);
-    expect(previewAttackDamage(card({ value: 10 }), a, d)).toBe(10 + RESONANCE_BONUS);
-    resolveCard(card({ value: 10 }), a, d);
-    expect(d.HP).toBe(100 - 20 - RESONANCE_BONUS);
+// Two sides sharing one duel context (a battlefield, if given).
+const duel = (arena) => {
+  const ctx = createContext({ arena, arenaRule: arena ? ARENAS[arena].rule : null });
+  const a = new Entity("Player", { cards: [card()], ctx });
+  const d = new Entity("AI", { cards: [card()], ctx });
+  a.foe = d;
+  d.foe = a;
+  return [a, d, ctx];
+};
+const board = (id) => ({ ...getCard(id), uid: Math.random() });
+
+describe("battlefields", () => {
+  test("rules combine: numbers add up, element bonuses merge, flags stick", () => {
+    const r = combineRules({ elementBonus: { Fire: 3 }, turnAura: 1 }, { elementBonus: { Fire: 4, Water: 2 }, turnAura: 1, noBleed: true });
+    expect(r).toEqual({ elementBonus: { Fire: 7, Water: 2 }, turnAura: 2, noBleed: true });
   });
 
-  test("two elements in one turn trigger their synergy once per turn", () => {
-    const a = fighter("A");
-    const d = fighter("D");
-    resolveCard(card({ element: "Fire", value: 0 }), a, d);
-    expect(pendingSynergies(card({ element: "Water" }), a).map((s) => s.id)).toEqual(["steam-explosion"]);
+  test("Molten Caldera: Fire cards are worth more, Water cards less", () => {
+    const [a, d] = duel("caldera");
+    expect(previewAttackDamage(card({ element: "Fire", value: 10 }), a, d)).toBe(13);
+    expect(previewAttackDamage(card({ element: "Water", value: 10 }), a, d)).toBe(8);
+  });
+
+  test("Galespire Heights: the first card each turn costs 1 less", () => {
+    const [a] = duel("galespire");
+    expect(cardCost(card({ cost: 2 }), a)).toBe(1);
+    a.turnPlays = ["Fire"];
+    expect(cardCost(card({ cost: 2 }), a)).toBe(2);
+  });
+
+  test("Stonehold Pass keeps shields; Ley Nexus gives more aura with a higher cap", () => {
+    const [a] = duel("stonehold");
+    a.addShield(20);
+    a.startTurn();
+    a.startTurn();
+    expect(a.shield).toBe(20);
+    const [b] = duel("nexus");
+    for (let i = 0; i < 4; i++) b.startTurn();
+    expect(b.aura).toBe(8);
+  });
+
+  test("Still Grove: no stance advantage", () => {
+    const [a, d] = duel("grove");
+    d.stance = "Air";
+    expect(previewAttackDamage(card({ element: "Fire", value: 10 }), a, d)).toBe(10);
+  });
+
+  test("a Field card adds its rule for a few rounds, then fades", () => {
+    const game = new GameEngine({ playerDeck: Array(20).fill("field-scorching-sun") });
+    game.player.aura = 6;
+    expect(game.playerPlay(0)).toBe(true);
+    expect(game.getState().field).toMatchObject({ name: "Scorching Sun", owner: "Player", remaining: 3 });
+    expect(game.getState().rules.elementBonus.Fire).toBe(4);
+    for (let i = 0; i < 3 && !game.winner; i++) {
+      game.playerEndTurn();
+      game.ctx.field && (game.ai.hand = []); // keep the AI from replacing it
+      game.aiPlay();
+    }
+    expect(game.ctx.field).toBeNull();
+  });
+});
+
+describe("Element Burst", () => {
+  test("spending aura charges the meter, more for pricier cards, toward the card's element", () => {
+    const [a, d] = duel();
+    a.aura = 6;
+    resolveCard(card({ element: "Water", cost: 1, value: 0 }), a, d);
+    expect(a.burst.charge).toBe(chargeFor(1));
+    resolveCard(card({ element: "Fire", cost: 3, value: 0 }), a, d);
+    expect(a.burst.charge).toBe(chargeFor(1) + chargeFor(3));
+    expect(chargeFor(3)).toBe(3 * chargeFor(1));
+    expect(burstElement(a.burst)).toBe("Fire");
+  });
+
+  test("Wellspring doubles the charge", () => {
+    const [a, d] = duel("wellspring");
+    a.aura = 3;
+    resolveCard(card({ cost: 2, value: 0 }), a, d);
+    expect(a.burst.charge).toBe(2 * chargeFor(2));
+  });
+
+  test("the meter bleeds at the start of a turn when hurt, faster the lower the HP — but not on a Moonlit Shrine", () => {
+    expect(bleedFor(100, 100)).toBe(0);
+    expect(bleedFor(75, 100)).toBe(0);
+    expect(bleedFor(25, 100)).toBeGreaterThan(bleedFor(50, 100));
+    const [a] = duel();
+    a.burst = { charge: 80, spent: { Fire: 8 } };
+    a.HP = 40;
+    expect(a.startTurn().bleed).toBe(bleedFor(40, 100));
+    expect(a.burst.charge).toBe(80 - bleedFor(40, 100));
+    const [b] = duel("shrine");
+    b.burst = { charge: 80, spent: { Fire: 8 } };
+    b.HP = 40;
+    b.startTurn();
+    expect(b.burst.charge).toBe(80);
+  });
+
+  test("each element bursts its own way, and the meter empties", () => {
+    const full = (element) => ({ charge: BURST_MAX, spent: { [element]: 10 } });
+    let [a, d] = duel();
+    a.burst = full("Fire");
     d.addShield(20);
-    const { synergies } = resolveCard(card({ element: "Water", value: 0 }), a, d);
-    expect(synergies).toEqual(["Steam Explosion"]);
-    expect(d.HP).toBe(92); // 8 damage through the shield
-    expect(d.shield).toBe(20);
-    expect(pendingSynergies(card({ element: "Earth" }), a).map((s) => s.id)).toEqual(["magma-surge", "mudslide"]);
-    a.startTurn();
-    expect(a.turnPlays).toEqual([]);
-  });
-
-  test("the combo depends on each element's intensity this turn, never on luck", () => {
-    const a = fighter("A");
-    const d = fighter("D");
-    const play = (element) => resolveCard(card({ element, value: 0 }), a, d).combos.map((c) => c.id);
-    expect(play("Fire")).toEqual([]);
-    expect(play("Air")).toEqual(["firestorm"]); // one of each: the base synergy
-    expect(play("Air")).toEqual(["ember-gust"]); // more wind than fire
-    expect(play("Fire")).toEqual(["inferno-cyclone"]); // two of each: the fusion
-    expect(play("Fire")).toEqual([]); // each combo once per turn
-    // Leading with two of one element goes straight to the leaning form.
-    a.startTurn();
-    play("Fire");
-    play("Fire");
-    expect(pendingSynergies(card({ element: "Air" }), a).map((s) => s.id)).toEqual(["wildfire"]);
-  });
-
-  test("every pair has a base synergy and three stronger forms, all different", () => {
-    const { COMBOS, SYNERGIES } = require("../cards/elements/synergies");
-    expect(SYNERGIES).toHaveLength(6);
-    expect(COMBOS).toHaveLength(24);
-    expect(new Set(COMBOS.map((c) => c.id)).size).toBe(24);
-    for (const c of COMBOS) expect(c.text).toMatch(/\.$/);
-  });
-
-  test("combo effects: ward, mend, drain and surge", () => {
-    const a = fighter("A");
-    const d = fighter("D");
-    a.HP = 80;
-    // Fire, Earth, Earth → Obsidian Wall (ward 10)
-    resolveCard(card({ element: "Fire", value: 0 }), a, d);
-    resolveCard(card({ element: "Earth", value: 0 }), a, d); // magma surge
-    const before = a.shield;
-    expect(resolveCard(card({ element: "Earth", value: 0 }), a, d).combos.map((c) => c.id)).toEqual(["obsidian-wall"]);
-    expect(a.shield).toBe(before + 10);
-    // Earth, Air, Air → Razor Winds (drain 7)
-    a.startTurn();
-    a.shield = 0;
-    d.shield = 0;
-    const hp = d.HP;
-    resolveCard(card({ element: "Earth", value: 0 }), a, d);
-    resolveCard(card({ element: "Air", value: 0 }), a, d);
-    const ownHp = a.HP;
-    resolveCard(card({ element: "Air", value: 0 }), a, d);
-    expect(d.HP).toBe(hp - 7 - RESONANCE_BONUS); // the second Air card also resonates
-    expect(a.HP).toBe(ownHp + 3);
-  });
-
-  test("Firestorm burns the foe", () => {
-    const a = fighter("A");
-    const d = fighter("D");
-    resolveCard(card({ element: "Air", type: "Defend", value: 0 }), a, d);
-    resolveCard(card({ element: "Fire", type: "Defend", value: 0 }), a, d);
+    expect(isBurstReady(a.burst)).toBe(true);
+    expect(unleashBurst(a, d).name).toBe("Inferno");
+    expect(d.HP).toBe(82); // through the shield
     expect(d.pendingDotDamage()).toBe(12);
+    expect(a.burst.charge).toBe(0);
+
+    [a, d] = duel();
+    a.burst = full("Water");
+    a.HP = 50;
+    a.addEffect({ type: "damage-over-time", value: 3, remaining: 2 });
+    unleashBurst(a, d);
+    expect(a.HP).toBe(72);
+    expect(a.effects.some((e) => e.type === "damage-over-time")).toBe(false);
+    expect(a.shield).toBe(10);
+
+    [a, d] = duel();
+    a.burst = full("Earth");
+    d.addShield(25);
+    unleashBurst(a, d);
+    expect(d.shield).toBe(0);
+    expect(d.HP).toBe(90);
+    expect(a.shield).toBe(22);
+
+    [a, d] = duel();
+    a.burst = full("Air");
+    a.aura = 6;
+    unleashBurst(a, d);
+    expect(a.aura).toBe(9); // past the cap
+    expect(previewAttackDamage(card({ element: "Earth", value: 10 }), a, d)).toBe(18);
+  });
+
+  test("the engine unleashes only a full meter, on your turn", () => {
+    const game = new GameEngine();
+    expect(game.playerBurst()).toBe(false);
+    game.player.burst = { charge: BURST_MAX, spent: { Earth: 5 } };
+    expect(game.playerBurst()).toBe(true);
+    expect(game.getState().events.some((e) => e.type === "burst" && e.side === "Player")).toBe(true);
+  });
+});
+
+describe("board cards", () => {
+  test("every board card in the collection has a duel record", () => {
+    for (const id of ["char-stonewarden", "equip-iron-signet", "relic-aura-chalice", "field-ashfall", "trap-spike-pit", "spell-frost-bind"]) {
+      expect(getCard(id)).toMatchObject({ id, board: expect.any(Object), cost: expect.any(Number) });
+    }
+    expect(getCard("spell-frost-bind").type).toBe("Attack");
+    expect(getCard("char-galeblade").type).toBe("Unit");
+  });
+
+  test("units arrive, strike at the end of their owner's next turn (swift ones at once), and fall", () => {
+    const [a, d] = duel();
+    a.aura = 6;
+    resolveCard(board("char-thornback"), a, d);
+    resolveCard(board("char-galeblade"), a, d);
+    expect(a.units.map((u) => u.ready)).toEqual([false, true]);
+    unitsStrike(a, d, []);
+    expect(d.HP).toBe(100 - 6); // only the swift one
+    unitsStrike(a, d, []);
+    expect(d.HP).toBe(100 - 6 - 6 - 3);
+    // attacks can be aimed at a unit
+    const thornback = a.units[0];
+    resolveCard(card({ element: "Fire", value: 30 }), d, a, { target: thornback.uid });
+    expect(a.units.map((u) => u.name)).toEqual(["Galeblade Sira"]);
+    expect(d.HP).toBe(100 - 15 - 3); // thorns hit back
+  });
+
+  test("a Guard must be struck first, by attacks and units", () => {
+    const [a, d] = duel();
+    a.aura = 6;
+    resolveCard(board("char-stonewarden"), a, d);
+    resolveCard(board("char-galeblade"), a, d);
+    const [guard, blade] = a.units;
+    resolveCard(card({ element: "Fire", value: 5 }), d, a, { target: blade.uid });
+    expect(guard.health).toBe(13);
+    expect(blade.health).toBe(7);
+    resolveCard(card({ element: "Fire", value: 5 }), d, a);
+    expect(a.HP).toBe(100);
+  });
+
+  test("no more than MAX_UNITS units a side", () => {
+    const [a, d] = duel();
+    for (let i = 0; i < MAX_UNITS + 1; i++) {
+      a.aura = 6;
+      resolveCard(board("char-stonewarden"), a, d);
+    }
+    expect(a.units).toHaveLength(MAX_UNITS);
+  });
+
+  test("gear: the blade adds damage and breaks; armour shields each turn and wears out", () => {
+    const [a, d] = duel();
+    a.aura = 6;
+    resolveCard(board("equip-cinderforged-blade"), a, d);
+    expect(previewAttackDamage(card({ element: "Earth", value: 10 }), a, d)).toBe(14);
+    for (let i = 0; i < 3; i++) resolveCard(card({ element: "Earth", value: 10, cost: 0 }), a, d);
+    expect(a.equipment).toBeNull();
+    a.aura = 6;
+    resolveCard(board("equip-iron-signet"), a, d);
+    let shields = 0;
+    for (let i = 0; i < 6; i++) {
+      shields += a.startTurn().gearShield;
+      a.endTurn();
+    }
+    expect(shields).toBe(12);
+    expect(a.equipment).toBeNull();
+  });
+
+  test("traps lie hidden and spring on their condition", () => {
+    const game = new GameEngine({ playerDeck: Array(20).fill("trap-spike-pit") });
+    game.player.aura = 3;
+    game.playerPlay(0);
+    expect(game.getState().player.traps).toHaveLength(1);
+    expect(game.getState().ai.traps).toEqual([]);
+    // From the AI's side, the player's trap is face down.
+    game.player.traps.length && expect(game.getState().player.traps[0].name).toBe("Spike Pit");
+    game.ai.hand = [{ ...card({ cost: 0, value: 1 }), uid: 999 }];
+    Object.assign(game.ai, { randomChance: 0, noise: 0 }); // Pip fumbles turns on purpose
+    game.playerEndTurn();
+    game.aiPlay();
+    expect(game.ai.HP).toBeLessThanOrEqual(90);
+    expect(game.player.traps).toHaveLength(0);
+  });
+
+  test("relics act on their own: the Aegis Stone answers low health", () => {
+    const [a, d] = duel();
+    a.aura = 3;
+    resolveCard(board("relic-aegis-stone"), a, d);
+    a.HP = 40;
+    resolveCard(card({ value: 20, cost: 0 }), d, a);
+    expect(a.shield).toBe(20);
+    expect(a.relics).toHaveLength(0);
+  });
+});
+
+describe("turn choices", () => {
+  test("mulligan: before your first move, send cards back and draw as many", () => {
+    const game = new GameEngine();
+    const before = game.player.hand.map((c) => c.uid);
+    expect(game.getState().canMulligan).toBe(true);
+    expect(game.playerMulligan([0, 1])).toBe(true);
+    expect(game.player.hand).toHaveLength(5);
+    expect(game.player.hand.map((c) => c.uid).filter((u) => before.includes(u))).toHaveLength(3);
+    expect(game.playerMulligan([0])).toBe(false);
+  });
+
+  test("swap: once a turn, discard a card and draw another", () => {
+    const game = new GameEngine();
+    const first = game.player.hand[0].uid;
+    expect(game.playerSwap(0)).toBe(true);
+    expect(game.player.hand.map((c) => c.uid)).not.toContain(first);
+    expect(game.player.hand).toHaveLength(5);
+    expect(game.playerSwap(0)).toBe(false);
+    game.playerEndTurn();
+    game.aiPlay();
+    expect(game.playerSwap(0)).toBe(true);
+  });
+
+  test("clash doubles the stakes, once per side, only where stakes are on", () => {
+    expect(new GameEngine().playerClash()).toBe(false);
+    const game = new GameEngine({ stakes: true });
+    expect(game.playerClash()).toBe(true);
+    expect(game.stakes).toBe(2);
+    expect(game.playerClash()).toBe(false);
+    game.clash("ai");
+    expect(game.stakes).toBe(4);
+  });
+});
+
+describe("temperaments and moods", () => {
+  test("every rival has a temperament of its own", () => {
+    const { OPPONENTS } = require("./opponents");
+    const ids = OPPONENTS.map((o) => temperamentOf(o).id);
+    expect(new Set(ids).size).toBe(OPPONENTS.length);
+  });
+
+  test("moods follow the duel; a hot-headed loser gets reckless, a calm one turtles", () => {
+    const me = { HP: 20, maxHP: 100 };
+    const them = { HP: 80, maxHP: 100 };
+    const brute = temperamentOf({ id: "brakk" });
+    const calm = temperamentOf({ id: "mara" });
+    expect(moodFor({ me, them, temperament: calm })).toBe("desperate");
+    expect(moodFor({ me: them, them: me, temperament: calm })).toBe("triumphant");
+    expect(moodFor({ me: { HP: 60, maxHP: 100 }, them: { HP: 60, maxHP: 100 }, stung: true, temperament: brute })).toBe("angry");
+    expect(moodStyle({ damage: 1, safety: 1 }, "desperate", brute).damage).toBeGreaterThan(1);
+    expect(moodStyle({ damage: 1, safety: 1 }, "desperate", calm).safety).toBeGreaterThan(1);
+  });
+
+  test("the AI thinks, picks a card up, then plays it — one step at a time", () => {
+    const game = new GameEngine({ opponent: "nyx" });
+    game.playerEndTurn();
+    const steps = [];
+    while (game.turn === "ai" && !game.winner) steps.push(game.aiStep());
+    expect(steps[steps.length - 1]).toBeNull();
+    if (game.ai.turnPlays.length) {
+      expect(steps).toContain("consider");
+      expect(steps).toContain("act");
+    }
   });
 });
 
@@ -318,8 +544,8 @@ describe("deck", () => {
 
 describe("AI", () => {
   const firstCard = (ai, player) => {
-    const [uid] = ai.planTurn(player);
-    return ai.hand.find((c) => c.uid === uid);
+    const [step] = ai.planTurn(player);
+    return ai.hand.find((c) => c.uid === step.uid);
   };
 
   test("takes the lethal attack", () => {
@@ -348,7 +574,7 @@ describe("AI", () => {
     ai.aura = 3;
     ai.hand = [card({ cost: 2, uid: 1 }), card({ cost: 2, uid: 2 }), card({ cost: 3, uid: 3 })];
     for (const plan of enumeratePlans(ai, fighter("Player"))) {
-      const cost = plan.uids.reduce((sum, uid) => sum + ai.hand.find((c) => c.uid === uid).cost, 0);
+      const cost = plan.steps.reduce((sum, { uid }) => sum + ai.hand.find((c) => c.uid === uid).cost, 0);
       expect(cost).toBeLessThanOrEqual(3);
     }
   });
@@ -449,7 +675,7 @@ describe("GameEngine", () => {
       for (const e of [game.player, game.ai]) {
         expect(Number.isInteger(e.HP)).toBe(true);
         expect(Number.isInteger(e.shield)).toBe(true);
-        expect(e.aura).toBeLessThanOrEqual(MAX_AURA);
+        expect(e.aura).toBeLessThanOrEqual(MAX_AURA + 3); // an Air burst can go past the cap
       }
     }
   });

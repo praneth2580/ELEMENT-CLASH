@@ -80,15 +80,36 @@ const ArtWindow = ({ card, shape = "rect", children }) => (
   </div>
 );
 
-const TypeLine = ({ card }) => (
-  <div className="cv-type">
-    <span>
-      <Icon name={FAMILY_ICON[card.family]} /> {card.family}
-      <i>·</i>
-      {card.subtype}
-    </span>
-    <span className="cv-type-rarity">{card.rarity}</span>
-  </div>
+// The original duel cards are all "Spells" underneath; on the card they read as what they do.
+const LEGACY_TYPE = { Attack: ["sword", "Attack"], Utility: ["shield", "Shield"], Healing: ["heart", "Heal"] };
+
+const TypeLine = ({ card }) => {
+  const legacy = card.origin === "legacy" && LEGACY_TYPE[card.subtype];
+  const family = card.duel && card.family === "Character" ? "Unit" : card.family;
+  return (
+    <div className="cv-type">
+      {legacy ? (
+        <span>
+          <Icon name={legacy[0]} /> {legacy[1]}
+        </span>
+      ) : (
+        <span>
+          <Icon name={FAMILY_ICON[card.family]} /> {family}
+          <i>·</i>
+          {card.subtype}
+        </span>
+      )}
+      <span className="cv-type-rarity">{card.rarity}</span>
+    </div>
+  );
+};
+
+/** A board card's duel rules, in place of its collection abilities. */
+const DuelText = ({ card }) => (
+  <>
+    <p className="cv-main">{card.duel.text}</p>
+    <Flavor card={card} />
+  </>
 );
 
 const FAMILY_ICON = { Character: "character", Spell: "spell", Equipment: "equipment", Relic: "relic", Field: "field", Trap: "trap" };
@@ -148,7 +169,7 @@ function Footer({ card, progress }) {
 // ---------------------------------------------------------------- layouts
 
 function SpellLayout({ card, displayValue }) {
-  const s = card.stats ?? {};
+  const s = card.duel ? { auraCost: card.duel.cost, damage: card.duel.damage, shield: card.duel.shield } : card.stats ?? {};
   const key = s.damage ? "damage" : s.healingPower ? "healingPower" : s.shield ? "shield" : null;
   const base = key ? s[key] : undefined;
   const shown = displayValue ?? base;
@@ -159,14 +180,20 @@ function SpellLayout({ card, displayValue }) {
       <ArtWindow card={card} />
       <TypeLine card={card} />
       <div className="cv-text">
-        <p className="cv-main">{mainEffectText(card, shown)}</p>
-        <AbilityLines card={card} />
-        <Flavor card={card} />
+        {card.duel ? (
+          <DuelText card={card} />
+        ) : (
+          <>
+            <p className="cv-main">{mainEffectText(card, shown)}</p>
+            <AbilityLines card={card} />
+            <Flavor card={card} />
+          </>
+        )}
       </div>
       <div className="cv-bottom">
         <div className="cv-chips">
-          {s.target && <span className="cv-chip"><Icon name="target" /> {enumLabel(s.target)}</span>}
-          {s.duration > 0 && <span className="cv-chip"><Icon name="hourglass" /> {s.duration}</span>}
+          {!card.duel && s.target && <span className="cv-chip"><Icon name="target" /> {enumLabel(s.target)}</span>}
+          {!card.duel && s.duration > 0 && <span className="cv-chip"><Icon name="hourglass" /> {s.duration}</span>}
         </div>
         {key && <StatGem value={shown} base={base} icon={ATTRIBUTES[key].icon} label={ATTRIBUTES[key].label} />}
       </div>
@@ -176,6 +203,7 @@ function SpellLayout({ card, displayValue }) {
 
 function CharacterLayout({ card }) {
   const s = card.stats ?? {};
+  if (card.duel) return <UnitLayout card={card} />;
   return (
     <>
       <NamePlate name={card.name} element={card.element} />
@@ -196,11 +224,49 @@ function CharacterLayout({ card }) {
   );
 }
 
+/** A Character as a duel unit: cost, attack and health, and what it does. */
+function UnitLayout({ card }) {
+  const d = card.duel;
+  return (
+    <>
+      <CostOrb value={d.cost} title={`Costs ${d.cost} aura`} />
+      <NamePlate name={card.name} element={card.element} />
+      <ArtWindow card={card} shape="tall" />
+      <TypeLine card={card} />
+      <div className="cv-text cv-text-tight">
+        <DuelText card={card} />
+      </div>
+      <div className="cv-statrow cv-statrow-unit">
+        <StatGem value={d.attack} icon="sword" label="Attack: damage it deals each turn" tone="atk" />
+        <StatGem value={d.health} icon="heart" label="Health" tone="hp" />
+      </div>
+    </>
+  );
+}
+
 const MODIFIER_KEYS = ["attackModifier", "defenseModifier", "healthModifier", "speedModifier"];
 
 function EquipmentLayout({ card }) {
   const s = card.stats ?? {};
   const mods = MODIFIER_KEYS.filter((k) => s[k]);
+  if (card.duel) {
+    const d = card.duel;
+    const lasts = d.uses ? `${d.uses} attacks` : `${d.turns} turns`;
+    return (
+      <>
+        <CostOrb value={d.cost} title={`Costs ${d.cost} aura`} />
+        <NamePlate name={card.name} element={card.element} />
+        <ArtWindow card={card} shape="arch" />
+        <TypeLine card={card} />
+        <div className="cv-text">
+          <DuelText card={card} />
+        </div>
+        <div className="cv-bottom">
+          <span className="cv-chip"><Icon name="hourglass" /> {lasts}</span>
+        </div>
+      </>
+    );
+  }
   return (
     <>
       <NamePlate name={card.name} element={card.element} />
@@ -233,6 +299,25 @@ function EquipmentLayout({ card }) {
 
 function RelicLayout({ card }) {
   const s = card.stats ?? {};
+  if (card.duel) {
+    const d = card.duel;
+    return (
+      <>
+        <CostOrb value={d.cost} title={`Costs ${d.cost} aura`} />
+        <NamePlate name={card.name} element={card.element} />
+        <div className="cv-medallion-band">
+          <ArtWindow card={card} shape="round" />
+        </div>
+        <TypeLine card={card} />
+        <div className="cv-text">
+          <DuelText card={card} />
+        </div>
+        <div className="cv-bottom">
+          <Pips count={d.charges} label={`${d.charges} charge${d.charges > 1 ? "s" : ""}`} />
+        </div>
+      </>
+    );
+  }
   return (
     <>
       <NamePlate name={card.name} element={card.element} />
@@ -255,6 +340,25 @@ function RelicLayout({ card }) {
 
 function FieldLayout({ card }) {
   const s = card.stats ?? {};
+  if (card.duel) {
+    const d = card.duel;
+    return (
+      <>
+        <CostOrb value={d.cost} title={`Costs ${d.cost} aura`} />
+        <ArtWindow card={card} shape="wide">
+          <NamePlate name={card.name} element={card.element} />
+        </ArtWindow>
+        <TypeLine card={card} />
+        <div className="cv-text">
+          <DuelText card={card} />
+        </div>
+        <div className="cv-bottom">
+          <div className="cv-chips" />
+          <StatGem value={d.rounds} icon="hourglass" label="Lasts this many rounds" tone="dur" />
+        </div>
+      </>
+    );
+  }
   return (
     <>
       <ArtWindow card={card} shape="wide">
@@ -283,6 +387,24 @@ function FieldLayout({ card }) {
 
 function TrapLayout({ card }) {
   const s = card.stats ?? {};
+  if (card.duel) {
+    const d = card.duel;
+    return (
+      <>
+        <CostOrb value={d.cost} title={`Costs ${d.cost} aura`} />
+        <NamePlate name={card.name} element={card.element} />
+        <ArtWindow card={card} shape="hazard" />
+        <TypeLine card={card} />
+        <div className="cv-text cv-text-tight">
+          <DuelText card={card} />
+        </div>
+        <div className="cv-bottom">
+          <Pips count={d.charges ?? 1} label={`Hidden · ${d.charges ?? 1} charge${(d.charges ?? 1) > 1 ? "s" : ""}`} />
+          {d.damage ? <StatGem value={d.damage} icon="damage" label="Damage" /> : null}
+        </div>
+      </>
+    );
+  }
   return (
     <>
       <CostOrb value={s.activationCost ?? 0} title={`Activation costs ${s.activationCost ?? 0} aura`} />

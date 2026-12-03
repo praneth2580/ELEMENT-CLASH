@@ -43,7 +43,7 @@ export default function DeckList() {
       }
     >
       <Tip id="decks" title="Building a deck" className="mb-4">
-        Two elements that chain into each other make combos much more frequent. Not sure where to start? Open a deck and use auto-fill.
+        Mix cheap and pricey cards, and add a few units or traps: every aura you spend charges your Element Burst. Not sure where to start? Open a deck and use auto-fill.
       </Tip>
       <p className="mb-4 text-xs text-slate-400 sm:text-sm">
         A deck has exactly 20 cards with at least 6 Attacks. You can include up to 3 copies of Common and

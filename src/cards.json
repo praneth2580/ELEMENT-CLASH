@@ -5,12 +5,12 @@
     "element": "Fire",
     "type": "Attack",
     "rarity": "Common",
-    "value": 10,
-    "cost": 1,
+    "value": 22,
+    "cost": 3,
     "special": {
       "name": "Damage-over-time",
       "type": "damage-over-time",
-      "value": 4,
+      "value": 8,
       "duration": 3
     }
   },
@@ -34,12 +34,12 @@
     "element": "Fire",
     "type": "Attack",
     "rarity": "Common",
-    "value": 8,
-    "cost": 1,
+    "value": 14,
+    "cost": 2,
     "special": {
       "name": "Block",
       "type": "block",
-      "value": 3
+      "value": 5
     }
   },
   {
@@ -159,12 +159,12 @@
     "element": "Fire",
     "type": "Defend",
     "rarity": "Common",
-    "value": 11,
-    "cost": 1,
+    "value": 24,
+    "cost": 3,
     "special": {
       "name": "Heal",
       "type": "heal",
-      "value": 4
+      "value": 8
     }
   },
   {
@@ -188,12 +188,12 @@
     "element": "Fire",
     "type": "Defend",
     "rarity": "Common",
-    "value": 9,
-    "cost": 1,
+    "value": 16,
+    "cost": 2,
     "special": {
       "name": "Buff",
       "type": "buff",
-      "value": 3
+      "value": 5
     }
   },
   {
@@ -294,12 +294,12 @@
     "element": "Fire",
     "type": "Heal",
     "rarity": "Common",
-    "value": 7,
-    "cost": 1,
+    "value": 15,
+    "cost": 3,
     "special": {
       "name": "Debuff",
       "type": "debuff",
-      "value": 4
+      "value": 8
     }
   },
   {
@@ -322,12 +322,12 @@
     "element": "Fire",
     "type": "Heal",
     "rarity": "Common",
-    "value": 6,
-    "cost": 1,
+    "value": 11,
+    "cost": 2,
     "special": {
       "name": "Damage-over-time",
       "type": "damage-over-time",
-      "value": 4,
+      "value": 6,
       "duration": 2
     }
   },
@@ -443,12 +443,12 @@
     "element": "Water",
     "type": "Attack",
     "rarity": "Common",
-    "value": 9,
-    "cost": 1,
+    "value": 16,
+    "cost": 2,
     "special": {
       "name": "Heal",
       "type": "heal",
-      "value": 4
+      "value": 6
     }
   },
   {
@@ -457,12 +457,12 @@
     "element": "Water",
     "type": "Attack",
     "rarity": "Common",
-    "value": 10,
-    "cost": 1,
+    "value": 22,
+    "cost": 3,
     "special": {
       "name": "Block",
       "type": "block",
-      "value": 3
+      "value": 6
     }
   },
   {
@@ -581,12 +581,12 @@
     "element": "Water",
     "type": "Defend",
     "rarity": "Common",
-    "value": 11,
-    "cost": 1,
+    "value": 19,
+    "cost": 2,
     "special": {
       "name": "Damage-over-time",
       "type": "damage-over-time",
-      "value": 4,
+      "value": 6,
       "duration": 4
     }
   },
@@ -596,12 +596,12 @@
     "element": "Water",
     "type": "Defend",
     "rarity": "Common",
-    "value": 11,
-    "cost": 1,
+    "value": 24,
+    "cost": 3,
     "special": {
       "name": "Buff",
       "type": "buff",
-      "value": 4
+      "value": 8
     }
   },
   {
@@ -716,12 +716,12 @@
     "element": "Water",
     "type": "Heal",
     "rarity": "Common",
-    "value": 7,
-    "cost": 1,
+    "value": 12,
+    "cost": 2,
     "special": {
       "name": "Buff",
       "type": "buff",
-      "value": 4
+      "value": 6
     }
   },
   {
@@ -730,12 +730,12 @@
     "element": "Water",
     "type": "Heal",
     "rarity": "Common",
-    "value": 7,
-    "cost": 1,
+    "value": 15,
+    "cost": 3,
     "special": {
       "name": "Block",
       "type": "block",
-      "value": 4
+      "value": 8
     }
   },
   {
@@ -863,12 +863,12 @@
     "element": "Earth",
     "type": "Attack",
     "rarity": "Common",
-    "value": 10,
-    "cost": 1,
+    "value": 22,
+    "cost": 3,
     "special": {
       "name": "Damage-over-time",
       "type": "damage-over-time",
-      "value": 6,
+      "value": 12,
       "duration": 4
     }
   },
@@ -878,12 +878,12 @@
     "element": "Earth",
     "type": "Attack",
     "rarity": "Common",
-    "value": 9,
-    "cost": 1,
+    "value": 16,
+    "cost": 2,
     "special": {
       "name": "Debuff",
       "type": "debuff",
-      "value": 3
+      "value": 5
     }
   },
   {
@@ -1016,12 +1016,12 @@
     "element": "Earth",
     "type": "Defend",
     "rarity": "Common",
-    "value": 9,
-    "cost": 1,
+    "value": 16,
+    "cost": 2,
     "special": {
       "name": "Debuff",
       "type": "debuff",
-      "value": 3
+      "value": 5
     }
   },
   {
@@ -1030,12 +1030,12 @@
     "element": "Earth",
     "type": "Defend",
     "rarity": "Common",
-    "value": 11,
-    "cost": 1,
+    "value": 24,
+    "cost": 3,
     "special": {
       "name": "Heal",
       "type": "heal",
-      "value": 3
+      "value": 6
     }
   },
   {
@@ -1152,12 +1152,12 @@
     "element": "Earth",
     "type": "Heal",
     "rarity": "Common",
-    "value": 7,
-    "cost": 1,
+    "value": 12,
+    "cost": 2,
     "special": {
       "name": "Debuff",
       "type": "debuff",
-      "value": 4
+      "value": 6
     }
   },
   {
@@ -1166,12 +1166,12 @@
     "element": "Earth",
     "type": "Heal",
     "rarity": "Common",
-    "value": 7,
-    "cost": 1,
+    "value": 15,
+    "cost": 3,
     "special": {
       "name": "Buff",
       "type": "buff",
-      "value": 3
+      "value": 6
     }
   },
   {
@@ -1286,12 +1286,12 @@
     "element": "Air",
     "type": "Attack",
     "rarity": "Common",
-    "value": 10,
-    "cost": 1,
+    "value": 18,
+    "cost": 2,
     "special": {
       "name": "Heal",
       "type": "heal",
-      "value": 4
+      "value": 6
     }
   },
   {
@@ -1300,12 +1300,12 @@
     "element": "Air",
     "type": "Attack",
     "rarity": "Common",
-    "value": 10,
-    "cost": 1,
+    "value": 22,
+    "cost": 3,
     "special": {
       "name": "Block",
       "type": "block",
-      "value": 3
+      "value": 6
     }
   },
   {
@@ -1424,12 +1424,12 @@
     "element": "Air",
     "type": "Defend",
     "rarity": "Common",
-    "value": 11,
-    "cost": 1,
+    "value": 24,
+    "cost": 3,
     "special": {
       "name": "Buff",
       "type": "buff",
-      "value": 4
+      "value": 8
     }
   },
   {
@@ -1452,12 +1452,12 @@
     "element": "Air",
     "type": "Defend",
     "rarity": "Common",
-    "value": 9,
-    "cost": 1,
+    "value": 16,
+    "cost": 2,
     "special": {
       "name": "Heal",
       "type": "heal",
-      "value": 3
+      "value": 5
     }
   },
   {
@@ -1572,12 +1572,12 @@
     "element": "Air",
     "type": "Heal",
     "rarity": "Common",
-    "value": 7,
-    "cost": 1,
+    "value": 12,
+    "cost": 2,
     "special": {
       "name": "Buff",
       "type": "buff",
-      "value": 4
+      "value": 6
     }
   },
   {
@@ -1586,12 +1586,12 @@
     "element": "Air",
     "type": "Heal",
     "rarity": "Common",
-    "value": 7,
-    "cost": 1,
+    "value": 15,
+    "cost": 3,
     "special": {
       "name": "Block",
       "type": "block",
-      "value": 3
+      "value": 6
     }
   },
   {

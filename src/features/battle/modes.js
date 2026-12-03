@@ -9,6 +9,7 @@
 //   practice — a tutorial duel against Pip; nothing kept  ({ mode: "practice", deckId?, returnTo? })
 // Any mode can add { tutorial: true } to show the coach (a new player gets it anyway).
 
+import { pickArena } from "../../scripts/arenas";
 import { validateDeck } from "../../scripts/deckRules";
 import { getOpponent } from "../../scripts/opponents";
 import { isDeckPlayable, unlockedOpponents } from "../../scripts/progression";
@@ -27,9 +28,10 @@ export const BATTLE_MODES = {
       const opponent = setup.opponentId ? getOpponent(setup.opponentId) : null;
       return { deckId: setup.deckId, opponent, available: Boolean(opponent) && unlockedOpponents(profile).some((o) => o.id === opponent.id) };
     },
-    engine: () => ({}),
+    // A random battlefield, and either side may Clash to raise the stakes.
+    engine: () => ({ arena: pickArena(), stakes: true }),
     record: (actions, { result, forfeit, snapshot, opponent, deck }) =>
-      actions.recordMatch({ result, opponentId: opponent.id, rounds: snapshot.round, deckName: deck.name, forfeit }),
+      actions.recordMatch({ result, opponentId: opponent.id, rounds: snapshot.round, deckName: deck.name, forfeit, stakes: forfeit ? 1 : snapshot.stakes }),
     keepsProgress: true,
     forfeitNote: "Forfeiting counts as a loss and earns nothing.",
     Results: JourneyResults,
@@ -42,7 +44,8 @@ export const BATTLE_MODES = {
       return { context: run, deckId: run?.deckId, opponent: run ? riftFoe(run.seed, run.depth) : null, available: Boolean(run) && !run.offer };
     },
     // Boons, and the HP carried over from the last duel.
-    engine: (run) => ({ playerTraits: boonTraits(run.boons), playerHP: run.hp }),
+    // Each depth has its own battlefield (the same if the duel is replayed).
+    engine: (run) => ({ playerTraits: boonTraits(run.boons), playerHP: run.hp, arena: pickArena(run.seed * 7919 + run.depth * 104729) }),
     record: (actions, { result, forfeit, snapshot }) => actions.recordRiftDuel({ result, hpLeft: snapshot.player.HP, forfeit }),
     keepsProgress: true,
     forfeitNote: "Forfeiting ends your Rift run (you still get the depth bonus).",
@@ -56,7 +59,7 @@ export const BATTLE_MODES = {
       return { context: duel, deckId: setup.deckId, opponent: duel?.opponent ?? null, available: Boolean(duel) };
     },
     // Allies who fight beside you.
-    engine: (duel) => ({ playerTraits: duel.traits }),
+    engine: (duel) => ({ playerTraits: duel.traits, arena: duel.arena ?? pickArena() }),
     record: (actions, { result, forfeit, snapshot, opponent, deck }) =>
       actions.recordStoryDuel({ result, opponent, rounds: snapshot.round, deckName: deck.name, forfeit }),
     keepsProgress: true,
@@ -70,7 +73,7 @@ export const BATTLE_MODES = {
       const deck = profile.decks.find((d) => d.id === setup.deckId && isDeckPlayable(profile, d)) ?? profile.decks.find((d) => isDeckPlayable(profile, d));
       return { context: { returnTo: setup.returnTo }, deckId: deck?.id, opponent: getOpponent("pip"), available: true };
     },
-    engine: () => ({}),
+    engine: () => ({}), // plain ground: nothing to learn but the basics
     record: () => null,
     keepsProgress: false,
     forfeitNote: "This is practice: nothing is recorded.",

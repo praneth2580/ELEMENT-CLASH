@@ -18,7 +18,8 @@ import { emptyStory, sanitizeStory } from "./story";
 // favourites and fusion history. Versions 1 and 2 load without loss.
 // Version 4 adds the Rift (endless runs), the reward track (Essence, chests,
 // titles) and card stars. Version 5 adds the story (chapters, choices, rivals met).
-export const PROFILE_VERSION = 5;
+// Version 6 makes the board families playable (and hands out the starter board cards).
+export const PROFILE_VERSION = 6;
 export const MAX_CUSTOM_CARDS = 60;
 export const STARTING_SHARDS = 150;
 export const PACK_COST = 100;
@@ -35,11 +36,15 @@ const newDeckId = () => `deck-${Date.now().toString(36)}-${(deckCounter++).toStr
 
 // ---- starting state -----------------------------------------------------------
 
-/** Every Common card, two copies each. */
+// Board cards every player starts with, on top of the Commons: a Guard and a healer.
+const STARTER_UNITS = ["char-stonewarden", "char-sister-lumen"];
+
+/** Every Common card, two copies each, plus the starter units. */
 export function starterCollection() {
-  return Object.fromEntries(
-    CARDS.filter((card) => card.rarity === "Common").map((card) => [card.id, 2])
-  );
+  return {
+    ...Object.fromEntries(CARDS.filter((card) => card.rarity === "Common").map((card) => [card.id, 2])),
+    ...Object.fromEntries(STARTER_UNITS.map((id) => [id, 1])),
+  };
 }
 
 // ---- settings --------------------------------------------------------------------
@@ -71,16 +76,30 @@ function sanitizeSettings(raw = {}, stats) {
   };
 }
 
-/** Two ready-to-play decks built only from the starter collection. */
+/**
+ * Two ready-to-play decks built only from the starter collection, each with
+ * a real aura curve (1, 2 and 3-cost cards) and some board cards:
+ * 10 attacks, 2 shields, 2 heals and 6 units / gear / traps.
+ */
 export function starterDecks() {
-  const commons = CARDS.filter((card) => card.rarity === "Common");
-  const build = (name, elements) => {
-    const mine = commons.filter((card) => elements.includes(card.element));
-    const ofType = (type) => mine.filter((card) => card.type === type).flatMap((c) => [c.id, c.id]);
-    const cards = [...ofType("Attack"), ...ofType("Defend").slice(0, 4), ...ofType("Heal").slice(0, 4)];
+  const commons = CARDS.filter((card) => card.rarity === "Common" && !card.board);
+  // The Common of this element and type that costs `cost`.
+  const one = (element, type, cost) => commons.find((c) => c.element === element && c.type === type && c.cost === cost)?.id;
+  const build = (name, [a, b], board) => {
+    const cards = [
+      ...[a, b].flatMap((el) => [one(el, "Attack", 1), one(el, "Attack", 1), one(el, "Attack", 2), one(el, "Attack", 2), one(el, "Attack", 3)]),
+      one(a, "Defend", 1),
+      one(b, "Defend", 2),
+      one(a, "Heal", 1),
+      one(b, "Heal", 2),
+      ...board,
+    ].filter(Boolean);
     return { id: newDeckId(), name, cards: cards.slice(0, DECK_SIZE) };
   };
-  return [build("Ember & Gale", ["Fire", "Air"]), build("Tide & Stone", ["Water", "Earth"])];
+  return [
+    build("Ember & Gale", ["Fire", "Air"], ["spell-tempest-rally", "spell-tempest-rally", "equip-iron-signet", "trap-spike-pit", "char-stonewarden", "char-sister-lumen"]),
+    build("Tide & Stone", ["Water", "Earth"], ["char-thornback", "char-thornback", "field-ashfall", "relic-wanderers-compass", "char-stonewarden", "trap-spike-pit"]),
+  ];
 }
 
 const emptyRecord = () => ({ played: 0, wins: 0, losses: 0, draws: 0 });
@@ -138,7 +157,7 @@ const isCount = (n) => Number.isInteger(n) && n >= 0;
  */
 export function sanitizeProfile(raw) {
   const fresh = createProfile();
-  if (!raw || typeof raw !== "object" || ![1, 2, 3, 4, PROFILE_VERSION].includes(raw.version)) return fresh;
+  if (!raw || typeof raw !== "object" || ![1, 2, 3, 4, 5, PROFILE_VERSION].includes(raw.version)) return fresh;
 
   // Custom cards are player data: re-sanitise them on every load.
   const seen = new Set();
@@ -204,7 +223,8 @@ export function sanitizeProfile(raw) {
     xp,
     shards: Number.isFinite(raw.shards) ? Math.max(0, Math.floor(raw.shards)) : fresh.shards,
     freePacks: isCount(raw.freePacks) ? raw.freePacks : 0,
-    collection: Object.keys(collection).length ? collection : fresh.collection,
+    // Version 6 made board cards playable: older saves get the starter ones.
+    collection: !Object.keys(collection).length ? fresh.collection : raw.version < 6 ? withStarterBoard(collection) : collection,
     decks,
     activeDeckId: decks.some((d) => d.id === raw.activeDeckId) ? raw.activeDeckId : decks[0]?.id ?? null,
     stats,
@@ -221,6 +241,12 @@ export function sanitizeProfile(raw) {
     // Saves from before the story keep the rivals their level had unlocked.
     story: sanitizeStory(raw.story, raw.story ? 0 : levelForXp(xp)),
   };
+}
+
+function withStarterBoard(collection) {
+  const out = { ...collection };
+  for (const [id, n] of Object.entries(starterCollection())) if (getCard(id)?.board) out[id] = Math.max(out[id] ?? 0, n);
+  return out;
 }
 
 /**
@@ -368,7 +394,11 @@ export function matchRewards(result, opponentId, { forfeit = false, opponent } =
  * Returns { profile, reward } where reward describes everything earned, for
  * the results screen: { shards, xp, firstWin, levelBefore, levelAfter, levelUp }.
  */
-export function recordMatch(profile, { result, opponentId, rounds, deckName, forfeit = false, opponent }) {
+/**
+ * `stakes` (1, 2 or 4): a Clash multiplies a win's shards and XP by the
+ * stakes — and divides what a loss earns by them.
+ */
+export function recordMatch(profile, { result, opponentId, rounds, deckName, forfeit = false, opponent, stakes = 1 }) {
   // `opponent` (an object) is for foes outside the opponent registry, e.g. story road foes.
   const foe = opponent ?? getOpponent(opponentId);
   const s = profile.stats;
@@ -376,7 +406,9 @@ export function recordMatch(profile, { result, opponentId, rounds, deckName, for
   const record = s.byOpponent[opponentId] ?? emptyRecord();
   const firstWin = result === "win" && !forfeit && record.wins === 0;
 
-  const base = matchRewards(result, opponentId, { forfeit, opponent: foe });
+  const plain = matchRewards(result, opponentId, { forfeit, opponent: foe });
+  const factor = stakes > 1 ? (result === "win" ? stakes : result === "loss" ? 1 / stakes : 1) : 1;
+  const base = { ...plain, shards: Math.round(plain.shards * factor), xp: Math.round(plain.xp * factor) };
   const essence = essenceForMatch(result, foe, { forfeit });
   const xpGained = base.xp + (firstWin ? FIRST_WIN_XP : 0);
   const levelBefore = getLevel(profile);
@@ -407,6 +439,7 @@ export function recordMatch(profile, { result, opponentId, rounds, deckName, for
     shards: base.shards,
     xp: xpGained,
     forfeit,
+    ...(stakes > 1 ? { stakes } : {}),
   };
 
   const next = {
@@ -419,6 +452,6 @@ export function recordMatch(profile, { result, opponentId, rounds, deckName, for
   };
   return {
     profile: addEssence(next, essence),
-    reward: { shards: base.shards, xp: xpGained, essence, firstWin, levelBefore, levelAfter, levelUp },
+    reward: { shards: base.shards, xp: xpGained, essence, firstWin, levelBefore, levelAfter, levelUp, stakes },
   };
 }

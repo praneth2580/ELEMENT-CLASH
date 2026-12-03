@@ -12,7 +12,6 @@ import {
   HAND_SIZE,
   MAX_AURA,
   MAX_ROUNDS,
-  RESONANCE_BONUS,
 } from "../scripts/rules";
 
 /** Fire › Air › Earth › Water › Fire, with element icons. */
@@ -219,22 +218,35 @@ export function RulesSummary() {
         At the start of your turn you gain {AURA_PER_TURN} aura (max {MAX_AURA}, unspent aura carries over). Each
         card costs aura — play as many as you can pay for, then end your turn and draw back up to {HAND_SIZE}.
       </li>
-      <li>Attack deals damage · Defend raises shield · Heal restores HP. Every card's special always triggers.</li>
+      <li>Attack deals damage · Shield raises shield · Heal restores HP. Every card's special always triggers.</li>
+      <li>
+        <b>Units</b> stay on your side and strike at the end of your turn (from the turn after they arrive, unless Swift). A
+        <b> Guard</b> unit must be struck first. Drag an attack onto an enemy unit to hit it instead of its owner.
+      </li>
+      <li>
+        <b>Gear</b> lasts a few turns, <b>relics</b> act on their own until their charges run out, <b>traps</b> lie hidden until
+        they spring, and a <b>Field</b> card changes the battlefield's rules for a few rounds.
+      </li>
+      <li>
+        <b>Element Burst:</b> spending aura fills your meter (pricier cards fill it more). When it's full, unleash it any time in
+        your turn — the effect follows the element you've spent the most aura on. Below 75% HP the meter bleeds a little every turn.
+      </li>
       <li>
         The element of the last card someone played is their <b>stance</b>. Attacking a stance your
         element beats deals ×1.5; attacking one that beats you deals ×{DISADVANTAGE_MULTIPLIER}.
       </li>
+      <li>Every duel is fought on a battlefield that bends one rule — it's shown under the round.</li>
+      <li>Once a turn you may <b>swap</b> a card: discard it and draw another. Before your first move you can redraw your opening hand.</li>
       <li>
-        Combos: a second card of the same element in a turn gets +{RESONANCE_BONUS}; two different elements in a
-        turn trigger their synergy. Glowing cards will trigger a combo.
+        <b>Clash</b> (free duels): double the stakes — a win pays ×2 (×4 if both sides clash), a loss earns that much less.
       </li>
       <li>Shield loses half its value at the start of your turn. Block, buffs and debuffs last until the next attack.</li>
       <li>
         From round {FATIGUE_START}, fatigue costs both sides a little more HP each round. After round {MAX_ROUNDS}, the
         side with more HP wins.
       </li>
-      <li>Touch: tap a card to see what it will do, tap it again to play it.</li>
-      <li>Keyboard: press 1–5 to play a card, E to end your turn, Esc for the menu.</li>
+      <li>Drag a card onto the table to play it. Touch: tap a card to see what it will do, tap it again to play it.</li>
+      <li>Keyboard: press 1–5 to play a card, B to unleash your burst, E to end your turn, Esc for the menu.</li>
     </ul>
   );
 }

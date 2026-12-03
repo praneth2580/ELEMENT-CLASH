@@ -97,7 +97,7 @@ export default function Settings() {
 
         <section className="ec-panel p-4 sm:p-5">
           <h2 className="ec-title text-sm text-amber-200">Tutorial</h2>
-          <p className="mb-3 text-sm text-slate-400">A guided practice duel against Pip that walks through aura, combos and turns. Nothing is recorded.</p>
+          <p className="mb-3 text-sm text-slate-400">A guided practice duel against Pip that walks through aura, cards, the Element Burst and turns. Nothing is recorded.</p>
           <Button onClick={() => navigate("/battle", { state: { mode: "practice", tutorial: true, returnTo: "/settings" } })}>
             <Icon name="book" /> Replay the tutorial
           </Button>

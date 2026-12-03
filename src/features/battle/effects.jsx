@@ -3,7 +3,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Icon from "../../components/Icon";
-import { pickLine } from "../../scripts/opponents";
+import { lineFor } from "../../scripts/temperament";
 
 let floaterId = 0;
 
@@ -38,7 +38,16 @@ export function useFloaters(stats, matchId) {
   return { items, hits };
 }
 
-/** What the opponent says, reacting to the match. */
+// What the opponent reacts to, most important first.
+const EVENT_LINES = [
+  ["burst", (e) => (e.side === "AI" ? "burst" : "yourBurst")],
+  ["clash", (e) => (e.side === "AI" ? "clash" : "yourClash")],
+  ["trap", (e) => (e.side === "AI" ? "trap" : "yourTrap")],
+  ["mood", (e) => (e.mood === "focused" ? null : e.mood)],
+  ["summon", (e) => (e.side === "AI" && Math.random() < 0.4 ? "summon" : null)],
+];
+
+/** What the opponent says, reacting to the match: big hits, bursts, traps, its moods. */
 export function useChatter(state, opponent) {
   const [line, setLine] = useState(null);
   const prev = useRef(null);
@@ -47,11 +56,12 @@ export function useChatter(state, opponent) {
 
   const say = useCallback(
     (event, hold = 4000) => {
-      const text = pickLine(opponent, event);
-      if (!text) return;
+      const text = lineFor(opponent, event);
+      if (!text) return false;
       setLine(text);
       clearTimeout(timer.current);
       timer.current = setTimeout(() => setLine(null), hold);
+      return true;
     },
     [opponent]
   );
@@ -70,6 +80,15 @@ export function useChatter(state, opponent) {
       else if (state.winner === "Player") say("lose", 60000);
       return;
     }
+    if (state.winner) return;
+    // Something happened at the table worth reacting to.
+    const lastSeen = p.events[p.events.length - 1]?.id ?? -1;
+    const fresh = state.events.filter((e) => e.id > lastSeen);
+    for (const [type, toLine] of EVENT_LINES) {
+      const e = [...fresh].reverse().find((x) => x.type === type);
+      const event = e && toLine(e);
+      if (event && say(event)) return;
+    }
     const foeLost = p.ai.HP - state.ai.HP;
     const youLost = p.player.HP - state.player.HP;
     if (foeLost >= 15) say("tookBig");
@@ -77,7 +96,7 @@ export function useChatter(state, opponent) {
     else if (!saidLow.current && state.ai.HP > 0 && state.ai.HP < state.ai.maxHP * 0.3) {
       saidLow.current = true;
       say("low");
-    }
+    } else if (state.turn === "ai" && p.turn !== "ai" && Math.random() < 0.3) say("think", 2500);
   }, [state, say]);
 
   return line;

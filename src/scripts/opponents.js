@@ -5,8 +5,8 @@
 // generated encounter (see encounters.js); getOpponent() resolves both.
 
 import { CARDS } from "./cardPool";
-import { buildThemedDeck, counterElement, deckSummary } from "./deckRules";
-import { ELEMENTS } from "./rules";
+import { buildThemedDeck, counterElement, deckSummary, withBoardSlots } from "./deckRules";
+import { DECK_COMPOSITION, ELEMENTS } from "./rules";
 import { generateEncounter, hasEncounter } from "./encounters";
 
 const ALL_RARITIES = ["Common", "Uncommon", "Rare", "Epic", "Legendary"];
@@ -268,11 +268,13 @@ export function buildOpponentDeck(opponentOrId, playerDeckIds = [], random = Mat
     elements = [counter, shuffled.find((el) => el !== counter && el !== playerMain)];
   }
 
+  // Everyone brings some board cards: more as foes get tougher.
+  const boardSlots = opponent.deck.board ?? Math.min(6, 3 + Math.floor((opponent.tier ?? 1) / 2));
   return buildThemedDeck({
     elements,
     pool,
     random,
-    composition: opponent.deck.composition,
+    composition: withBoardSlots(opponent.deck.composition ?? DECK_COMPOSITION, boardSlots),
     rarityWeights: opponent.deck.rarityWeights,
   });
 }

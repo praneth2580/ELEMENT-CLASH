@@ -1,36 +1,52 @@
 import { useCallback, useEffect, useState } from "react";
 import GameEngine from "../scripts/GameEngine";
+import { moodPace, within } from "../scripts/temperament";
+
+// The AI's rhythm between steps, by what it just did (ms at normal speed).
+// "think" and "consider" come from its temperament; "act" is the beat after a card lands.
+const ACT = [650, 1000];
+const NORMAL_SPEED = 1100; // AI_SPEEDS.normal
 
 /**
  * Connects a GameEngine to React. The engine holds the real (mutable) game;
  * React only ever sees immutable snapshots from engine.getState().
  *
- * engineConfig: passed to `new GameEngine()` once (decks, opponent).
- * aiDelay: how long the AI "thinks" before each card it plays, in ms.
+ * engineConfig: passed to `new GameEngine()` once (decks, opponent, battlefield).
+ * aiDelay: the speed setting (AI_SPEEDS): how long the AI takes, scaled.
  * paused: while true, the AI waits.
  */
-export default function useGame({ engineConfig, aiDelay = 1100, paused = false } = {}) {
+export default function useGame({ engineConfig, aiDelay = NORMAL_SPEED, paused = false } = {}) {
   const [engine] = useState(() => new GameEngine(engineConfig));
   const [state, setState] = useState(() => engine.getState());
+  // What the AI waits for before its next step ("think" at the start of its turn).
+  const [aiWait, setAiWait] = useState("think");
 
   const sync = useCallback(() => setState(engine.getState()), [engine]);
-
-  /** Plays the card at `index` from your hand. Returns false if you can't (not your turn, not enough aura). */
-  const playCard = useCallback(
-    (index) => {
-      const ok = engine.playerPlay(index);
+  const act = useCallback(
+    (fn) => {
+      const ok = fn();
       if (ok) sync();
       return ok;
     },
-    [engine, sync]
+    [sync]
   );
 
+  /** Plays the card at `index` from your hand, aimed at `target` (an enemy unit's uid). False if you can't. */
+  const playCard = useCallback((index, options) => act(() => engine.playerPlay(index, options)), [engine, act]);
+  const burst = useCallback(() => act(() => engine.playerBurst()), [engine, act]);
+  const swap = useCallback((index) => act(() => engine.playerSwap(index)), [engine, act]);
+  const mulligan = useCallback((indices) => act(() => engine.playerMulligan(indices)), [engine, act]);
+  const clash = useCallback(() => act(() => engine.playerClash()), [engine, act]);
   const endTurn = useCallback(() => {
-    if (engine.playerEndTurn()) sync();
+    if (engine.playerEndTurn()) {
+      setAiWait("think");
+      sync();
+    }
   }, [engine, sync]);
 
   const restart = useCallback(() => {
     engine.reset();
+    setAiWait("think");
     sync();
   }, [engine, sync]);
 
@@ -41,16 +57,21 @@ export default function useGame({ engineConfig, aiDelay = 1100, paused = false }
     return next;
   }, [engine]);
 
-  // On the AI's turn it plays one card per step (so you can follow along),
-  // then ends its turn. Each state change schedules the next step.
+  // On the AI's turn it takes one small step at a time — think, pick a card
+  // up, play it — pausing between steps like a person would. How long depends
+  // on its temperament, its mood and the speed setting.
   useEffect(() => {
-    if (paused || state.turn !== "ai" || state.winner) return;
+    if (paused || state.turn !== "ai" || state.winner) return undefined;
+    const t = engine.ai.temperament;
+    const speed = (aiDelay / NORMAL_SPEED) * moodPace(state.aiMood);
+    const range = aiWait === "think" ? t.think : aiWait === "consider" ? t.consider : ACT;
     const timer = setTimeout(() => {
-      engine.aiStep();
+      const next = engine.aiStep();
+      setAiWait(next ?? "think");
       sync();
-    }, aiDelay);
+    }, within(range, speed));
     return () => clearTimeout(timer);
-  }, [paused, state, aiDelay, engine, sync]);
+  }, [paused, state, aiWait, aiDelay, engine, sync]);
 
-  return { state, playCard, endTurn, restart, forfeit, engine };
+  return { state, playCard, burst, swap, mulligan, clash, endTurn, restart, forfeit, engine };
 }

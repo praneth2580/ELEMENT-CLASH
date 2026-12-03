@@ -39,6 +39,7 @@ const Card = ({
   special,
   keyword,
   rarity,
+  board,
   progress,
   size = "md",
   specialReady,
@@ -51,11 +52,13 @@ const Card = ({
 }) => {
   const def = useMemo(() => {
     const base = getBaseCard(id);
+    // Board cards (units, gear, relics, fields, traps) draw their own definition, duel rules and all.
+    if (board && base?.duel) return base;
     const record = { id, name, element, type, rarity, value, cost, ...(special ? { special } : {}), ...(keyword ? { keyword } : {}) };
     return fromLegacy(record, base ? { visual: base.visual, collectionNumber: base.collectionNumber } : {});
     // special is an object that may be recreated with the same contents
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, name, element, type, rarity, value, cost, special?.type, special?.value, special?.duration, keyword?.type, keyword?.value]);
+  }, [id, name, element, type, rarity, value, cost, Boolean(board), special?.type, special?.value, special?.duration, keyword?.type, keyword?.value]);
 
   return (
     <CardView

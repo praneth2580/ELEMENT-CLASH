@@ -643,6 +643,12 @@
   gap: 0;
 }
 .cv-statrow .cv-stat-num { font-size: 1.45em; }
+/* Duel units: just attack and health, big. */
+.cv-statrow-unit {
+  grid-template-columns: repeat(2, 1fr);
+  margin-inline: 2.2em;
+  gap: 1.2em;
+}
 .cv-statrow .cv-stat-icon { font-size: 0.85em; }
 .cv-stat-hp { background: linear-gradient(165deg, #d77a7a, #8f2f33 45%, #3d1214); }
 .cv-stat-atk { background: linear-gradient(165deg, #f0c27a, #a4621f 45%, #3e2308); }
@@ -869,7 +875,6 @@
 .card.size-field .cv-flavor,
 .card.size-sm .cv-ability-cost,
 .card.size-field .cv-ability-cost,
-.card.size-field .cv-ability-text,
 .card.size-field .cv-chips,
 .card.size-field .cv-footer {
   display: none;
@@ -887,7 +892,6 @@
   }
 }
 @media (max-width: 639px) {
-  .card.size-hand .cv-ability-text { display: none; }
   .card.size-hand .cv-text { font-size: calc(1.3em * var(--text-fit, 1)); line-height: 1.2; }
   .card.size-hand .cv-type { font-size: 1.05em; }
 }
