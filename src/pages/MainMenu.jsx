@@ -24,6 +24,7 @@ import { CHAPTERS } from "../story/chapters";
 import { speakerInfo } from "../story/speakers";
 import { useProfile } from "../state/ProfileContext";
 import useInstallPrompt from "../hooks/useInstallPrompt";
+import useDocumentTitle from "../hooks/useDocumentTitle";
 
 const CTA =
   "relative flex min-h-[52px] items-center justify-center gap-2 rounded-md border border-amber-200/70 bg-gradient-to-b from-amber-300 via-amber-400 to-amber-600 px-6 py-3 font-display text-base font-black uppercase tracking-[0.12em] text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,.55),0_2px_0_#33270d,0_8px_24px_-6px_rgba(212,171,74,.7)] transition hover:-translate-y-0.5 hover:from-amber-200 active:translate-y-px";
@@ -44,21 +45,14 @@ function Badge({ children, className = "" }) {
   );
 }
 
-/** The game's name, small: the home screen is for playing, not for the logo. */
+/** The game's name, small, beside its emblem: the home screen is for playing, not for the logo. */
 function Wordmark() {
   return (
-    <h1 className="flex items-center justify-center gap-2 font-display text-lg font-black uppercase leading-none tracking-[0.12em] sm:text-xl">
-      <span className="flex gap-1 text-[0.7em]" aria-hidden="true">
-        <Icon name="fire" className="text-orange-400" />
-        <Icon name="water" className="text-sky-300" />
-      </span>
+    <h1 className="flex items-center justify-center gap-2.5 font-display text-lg font-black uppercase leading-none tracking-[0.12em] sm:text-xl">
+      <img src={`${process.env.PUBLIC_URL}/logo.svg`} alt="" width="36" height="36" className="h-8 w-8 drop-shadow-[0_0_10px_rgba(212,171,74,.35)] sm:h-9 sm:w-9" />
       <span>
         <span className="bg-gradient-to-b from-slate-100 to-slate-400 bg-clip-text text-transparent">Element</span>{" "}
         <span className="bg-gradient-to-b from-amber-100 to-amber-500 bg-clip-text text-transparent">Clash</span>
-      </span>
-      <span className="flex gap-1 text-[0.7em]" aria-hidden="true">
-        <Icon name="earth" className="text-lime-400" />
-        <Icon name="air" className="text-cyan-200" />
       </span>
     </h1>
   );
@@ -294,6 +288,7 @@ function DeckShowcase({ profile }) {
 
 export default function MainMenu() {
   const { profile, level } = useProfile();
+  useDocumentTitle(null);
   const { stats } = profile;
   const app = useInstallPrompt();
   const challenger = nextChallenge(profile);

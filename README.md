@@ -1,3 +1,5 @@
+<p align="center"><img src="public/logo.svg" alt="Element Clash emblem" width="160" /></p>
+
 # 🌪️ Element Clash - A Turn-Based Card Battle Game
 
 Welcome to **Element Clash**, a fast-paced 2D elemental card battler where you strategically duel your opponent using the forces of **Fire**, **Water**, **Earth**, and **Air**! 💥
@@ -211,6 +213,14 @@ Card illustrations are drawn in SVG ([`src/cards/rendering/`](src/cards/renderin
 
 `#/demo?only=illustrations` (or any section name) shows one part of the card showcase.
 
+## 🏷️ Logo, Icons & Sharing
+
+- **Emblem**: [`public/logo.svg`](public/logo.svg) (the four elements around a gilded star) and a pared-down [`public/logo-small.svg`](public/logo-small.svg) for favicons and other tiny sizes.
+- **Icons**: `npm run icons` ([`tools/icons/build-icons.mjs`](tools/icons/build-icons.mjs), uses headless Chrome) renders every icon listed in `public/logos/icons.json` (Android, iOS, Windows tiles and splash screens), the maskable icons, `logo.png`, `favicon.ico` and the 1200×630 link preview `og-image.png`. `npm run icons -- og` rebuilds just the preview. After changing icons, bump `VERSION` in `public/service-worker.js` so installed copies pick them up.
+- **Search & link previews**: `public/index.html` has the page title and description, a canonical URL, Open Graph and Twitter Card tags, and `VideoGame` structured data. Until the game loads, the page shows the emblem and a short description (also what crawlers that don't run JavaScript see). `public/robots.txt` points to `public/sitemap.xml`.
+- **Site address**: `REACT_APP_SITE_URL` in [`.env`](.env) feeds the canonical and preview URLs. If the game moves to its own domain, change it there and in `robots.txt` / `sitemap.xml`.
+- Each screen sets the browser tab's title (e.g. "Collection · Element Clash").
+
 ## 🧑‍💻 Built With
 
 - ⚛️ **React** - UI framework
@@ -238,6 +248,9 @@ npm test
 
 # Balance simulations (bots play thousands of duels)
 npm run sim
+
+# Rebuild every icon and the link preview from public/logo.svg
+npm run icons
 
 # Deploy to GitHub Pages
 npm run deploy

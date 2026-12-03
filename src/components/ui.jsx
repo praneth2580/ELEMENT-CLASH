@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { FEATURES, levelProgress } from "../scripts/journey";
 import { useProfile } from "../state/ProfileContext";
 import Icon from "./Icon";
+import useDocumentTitle from "../hooks/useDocumentTitle";
 
 // Shared UI kit: metal-plate buttons, engraved panels, bottom-sheet modals.
 // Mobile first: every control is at least a 40–44px touch target on phones.
@@ -138,6 +139,7 @@ export function LockedNotice({ feature }) {
 
 /** Page frame used by every menu screen: a header with a back link, then the content. */
 export function Screen({ title, back = "/", backLabel = "Menu", actions, children, wide = false }) {
+  useDocumentTitle(typeof title === "string" ? title : null);
   return (
     <div className="min-h-[100dvh] text-slate-100">
       <header className="sticky top-0 z-10 border-b border-amber-500/20 bg-[linear-gradient(180deg,#12151c,#0a0c11)] pt-safe-t shadow-[0_8px_20px_-10px_rgba(0,0,0,.9)]">

@@ -10,6 +10,7 @@ import { Button, Modal } from "../components/ui";
 import { effectiveBattleCard, getProgress } from "../cards/progression/cardProgression";
 import useGame from "../hooks/useGame";
 import useFitCards from "../hooks/useFitCards";
+import useDocumentTitle from "../hooks/useDocumentTitle";
 import { buildOpponentDeck } from "../scripts/opponents";
 import { AI_SPEEDS } from "../scripts/progression";
 import { ELEMENT_ICONS, HAND_SIZE, canAfford, elementMultiplier, mainValue, matchupLabel, previewAttackDamage } from "../scripts/rules";
@@ -101,6 +102,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
     paused: paused || tutorial.holdAi,
   });
   const { player, ai, turn, round, winner, log, lastPlayed, matchId } = state;
+  useDocumentTitle(`Duel with ${opponent.name}`);
   const playerTurn = turn === "player" && !winner && !paused;
   const aiThinking = turn === "ai" && !winner && !paused;
   const latest = stripEmoji(log[log.length - 1]?.text ?? "");
