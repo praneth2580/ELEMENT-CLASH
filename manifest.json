@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Element Clash",
   "short_name": "Element Clash",
-  "description": "A dark-fantasy card duel of the four elements: build decks, upgrade cards and walk an endless road of rivals, monsters and beasts.",
+  "description": "A free fantasy card battler of the four elements: chain fire, water, earth and air into combos, follow the story, duel rivals and climb the endless Rift.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -14,6 +14,12 @@
     "entertainment"
   ],
   "icons": [
+    {
+      "src": "logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
     {
       "src": "favicon.ico",
       "sizes": "32x32",
@@ -580,10 +586,56 @@
       "type": "image/png"
     },
     {
-      "src": "logos/android/android-launchericon-512-512.png",
+      "src": "logos/maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "logos/maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "lang": "en",
+  "dir": "ltr",
+  "shortcuts": [
+    {
+      "name": "Continue the story",
+      "short_name": "Story",
+      "url": "./#/story",
+      "icons": [
+        {
+          "src": "logos/android/android-launchericon-96-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Duel a rival",
+      "short_name": "Duel",
+      "url": "./#/play",
+      "icons": [
+        {
+          "src": "logos/android/android-launchericon-96-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "The Rift",
+      "short_name": "Rift",
+      "url": "./#/rift",
+      "icons": [
+        {
+          "src": "logos/android/android-launchericon-96-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
     }
   ],
   "screenshots": [
@@ -592,35 +644,35 @@
       "type": "image/png",
       "sizes": "780x1688",
       "form_factor": "narrow",
-      "label": "Main menu"
+      "label": "Home: the story, game modes and your deck"
     },
     {
       "src": "screenshots/mobile-duel.png",
       "type": "image/png",
       "sizes": "780x1688",
       "form_factor": "narrow",
-      "label": "A duel against a wild beast"
+      "label": "A duel at the card table, with a combo going off"
     },
     {
       "src": "screenshots/mobile-collection.png",
       "type": "image/png",
       "sizes": "780x1688",
       "form_factor": "narrow",
-      "label": "Card collection"
+      "label": "Your card collection"
     },
     {
       "src": "screenshots/desktop-menu.png",
       "type": "image/png",
       "sizes": "1600x900",
       "form_factor": "wide",
-      "label": "Main menu"
+      "label": "Home"
     },
     {
       "src": "screenshots/desktop-journey.png",
       "type": "image/png",
       "sizes": "1600x900",
       "form_factor": "wide",
-      "label": "The endless journey"
+      "label": "The journey: levels, rivals and rewards"
     }
   ]
 }

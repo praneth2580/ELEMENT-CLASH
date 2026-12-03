@@ -9,11 +9,11 @@
  *    revalidate — instant from cache, refreshed in the background.
  * Bump VERSION to drop every old cache on the next activation.
  */
-const VERSION = "v2";
+const VERSION = "v3"; // bump to replace every cached file (e.g. after new icons)
 const SHELL_CACHE = `ec-shell-${VERSION}`;
 const ASSET_CACHE = `ec-assets-${VERSION}`;
 const SCOPE = self.registration.scope; // e.g. https://host/ELEMENT-CLASH/
-const SHELL = ["./", "index.html", "manifest.json", "favicon.ico", "logos/android/android-launchericon-192-192.png"].map((p) => new URL(p, SCOPE).href);
+const SHELL = ["./", "index.html", "manifest.json", "favicon.ico", "logo.svg", "logo-small.svg", "logos/android/android-launchericon-192-192.png"].map((p) => new URL(p, SCOPE).href);
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
