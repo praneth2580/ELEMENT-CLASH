@@ -12,11 +12,12 @@ import { getOpponent, isOpponentId } from "../scripts/opponents";
 // the full battle log.
 
 const RESULT_STYLE = {
-  win: "!bg-emerald-500/15 !text-emerald-300",
-  loss: "!bg-rose-500/15 !text-rose-300",
-  draw: "!text-slate-300",
+  win: "bg-emerald-500 shadow-[inset_0_-2px_0_#2f9a06]",
+  loss: "bg-rose-500 shadow-[inset_0_-2px_0_#b01e2c]",
+  draw: "bg-muted-500 shadow-[inset_0_-2px_0_#2a2c4d]",
 };
-const ACTOR = { Player: "text-sky-300", AI: "text-orange-300", system: "text-slate-400" };
+const PILL = "inline-flex items-center rounded-full border-2 border-outline px-2.5 py-px font-display text-xs uppercase tracking-wide text-white";
+const ACTOR = { Player: "text-cyan-300", AI: "text-orange-300", system: "text-slate-300" };
 
 function MatchDetail({ log, onDelete }) {
   const opponent = isOpponentId(log.opponentId) ? getOpponent(log.opponentId) : null;
@@ -56,14 +57,14 @@ function MatchDetail({ log, onDelete }) {
         {opponent && <Portrait portrait={opponent.portrait} size={64} title={opponent.name} className="h-12 w-12 sm:h-16 sm:w-16" />}
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className={`ec-tag capitalize ${RESULT_STYLE[log.result]}`}>{log.forfeit ? "forfeit" : log.result}</span>
-            <span className="ec-title truncate text-slate-100">vs {log.opponentName}</span>
+            <span className={`${PILL} ${RESULT_STYLE[log.result]}`}>{log.forfeit ? "forfeit" : log.result}</span>
+            <span className="ec-title truncate text-xl">vs {log.opponentName}</span>
           </div>
-          <div className="text-xs text-slate-400">
+          <div className="mt-0.5 text-xs font-extrabold text-slate-300">
             {log.deckName} · {s.rounds} rounds · {new Date(log.date).toLocaleString()}
           </div>
         </div>
-        <Button size="sm" variant="ghost" onClick={onDelete} aria-label="Delete this log">
+        <Button size="sm" variant="danger" className="!w-10 !px-0" onClick={onDelete} aria-label="Delete this log">
           <Icon name="trash" />
         </Button>
       </Panel>
@@ -85,7 +86,7 @@ function MatchDetail({ log, onDelete }) {
         }}
       >
         {points.length < 3 ? (
-          <p className="py-6 text-center text-sm text-slate-500">Too few moves to chart — this duel ended almost as soon as it began.</p>
+          <p className="py-6 text-center text-sm font-extrabold text-slate-300">Too few moves to chart — this duel ended almost as soon as it began.</p>
         ) : (
         <LineChart
           series={[
@@ -106,11 +107,13 @@ function MatchDetail({ log, onDelete }) {
       </ChartFrame>
 
       <Panel className="p-3 sm:p-4">
-        <div className="ec-title mb-2 text-sm text-slate-100">Battle log</div>
+        <div className="ec-title mb-2 text-base sm:text-lg">Battle log</div>
         <ol className="max-h-[28rem] space-y-3 overflow-y-auto pr-1 text-sm">
           {byRound.map(([round, entries]) => (
             <li key={round}>
-              <div className="ec-label mb-1">{round === 0 ? "Start" : `Round ${round}`}</div>
+              <div className="mb-1 inline-block rounded-full border-2 border-outline bg-slate-950 px-2.5 py-px text-[11px] font-black uppercase tracking-wide text-amber-400">
+                {round === 0 ? "Start" : `Round ${round}`}
+              </div>
               <ul className="space-y-0.5">
                 {entries.map((e, i) => (
                   <li key={i} className={ACTOR[e.actor] ?? "text-slate-300"}>
@@ -141,7 +144,7 @@ export default function LogViewer() {
       wide
       actions={
         logs.length > 0 && (
-          <Button size="sm" variant="ghost" onClick={() => setConfirmClear(true)}>
+          <Button size="sm" variant="danger" onClick={() => setConfirmClear(true)}>
             <Icon name="trash" /> <span className="hidden sm:inline">Clear</span>
           </Button>
         )
@@ -149,11 +152,13 @@ export default function LogViewer() {
     >
       {logs.length === 0 ? (
         <Panel className="mx-auto max-w-md p-8 text-center">
-          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-800 text-slate-300">
-            <Icon name="scroll" size="1.5rem" />
+          <span className="ec-hex mx-auto flex h-16 w-[4.5rem] items-stretch bg-outline p-[3px]">
+            <span className="ec-hex flex flex-1 items-center justify-center bg-[#1f86ff] text-white shadow-[inset_0_-4px_0_#0b58c2,inset_0_3px_0_rgba(255,255,255,.35)]">
+              <Icon name="scroll" size="1.75rem" className="drop-shadow-[0_2px_0_#0b1b45]" />
+            </span>
           </span>
-          <h2 className="ec-title mt-3 text-slate-100">No duels recorded yet</h2>
-          <p className="mt-2 text-sm text-slate-400">Every duel you finish is logged here turn by turn — the last 30 are kept.</p>
+          <h2 className="ec-title mt-3 text-xl">No duels recorded yet</h2>
+          <p className="mt-2 text-sm text-slate-300">Every duel you finish is logged here turn by turn — the last 30 are kept.</p>
         </Panel>
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
@@ -167,15 +172,17 @@ export default function LogViewer() {
                   type="button"
                   onClick={() => setParams({ id: l.id })}
                   aria-current={active ? "true" : undefined}
-                  className={`flex w-60 shrink-0 items-center gap-2.5 rounded-2xl border p-2.5 text-left transition-colors lg:w-full ${
-                    active ? "border-transparent bg-slate-800 ring-2 ring-inset ring-slate-100" : "border-white/[.06] bg-slate-900 hover:bg-slate-800"
+                  className={`flex w-60 shrink-0 items-center gap-2.5 rounded-[1rem] border-[3px] border-outline p-2.5 text-left transition-[background-color,transform] active:translate-y-0.5 lg:w-full ${
+                    active
+                      ? "bg-[#1f86ff] shadow-[inset_0_-4px_0_#0b58c2,inset_0_3px_0_rgba(255,255,255,.3),0_3px_0_#0b1b45]"
+                      : "bg-slate-900 shadow-[inset_0_-4px_0_rgba(0,0,0,.18),0_3px_0_rgba(11,27,69,.55)] hover:bg-slate-800"
                   }`}
                 >
-                  {o && <Portrait portrait={o.portrait} size={40} title={o.name} />}
+                  {o && <Portrait portrait={o.portrait} size={40} title={o.name} className="h-10 w-10" />}
                   <span className="min-w-0">
-                    <span className="ec-title block truncate text-sm text-slate-100">{l.opponentName}</span>
-                    <span className="block text-[11px] text-slate-400">
-                      <span className={`capitalize ${l.result === "win" ? "text-emerald-300" : l.result === "loss" ? "text-rose-300" : ""}`}>{l.forfeit ? "Forfeit" : l.result}</span> ·{" "}
+                    <span className="ec-title block truncate text-base">{l.opponentName}</span>
+                    <span className={`block text-[11px] font-extrabold ${active ? "text-white" : "text-slate-300"}`}>
+                      <span className={`font-black capitalize ${active ? "" : l.result === "win" ? "text-emerald-400" : l.result === "loss" ? "text-rose-400" : ""}`}>{l.forfeit ? "Forfeit" : l.result}</span> ·{" "}
                       {l.summary.rounds} rds · {new Date(l.date).toLocaleDateString()}
                     </span>
                   </span>
@@ -193,7 +200,7 @@ export default function LogViewer() {
               }}
             />
           ) : (
-            <p className="text-slate-400">That log is no longer available.</p>
+            <p className="ec-title text-lg">That log is no longer available.</p>
           )}
         </div>
       )}
@@ -201,7 +208,7 @@ export default function LogViewer() {
       <Modal open={confirmClear} onClose={() => setConfirmClear(false)} title="Clear all match logs?">
         <p className="mb-4 text-center text-slate-300">All {logs.length} recorded duels will be deleted. Your stats and progress are not affected.</p>
         <div className="grid grid-cols-2 gap-2">
-          <Button onClick={() => setConfirmClear(false)}>Cancel</Button>
+          <Button variant="neutral" onClick={() => setConfirmClear(false)}>Cancel</Button>
           <Button
             variant="danger"
             onClick={() => {

@@ -2,7 +2,7 @@ import React, { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Icon from "../../components/Icon";
 import { Button, Chip, ElementIcon, Modal, Panel, Screen, buttonClass } from "../../components/ui";
-import { PillSelect, SearchInput } from "../../components/CardFilters";
+import { PillDivider, PillSelect, SearchInput } from "../../components/CardFilters";
 import CardView from "../../cards/rendering/CardView";
 import { ArtAsPicture, usePrefetchArt } from "../../cards/rendering/CardArtwork";
 import VirtualGrid, { CardSlot } from "../../components/VirtualGrid";
@@ -18,6 +18,7 @@ import { PACK_COST, PACK_SIZE, PACK_WEIGHTS, canOpenPack } from "../../scripts/p
 import { useProfile } from "../../state/ProfileContext";
 import Card from "../../components/Card";
 import CardDetailsModal from "../card-details/CardDetailsModal";
+import { GlossBar, HexIcon } from "./kit";
 import { EMPTY_COLLECTION_FILTERS, OWNERSHIP_OPTIONS, SORTS, completionStats, queryCollection } from "./collectionQuery";
 
 const LEVEL_FILTERS = [0, 2, 3, 5, 8];
@@ -28,43 +29,42 @@ function Completion({ stats }) {
   const pct = stats.overall.total ? Math.round((stats.overall.have / stats.overall.total) * 100) : 0;
   return (
     <Panel className="p-4">
-      <div className="flex items-end justify-between gap-3">
-        <div>
+      <div className="flex items-center gap-3">
+        <HexIcon name="collection" color="#1f86ff" className="h-11 w-12 text-xl" />
+        <div className="min-w-0 flex-1">
           <div className="ec-label">Collection</div>
-          <div className="tabular mt-1 font-display text-2xl font-semibold text-slate-100">
+          <div className="tabular whitespace-nowrap font-display text-[1.7rem] leading-tight text-white">
             {stats.overall.have}
-            <span className="text-base font-medium text-slate-500"> / {stats.overall.total}</span>
+            <span className="text-lg text-slate-300"> / {stats.overall.total}</span>
           </div>
         </div>
-        <div className="text-right text-xs text-slate-400">
-          <div className="tabular font-display text-lg font-semibold text-slate-100">{pct}%</div>
-          <span className="tabular">
-            {stats.copies} copies · {stats.duplicates} duplicated
-          </span>
-        </div>
+        <div className="tabular font-display text-[1.7rem] leading-tight text-amber-400">{pct}%</div>
       </div>
-      <div className="mt-4 hidden grid-cols-2 gap-x-5 gap-y-3 text-xs sm:grid sm:grid-cols-3 lg:grid-cols-2">
+      <GlossBar value={stats.overall.have} max={stats.overall.total} fill="#fac602" lip="#d48a00" className="mt-3 h-5" />
+      <div className="tabular mt-1.5 text-xs font-extrabold text-slate-300">
+        {stats.copies} copies · {stats.duplicates} duplicated
+      </div>
+      <div className="mt-4 hidden grid-cols-2 gap-x-4 gap-y-2.5 text-xs sm:grid sm:grid-cols-3 lg:grid-cols-2">
         {stats.byRarity.map((r) => (
           <div key={r.id}>
             <div className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-1.5 text-slate-300">
-                <i className="h-1.5 w-1.5 rounded-full" style={{ background: RARITY_FINISHES[r.id].gem }} aria-hidden="true" />
+              <span className="flex items-center gap-1.5 font-extrabold text-slate-100">
+                <i className="h-3 w-3 rounded-full border-2 border-outline" style={{ background: RARITY_FINISHES[r.id].gem }} aria-hidden="true" />
                 {r.id}
               </span>
-              <span className="tabular text-slate-500">
+              <span className="tabular font-display text-[0.8rem] text-white">
                 {r.have}/{r.total}
               </span>
             </div>
-            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-800">
-              <div className="h-full rounded-full" style={{ width: `${(r.have / r.total) * 100}%`, background: RARITY_FINISHES[r.id].gem }} />
-            </div>
+            <GlossBar value={r.have} max={r.total} fill={RARITY_FINISHES[r.id].gem} className="mt-1 h-3.5" />
           </div>
         ))}
       </div>
-      <div className="mt-4 hidden flex-wrap gap-1.5 border-t border-white/[.06] pt-4 sm:flex">
+      <div className="ec-divider mt-4 hidden sm:block" />
+      <div className="mt-3 hidden flex-wrap gap-1.5 sm:flex">
         {stats.byFamily.map((f) => (
           <span key={f.id} className="ec-tag">
-            <Icon name={FAMILIES[f.id].icon} className="text-slate-500" /> {f.id} <span className="tabular text-slate-400">{f.have}/{f.total}</span>
+            <Icon name={FAMILIES[f.id].icon} className="text-amber-400" /> {f.id} <span className="tabular font-display font-normal text-white">{f.have}/{f.total}</span>
           </span>
         ))}
       </div>
@@ -80,27 +80,25 @@ function PackPanel({ onOpen }) {
   return (
     <Panel className="p-4">
       <div className="flex items-center gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-xl text-fuchsia-400">
-          <Icon name="pack" />
-        </span>
+        <HexIcon name="pack" color="#8f45f5" className="h-11 w-12 text-xl" />
         <div className="min-w-0">
-          <h2 className="ec-title text-sm text-slate-100">Card pack</h2>
-          <p className="mt-0.5 text-xs text-slate-400">{PACK_SIZE} duel cards, the last Uncommon or better.</p>
+          <h2 className="ec-title text-lg">Card pack</h2>
+          <p className="mt-0.5 text-xs text-slate-300">{PACK_SIZE} duel cards, the last Uncommon or better.</p>
         </div>
       </div>
       {open ? (
         <>
-          <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
+          <p className="mt-3 rounded-[0.8rem] border-2 border-outline bg-slate-950/60 px-2.5 py-1.5 text-[11px] leading-relaxed text-slate-300">
             Odds: {RARITY_ORDER.map((r) => `${r} ${Math.round((PACK_WEIGHTS[r] / totalOdds) * 100)}%`).join(" · ")}. Copies over the limit become shards.
           </p>
           <Button variant="primary" className="mt-3 w-full" disabled={!canOpenPack(profile)} onClick={onOpen}>
             <Icon name="pack" /> {label}
           </Button>
-          {!canOpenPack(profile) && <p className="mt-2 text-xs text-slate-400">Win duels to earn more shards.</p>}
+          {!canOpenPack(profile) && <p className="mt-2 text-xs text-slate-300">Win duels to earn more shards.</p>}
         </>
       ) : (
-        <p className="mt-3 flex items-center gap-1.5 text-sm text-slate-400">
-          <Icon name="lock" className="text-slate-500" /> Unlocks at level {FEATURES.packs.level}.
+        <p className="mt-3 flex items-center gap-1.5 text-sm font-extrabold text-slate-300">
+          <Icon name="lock" className="text-amber-400" /> Unlocks at level {FEATURES.packs.level}.
         </p>
       )}
     </Panel>
@@ -144,21 +142,25 @@ export default function CollectionPage() {
             <CardSlot />
           )}
         </button>
-        <span className="flex min-h-[32px] items-center gap-2 whitespace-nowrap text-[11px] text-slate-500">
+        <span className="flex min-h-[36px] items-center gap-1.5 whitespace-nowrap text-[11px] font-extrabold text-white">
           <button
             type="button"
             onClick={() => toggleFavourite(def.id)}
             aria-label={favourite ? `Unfavourite ${def.name}` : `Favourite ${def.name}`}
             aria-pressed={favourite}
-            className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
-              favourite ? "bg-slate-800 text-slate-100" : "text-slate-600 hover:bg-slate-800 hover:text-slate-300"
+            className={`flex h-9 w-9 items-center justify-center rounded-full border-[3px] border-outline text-base transition-[background-color,color,transform] active:translate-y-px ${
+              favourite
+                ? "bg-amber-400 text-white shadow-[inset_0_-3px_0_#d48a00,inset_0_2px_0_rgba(255,255,255,.4)]"
+                : "bg-slate-950/70 text-slate-400 hover:text-white"
             }`}
           >
-            <Icon name="star" filled={favourite} />
+            <Icon name="star" filled={favourite} strokeWidth={2.2} className={favourite ? "drop-shadow-[0_2px_0_#0b1b45]" : ""} />
           </button>
-          {owned > 0 && progress.level > 1 && <span className="tabular font-display font-semibold text-amber-400">Lv {progress.level}</span>}
+          {owned > 0 && progress.level > 1 && (
+            <span className="tabular rounded-full border-2 border-outline bg-[#1f86ff] px-2 py-px font-display text-[0.8rem] text-white">Lv {progress.level}</span>
+          )}
           {!isDuelReady(def) && (
-            <span className="inline-flex items-center gap-1" title="Collection only — not playable in duels yet">
+            <span className="ec-tag" title="Collection only — not playable in duels yet">
               <Icon name="book" /> Collection
             </span>
           )}
@@ -193,7 +195,7 @@ export default function CollectionPage() {
               placeholder="Search name, ability, faction…"
               aria-label="Search cards"
             />
-            <div className="no-scrollbar -mx-3 flex items-center gap-1.5 overflow-x-auto px-3 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+            <div className="no-scrollbar -mx-3 flex items-center gap-1.5 overflow-x-auto px-3 py-0.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
               <PillSelect value={filters.sort} onChange={(e) => set("sort", e.target.value)} aria-label="Sort by">
                 {Object.entries(SORTS).map(([k, v]) => (
                   <option key={k} value={k}>
@@ -201,7 +203,7 @@ export default function CollectionPage() {
                   </option>
                 ))}
               </PillSelect>
-              <span className="mx-1 h-5 w-px shrink-0 bg-slate-700" aria-hidden="true" />
+              <PillDivider />
               <PillSelect value={filters.family} onChange={(e) => set("family", e.target.value)} aria-label="Card type" active={Boolean(filters.family)}>
                 <option value="">All types</option>
                 {FAMILY_IDS.map((f) => (
@@ -234,13 +236,13 @@ export default function CollectionPage() {
                 ))}
               </PillSelect>
             </div>
-            <div className="no-scrollbar -mx-3 flex items-center gap-1.5 overflow-x-auto px-3 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+            <div className="no-scrollbar -mx-3 flex items-center gap-1.5 overflow-x-auto px-3 py-0.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
               {ELEMENT_IDS.map((el) => (
                 <Chip key={el} active={filters.element === el} onClick={() => set("element", filters.element === el ? "" : el)}>
                   <ElementIcon element={el} /> {el}
                 </Chip>
               ))}
-              <span className="mx-1 h-5 w-px shrink-0 bg-slate-700" aria-hidden="true" />
+              <PillDivider />
               {Object.entries(OWNERSHIP_OPTIONS).map(([k, v]) => (
                 <Chip key={k} active={filters.ownership === k} onClick={() => set("ownership", k)}>
                   {k === "favourites" && <Icon name="star" />}
@@ -251,26 +253,22 @@ export default function CollectionPage() {
             </div>
           </div>
 
-          <p className="flex min-h-[32px] items-center justify-between gap-3 border-t border-white/[.06] pt-3 text-xs text-slate-400">
+          <p className="flex min-h-[36px] items-center justify-between gap-3 text-xs font-extrabold text-white">
             <span>
-              <span className="tabular font-display font-semibold text-slate-100">{rows.length}</span> card{rows.length === 1 ? "" : "s"} · tap a card for
+              <span className="tabular font-display text-base font-normal">{rows.length}</span> card{rows.length === 1 ? "" : "s"} · tap a card for
               details, upgrades and fusion
             </span>
             {JSON.stringify(filters) !== JSON.stringify(EMPTY_COLLECTION_FILTERS) && (
-              <button
-                type="button"
-                className="shrink-0 rounded-full px-2 py-1 text-slate-300 underline decoration-slate-600 underline-offset-2 hover:text-slate-100"
-                onClick={() => setFilters(EMPTY_COLLECTION_FILTERS)}
-              >
-                Clear filters
-              </button>
+              <Button size="sm" variant="neutral" className="shrink-0" onClick={() => setFilters(EMPTY_COLLECTION_FILTERS)}>
+                <Icon name="close" /> Clear filters
+              </Button>
             )}
           </p>
 
           <ArtAsPicture>
             <VirtualGrid items={rows} itemKey={rowKey} renderItem={renderCard} minColumnWidth={columnWidth} columnGap={12} rowGap={20} />
           </ArtAsPicture>
-          {rows.length === 0 && <p className="py-10 text-center text-slate-400">No cards match these filters.</p>}
+          {rows.length === 0 && <p className="ec-title py-10 text-center text-lg">No cards match these filters.</p>}
         </section>
 
         {/* On phones this sits above the cards, pack first, so opening packs is one tap away */}
@@ -290,7 +288,7 @@ export default function CollectionPage() {
                 return (
                   <div key={i} className="pack-reveal flex flex-col items-center gap-2" style={{ animationDelay: `${i * 250}ms` }}>
                     <Card {...card} size="pack" badge={result.isNew ? "NEW" : undefined} />
-                    <span className="text-xs text-slate-300 sm:text-sm">
+                    <span className="ec-tag text-xs sm:text-sm">
                       {result.refund
                         ? `Max copies — +${result.refund} shards`
                         : result.isNew
@@ -305,7 +303,7 @@ export default function CollectionPage() {
               <Button variant="primary" disabled={!canOpenPack(profile)} onClick={() => setPackResults(openPack())}>
                 {profile.freePacks > 0 ? `Open another free pack (${profile.freePacks})` : `Open another · ${PACK_COST}`}
               </Button>
-              <Button onClick={() => setPackResults(null)}>Done</Button>
+              <Button variant="success" onClick={() => setPackResults(null)}>Done</Button>
             </div>
           </>
         )}

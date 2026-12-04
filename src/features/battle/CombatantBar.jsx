@@ -1,4 +1,4 @@
-// A seat at the card table: a flat panel with portrait, name, aura, HP (with
+// A seat at the card table: a chunky outlined panel with portrait, name, aura, HP (with
 // shield) and the Ascension meter, and — only when there is something to
 // show — stance, effects, gear, relics and traps.
 // Effects of the same kind are merged into one chip so a pile of burns reads
@@ -70,12 +70,12 @@ export default function CombatantBar({ stats, title, active, avatar, aside, burs
   const extras = (!compact && stats.stance && stats.stance !== "Neutral") || effects.length > 0 || kit > 0 || children;
 
   return (
-    <section className={`seat-plate rounded-xl px-2.5 py-2 sm:px-3 land:py-1.5 ${active ? "is-active" : ""} ${className}`}>
+    <section className={`seat-plate rounded-[1.1rem] px-2.5 py-2 sm:px-3 land:py-1 ${active ? "is-active" : ""} ${className}`}>
       <div className="flex items-center gap-2.5">
         {avatar}
         <div className="min-w-0 flex-1">
-          <div className="mb-1 flex items-center justify-between gap-2">
-            <h2 className="ec-title truncate text-xs text-slate-100 sm:text-sm">{title}</h2>
+          <div className="mb-1 flex items-center justify-between gap-2 land:mb-0.5">
+            <h2 className="ec-title truncate text-sm text-white sm:text-base land:text-sm">{title}</h2>
             {!compact && (
               <span
                 className="flex shrink-0 items-center gap-1.5"
@@ -86,35 +86,52 @@ export default function CombatantBar({ stats, title, active, avatar, aside, burs
                   {Array.from({ length: pips }, (_, i) => (
                     <span
                       key={i}
-                      className={`inline-block h-1.5 w-1.5 rounded-full transition-colors duration-300 ${
-                        i < stats.aura ? (i >= cap ? "bg-sky-400" : "bg-slate-100") : "bg-slate-700"
+                      className={`inline-block h-3 w-3 rounded-full border-2 border-outline transition-colors duration-300 sm:h-3.5 sm:w-3.5 land:h-3 land:w-3 ${
+                        i < stats.aura
+                          ? i >= cap
+                            ? "bg-sky-400 shadow-[inset_0_-2px_0_#0b58c2,inset_0_1.5px_0_rgba(255,255,255,.55)]"
+                            : "bg-amber-400 shadow-[inset_0_-2px_0_#d48a00,inset_0_1.5px_0_rgba(255,255,255,.6)]"
+                          : "bg-slate-950 shadow-[inset_0_2px_0_rgba(0,0,0,.35)]"
                       }`}
                     />
                   ))}
                 </span>
-                <strong className="tabular w-3 text-right font-display text-xs font-semibold text-slate-100">{stats.aura}</strong>
+                <strong className="ec-hex tabular grid h-6 w-7 shrink-0 land:h-5 land:w-6 place-items-stretch bg-outline p-[2.5px]">
+                  <span className="ec-hex grid place-items-center bg-amber-400 font-display text-[13px] leading-none text-white shadow-[inset_0_-3px_0_#d48a00,inset_0_2px_0_rgba(255,255,255,.45)]">
+                    {stats.aura}
+                  </span>
+                </strong>
               </span>
             )}
           </div>
-          {/* HP: the number, then a thin bar with a delayed "damage trail"; shield as a blue cap and a chip */}
+          {/* HP: a big outlined number, then a fat glossy bar with a delayed white "damage trail"; shield as a blue cap and a chip */}
           <div className="flex items-center gap-2" title={`${stats.HP} / ${stats.maxHP} HP${stats.shield > 0 ? `, ${stats.shield} shield` : ""}`}>
             <span className="tabular flex shrink-0 items-baseline font-display leading-none">
-              <span className={`text-sm font-semibold sm:text-base ${low ? "text-rose-400" : "text-slate-100"}`}>{stats.HP}</span>
-              <span className="text-[10px] font-medium text-slate-500 sm:text-[11px]">/{stats.maxHP}</span>
+              <span className={`${compact ? "text-xl sm:text-2xl" : "text-2xl sm:text-[1.75rem]"} land:text-base ${low ? "text-rose-400" : "text-white"}`}>{stats.HP}</span>
+              <span className="text-xs text-slate-300 sm:text-sm land:text-[11px]">/{stats.maxHP}</span>
             </span>
-            <div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-slate-800">
-              <div className="absolute inset-y-0 left-0 rounded-full bg-rose-500/35 transition-[width] delay-300 duration-700" style={{ width: `${hpPct}%` }} />
-              <div className="absolute inset-y-0 left-0 rounded-full bg-rose-500 transition-[width] duration-300" style={{ width: `${hpPct}%` }} />
+            <div
+              className={`relative flex-1 overflow-hidden rounded-full border-[3px] border-outline bg-slate-950 shadow-[inset_0_3px_0_rgba(0,0,0,.35)] ${
+                compact ? "h-4 land:h-3.5" : "h-[1.15rem] sm:h-5 land:h-3.5"
+              }`}
+            >
+              <div className="absolute inset-y-0 left-0 rounded-full bg-white/70 transition-[width] delay-300 duration-700" style={{ width: `${hpPct}%` }} />
+              <div
+                className={`absolute inset-y-0 left-0 rounded-full bg-rose-500 shadow-[inset_0_-3px_0_#b01e2c,inset_0_2px_0_rgba(255,255,255,.45)] transition-[width] duration-300 ${
+                  low ? "animate-pulse" : ""
+                }`}
+                style={{ width: `${hpPct}%` }}
+              />
               {stats.shield > 0 && (
                 <div
-                  className="absolute inset-y-0 right-0 rounded-full border-l-2 border-slate-900 bg-sky-400"
+                  className="absolute inset-y-0 right-0 rounded-full border-l-[3px] border-outline bg-sky-400 shadow-[inset_0_-3px_0_#0b58c2,inset_0_2px_0_rgba(255,255,255,.5)]"
                   style={{ width: `${Math.min(100, (stats.shield / stats.maxHP) * 100)}%` }}
                 />
               )}
             </div>
             {stats.shield > 0 && (
-              <span className="tabular flex shrink-0 items-center gap-0.5 font-display text-xs font-semibold leading-none text-sky-300">
-                <Icon name="shield" /> {stats.shield}
+              <span className="tabular flex h-6 shrink-0 items-center gap-0.5 rounded-full border-2 border-outline bg-[#1f86ff] px-1.5 font-display text-xs leading-none text-white shadow-[inset_0_-2px_0_#0b58c2]">
+                <Icon name="shield" className="drop-shadow-[0_1.5px_0_#0b1b45]" /> {stats.shield}
               </span>
             )}
           </div>

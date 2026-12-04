@@ -47,8 +47,11 @@ export default function CompareView({ card }) {
               <div className="flex justify-center">
                 <CardView card={c} size="sm" />
               </div>
-              <p className="tabular text-center text-xs text-slate-400">
-                Power {budget?.total ?? "—"} / budget {budget?.limit ?? "—"}
+              <p className="flex justify-center">
+                <span className="ec-tag tabular">
+                  Power <b className="font-display font-normal text-white">{budget?.total ?? "—"}</b> / budget{" "}
+                  <b className="font-display font-normal text-white">{budget?.limit ?? "—"}</b>
+                </span>
               </p>
               <AttributeTable card={c} compareTo={against.family === c.family ? against : undefined} />
               <AbilityDetails card={c} />

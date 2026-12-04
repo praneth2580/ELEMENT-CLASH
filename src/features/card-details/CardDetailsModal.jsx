@@ -10,6 +10,9 @@ import FusionPanel from "../card-upgrades/FusionPanel";
 import ProgressPanel from "../card-upgrades/ProgressPanel";
 import { AbilityDetails, AttributeTable, DuelReadyBadge, ElementInfo, IdentityList, ValidationBadge } from "./CardFacts";
 import CompareView from "./CompareView";
+import { CountPill, segBarClass, segTabClass } from "../card-collection/kit";
+
+const WELL = "rounded-[1rem] border-[3px] border-outline bg-slate-950/45 p-3 sm:p-4";
 
 const TABS = [
   { id: "overview", label: "Overview", icon: "eye" },
@@ -40,10 +43,10 @@ export default function CardDetailsModal({ cardId, onClose, onOpenCard }) {
           <div className="flex flex-wrap justify-center gap-1.5">
             <ValidationBadge state={validation.state} />
             <DuelReadyBadge card={def} />
-            <span className="ec-tag tabular">{owned ? `${owned} owned` : "Not owned"}</span>
+            <span className={`ec-tag tabular ${owned ? "bg-[#1f86ff] text-white" : "text-slate-300"}`}>{owned ? `${owned} owned` : "Not owned"}</span>
           </div>
           <div className="grid w-full grid-cols-2 gap-2">
-            <Button size="sm" onClick={() => toggleFavourite(def.id)} aria-pressed={favourite}>
+            <Button size="sm" variant={favourite ? "primary" : "neutral"} onClick={() => toggleFavourite(def.id)} aria-pressed={favourite}>
               <Icon name="star" filled={favourite} /> {favourite ? "Favourited" : "Favourite"}
             </Button>
             <Button size="sm" onClick={() => navigate(`/workshop/new?from=${encodeURIComponent(def.id)}`)} title="Open an editable copy in the Card Workshop">
@@ -53,54 +56,57 @@ export default function CardDetailsModal({ cardId, onClose, onOpenCard }) {
         </div>
 
         <div className="min-w-0">
-          <div role="tablist" className="no-scrollbar -mx-1 mb-5 flex gap-1 overflow-x-auto px-1">
+          <div role="tablist" className={segBarClass("no-scrollbar mb-5 overflow-x-auto")}>
             {TABS.map((t) => (
               <button
                 key={t.id}
                 role="tab"
                 aria-selected={tab === t.id}
                 onClick={() => setTab(t.id)}
-                className={`flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[0.8rem] font-medium transition-colors ${
-                  tab === t.id ? "bg-slate-100 text-slate-950" : "bg-slate-800/70 text-slate-300 hover:bg-slate-800 hover:text-slate-100"
-                }`}
+                className={segTabClass(tab === t.id, "min-w-0 flex-1 !shrink px-1 text-[0.8rem] phone:text-[0.85rem] sm:px-3 sm:text-[0.95rem]")}
               >
-                <Icon name={t.icon} /> {t.label}
+                <Icon name={t.icon} className="hidden drop-shadow-[0_2px_0_#0b1b45] sm:inline" /> {t.label}
               </button>
             ))}
           </div>
 
           {tab === "overview" && (
-            <div className="space-y-6">
-              <IdentityList card={def} />
+            <div className="space-y-4">
+              <div className={WELL}>
+                <IdentityList card={def} />
+              </div>
               {def.description && def.origin !== "legacy" && (
-                <p className="border-l-2 border-slate-700 pl-3 text-sm italic leading-relaxed text-slate-400">“{def.description}”</p>
+                <p className="rounded-[1rem] border-[3px] border-outline bg-slate-800 px-4 py-3 text-sm italic leading-relaxed text-slate-200">“{def.description}”</p>
               )}
               {(validation.errors.length > 0 || validation.warnings.length > 0) && (
-                <ul className="space-y-1 text-xs text-slate-300">
+                <ul className="space-y-1 rounded-[1rem] border-[3px] border-outline bg-rose-500/20 px-3 py-2 text-xs text-slate-100">
                   {[...validation.errors, ...validation.warnings].map((m) => (
-                    <li key={m}><Icon name="warning" className="text-rose-400" /> {m}</li>
+                    <li key={m}><Icon name="warning" className="text-rose-300" /> {m}</li>
                   ))}
                 </ul>
               )}
-              <section className="border-t border-white/[.06] pt-5">
-                <h3 className="ec-title mb-3 text-sm text-slate-100">Attributes{owned && progress.level > 1 ? ` (level ${progress.level})` : ""}</h3>
+              <section className={WELL}>
+                <h3 className="ec-title mb-3 flex items-center justify-between gap-2 text-base">
+                  Attributes
+                  {owned && progress.level > 1 ? <CountPill className="!h-7 text-[0.85rem]">Level {progress.level}</CountPill> : null}
+                </h3>
                 <AttributeTable card={card} />
               </section>
-              <section className="border-t border-white/[.06] pt-5">
-                <h3 className="ec-title mb-3 text-sm text-slate-100">Abilities</h3>
+              <section className={WELL}>
+                <h3 className="ec-title mb-3 text-base">Abilities</h3>
                 <AbilityDetails card={card} />
               </section>
-              <section className="border-t border-white/[.06] pt-5">
-                <h3 className="ec-title mb-3 text-sm text-slate-100">Element</h3>
+              <section className={WELL}>
+                <h3 className="ec-title mb-3 text-base">Element</h3>
                 <ElementInfo element={def.element} />
               </section>
               {def.meta?.fusion && (
-                <p className="text-sm text-slate-400">
-                  <Icon name="fusion" className="text-slate-500" /> Fused from{" "}
+                <p className="text-sm text-slate-300">
+                  <Icon name="fusion" className="text-fuchsia-300" /> Fused from{" "}
                   {def.meta.fusion.parents.map((id, i) => (
                     <React.Fragment key={id}>
                       {i > 0 && " and "}
-                      <button type="button" className="text-slate-100 underline decoration-slate-600 underline-offset-2 hover:decoration-slate-300" onClick={() => onOpenCard?.(id)}>
+                      <button type="button" className="font-extrabold text-amber-400 underline decoration-amber-400/50 decoration-2 underline-offset-2 hover:decoration-amber-400" onClick={() => onOpenCard?.(id)}>
                         {registry.get(id)?.name ?? id}
                       </button>
                     </React.Fragment>

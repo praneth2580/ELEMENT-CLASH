@@ -1,9 +1,9 @@
 // Combat effects over the battle screen, driven by the engine's events:
-//  - a card landing on the table sends a thin ring out in its element's colour;
-//  - a hit draws a straight stroke from where the blow came from (the table, or
-//    the attacking side's units) to the side that takes it, where a solid disc
-//    flashes and a ring opens out;
-//  - hits nudge the table, and a big hit on you flashes a thin rose frame.
+//  - a card landing on the table sends a fat ring out in its element's colour;
+//  - a hit draws an outlined streak from where the blow came from (the table, or
+//    the attacking side's units) to the side that takes it, where an outlined
+//    starburst pops, a ring opens out and chunky sparks fly;
+//  - hits shake the table, and a big hit on you flashes a thick red frame.
 // Pure decoration: positions come from the seats on screen, and nothing here
 // changes the duel.
 
@@ -13,6 +13,8 @@ import { ELEMENT_THEMES } from "../../cards/themes/themes";
 const FLY_MS = 300;
 const BURST_MS = 650;
 const BIG_HIT = 12;
+// Directions the sparks of an impact fly off in.
+const SPARKS = [-80, -20, 35, 95, 150, 215];
 
 let fxId = 0;
 const colorOf = (element) => ELEMENT_THEMES[element]?.glow ?? "#b8b2a7";
@@ -109,6 +111,9 @@ export default function CombatFx({ events, table, anchors, stage }) {
             <i className="fx-flash" />
             <i className="fx-ring" />
             <i className="fx-ring is-late" />
+            {SPARKS.map((a) => (
+              <i key={a} className="fx-spark" style={{ "--a": `${a}deg` }} />
+            ))}
           </div>
         );
       })}

@@ -12,8 +12,8 @@ import { Link } from "react-router-dom";
 import Icon from "../components/Icon";
 import Card from "../components/Card";
 import Portrait, { PLAYER_PORTRAIT } from "../components/Portrait";
-import { buttonClass, ElementIcon, LevelBadge, Panel, ShardBadge, XpBar } from "../components/ui";
-import { FEATURES, milestonesAt, nextMilestone } from "../scripts/journey";
+import { buttonClass, ElementIcon, LevelBadge, Panel, ShardBadge } from "../components/ui";
+import { FEATURES, levelProgress, milestonesAt, nextMilestone } from "../scripts/journey";
 import { getCard } from "../scripts/cardPool";
 import { deckSummary } from "../scripts/deckRules";
 import { getOpponent } from "../scripts/opponents";
@@ -37,9 +37,47 @@ const milestoneLabel = (m) => (m.kind === "opponent" ? `New rival: ${m.title}` :
 function Badge({ children, className = "" }) {
   return (
     <span
-      className={`tabular absolute -right-1 -top-1 z-10 flex h-[1.1rem] min-w-[1.1rem] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-semibold leading-none text-white ${className}`}
+      className={`tabular absolute -right-1.5 -top-1.5 z-10 flex h-6 min-w-[1.5rem] items-center justify-center rounded-full border-[3px] border-outline bg-rose-500 px-1 font-display text-[11px] leading-none text-white shadow-[inset_0_-2px_0_#b01e2c] ${className}`}
     >
       {children}
+    </span>
+  );
+}
+
+/** A bright rounded icon tile with a dark outline and a darker lip. */
+function IconTile({ icon, color, className = "" }) {
+  return (
+    <span
+      className={`flex shrink-0 items-center justify-center rounded-[0.85rem] border-[3px] border-outline text-white ${className}`}
+      style={{ background: color, boxShadow: `inset 0 -4px 0 color-mix(in srgb, ${color} 62%, #000), inset 0 3px 0 rgba(255,255,255,.35)` }}
+    >
+      <Icon name={icon} className="drop-shadow-[0_2px_0_#0b1b45]" />
+    </span>
+  );
+}
+
+/** A fat glossy progress bar; anything passed as children sits on top of it. */
+function Bar({ value, color = "#fac602", className = "h-4", children }) {
+  return (
+    <span className={`relative block overflow-hidden rounded-full border-[3px] border-outline bg-slate-950 ${className}`}>
+      <span
+        className="block h-full rounded-full transition-[width] duration-700"
+        style={{
+          width: `${Math.round(Math.min(1, Math.max(0, value)) * 100)}%`,
+          background: color,
+          boxShadow: `inset 0 -3px 0 color-mix(in srgb, ${color} 62%, #000), inset 0 2px 0 rgba(255,255,255,.45)`,
+        }}
+      />
+      {children}
+    </span>
+  );
+}
+
+/** The little blue arrow on the end of a row. */
+function RowArrow() {
+  return (
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[0.7rem] border-[3px] border-outline bg-[#1f86ff] text-white shadow-[inset_0_-3px_0_#0b58c2,inset_0_2px_0_rgba(255,255,255,.35)]">
+      <Icon name="forward" strokeWidth={3} className="drop-shadow-[0_2px_0_#0b1b45]" />
     </span>
   );
 }
@@ -47,38 +85,44 @@ function Badge({ children, className = "" }) {
 /** The game's name, small, beside its emblem: the home screen is for playing, not for the logo. */
 function Wordmark() {
   return (
-    <h1 className="ec-title flex items-center justify-center gap-2.5 text-lg leading-none text-slate-100 sm:text-xl">
-      <img src={`${process.env.PUBLIC_URL}/logo.svg`} alt="" width="32" height="32" className="h-7 w-7 sm:h-8 sm:w-8" />
+    <h1 className="ec-title flex items-center justify-center gap-2.5 text-2xl leading-none sm:text-3xl">
+      <img src={`${process.env.PUBLIC_URL}/logo.svg`} alt="" width="40" height="40" className="h-9 w-9 drop-shadow-[0_3px_0_#0b1b45] sm:h-10 sm:w-10" />
       <span>Element Clash</span>
     </h1>
   );
 }
 
-/** Who you are: portrait, level and XP, shards, and settings in the corner. */
+/** Who you are, as a game's top bar: avatar tile with a level hexagon, name, title and XP; shards and settings on the right. */
 function PlayerBar({ profile, level }) {
+  const p = levelProgress(profile.xp);
   return (
-    <Panel as="header" className="flex items-center gap-3 p-2.5 sm:p-3">
-      <Link to="/stats" className="shrink-0" aria-label="Your record">
-        <Portrait portrait={PLAYER_PORTRAIT} size={56} title="You" className="h-11 w-11 sm:h-14 sm:w-14" />
+    <header className="flex items-center gap-2 sm:gap-3">
+      <Link to="/stats" className="relative shrink-0 transition-transform active:scale-95" aria-label="Your record">
+        <Portrait portrait={PLAYER_PORTRAIT} size={64} title="You" className="h-14 w-14 sm:h-16 sm:w-16" />
+      </Link>
+      <Link to="/journey" className="-ml-4 shrink-0 self-end transition-transform active:scale-95 sm:-ml-5" title="Your level — open the Journey">
+        <LevelBadge level={level} className="!h-10 !min-w-[2.75rem] [&>span]:!text-lg sm:!h-11 sm:!min-w-[3rem]" />
       </Link>
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <LevelBadge level={level} className="!h-6 !min-w-[1.5rem] !text-xs" />
-          <span className="ec-title truncate text-sm text-slate-100 sm:text-base">{profile.playerName}</span>
-          {profile.track?.activeTitle && <span className="hidden truncate text-xs text-slate-400 sm:inline">· {profile.track.activeTitle}</span>}
+        <div className="flex min-w-0 items-center gap-1.5">
+          <span className="ec-title truncate text-base sm:text-xl">{profile.playerName}</span>
+          {profile.track?.activeTitle && (
+            <span className="hidden shrink-0 rounded-full border-2 border-outline bg-amber-400 px-2 py-px font-display text-[11px] uppercase tracking-wide text-white shadow-[inset_0_-2px_0_#d48a00] sm:inline">
+              {profile.track.activeTitle}
+            </span>
+          )}
         </div>
-        <XpBar xp={profile.xp} className="mt-1.5 max-w-xs [&>div:last-child]:mt-0.5 [&>div:last-child]:text-[11px]" />
+        <Bar value={p.progress} className="mt-1 h-[1.4rem] max-w-[15rem]">
+          <span className="tabular absolute inset-0 flex items-center justify-center font-display text-[11px] leading-none text-white">
+            {p.maxed ? "Max level" : `${p.xpIntoLevel} / ${p.xpForNext} XP`}
+          </span>
+        </Bar>
       </div>
-      <ShardBadge />
-      <Link
-        to="/settings"
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[0.7rem] text-xl text-slate-400 hover:bg-slate-800 hover:text-slate-100"
-        aria-label="Settings"
-        title="Settings"
-      >
-        <Icon name="gear" />
+      <ShardBadge className="ml-4 !h-9 !text-base" />
+      <Link to="/settings" className={buttonClass("secondary", "sm", "!h-11 !min-h-0 !w-11 shrink-0 !p-0 text-xl")} aria-label="Settings" title="Settings">
+        <Icon name="gear" strokeWidth={2.4} />
       </Link>
-    </Panel>
+    </header>
   );
 }
 
@@ -107,19 +151,17 @@ function StoryHero({ profile, story }) {
 /** The one big thing to do next, with its paper button. */
 function Hero({ face, label, title, text, quote, to, icon, action }) {
   return (
-    <Panel gold className="home-hero relative mt-3 overflow-hidden p-4 sm:mt-4 sm:flex sm:items-center sm:gap-6 sm:p-6">
+    <Panel gold className="home-hero relative mt-3 overflow-hidden p-3.5 sm:mt-4 sm:flex sm:items-center sm:gap-6 sm:p-6">
       <div className="relative flex items-center gap-4 sm:contents">
         {face?.portrait ? (
           <Portrait portrait={face.portrait} size={128} title={face.name ?? title} className="relative h-[84px] w-[84px] shrink-0 sm:h-28 sm:w-28" />
         ) : (
-          <span className="flex h-[84px] w-[84px] shrink-0 items-center justify-center rounded-full bg-slate-900 text-4xl text-slate-300 sm:h-28 sm:w-28">
-            <Icon name={icon} />
-          </span>
+          <IconTile icon={icon} color="#1f86ff" className="h-[84px] w-[84px] rounded-[1.1rem] text-4xl sm:h-28 sm:w-28" />
         )}
         <div className="relative min-w-0 flex-1">
-          <div className="ec-label">{label}</div>
-          <h2 className="ec-title mt-1 text-xl text-slate-100 sm:text-2xl">{title}</h2>
-          <p className="mt-1 text-sm text-slate-300">{text}</p>
+          <div className="text-xs font-black text-amber-400">{label}</div>
+          <h2 className="ec-title mt-1 text-2xl sm:text-3xl">{title}</h2>
+          <p className="mt-1 text-sm text-slate-200">{text}</p>
           {quote && <p className="mt-2 hidden text-sm italic text-slate-400 sm:block">“{quote}”</p>}
         </div>
       </div>
@@ -137,19 +179,19 @@ function ModeTile({ to, icon, name, status, progress, tone, lockedAt, live }) {
   return (
     <Link
       to={to}
-      className={`mode-tile group relative flex min-h-[7.5rem] flex-col justify-end overflow-hidden rounded-2xl border p-3 pl-4 active:scale-[0.98] sm:min-h-[9rem] sm:p-4 sm:pl-5 ${
+      className={`mode-tile group relative flex min-h-[8rem] flex-col justify-end overflow-hidden rounded-[1.25rem] border p-3 active:scale-[0.98] sm:min-h-[9rem] sm:p-4 sm:pl-5 ${
         lockedAt ? "is-locked" : ""
       }`}
       style={{ "--tone": tone }}
     >
       <Icon name={icon} className="mode-tile-mark" aria-hidden="true" />
       {live && (
-        <span className="absolute left-4 top-3 flex items-center gap-1.5 rounded-full bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-200 sm:left-5 sm:top-4">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-violet-400" /> Live
+        <span className="absolute left-3 top-2.5 flex items-center gap-1.5 rounded-full border-2 border-outline bg-rose-500 px-2 py-px font-display text-[11px] uppercase tracking-wide shadow-[inset_0_-2px_0_#b01e2c] sm:left-4 sm:top-3.5">
+          <span className="h-2 w-2 animate-pulse rounded-full border border-outline bg-white" /> Live
         </span>
       )}
-      <span className="ec-title relative text-sm text-slate-100 sm:text-lg">{name}</span>
-      <span className="relative mt-1 text-[11px] leading-snug text-slate-400 sm:text-xs">
+      <span className="ec-title relative text-lg sm:text-2xl">{name}</span>
+      <span className="relative mt-0.5 text-[11px] font-extrabold leading-snug [text-shadow:0_1px_0_rgba(11,27,69,.6)] sm:text-xs">
         {lockedAt ? (
           <>
             <Icon name="lock" /> Level {lockedAt}
@@ -159,9 +201,7 @@ function ModeTile({ to, icon, name, status, progress, tone, lockedAt, live }) {
         )}
       </span>
       {/* Every tile keeps the bar's room, so their names line up. */}
-      <span className={`relative mt-2.5 block h-1.5 overflow-hidden rounded-full ${progress != null && !lockedAt ? "bg-slate-800" : ""}`}>
-        {progress != null && !lockedAt && <span className="block h-full rounded-full bg-[var(--tone)]" style={{ width: `${Math.round(progress * 100)}%` }} />}
-      </span>
+      {progress != null && !lockedAt ? <Bar value={progress} className="relative mt-2 h-4" /> : <span className="relative mt-2 block h-4" />}
     </Link>
   );
 }
@@ -174,31 +214,25 @@ function ChestProgress({ profile }) {
   return (
     <Link
       to="/rewards"
-      className={`ec-panel relative flex items-center gap-3 px-3 py-3 transition-colors hover:bg-slate-800 sm:px-4 ${ready ? "chest-ready" : ""}`}
+      className={`ec-panel relative flex items-center gap-3 px-3 py-3 transition-[background-color,transform] hover:bg-slate-800 active:translate-y-0.5 sm:px-4 ${ready ? "chest-ready" : ""}`}
     >
       {ready && <span className="chest-glow" aria-hidden="true" />}
       {ready && <Badge>{t.ready}</Badge>}
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-2xl" style={{ color: tier.color }}>
-        <Icon name="pack" />
-      </span>
+      <IconTile icon="pack" color={ready ? "#8f45f5" : tier.color} className={`h-12 w-12 text-2xl ${ready ? "animate-bounce" : ""}`} />
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold text-slate-100">
-          {ready ? `${t.ready} chest${t.ready > 1 ? "s" : ""} ready to open` : `Chest ${t.next.n} · ${tier.name}`}
-        </span>
+        <span className="block text-[11px] font-black uppercase tracking-wide text-amber-400">{ready ? "Rewards" : "Next chest"}</span>
+        <span className="ec-title block text-base">{ready ? `${t.ready} chest${t.ready > 1 ? "s" : ""} ready to open` : `Chest ${t.next.n} · ${tier.name}`}</span>
         {ready ? (
-          <span className="block text-xs text-fuchsia-300">Tap to open</span>
+          <span className="block text-xs font-extrabold text-fuchsia-300">Tap to open</span>
         ) : (
-          <>
-            <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-slate-800">
-              <span className="block h-full rounded-full bg-fuchsia-400" style={{ width: `${Math.round(t.next.progress * 100)}%` }} />
-            </span>
-            <span className="tabular mt-1 block text-[11px] text-slate-500">
+          <Bar value={t.next.progress} color="#a76bff" className="mt-1 h-[1.3rem]">
+            <span className="tabular absolute inset-0 flex items-center justify-center font-display text-[11px] leading-none text-white">
               {t.next.into} / {t.next.cost} essence
             </span>
-          </>
+          </Bar>
         )}
       </span>
-      <Icon name="forward" className="shrink-0 text-slate-500" />
+      <RowArrow />
     </Link>
   );
 }
@@ -209,22 +243,20 @@ function NextUnlock({ level }) {
   if (!upcoming) return null;
   const rival = upcoming.opponentId ? getOpponent(upcoming.opponentId) : null;
   return (
-    <Link to="/journey" className="ec-panel flex items-center gap-3 px-3 py-3 transition-colors hover:bg-slate-800 sm:px-4">
+    <Link to="/journey" className="ec-panel flex items-center gap-3 px-3 py-3 transition-[background-color,transform] hover:bg-slate-800 active:translate-y-0.5 sm:px-4">
       {rival ? (
-        <Portrait portrait={rival.portrait} size={44} dim title="Locked rival" className="h-11 w-11 shrink-0" />
+        <Portrait portrait={rival.portrait} size={48} dim title="Locked rival" className="h-12 w-12 shrink-0" />
       ) : (
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-2xl text-slate-300">
-          <Icon name={upcoming.icon} />
-        </span>
+        <IconTile icon={upcoming.icon} color="#53ce17" className="h-12 w-12 text-2xl" />
       )}
       <span className="min-w-0 flex-1 text-sm">
-        <span className="block text-xs text-slate-500">Level {upcoming.level} unlocks</span>
-        <span className="font-semibold text-slate-100">
+        <span className="block text-[11px] font-black uppercase tracking-wide text-amber-400">Level {upcoming.level} unlocks</span>
+        <span className="ec-title text-base">
           {rival ? (rival.generated ? "Something waits on the road" : "A new rival appears") : milestoneLabel(upcoming)}
         </span>
-        {milestonesAt(upcoming.level).length > 1 && <span className="text-slate-500"> and more</span>}
+        {milestonesAt(upcoming.level).length > 1 && <span className="font-extrabold text-slate-300"> and more</span>}
       </span>
-      <Icon name="forward" className="shrink-0 text-slate-500" />
+      <RowArrow />
     </Link>
   );
 }
@@ -246,9 +278,9 @@ function DeckShowcase({ profile }) {
         ))}
       </div>
       <div className="min-w-0 flex-1">
-        <div className="text-xs text-slate-500">Your deck</div>
-        <div className="ec-title truncate text-base text-slate-100 sm:text-lg">{deck.name}</div>
-        <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-slate-300">
+        <div className="text-[11px] font-black uppercase tracking-wide text-amber-400">Your deck</div>
+        <div className="ec-title truncate text-lg sm:text-xl">{deck.name}</div>
+        <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm font-extrabold text-slate-100">
           {Object.entries(elements)
             .filter(([, n]) => n > 0)
             .sort((a, b) => b[1] - a[1])
@@ -257,14 +289,14 @@ function DeckShowcase({ profile }) {
                 <ElementIcon element={el} titled /> {n}
               </span>
             ))}
-          <span className="text-slate-500">{deck.cards.length} cards</span>
+          <span className="text-slate-300">{deck.cards.length} cards</span>
         </div>
         <div className="mt-2.5 flex flex-wrap gap-2">
-          <Link to="/play" className="ec-tag min-h-[32px] hover:bg-slate-700 hover:text-slate-100">
+          <Link to="/play" className={buttonClass("secondary", "sm")}>
             <Icon name="swords" /> Change deck
           </Link>
           {profile.freePacks > 0 && (
-            <Link to="/collection" className="ec-tag relative min-h-[32px] !bg-fuchsia-400/15 !text-fuchsia-200 hover:!bg-fuchsia-400/25">
+            <Link to="/collection" className={buttonClass("violet", "sm", "relative")}>
               <Icon name="pack" /> Open {profile.freePacks} free pack{profile.freePacks > 1 ? "s" : ""}
             </Link>
           )}
@@ -296,14 +328,14 @@ export default function MainMenu() {
   const deckLock = level < FEATURES.deckBuilder.level ? FEATURES.deckBuilder.level : null;
 
   const more = [
-    { to: "/journey", icon: "map", label: "Journey" },
-    { to: "/collection", icon: "collection", label: "Cards", badge: profile.freePacks },
-    { to: "/decks", icon: "deck", label: "Decks", lockedAt: deckLock },
-    { to: "/rewards", icon: "crown", label: "Rewards", badge: chests },
-    { to: "/workshop", icon: "workshop", label: "Workshop" },
-    { to: "/stats", icon: "stats", label: "Stats" },
-    { to: "/how-to-play", icon: "info", label: "How to play" },
-    { to: "/settings", icon: "gear", label: "Settings" },
+    { to: "/journey", icon: "map", label: "Journey", color: "#53ce17" },
+    { to: "/collection", icon: "collection", label: "Cards", badge: profile.freePacks, color: "#1f86ff" },
+    { to: "/decks", icon: "deck", label: "Decks", lockedAt: deckLock, color: "#ff6a1a" },
+    { to: "/rewards", icon: "crown", label: "Rewards", badge: chests, color: "#fac602" },
+    { to: "/workshop", icon: "workshop", label: "Workshop", color: "#8f45f5" },
+    { to: "/stats", icon: "stats", label: "Stats", color: "#1fc4e8" },
+    { to: "/how-to-play", icon: "info", label: "How to play", color: "#ef3b4a" },
+    { to: "/settings", icon: "gear", label: "Settings", color: "#5b5f94" },
   ];
 
   return (
@@ -370,12 +402,16 @@ export default function MainMenu() {
             <Link
               key={item.to}
               to={item.to}
-              className="ec-panel group relative flex flex-col items-center gap-1 px-1 py-2.5 text-center transition-colors hover:bg-slate-800 active:scale-[0.98]"
+              className="ec-panel group relative flex flex-col items-center gap-1.5 px-1 pb-2 pt-2.5 text-center transition-[background-color,transform] hover:bg-slate-800 active:translate-y-0.5"
               aria-label={item.lockedAt ? `${item.label} (unlocks at level ${item.lockedAt})` : item.label}
             >
               {item.badge > 0 && <Badge>{item.badge}</Badge>}
-              <Icon name={item.lockedAt ? "lock" : item.icon} className={`text-xl ${item.lockedAt ? "text-slate-600" : "text-slate-300 group-hover:text-slate-100"}`} />
-              <span className="text-[11px] font-medium leading-tight text-slate-400 group-hover:text-slate-200">{item.label}</span>
+              <IconTile
+                icon={item.lockedAt ? "lock" : item.icon}
+                color={item.lockedAt ? "#40436c" : item.color}
+                className="h-11 w-11 text-[1.35rem] transition-transform duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] group-hover:-rotate-6 group-hover:scale-110"
+              />
+              <span className={`text-[11px] font-black leading-tight ${item.lockedAt ? "text-slate-400" : "text-white"}`}>{item.label}</span>
             </Link>
           ))}
         </nav>

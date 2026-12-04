@@ -18,7 +18,7 @@
     <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
 
     <!-- Installed app -->
-    <meta name="theme-color" content="#15171b" />
+    <meta name="theme-color" content="#1f6fe0" />
     <meta name="application-name" content="Element Clash" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -71,7 +71,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Unbounded:wght@500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -80,7 +80,7 @@
       html,
       body {
         margin: 0;
-        background: #15171b;
+        background: #1f6fe0;
       }
       .boot {
         min-height: 100vh;
@@ -93,18 +93,21 @@
         padding: 2rem 1.25rem;
         box-sizing: border-box;
         text-align: center;
-        color: #b8bbc1;
-        font-family: Geist, system-ui, sans-serif;
+        color: #d8e6ff;
+        font-family: Nunito, system-ui, sans-serif;
+        font-weight: 700;
+        background: linear-gradient(180deg, #2b84f3 0%, #1f6fe0 40%, #1450c4 100%);
       }
       .boot img {
-        width: 4.5rem;
-        height: 4.5rem;
+        width: 5.5rem;
+        height: 5.5rem;
       }
       .boot h1 {
-        margin: 0.75rem 0 0;
-        font: 700 1.75rem/1.1 Unbounded, system-ui, sans-serif;
-        letter-spacing: -0.01em;
-        color: #f1efea;
+        margin: 0.5rem 0 0;
+        font: 400 2.4rem/1.1 "Lilita One", system-ui, sans-serif;
+        letter-spacing: 0.01em;
+        color: #fff;
+        text-shadow: 0 3px 0 #0b1b45, 2px 2px 0 #0b1b45, -2px 2px 0 #0b1b45, 2px -2px 0 #0b1b45, -2px -2px 0 #0b1b45, 0 5px 0 #0b1b45;
       }
       .boot p {
         margin: 0;
@@ -118,16 +121,17 @@
         list-style: none;
         font-size: 0.85rem;
         line-height: 1.6;
-        color: #6b7079;
+        color: #aec8f5;
       }
       .boot .loading {
         position: relative;
-        width: 6rem;
-        height: 2px;
+        width: 10rem;
+        height: 1rem;
         margin-top: 1rem;
         overflow: hidden;
-        border-radius: 2px;
-        background: #33373e;
+        border-radius: 1rem;
+        border: 3px solid #0b1b45;
+        background: #0e2356;
         font-size: 0;
       }
       .boot .loading::after {
@@ -135,7 +139,9 @@
         position: absolute;
         inset: 0;
         width: 40%;
-        background: #f1efea;
+        border-radius: 1rem;
+        background: #fac602;
+        box-shadow: inset 0 -3px 0 #d48a00, inset 0 2px 0 rgba(255, 255, 255, 0.5);
         animation: boot-load 1.1s ease-in-out infinite;
       }
       @keyframes boot-load {

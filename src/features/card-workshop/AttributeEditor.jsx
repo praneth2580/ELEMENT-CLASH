@@ -44,19 +44,22 @@ export default function AttributeEditor({ card, onChange }) {
 
   return (
     <div className="space-y-5">
-      <p className="text-xs text-slate-400">
+      <p className="text-xs text-slate-300">
         {fam.label} cards use these attributes. Higher values cost more of the card's balance budget (see Balance).
       </p>
       {group([...required, ...present]).map(({ g, keys }) => (
         <div key={g} className="space-y-3">
-          <div className="ec-label border-b border-white/[.06] pb-1.5">{ATTRIBUTE_GROUPS[g]}</div>
+          <div className="flex items-center gap-2">
+            <span className="ec-title shrink-0 text-sm">{ATTRIBUTE_GROUPS[g]}</span>
+            <span className="ec-divider flex-1" aria-hidden="true" />
+          </div>
           {keys.map((k) => (
             <div key={k} className="relative">
               <Field label={`${ATTRIBUTES[k].label}${required.includes(k) ? " *" : ""}`}>
                 <AttributeInput k={k} value={stats[k]} onChange={(v) => set(k, v)} />
               </Field>
               {!required.includes(k) && (
-                <button type="button" className="absolute right-0 top-0 inline-flex items-center gap-1 text-xs text-slate-500 hover:text-rose-400" onClick={() => remove(k)} aria-label={`Remove ${ATTRIBUTES[k].label}`}>
+                <button type="button" className="absolute right-0 top-0 inline-flex items-center gap-1 rounded-full border-2 border-outline bg-slate-950 px-2 text-xs font-extrabold text-slate-300 transition-colors hover:bg-rose-500 hover:text-white" onClick={() => remove(k)} aria-label={`Remove ${ATTRIBUTES[k].label}`}>
                   <Icon name="close" /> Remove
                 </button>
               )}

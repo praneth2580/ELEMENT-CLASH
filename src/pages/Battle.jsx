@@ -85,7 +85,7 @@ function HandStack({ count, considering }) {
           </div>
         ))}
       </div>
-      <span className="tabular absolute -bottom-1 -right-1 grid h-4 min-w-[1rem] place-items-center rounded-full bg-slate-100 px-1 font-display text-[9px] font-bold leading-none text-slate-950 ring-2 ring-slate-900">{count}</span>
+      <span className="tabular absolute -bottom-1.5 -right-1.5 grid h-5 min-w-[1.25rem] place-items-center rounded-full border-2 border-outline bg-[#1f86ff] px-1 font-display text-[11px] leading-none text-white shadow-[inset_0_-2px_0_#0b58c2]">{count}</span>
     </div>
   );
 }
@@ -340,11 +340,11 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
           <div className="contents land:flex land:min-h-0 land:min-w-0 land:flex-[1.2] land:flex-col land:gap-1.5">
             {/* Top bar */}
             <header className="grid grid-cols-[auto_1fr_auto] items-center gap-2">
-              <Button size="sm" variant="ghost" onClick={() => setMenuOpen(true)} disabled={Boolean(winner)} aria-label="Menu">
+              <Button size="sm" variant="secondary" className="!px-2.5 text-lg" onClick={() => setMenuOpen(true)} disabled={Boolean(winner)} aria-label="Menu">
                 <Icon name="menu" />
               </Button>
               <div className="min-w-0 text-center">
-                <div className="ec-title tabular text-sm leading-tight text-slate-100">
+                <div className="ec-title tabular text-base leading-tight text-white sm:text-lg">
                   Round {round}
                   {state.stakes > 1 && (
                     <span className="stakes-badge ml-2" title={`Stakes ×${state.stakes}: a win pays ×${state.stakes}, a loss earns ÷${state.stakes}.`}>
@@ -352,13 +352,13 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                     </span>
                   )}
                 </div>
-                <div className={`truncate text-xs ${playerTurn ? "text-slate-200" : "text-slate-500"}`}>{status}</div>
+                <div className={`truncate text-xs font-extrabold [text-shadow:0_1.5px_0_#0b1b45] ${playerTurn ? "text-white" : "text-white/75"}`}>{status}</div>
               </div>
               <div className="flex items-center gap-1">
                 {canClash && (
                   <Button
                     size="sm"
-                    variant="ghost"
+                    variant="danger"
                     className="clash-btn"
                     onClick={clash}
                     title={`Clash! Double the stakes to ×${state.stakes * 2}: a win pays more, a loss earns less. Each side may Clash once.`}
@@ -366,7 +366,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                     <Icon name="swords" /> ×{state.stakes * 2}
                   </Button>
                 )}
-                <Button size="sm" variant="ghost" onClick={() => setLogOpen(true)} aria-label="Battle log">
+                <Button size="sm" variant="secondary" className="!px-2.5 text-lg" onClick={() => setLogOpen(true)} aria-label="Battle log">
                   <Icon name="scroll" />
                 </Button>
               </div>
@@ -374,7 +374,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
             <ArenaBadge arena={state.arena} field={state.field} round={round} />
 
             {/* The card table: the opponent's seat at the far side, yours at the near side. */}
-            <section data-drop={drag ? "table" : undefined} className={`table-felt relative ${drag && !aimingAtUnits ? "is-drop" : ""} flex min-h-0 flex-1 flex-col gap-2 rounded-[1.25rem] p-2 sm:p-3 land:gap-1.5 lg:grid lg:grid-cols-[minmax(17rem,22rem)_1fr] lg:grid-rows-[auto_1fr_auto] lg:gap-x-6 lg:p-5`}>
+            <section data-drop={drag ? "table" : undefined} className={`table-felt relative ${drag && !aimingAtUnits ? "is-drop" : ""} flex min-h-0 flex-1 flex-col gap-2 rounded-[1.25rem] p-2 sm:p-3 land:gap-1 land:p-1.5 lg:grid lg:grid-cols-[minmax(17rem,22rem)_1fr] lg:grid-rows-[auto_1fr_auto] lg:gap-x-6 lg:p-5`}>
               {/* Opponent: just who they are, their health and their hand size. */}
               <div ref={foeSeatRef} className="relative mx-auto w-full max-w-md lg:col-start-1 lg:row-start-1" data-coach="foe">
                 <Floaters items={foeFx.items} />
@@ -401,9 +401,10 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                   </CombatantBar>
                 </div>
                 <UnitRow units={ai.units} side="AI" targetable={aimingAtUnits} events={events} className="mt-1" />
-                {/* The opponent's speech: over the bottom of their nameplate (never over the cards
-                    on the table); on a wide table it hangs below the plate instead. */}
-                <div className="seat-speech pointer-events-none absolute bottom-1.5 left-12 right-2 z-30 flex text-sm sm:left-16 lg:bottom-auto lg:left-10 lg:right-auto lg:top-full lg:mt-1 lg:max-w-[85%]">
+                {/* The opponent's speech: over the top edge of their nameplate (over their name,
+                    clear of their HP and of the cards on the table); on a wide table it hangs
+                    below the plate instead. */}
+                <div className="seat-speech pointer-events-none absolute -top-4 left-12 right-2 z-30 flex text-sm sm:left-16 lg:left-10 lg:right-auto lg:top-full lg:mt-1 lg:max-w-[85%]">
                   {line ? (
                     <div key={line} className={speechClass(line)} role="status">
                       {lineText(line)}
@@ -429,7 +430,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                     emptyText={winner ? "" : state.table.side === "player" ? "Your turn — play a card" : `${opponent.shortName} is thinking…`}
                   />
                 </div>
-                <p className="line-clamp-1 w-full shrink-0 text-center text-[11px] text-slate-500 sm:text-xs">{latest}</p>
+                <p className="line-clamp-1 w-full shrink-0 text-center text-[11px] font-extrabold text-slate-300 sm:text-xs">{latest}</p>
               </div>
 
               <div ref={youSeatRef} className="relative mx-auto w-full max-w-md lg:col-start-1 lg:row-start-3" data-coach="you">
@@ -450,11 +451,11 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
 
           {/* Hand */}
           <div className="contents land:flex land:min-h-0 land:min-w-0 land:flex-1 land:flex-col land:justify-center land:gap-1">
-            <div data-coach="hint" className="relative flex min-h-[2.5rem] shrink-0 items-center justify-center gap-2 text-center text-xs text-slate-400 sm:text-sm">
+            <div data-coach="hint" className="relative flex min-h-[2.5rem] shrink-0 items-center justify-center gap-2 text-center text-xs font-extrabold text-white [text-shadow:0_1.5px_0_#0b1b45] sm:min-h-[3rem] sm:text-sm">
               {choosingHand ? (
                 <>
-                  <p className="min-w-0 flex-1 text-left leading-snug text-slate-200">
-                    <b>Opening hand.</b> Tap cards to send them back and draw new ones.
+                  <p className="min-w-0 flex-1 text-left leading-snug text-white">
+                    <b className="font-display font-normal">Opening hand.</b> Tap cards to send them back and draw new ones.
                   </p>
                   <Button size="sm" variant="primary" className="shrink-0" onClick={() => finishMulligan([...mulliganPicks])}>
                     <Icon name={mulliganPicks.size ? "refresh" : "check"} /> {mulliganPicks.size ? `Redraw ${mulliganPicks.size}` : "Keep"}
@@ -462,11 +463,11 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                 </>
               ) : touch && selectedCard && canAct ? (
                 <>
-                  <p className="min-w-0 flex-1 text-left leading-snug text-slate-200 land:line-clamp-3">
-                    <b>{selectedCard.name}:</b> {cardTooltip(selectedCard, player, ai)}
+                  <p className="min-w-0 flex-1 text-left leading-snug text-white land:line-clamp-3">
+                    <b className="font-display font-normal">{selectedCard.name}:</b> {cardTooltip(selectedCard, player, ai)}
                   </p>
                   {!player.swapped && (
-                    <Button size="sm" className="shrink-0" onClick={() => doSwap(selected)} title="Once a turn: discard this card and draw another.">
+                    <Button size="sm" variant="neutral" className="shrink-0" onClick={() => doSwap(selected)} title="Once a turn: discard this card and draw another.">
                       <Icon name="refresh" />
                     </Button>
                   )}
@@ -507,7 +508,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                   {canAct && burstReady && (
                     <Button
                       size="sm"
-                      variant={ascendMode ? "ghost" : "primary"}
+                      variant={ascendMode ? "neutral" : "violet"}
                       className={`shrink-0 ${ascendMode ? "" : "burst-btn"}`}
                       data-coach="burst"
                       onClick={() => {
@@ -531,8 +532,8 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                   {canAct && !player.swapped && !touch && (
                     <Button
                       size="sm"
-                      variant="ghost"
-                      className={`shrink-0 ${swapMode ? "!bg-slate-800 !text-slate-100 ring-1 ring-inset ring-slate-100" : ""}`}
+                      variant={swapMode ? "secondary" : "neutral"}
+                      className="shrink-0"
                       onClick={() => {
                         setAscendMode(false);
                         setSwapMode((on) => !on);
@@ -549,8 +550,8 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
               {canAct && !(touch && selectedCard) && (
                 <Button
                   size="sm"
-                  variant={canPlayAny || burstReady ? "ghost" : "primary"}
-                  className={`shrink-0 ${autoEnd ? "auto-end" : ""}`}
+                  variant="primary"
+                  className={`shrink-0 sm:min-h-[46px] sm:px-5 sm:text-base ${autoEnd || (!canPlayAny && !burstReady) ? "auto-end" : ""}`}
                   data-coach="endturn"
                   onClick={() => {
                     setSelected(null);
@@ -680,9 +681,9 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
           <div className="py-1">
             <ElementLegend />
           </div>
-          <details className="rounded-xl bg-slate-950 px-3 py-2.5 ring-1 ring-inset ring-white/[.06]">
-            <summary className="cursor-pointer text-sm font-semibold text-slate-200">
-              <Icon name="book" className="text-slate-400" /> Rules
+          <details className="rounded-[1rem] border-[3px] border-outline bg-slate-950 px-3 py-2.5 shadow-[inset_0_3px_0_rgba(0,0,0,.25)]">
+            <summary className="cursor-pointer font-display text-base text-white">
+              <Icon name="book" className="text-amber-400 drop-shadow-[0_2px_0_#0b1b45]" /> Rules
             </summary>
             <div className="mt-2">
               <RulesSummary />
@@ -694,7 +695,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
           <Button variant="ghost" onClick={() => handleForfeit({ leave: true })}>
             Forfeit and quit to menu
           </Button>
-          <p className="text-center text-xs text-slate-500">
+          <p className="text-center text-xs text-slate-400">
             {mode.forfeitNote}
           </p>
         </div>

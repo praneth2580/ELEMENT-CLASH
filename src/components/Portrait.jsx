@@ -17,8 +17,8 @@ import React from "react";
 //   age: young | adult | old,  mouth: grim | smirk | sneer | grin | calm
 // }
 
-const GRAPHITE = "#15171b";
-const PAPER = "#f1efea";
+const GRAPHITE = "#0b1b45";
+const PAPER = "#ffffff";
 
 function mix(a, b, amount) {
   const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
@@ -28,7 +28,7 @@ function mix(a, b, amount) {
 const shade = (c, n = 0.25) => mix(c, GRAPHITE, n);
 
 export const PLAYER_PORTRAIT = {
-  bg: ["#15171b", "#e5b84b"],
+  bg: ["#0e2356", "#fac602"],
   kind: "human",
   skin: "#d9a77f",
   hair: "#3b2416",
@@ -37,7 +37,7 @@ export const PLAYER_PORTRAIT = {
   outfitColor: "#33373e",
   beard: "stubble",
   mouth: "grim",
-  accent: "#e5b84b",
+  accent: "#fac602",
 };
 
 // The shoulders every bust stands on.
@@ -302,29 +302,41 @@ const BEASTS = {
       <circle cx="54" cy="76" r="1.6" fill={GRAPHITE} />
       <circle cx="66" cy="76" r="1.6" fill={GRAPHITE} />
       <path d="M44 52 L56 56 L44 59 Z M76 52 L64 56 L76 59 Z" fill={p.accent} />
-      {p.crowned && <path d="M44 32 L46 18 L53 26 L60 14 L67 26 L74 18 L76 32 Z" fill="#e5b84b" />}
+      {p.crowned && <path d="M44 32 L46 18 L53 26 L60 14 L67 26 L74 18 L76 32 Z" fill="#fac602" />}
     </g>
   ),
 };
 
 export default function Portrait({ portrait, size = 96, className = "", title, dim = false }) {
-  const p = { accent: "#e5b84b", skin: "#d9a77f", hair: "#3b2416", bg: ["#15171b", "#8e939c"], kind: "human", ...portrait };
+  const p = { accent: "#fac602", skin: "#d9a77f", hair: "#3b2416", bg: ["#0e2356", "#86a8e3"], kind: "human", ...portrait };
   const Subject = p.kind === "monster" ? MONSTERS[p.species] ?? MONSTERS.ghoul : p.kind === "beast" ? BEASTS[p.species] ?? BEASTS.wolf : Human;
-  // The disc: the character's light colour, muted, so the figure reads in front of it.
-  const disc = mix(p.bg[1], "#2b2f36", 0.55);
+  // The tile: the character's colour, bright, with a lighter burst behind the
+  // head, framed by a thick dark outline (the arcade avatar frame).
+  const tile = mix(p.bg[1], "#15306a", 0.25);
+  const clip = `pt-${React.useId().replace(/:/g, "")}`;
 
   return (
     <svg
       viewBox="0 0 120 120"
       width={size}
       height={size}
-      className={`shrink-0 rounded-full ${className}`}
+      className={`shrink-0 ${className}`}
       role="img"
       aria-label={title}
       style={dim ? { filter: "grayscale(1) brightness(0.45)" } : undefined}
     >
-      <rect width="120" height="120" fill={disc} />
-      <Subject p={p} />
+      <defs>
+        <clipPath id={clip}>
+          <rect x="3" y="3" width="114" height="114" rx="26" />
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#${clip})`}>
+        <rect width="120" height="120" fill={tile} />
+        <circle cx="60" cy="52" r="44" fill={mix(p.bg[1], "#ffffff", 0.3)} opacity="0.55" />
+        <Subject p={p} />
+        <rect x="3" y="3" width="114" height="114" rx="26" fill="none" stroke="#ffffff" strokeOpacity="0.28" strokeWidth="10" transform="translate(0 4)" />
+      </g>
+      <rect x="3" y="3" width="114" height="114" rx="26" fill="none" stroke="#0b1b45" strokeWidth="6" />
     </svg>
   );
 }

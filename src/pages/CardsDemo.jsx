@@ -40,7 +40,7 @@ function Row({ title, children }) {
 const Labelled = ({ label, children }) => (
   <figure className="flex flex-col items-center gap-1.5">
     {children}
-    <figcaption className="text-xs text-slate-500">{label}</figcaption>
+    <figcaption className="text-xs font-extrabold text-white [text-shadow:0_1px_0_#0b1b45]">{label}</figcaption>
   </figure>
 );
 

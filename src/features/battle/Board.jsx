@@ -228,7 +228,7 @@ export function BurstMeter({ stats, noBleed = false, compact = false, onAttune =
   );
 }
 
-/** A card ascends: a ring opens in its element's colour behind one banner with the card's name. */
+/** A card ascends: an outlined starburst in its element's colour pops behind one banner with the card's name. */
 export function BurstFx({ events }) {
   const seen = useRef(null);
   const timer = useRef(null);
@@ -254,7 +254,7 @@ export function BurstFx({ events }) {
       <div className="combo-ring" aria-hidden="true" />
       <div className="combo-name">
         <span className="combo-tier">
-          {shown.side === "Player" ? "You ascend" : "Enemy ascends"} · Ascendant <span className="tabular font-display font-semibold text-slate-100">×{+shown.mult.toFixed(2)}</span>
+          {shown.side === "Player" ? "You ascend" : "Enemy ascends"} · Ascendant <span className="tabular font-display text-sm normal-case text-amber-400">×{+shown.mult.toFixed(2)}</span>
         </span>
         <span className="combo-title">
           <ElementIcon element={shown.element} className="shrink-0" /> {shown.name}

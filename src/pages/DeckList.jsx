@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Icon from "../components/Icon";
+import { CardBack } from "../components/Card";
 import { Button, buttonClass, LockedNotice, Modal, Screen } from "../components/ui";
 import { deckSummary, validateDeck } from "../scripts/deckRules";
 import { deckSlots, isUnlocked } from "../scripts/journey";
@@ -21,7 +22,7 @@ export default function DeckList() {
     return (
       <Screen title="Decks">
         <LockedNotice feature="deckBuilder" />
-        <p className="mt-6 text-center text-sm text-slate-400">
+        <p className="mt-6 text-center text-sm font-extrabold text-white">
           Until then, duel with your starter decks: {profile.decks.map((d) => d.name).join(" and ")}.
         </p>
       </Screen>
@@ -45,10 +46,10 @@ export default function DeckList() {
       <Tip id="decks" title="Building a deck" className="mb-4">
         Mix cheap and pricey cards, and add a few units or traps: your Ascension meter is charged only by cards of the element it's attuned to (and only they can ascend), so a deck that leans on one element ascends more often. Not sure where to start? Open a deck and use auto-fill.
       </Tip>
-      <p className="mb-4 text-xs text-slate-400 sm:text-sm">
+      <p className="ec-panel mb-4 px-4 py-3 text-xs text-slate-200 sm:text-sm">
         A deck has exactly 20 cards with at least 6 Attacks. You can include up to 3 copies of Common and
         Uncommon cards, 2 of Rare and Epic, and 1 of each Legendary — as long as you own them.{" "}
-        <span className={full ? "text-rose-400" : ""}>
+        <span className={`font-black ${full ? "text-rose-400" : "text-amber-400"}`}>
           Deck slots: {profile.decks.length}/{slots}
           {full && " — level up for more slots."}
         </span>
@@ -59,52 +60,60 @@ export default function DeckList() {
           const { valid, errors } = validateDeck(deck.cards, profile.collection);
           const { types, avgCost } = deckSummary(deck.cards);
           return (
-            <article
-              key={deck.id}
-              className="ec-panel flex flex-col p-4"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <h2 className="ec-title text-slate-100">
-                  {deck.name}
-                  {deck.id === profile.activeDeckId && (
-                    <span className="ml-2 text-xs text-slate-300" title="Last deck you played">
-                      <Icon name="star" filled />
+            <article key={deck.id} className={`ec-panel flex flex-col p-4 ${deck.id === profile.activeDeckId ? "ec-panel-gold" : ""}`}>
+              <div className="flex items-start gap-3">
+                {/* the deck itself: two backs, one fanned behind the other */}
+                <div className="relative h-[108px] w-[84px] shrink-0" aria-hidden="true">
+                  <CardBack size="xs" className="!absolute left-2 top-0 rotate-[8deg]" />
+                  <CardBack size="xs" className="!absolute left-0 top-0 -rotate-3" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <span
+                      className={`shrink-0 rounded-full border-2 border-outline px-2.5 py-px font-display text-xs uppercase tracking-wide text-white ${
+                        valid ? "bg-emerald-500 shadow-[inset_0_-2px_0_#2f9a06]" : "bg-rose-500 shadow-[inset_0_-2px_0_#b01e2c]"
+                      }`}
+                    >
+                      {valid ? "Ready" : "Incomplete"}
                     </span>
-                  )}
-                </h2>
-                <span
-                  className={`shrink-0 rounded-full px-2 py-0.5 text-xs ${
-                    valid ? "bg-emerald-500/15 text-emerald-300" : "bg-rose-500/15 text-rose-300"
-                  }`}
-                >
-                  {valid ? "Ready" : "Incomplete"}
+                    {deck.id === profile.activeDeckId && (
+                      <span className="text-lg text-amber-400 drop-shadow-[0_2px_0_#0b1b45]" title="Last deck you played">
+                        <Icon name="star" filled />
+                      </span>
+                    )}
+                  </div>
+                  <h2 className="ec-title mt-1.5 break-words text-xl">{deck.name}</h2>
+                  <div className="mt-1.5">
+                    <DeckElements cards={deck.cards} />
+                  </div>
+                </div>
+              </div>
+              <p className="tabular mt-3 flex flex-wrap gap-1.5 text-sm font-extrabold text-slate-100">
+                <span className="ec-tag !border-[3px] !text-sm">
+                  <Icon name="sword" className="text-rose-400" /> {types.Attack}
                 </span>
-              </div>
-              <div className="mt-2">
-                <DeckElements cards={deck.cards} />
-              </div>
-              <p className="tabular mt-1 text-sm text-slate-400">
-                <Icon name="sword" /> {types.Attack} · <Icon name="shield" /> {types.Defend} · <Icon name="heart" /> {types.Heal} ·{" "}
-                <Icon name="aura" /> avg {avgCost.toFixed(1)}
+                <span className="ec-tag !border-[3px] !text-sm">
+                  <Icon name="shield" className="text-sky-400" /> {types.Defend}
+                </span>
+                <span className="ec-tag !border-[3px] !text-sm">
+                  <Icon name="heart" className="text-emerald-400" /> {types.Heal}
+                </span>
+                <span className="ec-tag !border-[3px] !text-sm">
+                  <Icon name="aura" className="text-amber-400" /> avg {avgCost.toFixed(1)}
+                </span>
               </p>
-              {!valid && <p className="mt-1 text-xs text-rose-400">{errors[0]}</p>}
+              {!valid && <p className="mt-2 text-xs font-extrabold text-rose-400">{errors[0]}</p>}
               <div className="mt-auto grid grid-cols-2 gap-2 pt-4 sm:flex sm:flex-wrap">
-                <Link
-                  to={`/decks/${deck.id}`}
-                  className={buttonClass("secondary", "sm")}
-                >
+                <Link to={`/decks/${deck.id}`} className={buttonClass("primary", "sm")}>
                   Edit
                 </Link>
                 <Button size="sm" disabled={full} onClick={() => newDeck(`${deck.name} copy`.slice(0, 40), [...deck.cards])}>
                   Duplicate
                 </Button>
-                <Link
-                  to={`/analysis?deck=${deck.id}`}
-                  className={buttonClass("secondary", "sm")}
-                >
+                <Link to={`/analysis?deck=${deck.id}`} className={buttonClass("success", "sm")}>
                   Analyse
                 </Link>
-                <Button size="sm" variant="ghost" onClick={() => setToDelete(deck)}>
+                <Button size="sm" variant="neutral" onClick={() => setToDelete(deck)}>
                   Delete
                 </Button>
               </div>
@@ -114,7 +123,7 @@ export default function DeckList() {
       </div>
 
       {profile.decks.length === 0 && (
-        <p className="mt-8 text-center text-slate-400">No decks yet — create one to start playing.</p>
+        <p className="ec-title mt-8 text-center text-lg">No decks yet — create one to start playing.</p>
       )}
 
       <Modal open={Boolean(toDelete)} onClose={() => setToDelete(null)} title="Delete deck?">
@@ -122,7 +131,7 @@ export default function DeckList() {
           “{toDelete?.name}” will be deleted. Your cards stay in your collection.
         </p>
         <div className="grid grid-cols-2 gap-2">
-          <Button onClick={() => setToDelete(null)}>Cancel</Button>
+          <Button variant="neutral" onClick={() => setToDelete(null)}>Cancel</Button>
           <Button
             variant="danger"
             onClick={() => {

@@ -13,21 +13,40 @@ import Tip from "../components/Tip";
 
 const RANK_LABEL = { foe: "Foe", elite: "Elite", boss: "Boss" };
 
+const TAG = "inline-flex items-center gap-1.5 rounded-full border-[3px] border-outline bg-slate-950 px-2.5 py-1 font-extrabold text-white";
+
+/** A hexagon icon badge with a dark rim. */
+function HexIcon({ icon, color = "#8f45f5", lip = "#5f22b8", className = "h-14 w-[3.9rem] text-2xl" }) {
+  return (
+    <span className={`ec-hex flex shrink-0 items-stretch bg-outline p-[3px] ${className}`}>
+      <span
+        className="ec-hex flex flex-1 items-center justify-center text-white"
+        style={{ background: color, boxShadow: `inset 0 -5px 0 ${lip}, inset 0 3px 0 rgba(255,255,255,.35)` }}
+      >
+        <Icon name={icon} className="drop-shadow-[0_2px_0_#0b1b45]" />
+      </span>
+    </span>
+  );
+}
+
 function HpBar({ hp, max }) {
   const pct = Math.max(0, Math.round((hp / max) * 100));
-  const color = pct > 50 ? "bg-emerald-500" : pct > 25 ? "bg-orange-500" : "bg-rose-500";
+  const color =
+    pct > 50
+      ? "bg-emerald-500 shadow-[inset_0_-3px_0_#2f9a06,inset_0_2px_0_rgba(255,255,255,.45)]"
+      : pct > 25
+      ? "bg-orange-500 shadow-[inset_0_-3px_0_#c2410c,inset_0_2px_0_rgba(255,255,255,.45)]"
+      : "bg-rose-500 shadow-[inset_0_-3px_0_#b01e2c,inset_0_2px_0_rgba(255,255,255,.45)]";
   return (
     <div role="meter" aria-label="Run HP" aria-valuenow={hp} aria-valuemax={max}>
-      <div className="mb-1.5 flex items-center justify-between text-xs text-slate-400">
-        <span>
-          <Icon name="heart" className="mr-1 text-rose-500" /> Run HP
-        </span>
-        <span className="tabular font-display font-semibold text-slate-100">
+      <div className="mb-1 text-[11px] font-black uppercase tracking-wide text-amber-400">
+        <Icon name="heart" className="mr-1 text-rose-500" /> Run HP
+      </div>
+      <div className="relative h-7 overflow-hidden rounded-full border-[3px] border-outline bg-slate-950">
+        <div className={`h-full rounded-full transition-all duration-500 ${color}`} style={{ width: `${pct}%` }} />
+        <span className="tabular absolute inset-0 flex items-center justify-center font-display text-sm leading-none text-white">
           {hp} / {max}
         </span>
-      </div>
-      <div className="h-1.5 overflow-hidden rounded-full bg-slate-950">
-        <div className={`h-full rounded-full transition-all duration-500 ${color}`} style={{ width: `${pct}%` }} />
       </div>
     </div>
   );
@@ -41,15 +60,19 @@ function BoonCard({ id, stacks = 0, onChoose }) {
       type="button"
       onClick={onChoose}
       data-sfx="boon"
-      className="ec-panel group flex flex-col items-center gap-2 p-4 text-center transition-colors hover:bg-slate-800 active:scale-[0.98]"
+      className="ec-panel group flex flex-col items-center gap-2 p-4 text-center transition-[background-color,transform] hover:bg-slate-800 active:translate-y-0.5"
       aria-label={`Choose ${boon.name}`}
     >
-      <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-fuchsia-400/15 text-2xl text-fuchsia-300">
-        <Icon name={boon.icon} />
+      <span className="transition-transform duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] group-hover:-rotate-6 group-hover:scale-110">
+        <HexIcon icon={boon.icon} />
       </span>
-      <span className="ec-title text-sm text-slate-100">{boon.name}</span>
-      <span className="text-sm text-slate-300">{boon.describe()}</span>
-      {stacks > 0 && <span className="text-xs text-slate-500">You have ×{stacks}</span>}
+      <span className="ec-title text-lg">{boon.name}</span>
+      <span className="text-sm text-slate-200">{boon.describe()}</span>
+      {stacks > 0 && (
+        <span className="rounded-full border-2 border-outline bg-violet-500 px-2 py-px font-display text-xs uppercase tracking-wide text-white shadow-[inset_0_-2px_0_#5f22b8]">
+          You have ×{stacks}
+        </span>
+      )}
     </button>
   );
 }
@@ -64,7 +87,7 @@ function StartRun() {
     <div className="space-y-4">
       <Panel gold className="p-4 sm:p-5">
         <SectionTitle icon="summon">Into the Rift</SectionTitle>
-        <ul className="list-disc space-y-1 pl-5 text-sm text-slate-300">
+        <ul className="list-disc space-y-1.5 pl-5 text-sm text-slate-200 marker:text-amber-400">
           <li>Take one deck through an endless chain of foes. Each one is tougher, with an elite every 5 depths and a boss every 10.</li>
           <li>
             Your HP carries over between duels. After each win you rest: {REST_HEAL} HP plus {Math.round(REST_SHARE * 100)}% of what you're missing.
@@ -74,11 +97,11 @@ function StartRun() {
           <li>Every win pays shards and Essence. When the run ends you get a bonus that grows with the square of your depth.</li>
         </ul>
         <div className="mt-4 flex flex-wrap gap-2 text-sm">
-          <span className="ec-tag">
-            <Icon name="trophy" className="text-slate-400" /> Deepest: {rift.best}
+          <span className={TAG}>
+            <Icon name="trophy" className="text-amber-400" /> Deepest: {rift.best}
           </span>
-          <span className="ec-tag">
-            <Icon name="refresh" /> Runs: {rift.runs}
+          <span className={TAG}>
+            <Icon name="refresh" className="text-cyan-300" /> Runs: {rift.runs}
           </span>
         </div>
       </Panel>
@@ -86,7 +109,7 @@ function StartRun() {
       <Panel className="p-4 sm:p-5">
         <SectionTitle icon="deck">Choose a deck</SectionTitle>
         {playable.length === 0 ? (
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-slate-300">
             You have no playable deck. <Link to="/decks" className="text-slate-100 underline underline-offset-2">Build one</Link> first.
           </p>
         ) : (
@@ -97,14 +120,23 @@ function StartRun() {
                 type="button"
                 onClick={() => setDeckId(d.id)}
                 aria-pressed={d.id === deckId}
-                className={`min-h-[44px] rounded-xl px-3 py-2 text-left transition-colors ${d.id === deckId ? "bg-slate-800 ring-2 ring-slate-100" : "bg-slate-950/40 ring-1 ring-white/[.06] hover:bg-slate-800"}`}
+                className={`flex min-h-[48px] items-center justify-between gap-2 rounded-[0.9rem] border-[3px] border-outline px-3 py-2 text-left transition-[background-color,transform] active:translate-y-0.5 ${
+                  d.id === deckId
+                    ? "bg-[#1f86ff] shadow-[inset_0_-4px_0_#0b58c2,inset_0_3px_0_rgba(255,255,255,.3)]"
+                    : "bg-slate-950 hover:bg-slate-800"
+                }`}
               >
-                <span className="font-semibold text-slate-100">{d.name}</span>
+                <span className="ec-title text-base">{d.name}</span>
+                {d.id === deckId && (
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-outline bg-amber-400 text-white shadow-[inset_0_-2px_0_#d48a00]">
+                    <Icon name="check" strokeWidth={3.5} className="drop-shadow-[0_1px_0_#0b1b45]" />
+                  </span>
+                )}
               </button>
             ))}
           </div>
         )}
-        <Button variant="primary" size="lg" className="mt-4 w-full sm:w-auto" disabled={!deckId} onClick={() => startRiftRun(deckId)}>
+        <Button variant="violet" size="lg" className="mt-4 w-full sm:w-auto" disabled={!deckId} onClick={() => startRiftRun(deckId)}>
           <Icon name="summon" /> Begin a run
         </Button>
       </Panel>
@@ -129,14 +161,14 @@ function ActiveRun() {
       <Panel gold className="p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="ec-label">Rift run · {deck?.name}</div>
-            <h2 className="ec-title tabular text-2xl text-slate-100">Depth {run.depth}</h2>
+            <div className="text-[11px] font-black uppercase tracking-wide text-amber-400">Rift run · {deck?.name}</div>
+            <h2 className="ec-title tabular text-3xl">Depth {run.depth}</h2>
           </div>
           <div className="flex flex-wrap gap-2 text-sm">
-            <span className="ec-tag">
-              <Icon name="shard" className="text-cyan-400" /> +{run.shards} this run
+            <span className={TAG}>
+              <Icon name="shard" className="text-cyan-300" /> +{run.shards} this run
             </span>
-            <span className="ec-tag">
+            <span className={TAG}>
               <Icon name="sparkle" className="text-fuchsia-300" /> +{run.essence} Essence
             </span>
           </div>
@@ -147,14 +179,18 @@ function ActiveRun() {
         {Object.keys(run.boons).length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1.5" aria-label="Your boons">
             {Object.entries(run.boons).map(([id, n]) => (
-              <span key={id} className="ec-tag !text-fuchsia-200" title={BOONS[id].describe()}>
+              <span
+                key={id}
+                className="inline-flex items-center gap-1 rounded-full border-2 border-outline bg-violet-500 px-2.5 py-0.5 text-xs font-black text-white shadow-[inset_0_-3px_0_#5f22b8]"
+                title={BOONS[id].describe()}
+              >
                 <Icon name={BOONS[id].icon} /> {BOONS[id].name}
                 {n > 1 && <b className="ml-0.5">×{n}</b>}
               </span>
             ))}
           </div>
         )}
-        <p className="mt-3 text-xs text-slate-500">
+        <p className="mt-3 text-xs font-extrabold text-slate-300">
           If the run ended now you'd get +{riftEndBonus(cleared)} bonus Essence for {cleared} depth{cleared === 1 ? "" : "s"} cleared.
         </p>
       </Panel>
@@ -173,7 +209,7 @@ function ActiveRun() {
       )}
 
       <div className="flex justify-center">
-        <Button variant="ghost" onClick={() => setConfirm(true)}>
+        <Button variant="neutral" onClick={() => setConfirm(true)}>
           <Icon name="flag" /> End this run
         </Button>
       </div>
@@ -206,17 +242,19 @@ function NextFoe({ run, onFight }) {
       <div className="relative flex items-center gap-4">
         <Portrait portrait={foe.portrait} size={96} title={foe.name} className="h-20 w-20 shrink-0 sm:h-24 sm:w-24" />
         <div className="min-w-0">
-          <div className={`ec-label ${rank === "boss" ? "!text-rose-400" : rank === "elite" ? "!text-fuchsia-300" : ""}`}>
+          <div
+            className={`text-[11px] font-black uppercase tracking-wide ${rank === "boss" ? "text-rose-400" : rank === "elite" ? "text-fuchsia-300" : "text-amber-400"}`}
+          >
             {RANK_LABEL[rank]} at depth {run.depth}
           </div>
-          <h3 className="ec-title mt-0.5 text-xl text-slate-100">{foe.name}</h3>
-          <p className="text-sm text-slate-400">
+          <h3 className="ec-title mt-0.5 text-2xl">{foe.name}</h3>
+          <p className="text-sm font-extrabold text-slate-300">
             {foe.personality} · {foe.maxHP} HP
           </p>
         </div>
       </div>
       <ModifierChips modifiers={foe.modifiers} className="relative mt-3" />
-      <p className="relative mt-3 text-sm text-slate-400">
+      <p className="relative mt-3 text-sm text-slate-200">
         Win: +{reward.shards} shards, +{reward.essence} Essence{run.boons.greed ? " (more with Greed)" : ""}.
       </p>
       <Button variant="primary" size="lg" className="relative mt-4 w-full sm:w-auto" onClick={onFight}>
@@ -229,15 +267,22 @@ function NextFoe({ run, onFight }) {
 export function RunOver({ summary }) {
   return (
     <Panel gold className="p-5 text-center">
-      <h2 className="ec-title text-xl text-slate-100">Run over</h2>
-      <p className="mt-2 text-slate-300">
-        You cleared <b>{summary.cleared}</b> depth{summary.cleared === 1 ? "" : "s"}.
-        {summary.newBest && <span className="ml-1 font-medium text-amber-400">New best!</span>}
+      <div className="reward-pop flex justify-center">
+        <HexIcon icon="summon" className="h-20 w-[5.6rem] text-4xl" />
+      </div>
+      <h2 className="ec-title mt-2 text-3xl">Run over</h2>
+      <p className="mt-2 text-slate-200">
+        You cleared <b className="font-display text-lg text-white">{summary.cleared}</b> depth{summary.cleared === 1 ? "" : "s"}.
+        {summary.newBest && (
+          <span className="ml-1.5 inline-block rounded-full border-2 border-outline bg-amber-400 px-2 py-px align-middle font-display text-xs uppercase tracking-wide text-white shadow-[inset_0_-2px_0_#d48a00]">
+            New best!
+          </span>
+        )}
       </p>
-      <p className="tabular mt-2 font-display text-lg font-semibold">
+      <p className="tabular mt-2 font-display text-2xl">
         <span className="text-fuchsia-300">+{summary.bonusEssence} bonus Essence</span>
       </p>
-      <p className="text-sm text-slate-400">
+      <p className="text-sm text-slate-300">
         This run: +{summary.shards} shards · +{summary.essence} Essence in total · deepest ever: {summary.best}
       </p>
       <div className="mt-4 flex flex-wrap justify-center gap-2">
@@ -262,10 +307,8 @@ export default function Rift() {
       )}
       {level < unlockAt ? (
         <Panel className="mx-auto max-w-lg p-6 text-center">
-          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-800 text-slate-400">
-            <Icon name="lock" size="1.5rem" />
-          </span>
-          <p className="mt-2 text-slate-300">The Rift opens at level {unlockAt}.</p>
+          <HexIcon icon="lock" color="#40436c" lip="#2a2c4d" className="mx-auto h-16 w-[4.5rem] text-3xl" />
+          <p className="ec-title mt-3 text-lg">The Rift opens at level {unlockAt}.</p>
         </Panel>
       ) : profile.rift.current ? (
         <ActiveRun />

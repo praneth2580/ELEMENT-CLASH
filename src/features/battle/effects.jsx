@@ -1,5 +1,5 @@
 // Battle-screen effects: floating damage numbers, the opponent's chatter,
-// touch detection, the tilting hand cards and the victory rings.
+// touch detection, the tilting hand cards and the victory confetti.
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Icon from "../../components/Icon";
@@ -168,13 +168,36 @@ export function Floaters({ items }) {
   );
 }
 
-// Victory: four thin rings, one in each element's colour, open out one after another.
-const CONFETTI_COLORS = ["#ff6a3d", "#3e8eff", "#3fb57a", "#7fd8e6"];
+// Victory: chunky outlined confetti bursts out of the middle and tumbles down.
+// Positions come from the piece's index, so every win throws the same shower.
+const CONFETTI_COLORS = ["#fac602", "#53ce17", "#1f86ff", "#ef3b4a", "#8f45f5", "#3dd8f5", "#ff6a1a", "#ffffff"];
+const CONFETTI_SHAPES = [
+  { w: 14, h: 10, br: "3px" }, // a chip
+  { w: 12, h: 12, br: "999px" }, // a dot
+  { w: 8, h: 20, br: "4px" }, // a strip
+  { w: 13, h: 13, br: "3px" }, // a square
+];
+const CONFETTI = Array.from({ length: 42 }, (_, i) => {
+  // A scrambled spread (a fixed hash of the index), so the shower doesn't read as a pattern.
+  const angle = (((i * 137.5 + ((i * i * 23) % 47)) % 360) * Math.PI) / 180;
+  const reach = 12 + ((i * i * 17 + i * 31) % 36); // vmin
+  const shape = CONFETTI_SHAPES[i % CONFETTI_SHAPES.length];
+  return {
+    "--c": CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+    "--x": `${(Math.cos(angle) * reach).toFixed(1)}vmin`,
+    "--y": `${(Math.sin(angle) * reach * 0.8 - 10).toFixed(1)}vmin`,
+    "--r": `${((i * 97) % 720) - 360}deg`,
+    "--w": `${shape.w}px`,
+    "--h": `${shape.h}px`,
+    "--br": shape.br,
+    animationDelay: `${((i * 7) % 5) * 0.05}s`,
+  };
+});
 export function Confetti() {
   return (
     <div className="confetti" aria-hidden="true">
-      {CONFETTI_COLORS.map((color, i) => (
-        <i key={color} style={{ "--c": color, animationDelay: `${i * 0.14}s` }} />
+      {CONFETTI.map((style, i) => (
+        <i key={i} style={style} />
       ))}
     </div>
   );

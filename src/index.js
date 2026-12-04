@@ -11,7 +11,7 @@ initPwa();
 // the first time a weight is drawn — often mid-duel — and each late font makes
 // every card on screen re-measure its text.
 if (document.fonts?.load) {
-  for (const font of ["400 1em Geist", "500 1em Geist", "600 1em Geist", "700 1em Geist", "500 1em Unbounded", "600 1em Unbounded", "700 1em Unbounded", "800 1em Unbounded"]) {
+  for (const font of ["600 1em Nunito", "700 1em Nunito", "800 1em Nunito", "900 1em Nunito", "400 1em \"Lilita One\""]) {
     document.fonts.load(font, "Aa1−").catch(() => {});
   }
 }

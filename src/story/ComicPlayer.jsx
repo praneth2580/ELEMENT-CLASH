@@ -152,10 +152,10 @@ export default function ComicPlayer({ lines, playerName, element = "Neutral", se
       {/* the "video" controls: one progress segment per panel */}
       <div className="flex items-center gap-1" aria-hidden="true">
         {lines.map((_, k) => (
-          <div key={k} className="comic-progress h-1 flex-1 overflow-hidden rounded-full bg-slate-800">
+          <div key={k} className="comic-progress h-3 flex-1 overflow-hidden rounded-full border-2 border-outline bg-slate-950">
             <div
               key={k === i ? `run-${i}` : "done"}
-              className={`h-full rounded-full bg-slate-100 ${k < i || (k === i && finished) ? "w-full" : k === i ? "comic-progress-run" : "w-0"}`}
+              className={`h-full rounded-full bg-amber-400 shadow-[inset_0_-2px_0_#d48a00,inset_0_1px_0_rgba(255,255,255,.45)] ${k < i || (k === i && finished) ? "w-full" : k === i ? "comic-progress-run" : "w-0"}`}
               style={k === i && !finished ? { animationDuration: `${panelDuration(text, art)}ms`, animationPlayState: playing ? "running" : "paused" } : undefined}
               onAnimationEnd={k === i ? next : undefined}
             />
@@ -168,19 +168,19 @@ export default function ComicPlayer({ lines, playerName, element = "Neutral", se
       ) : (
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1">
-            <Button size="sm" variant="ghost" onClick={back} disabled={i === 0} aria-label="Previous panel">
-              <Icon name="back" />
+            <Button size="sm" variant="secondary" className="!w-10 !px-0" onClick={back} disabled={i === 0} aria-label="Previous panel">
+              <Icon name="back" strokeWidth={3} />
             </Button>
-            <Button size="sm" variant="ghost" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause" : "Play"} disabled={finished}>
-              <Icon name={playing ? "pause" : "play"} />
+            <Button size="sm" variant="secondary" className="!w-10 !px-0" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause" : "Play"} disabled={finished}>
+              <Icon name={playing ? "pause" : "play"} strokeWidth={3} />
             </Button>
-            <span className="tabular ml-1 text-xs text-slate-500">
+            <span className="tabular ml-1 font-display text-sm text-white">
               {i + 1} / {lines.length}
             </span>
           </div>
           <div className="flex gap-2">
             {!finished && (
-              <Button size="sm" variant="ghost" onClick={skip}>
+              <Button size="sm" variant="neutral" onClick={skip}>
                 Skip
               </Button>
             )}

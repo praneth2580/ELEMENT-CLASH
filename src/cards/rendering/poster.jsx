@@ -6,8 +6,8 @@ import { ELEMENT_THEMES } from "../themes/themes";
 // motifs in its shadow and light tones — no gradients, textures or blurs —
 // varied per card by a seeded random. Drawn in a 200×150 viewBox.
 
-export const GRAPHITE = "#15171b";
-export const PAPER = "#f1efea";
+export const GRAPHITE = "#0b1b45";
+export const PAPER = "#ffffff";
 
 export function mix(a, b, amount) {
   const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));

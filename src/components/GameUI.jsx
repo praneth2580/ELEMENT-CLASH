@@ -21,7 +21,7 @@ export function ElementLegend() {
     <div className="flex flex-wrap items-center justify-center gap-1 text-xs text-slate-300 sm:text-sm">
       {cycle.map((el, i) => (
         <React.Fragment key={i}>
-          {i > 0 && <Icon name="forward" className="text-slate-600" />}
+          {i > 0 && <Icon name="forward" className="text-slate-400" />}
           <span className="ec-tag">
             <ElementIcon element={el} /> {el}
           </span>
@@ -75,13 +75,13 @@ export function StatusPanel({ stats, title, active, children, avatar, className 
       <div className="mb-1.5 flex items-center justify-between gap-2 short:mb-1 sm:mb-2 land:mb-1">
         <div className="flex min-w-0 items-center gap-2">
           {avatar}
-          <h2 className="ec-title truncate text-xs text-slate-100 sm:text-base">{title}</h2>
+          <h2 className="ec-title truncate text-sm text-white sm:text-base">{title}</h2>
         </div>
-        <span className="shrink-0 text-xs text-slate-400 sm:text-sm">
+        <span className="shrink-0 text-xs font-extrabold text-slate-400 sm:text-sm">
           Stance:{" "}
           {stats.stance ? (
             <span
-              className="text-slate-100"
+              className="text-white"
               title={`${Object.keys(BEATS).find((k) => BEATS[k] === stats.stance)} attacks deal ×1.5 against this stance`}
             >
               <ElementIcon element={stats.stance} /> {stats.stance}
@@ -92,26 +92,26 @@ export function StatusPanel({ stats, title, active, children, avatar, className 
         </span>
       </div>
 
-      {/* HP: the number, then a thin bar with a delayed "damage trail"; shield as a blue cap */}
+      {/* HP: a big outlined number, then a fat glossy bar with a delayed white "damage trail"; shield as a blue cap */}
       <div className="flex items-center gap-2">
         <span className="tabular flex shrink-0 items-baseline font-display leading-none">
-          <span className={`text-sm font-semibold sm:text-base ${hpPct <= 25 ? "text-rose-400" : "text-slate-100"}`}>{stats.HP}</span>
-          <span className="text-[10px] font-medium text-slate-500 sm:text-[11px]">/{stats.maxHP}</span>
+          <span className={`text-xl sm:text-2xl ${hpPct <= 25 ? "text-rose-400" : "text-white"}`}>{stats.HP}</span>
+          <span className="text-xs text-slate-300 sm:text-sm">/{stats.maxHP}</span>
         </span>
-        <div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-slate-800">
-          <div className="absolute inset-y-0 left-0 rounded-full bg-rose-500/35 transition-[width] delay-300 duration-700" style={{ width: `${hpPct}%` }} />
-          <div className="absolute inset-y-0 left-0 rounded-full bg-rose-500 transition-[width] duration-300" style={{ width: `${hpPct}%` }} />
+        <div className="relative h-[1.15rem] flex-1 overflow-hidden rounded-full border-[3px] border-outline bg-slate-950 shadow-[inset_0_3px_0_rgba(0,0,0,.35)]">
+          <div className="absolute inset-y-0 left-0 rounded-full bg-white/70 transition-[width] delay-300 duration-700" style={{ width: `${hpPct}%` }} />
+          <div className="absolute inset-y-0 left-0 rounded-full bg-rose-500 shadow-[inset_0_-3px_0_#b01e2c,inset_0_2px_0_rgba(255,255,255,.45)] transition-[width] duration-300" style={{ width: `${hpPct}%` }} />
           {stats.shield > 0 && (
             <div
-              className="absolute inset-y-0 right-0 rounded-full border-l-2 border-slate-900 bg-sky-400"
+              className="absolute inset-y-0 right-0 rounded-full border-l-[3px] border-outline bg-sky-400 shadow-[inset_0_-3px_0_#0b58c2,inset_0_2px_0_rgba(255,255,255,.5)]"
               style={{ width: `${Math.min(100, (stats.shield / stats.maxHP) * 100)}%` }}
               title={`${stats.shield} shield`}
             />
           )}
         </div>
         {stats.shield > 0 && (
-          <span className="tabular flex shrink-0 items-center gap-0.5 font-display text-xs font-semibold leading-none text-sky-300">
-            <Icon name="shield" /> {stats.shield}
+          <span className="tabular flex h-6 shrink-0 items-center gap-0.5 rounded-full border-2 border-outline bg-[#1f86ff] px-1.5 font-display text-xs leading-none text-white shadow-[inset_0_-2px_0_#0b58c2]">
+            <Icon name="shield" className="drop-shadow-[0_1.5px_0_#0b1b45]" /> {stats.shield}
           </span>
         )}
       </div>
@@ -119,24 +119,24 @@ export function StatusPanel({ stats, title, active, children, avatar, className 
       {/* Aura, piles and effects share one wrapping row to stay short on phones */}
       <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:mt-2 sm:gap-x-4 sm:text-sm land:mt-1 land:text-xs">
         <span className="flex items-center gap-1" title={`Aura pays for cards. +${AURA_PER_TURN} at the start of your turn; unspent aura carries over (max ${MAX_AURA}).`}>
-          <Icon name="aura" className="text-slate-400" />
+          <Icon name="aura" className="text-amber-400 drop-shadow-[0_1.5px_0_#0b1b45]" />
           <span className="flex gap-[3px]">
             {Array.from({ length: MAX_AURA }, (_, i) => (
               <span
                 key={i}
-                className={`inline-block h-1.5 w-1.5 rounded-full transition-colors duration-300 sm:h-2 sm:w-2 ${
-                  i < stats.aura ? "bg-slate-100" : "bg-slate-700"
+                className={`inline-block h-3 w-3 rounded-full border-2 border-outline transition-colors duration-300 sm:h-3.5 sm:w-3.5 ${
+                  i < stats.aura ? "bg-amber-400 shadow-[inset_0_-2px_0_#d48a00,inset_0_1.5px_0_rgba(255,255,255,.6)]" : "bg-slate-950"
                 }`}
               />
             ))}
           </span>
-          <strong className="tabular font-display font-semibold">{stats.aura}</strong>
+          <strong className="tabular font-display text-white">{stats.aura}</strong>
         </span>
-        <span className="tabular text-[11px] text-slate-400 sm:text-xs">
+        <span className="tabular text-[11px] font-extrabold text-slate-300 sm:text-xs">
           <Icon name="deck" /> {stats.deckCount} · <Icon name="refresh" /> {stats.discardCount}
         </span>
         {stats.effects.length === 0 ? (
-          <span className="hidden text-xs text-slate-500 sm:inline land:hidden">No active effects</span>
+          <span className="hidden text-xs text-slate-400 sm:inline land:hidden">No active effects</span>
         ) : (
           stats.effects.map((effect, i) => (
             <span
@@ -169,7 +169,7 @@ export function ModifierChips({ modifiers, className = "", iconsOnly = false }) 
           <span key={m.id} className="ec-tag !text-[11px] !text-rose-300" title={def.describe(m.stacks)}>
             <Icon name={def.icon} /> {iconsOnly ? null : def.name}
             {iconsOnly && <span className="sr-only">{def.name}</span>}
-            {m.stacks > 1 && <b className="tabular ml-0.5 font-display font-semibold">×{m.stacks}</b>}
+            {m.stacks > 1 && <b className="tabular ml-0.5 font-display">×{m.stacks}</b>}
           </span>
         );
       })}
@@ -180,7 +180,7 @@ export function ModifierChips({ modifiers, className = "", iconsOnly = false }) 
 const actorColors = {
   Player: "text-sky-300",
   AI: "text-rose-300",
-  system: "text-slate-400",
+  system: "text-slate-300",
 };
 
 /** The match log, newest first. `bare` drops the frame (used inside a sheet on phones). */
@@ -190,10 +190,10 @@ export const stripEmoji = (text) => text.replace(/[\p{Extended_Pictographic}\uFE
 export function BattleLog({ log, bare = false }) {
   const entries = [...log].reverse();
   const list = (
-    <ol className={`space-y-1 text-sm ${bare ? "" : "flex-1 overflow-y-auto px-4 py-2"}`}>
+    <ol className={`space-y-1.5 text-sm font-bold ${bare ? "" : "flex-1 overflow-y-auto px-4 py-2"}`}>
       {entries.map((entry) => (
-        <li key={entry.id} className={actorColors[entry.actor] || "text-slate-300"}>
-          <span className="tabular mr-2 text-xs text-slate-500">R{entry.round}</span>
+        <li key={entry.id} className={`flex items-start gap-2 ${actorColors[entry.actor] || "text-slate-300"}`}>
+          <span className="tabular mt-px shrink-0 rounded-full border-2 border-outline bg-slate-950 px-1.5 font-display text-[11px] leading-4 text-white">R{entry.round}</span>
           {stripEmoji(entry.text)}
         </li>
       ))}
@@ -202,8 +202,8 @@ export function BattleLog({ log, bare = false }) {
   if (bare) return list;
   return (
     <section className="ec-panel flex max-h-full flex-col">
-      <h2 className="ec-title flex items-center gap-2 border-b border-white/[.06] px-4 py-2.5 text-xs text-slate-100">
-        <Icon name="scroll" className="text-slate-400" /> Battle log
+      <h2 className="ec-title flex items-center gap-2 border-b-[3px] border-outline px-4 py-2.5 text-base text-white">
+        <Icon name="scroll" className="text-amber-400 drop-shadow-[0_2px_0_#0b1b45]" /> Battle log
       </h2>
       {list}
     </section>
@@ -213,7 +213,7 @@ export function BattleLog({ log, bare = false }) {
 /** Short rules list, used in the battle menu. */
 export function RulesSummary() {
   return (
-    <ul className="list-disc space-y-1 pl-4 text-sm text-slate-300">
+    <ul className="list-disc space-y-1.5 pl-4 text-sm font-bold text-slate-200 marker:text-amber-400">
       <li>Turns alternate: you play your turn, then your opponent plays theirs. One of each is a round.</li>
       <li>
         At the start of your turn you gain {AURA_PER_TURN} aura (max {MAX_AURA}, unspent aura carries over). Each

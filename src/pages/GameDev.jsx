@@ -35,14 +35,14 @@ export default function GameDev() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="min-h-screen text-slate-100">
       <div className="mx-auto max-w-7xl space-y-4 px-4 py-6">
-        <header className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="ec-title text-xl text-slate-100 sm:text-2xl">Element Clash · Dev</h1>
+        <header className="ec-panel flex flex-wrap items-center justify-between gap-3 p-3 sm:p-4">
+          <h1 className="ec-title text-xl sm:text-2xl">Element Clash · Dev</h1>
           <ElementLegend />
           <div className="flex items-center gap-3 text-sm">
-            <span className="tabular text-slate-300">
-              Round {round} · Turn: <strong>{winner ? `over (${winner})` : turn}</strong>
+            <span className="tabular font-extrabold text-slate-200">
+              Round {round} · Turn: <strong className="font-black text-amber-400">{winner ? `over (${winner})` : turn}</strong>
             </span>
             <Button size="sm" onClick={autoPlay} disabled={!playerTurn}>
               Auto-play my turn
@@ -50,7 +50,7 @@ export default function GameDev() {
             <Button size="sm" variant="primary" onClick={endTurn} disabled={!playerTurn}>
               End turn
             </Button>
-            <Button size="sm" variant="ghost" onClick={restart}>
+            <Button size="sm" variant="neutral" onClick={restart}>
               Restart
             </Button>
           </div>
@@ -59,7 +59,7 @@ export default function GameDev() {
         <div className="grid gap-4 lg:grid-cols-[1fr_1fr_22rem]">
           <StatusPanel stats={player} title="Player" active={playerTurn}>
             {suggestion && (
-              <p className="mt-2 font-mono text-xs text-slate-400">
+              <p className="mt-2 font-mono text-xs text-slate-300">
                 suggested: {suggestion.uids.length ? suggestion.uids.map((uid) => player.hand.find((c) => c.uid === uid)?.name).join(" → ") : "end turn"} · score{" "}
                 {suggestion.score.toFixed(1)}
               </p>
@@ -72,11 +72,15 @@ export default function GameDev() {
                     key={card.uid}
                     onClick={() => playCard(index)}
                     disabled={!playerTurn || !canAfford(card, player)}
-                    className={`card-mini relative rounded-2xl ${step >= 0 ? "ring-2 ring-slate-100" : ""} ${
+                    className={`card-mini relative rounded-2xl transition-transform active:scale-95 ${step >= 0 ? "ring-[3px] ring-amber-400" : ""} ${
                       playerTurn && canAfford(card, player) ? "" : "opacity-50"
                     }`}
                   >
-                    {step >= 0 && <span className="tabular absolute -top-2 left-1 z-10 rounded-full bg-slate-100 px-1.5 text-xs font-semibold text-slate-950">{step + 1}</span>}
+                    {step >= 0 && (
+                      <span className="tabular absolute -top-2.5 left-1 z-10 flex h-6 min-w-[1.5rem] items-center justify-center rounded-full border-2 border-outline bg-amber-400 px-1 font-display text-xs text-white shadow-[inset_0_-2px_0_#d48a00]">
+                        {step + 1}
+                      </span>
+                    )}
                     <Card {...card} />
                   </button>
                 );

@@ -1,27 +1,32 @@
 /* ==========================================================================
-   Card renderer — "four fields".
+   Card renderer — casual arcade look.
    20em × 30em; the root's font-size (size-* class, see Card.css) scales the
-   whole card. A card is a graphite sheet with a flat poster of its element
-   on top, then its name, type, rules and numbers set plainly below.
-   Colours come from CSS variables set by themes.js: --accent (the element),
-   --accent-ink (text on it), --gem (the rarity).
+   whole card. A card is a navy tile with a heavy dark outline, a bevelled top
+   edge and a ring in its rarity colour; a bright element poster on top; the
+   name in outlined display type; rules in a darker well; numbers as chunky
+   3D chips. Colours come from CSS variables set by themes.js: --accent (the
+   element), --gem (the rarity).
 
      ┌──────────────────────┐
-     │ (3)              (◆) │  cost · element
+     │ ⬢3               (◆) │  cost hexagon · element badge
      │     element poster   │
      ├──────────────────────┤
-     │ Name               ● │  rarity dot
+     │ NAME                 │
      │ Spell · Attack       │
-     │ Rules text…          │
+     │ ┌ rules ───────────┐ │
+     │ └──────────────────┘ │
      │ [⚔ 3]        [♥ 5]   │
      └──────────────────────┘
    ========================================================================== */
 
 .cv {
-  --surface: #1d2025;
-  --line: rgba(241, 239, 234, 0.09);
-  --paper: #f1efea;
-  --mute: #8e939c;
+  --surface: #15306a;
+  --well: #0e2356;
+  --outline: #0b1b45;
+  --paper: #f4f8ff;
+  --mute: #86a8e3;
+  --stroke: 0 0.07em 0 var(--outline), 0.06em 0.05em 0 var(--outline), -0.06em 0.05em 0 var(--outline),
+    0.06em -0.05em 0 var(--outline), -0.06em -0.05em 0 var(--outline), 0 0.12em 0 var(--outline);
   position: relative;
   width: 20em;
   height: 30em;
@@ -29,12 +34,16 @@
   text-align: left;
   user-select: none;
   color: var(--paper);
-  font-family: Geist, system-ui, sans-serif;
-  border-radius: 1.2em;
-  border: 0.1em solid var(--line);
+  font-family: Nunito, system-ui, sans-serif;
+  font-weight: 700;
+  border-radius: 1.4em;
+  border: 0.28em solid var(--outline);
   background: var(--surface);
-  box-shadow: 0 0.8em 1.6em -0.6em rgba(0, 0, 0, 0.55);
-  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.2s, box-shadow 0.25s;
+  box-shadow:
+    inset 0 0 0 0.22em var(--gem),
+    inset 0 0.5em 0 0.22em rgba(255, 255, 255, 0.1),
+    0 0.4em 0 var(--outline);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s;
 }
 
 .cv-frame {
@@ -44,37 +53,43 @@
 .cv-inner {
   position: relative;
   height: 100%;
-  border-radius: inherit;
+  border-radius: 1.1em;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  padding: 0.55em 0.55em 0.3em;
+  padding: 0.6em 0.6em 0.35em;
 }
 .cv-inner > * {
   position: relative;
   z-index: 1;
 }
 
-/* Ornament layers from the old frame: not part of this design. */
+/* Ornament layers from older frames: not part of this design. */
 .cv-ornaments,
 .card-shine,
 .cv-glare {
   display: none;
 }
 
-/* ---- rarity: told by the edge and a dot, never by decoration ---- */
-.cv[data-rarity="Rare"] { border-color: color-mix(in srgb, var(--gem) 40%, transparent); }
-.cv[data-rarity="Epic"] { border-color: color-mix(in srgb, var(--gem) 55%, transparent); }
-.cv[data-rarity="Legendary"] {
-  border-color: var(--gem);
-  box-shadow: 0 0.8em 1.6em -0.6em rgba(0, 0, 0, 0.55), inset 0 0 0 0.06em color-mix(in srgb, var(--gem) 40%, transparent);
-}
-/* Mythic: a spectrum edge (static: drawn once, never repainted). */
+/* ---- rarity: the ring inside the outline ---- */
+/* Mythic: a spectrum ring. */
 .cv[data-rarity="Mythic"] {
-  border: 0.16em solid transparent;
   background:
-    linear-gradient(var(--surface), var(--surface)) padding-box,
-    conic-gradient(from 200deg, #ff6a3d, #e5b84b, #3fb57a, #7fd8e6, #3e8eff, #a589ff, #ff6a3d) border-box;
+    linear-gradient(var(--surface), var(--surface)) content-box,
+    conic-gradient(from 200deg, #ff6a1a, #fac602, #53ce17, #3dd8f5, #1f86ff, #a76bff, #ff4d8d, #ff6a1a) padding-box;
+  padding: 0.22em;
+  box-shadow: inset 0 0.5em 0 0.22em rgba(255, 255, 255, 0.1), 0 0.4em 0 var(--outline);
+}
+.cv[data-rarity="Mythic"] .cv-inner {
+  background: var(--surface);
+}
+/* Legendary: a gold ring that catches the light. */
+.cv[data-rarity="Legendary"] {
+  box-shadow:
+    inset 0 0 0 0.22em #fac602,
+    inset 0 0 0 0.32em #ffe77a,
+    inset 0 0.5em 0 0.22em rgba(255, 255, 255, 0.12),
+    0 0.4em 0 var(--outline);
 }
 
 /* ---- art window ---- */
@@ -83,11 +98,22 @@
    directly on the art window; --art-fit remains for hand-written overrides). */
 .cv-art {
   position: relative;
-  height: calc(13.4em * var(--art-fit, 1));
+  height: calc(13.2em * var(--art-fit, 1));
   flex-shrink: 0;
-  border-radius: 0.75em;
+  border-radius: 0.9em;
   overflow: hidden;
+  border: 0.22em solid var(--outline);
   background: var(--accent);
+}
+/* a soft bevel on the art window */
+.cv-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0.35em 0 rgba(255, 255, 255, 0.18), inset 0 -0.45em 0 rgba(0, 0, 0, 0.18);
 }
 .card-art-svg {
   display: block;
@@ -105,22 +131,23 @@
 @keyframes art-in {
   from { opacity: 0; }
 }
-.cv-art-tall { height: calc(15.2em * var(--art-fit, 1)); }
+.cv-art-tall { height: calc(15em * var(--art-fit, 1)); }
 .cv-art-arch {
-  height: calc(12.6em * var(--art-fit, 1));
-  border-radius: 7em 7em 0.75em 0.75em;
+  height: calc(12.4em * var(--art-fit, 1));
+  border-radius: 7em 7em 0.9em 0.9em;
 }
 /* Traps: a striped warning band along the foot of the art. */
-.cv-art-hazard { height: calc(12.6em * var(--art-fit, 1)); }
-.cv-art-hazard::after {
+.cv-art-hazard { height: calc(12.4em * var(--art-fit, 1)); }
+.cv-art-hazard::before {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 0.55em;
+  height: 0.7em;
   z-index: 2;
-  background: repeating-linear-gradient(-45deg, #15171b 0 0.45em, transparent 0.45em 0.9em);
+  border-top: 0.18em solid var(--outline);
+  background: repeating-linear-gradient(-45deg, var(--outline) 0 0.45em, #fac602 0.45em 0.9em);
 }
 /* Relics: a round medallion centred on a band of their colour. */
 .cv-medallion-band {
@@ -128,69 +155,83 @@
   justify-content: center;
   align-items: center;
   flex-shrink: 0;
-  padding: 0.7em 0;
-  border-radius: 0.75em;
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  padding: 0.6em 0;
+  border-radius: 0.9em;
+  background: var(--well);
+  box-shadow: inset 0 0.3em 0 rgba(0, 0, 0, 0.25);
 }
 .cv-art-round {
   width: calc(11.4em * var(--art-fit, 1));
   height: calc(11.4em * var(--art-fit, 1));
   border-radius: 50%;
+  border-width: 0.3em;
 }
 /* Fields: the widest window, the name set over its foot. */
 .cv-art-wide {
-  height: calc(15.6em * var(--art-fit, 1));
+  height: calc(15.4em * var(--art-fit, 1));
 }
 .cv-art-wide .cv-name {
   position: absolute;
-  left: 0.5em;
-  right: 0.5em;
-  bottom: 0.5em;
+  left: 0.45em;
+  right: 0.45em;
+  bottom: 0.45em;
   z-index: 3;
   margin: 0;
-  padding: 0.4em 0.7em;
-  border-radius: 0.55em;
-  background: rgba(21, 23, 27, 0.88);
+  padding: 0.3em 0.7em;
+  border-radius: 0.7em;
+  border: 0.18em solid var(--outline);
+  background: var(--surface);
 }
 .cv-art-badge {
   position: absolute;
-  left: 0.55em;
-  bottom: 0.55em;
+  left: 0.5em;
+  bottom: 0.5em;
   z-index: 3;
   display: inline-flex;
   align-items: center;
   gap: 0.3em;
-  padding: 0.25em 0.65em;
+  padding: 0.15em 0.65em;
   border-radius: 99em;
+  border: 0.16em solid var(--outline);
   font-size: 0.9em;
-  font-weight: 600;
-  color: var(--paper);
-  background: rgba(21, 23, 27, 0.85);
+  font-weight: 900;
+  color: #fff;
+  background: var(--surface);
 }
 .cv-art-badge-slot {
   left: auto;
-  right: 0.55em;
+  right: 0.5em;
 }
 
-/* ---- cost and element ---- */
+/* ---- cost (a yellow hexagon) and element (a round badge) ---- */
 .cv-cost {
   position: absolute !important;
-  top: 0.85em;
-  left: 0.85em;
+  top: 0.55em;
+  left: 0.5em;
   z-index: 4 !important;
   display: grid;
   place-items: center;
-  width: 2.7em;
-  height: 2.7em;
-  border-radius: 50%;
-  background: var(--paper);
-  color: #15171b;
+  width: 3.4em;
+  height: 3.1em;
+  background: var(--outline);
+  clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+}
+.cv-cost::before {
+  content: "";
+  position: absolute;
+  inset: 0.22em;
+  background: #fac602;
+  clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+  box-shadow: inset 0 -0.35em 0 #d48a00, inset 0 0.25em 0 rgba(255, 255, 255, 0.5);
 }
 .cv-cost span {
-  font-family: Unbounded, Geist, sans-serif;
-  font-weight: 700;
-  font-size: 1.35em;
+  position: relative;
+  font-family: "Lilita One", Nunito, sans-serif;
+  font-weight: 400;
+  font-size: 1.6em;
   line-height: 1;
+  color: #fff;
+  text-shadow: var(--stroke);
   font-variant-numeric: tabular-nums;
 }
 .cv-elgem {
@@ -203,12 +244,15 @@
   width: 2.7em;
   height: 2.7em;
   border-radius: 50%;
-  color: var(--accent);
-  background: #15171b;
+  color: #fff;
+  background: var(--accent);
+  border: 0.22em solid var(--outline);
+  box-shadow: inset 0 -0.3em 0 rgba(0, 0, 0, 0.22), inset 0 0.2em 0 rgba(255, 255, 255, 0.4);
 }
 .cv-elgem svg {
-  width: 1.3em;
-  height: 1.3em;
+  width: 1.35em;
+  height: 1.35em;
+  filter: drop-shadow(0 0.1em 0 var(--outline));
 }
 .card.size-xs .cv-elgem,
 .card.size-back .cv-elgem {
@@ -221,29 +265,35 @@
   align-items: center;
   gap: 0.5em;
   flex-shrink: 0;
-  margin: 0.75em 0.45em 0;
-  min-height: 1.8em;
+  margin: 0.55em 0.35em 0;
+  min-height: 2em;
 }
 /* One line only: CardView shrinks long names to fit (ellipsis is the last resort). */
 .cv-name-text {
   flex: 1;
   min-width: 0;
-  font-weight: 600;
-  font-size: 1.42em;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-  color: var(--paper);
+  font-family: "Lilita One", Nunito, sans-serif;
+  font-weight: 400;
+  font-size: 1.55em;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  color: #fff;
+  text-shadow: var(--stroke);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+  padding: 0 0.1em 0.12em;
 }
-/* the rarity, as a dot after the name */
+/* the rarity, as a gem after the name */
 .cv-rgem {
   flex-shrink: 0;
-  width: 0.7em;
-  height: 0.7em;
-  border-radius: 50%;
+  width: 0.95em;
+  height: 0.95em;
+  transform: rotate(45deg);
+  border-radius: 0.2em;
   background: var(--gem);
+  border: 0.16em solid var(--outline);
+  box-shadow: inset 0.12em 0.12em 0 rgba(255, 255, 255, 0.45);
 }
 .fam-relic .cv-name { justify-content: center; }
 .fam-relic .cv-name-text { flex: 0 1 auto; }
@@ -252,9 +302,9 @@
   display: flex;
   align-items: center;
   flex-shrink: 0;
-  margin: 0.15em 0.55em 0;
-  font-size: 0.92em;
-  font-weight: 500;
+  margin: 0 0.45em;
+  font-size: 0.95em;
+  font-weight: 800;
   white-space: nowrap;
   color: var(--mute);
 }
@@ -273,24 +323,29 @@
   font-style: normal;
   opacity: 0.6;
 }
-.fam-field .cv-type { margin-top: 0.7em; }
+.fam-field .cv-type { margin-top: 0.6em; }
 
-/* ---- rules text ---- */
+/* ---- rules text: in a darker well ---- */
 .cv-text {
   flex: 1;
   min-height: 0;
-  margin: 0.55em 0.55em 0;
+  margin: 0.45em 0.1em 0;
+  padding: 0.5em 0.7em;
   overflow: hidden;
+  border-radius: 0.8em;
+  background: var(--well);
+  box-shadow: inset 0 0.3em 0 rgba(0, 0, 0, 0.25);
   font-size: calc(1.08em * var(--text-fit, 1));
-  line-height: 1.38;
-  color: #c9cbcf;
+  font-weight: 700;
+  line-height: 1.32;
+  color: #c9dbff;
 }
 .cv-text p {
   margin: 0;
 }
 .cv-main {
-  font-weight: 500;
-  color: var(--paper);
+  font-weight: 800;
+  color: #fff;
 }
 .cv-trigger {
   display: flex;
@@ -309,23 +364,24 @@
   margin-right: 0.3em;
 }
 .cv-ability-name {
-  font-weight: 600;
-  color: var(--paper);
+  font-weight: 900;
+  color: #fff;
 }
 .cv-ability.is-special .cv-ability-name,
 .cv-ability.is-special .cv-ability-icon {
-  color: #e5b84b;
+  color: #fac602;
 }
 .cv-ability.is-awakened .cv-ability-name {
-  color: #bda9ff;
+  color: #bf93ff;
 }
 .cv-ability-cost {
   color: var(--mute);
   font-size: 0.9em;
 }
 .cv-flavor {
-  margin-top: 0.5em !important;
+  margin-top: 0.45em !important;
   font-style: italic;
+  font-weight: 600;
   font-size: 0.92em;
   color: var(--mute);
 }
@@ -336,14 +392,14 @@
 }
 .cv-trap-trigger {
   flex-shrink: 0;
-  margin: 0.5em 0.55em 0;
+  margin: 0.4em 0.45em 0;
   font-size: 1em;
-  font-weight: 600;
-  color: var(--paper);
+  font-weight: 900;
+  color: #fff;
 }
 .cv-trap-trigger span {
   margin-right: 0.35em;
-  color: var(--accent);
+  color: #fac602;
 }
 
 /* ---- equipment ---- */
@@ -351,56 +407,59 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.35em;
-  margin: 0.5em 0.55em 0;
+  margin: 0.45em 0.2em 0;
 }
 .cv-mods span {
-  padding: 0.2em 0.6em;
+  padding: 0.1em 0.6em;
   border-radius: 99em;
+  border: 0.16em solid var(--outline);
   font-size: 0.95em;
-  font-weight: 500;
-  color: #a8e6c3;
-  background: rgba(63, 181, 122, 0.14);
+  font-weight: 900;
+  color: #fff;
+  background: #3fa80d;
 }
 .cv-mods span.neg {
-  color: #ffbcbc;
-  background: rgba(239, 74, 82, 0.14);
+  background: #cc2635;
 }
 .cv-mods b {
-  font-family: Unbounded, Geist, sans-serif;
-  font-weight: 600;
+  font-family: "Lilita One", Nunito, sans-serif;
+  font-weight: 400;
 }
 .cv-durability {
   display: flex;
   align-items: center;
   gap: 0.6em;
   flex-shrink: 0;
-  margin: 0.4em 0.55em 0;
+  margin: 0.4em 0.45em 0;
   height: 1.6em;
   font-size: 0.9em;
+  font-weight: 800;
   color: var(--mute);
 }
 .cv-durability i {
   flex: 1;
-  height: 0.3em;
+  height: 0.7em;
   max-width: 60%;
   border-radius: 1em;
+  border: 0.15em solid var(--outline);
   background: var(--accent);
 }
 .cv-durability b {
-  font-family: Unbounded, Geist, sans-serif;
-  font-weight: 600;
-  color: var(--paper);
+  font-family: "Lilita One", Nunito, sans-serif;
+  font-weight: 400;
+  color: #fff;
+  text-shadow: var(--stroke);
 }
 
-/* ---- the numbers ---- */
+/* ---- the numbers: chunky 3D chips ---- */
 .cv-bottom {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.4em;
   flex-shrink: 0;
-  min-height: 3em;
-  margin: 0.4em 0.3em 0;
+  min-height: 3.1em;
+  margin: 0.4em 0.1em 0;
 }
 .cv-bottom > .cv-stat {
   margin-left: auto;
@@ -416,52 +475,58 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3em;
-  padding: 0.25em 0.6em;
+  padding: 0.15em 0.6em;
   border-radius: 99em;
+  border: 0.16em solid var(--outline);
   font-size: 0.9em;
-  font-weight: 500;
-  color: #dcdad5;
-  background: rgba(241, 239, 234, 0.07);
+  font-weight: 800;
+  color: #d8e6ff;
+  background: var(--well);
   white-space: nowrap;
 }
 
 .cv-stat {
+  --s: #40436c;
+  --s-lip: #2a2c4d;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.35em;
-  min-width: 3.4em;
-  height: 2.8em;
-  padding: 0 0.75em;
-  border-radius: 0.8em;
-  color: var(--paper);
-  background: #2c3036;
+  gap: 0.3em;
+  min-width: 3.6em;
+  height: 3em;
+  padding: 0 0.7em;
+  border-radius: 0.85em;
+  border: 0.2em solid var(--outline);
+  color: #fff;
+  background: var(--s);
+  box-shadow: inset 0 -0.35em 0 var(--s-lip), inset 0 0.22em 0 rgba(255, 255, 255, 0.35);
 }
 .cv-stat-icon {
   font-size: 1.05em;
-  opacity: 0.8;
+  filter: drop-shadow(0 0.1em 0 var(--outline));
 }
 .cv-stat-num {
-  font-family: Unbounded, Geist, sans-serif;
-  font-size: 1.45em;
-  font-weight: 700;
+  font-family: "Lilita One", Nunito, sans-serif;
+  font-size: 1.6em;
+  font-weight: 400;
   line-height: 1;
+  text-shadow: var(--stroke);
   font-variant-numeric: tabular-nums;
 }
 .cv-stat-base {
   font-size: 0.85em;
-  font-weight: 500;
-  opacity: 0.6;
+  font-weight: 800;
+  opacity: 0.7;
   text-decoration: line-through;
 }
-/* The tones: damage red, health rose, heal green, shield and attack paper. */
-.cv-stat-dmg { background: #ef4a52; color: #fff; }
-.cv-stat-hp { background: #ef4a52; color: #fff; }
-.cv-stat-heal { background: #3fb57a; color: #0b2017; }
-.cv-stat-def { background: #dcdad5; color: #15171b; }
-.cv-stat-atk { background: var(--paper); color: #15171b; }
-.cv-stat-spd { background: #2c3036; }
-.cv-stat-dur { background: #2c3036; }
+/* Tones: damage and health red, attack yellow, heal green, shield blue. */
+.cv-stat-dmg,
+.cv-stat-hp { --s: #ef3b4a; --s-lip: #b01e2c; }
+.cv-stat-atk { --s: #fac602; --s-lip: #d48a00; }
+.cv-stat-heal { --s: #53ce17; --s-lip: #2f9a06; }
+.cv-stat-def { --s: #1f86ff; --s-lip: #0b58c2; }
+.cv-stat-spd { --s: #17bfe0; --s-lip: #0e7f99; }
+.cv-stat-dur { --s: #40436c; --s-lip: #2a2c4d; }
 
 /* A collection character's four stats. */
 .cv-statrow {
@@ -469,48 +534,51 @@
   grid-template-columns: repeat(4, 1fr);
   gap: 0.3em;
   flex-shrink: 0;
-  margin: 0.45em 0.3em 0;
+  margin: 0.45em 0.1em 0;
 }
 .cv-statrow .cv-stat {
   min-width: 0;
-  height: 3em;
+  height: 3.3em;
   padding: 0 0.2em;
   flex-direction: column;
-  gap: 0.1em;
+  gap: 0;
 }
-.cv-statrow .cv-stat-num { font-size: 1.2em; }
+.cv-statrow .cv-stat-num { font-size: 1.3em; }
 .cv-statrow .cv-stat-icon { font-size: 0.85em; }
 /* A duel unit: attack bottom left, health bottom right, big. */
 .cv-statrow-unit {
   display: flex;
   justify-content: space-between;
-  margin: 0.4em 0.3em 0;
+  margin: 0.4em 0.1em 0;
 }
 .cv-statrow-unit .cv-stat {
   flex-direction: row;
   gap: 0.35em;
-  height: 3em;
-  min-width: 4.4em;
+  height: 3.2em;
+  min-width: 4.6em;
   padding: 0 0.8em;
 }
-.cv-statrow-unit .cv-stat-num { font-size: 1.6em; }
-.cv-statrow-unit .cv-stat-icon { font-size: 1.05em; }
+.cv-statrow-unit .cv-stat-num { font-size: 1.75em; }
+.cv-statrow-unit .cv-stat-icon { font-size: 1.1em; }
 
 .cv-pips {
   display: flex;
   align-items: center;
   gap: 0.3em;
   font-size: 0.9em;
+  font-weight: 800;
   color: var(--mute);
 }
 .cv-pips i {
-  width: 0.65em;
-  height: 0.65em;
+  width: 0.85em;
+  height: 0.85em;
   border-radius: 50%;
-  background: rgba(241, 239, 234, 0.14);
+  border: 0.14em solid var(--outline);
+  background: var(--well);
 }
 .cv-pips i.on {
-  background: var(--accent);
+  background: #fac602;
+  box-shadow: inset 0 0.12em 0 rgba(255, 255, 255, 0.5);
 }
 .cv-pips span {
   margin-left: 0.3em;
@@ -525,10 +593,10 @@
   flex-shrink: 0;
   height: 1.8em;
   margin-top: auto;
-  padding: 0 0.55em;
+  padding: 0 0.45em;
   font-size: 0.8em;
-  font-weight: 500;
-  color: #6b7079;
+  font-weight: 800;
+  color: #6286c9;
   font-variant-numeric: tabular-nums;
 }
 .cv-statrow + .cv-footer,
@@ -538,7 +606,7 @@
   margin-top: 0.15em;
 }
 .cv-footer-level {
-  color: var(--paper);
+  color: #fac602;
 }
 .cv-footer-rarity {
   color: var(--gem);
@@ -563,19 +631,20 @@
   z-index: 0 !important;
   height: auto;
   width: auto;
+  border: 0;
   border-radius: 0;
 }
 .var-full-art .cv-medallion-band {
   height: 11em;
   background: none;
+  box-shadow: none;
 }
-.var-full-art .cv-text,
 .var-full-art .cv-type,
 .var-full-art .cv-name,
 .var-full-art .cv-mods {
-  padding: 0.35em 0.6em;
-  border-radius: 0.6em;
-  background: rgba(21, 23, 27, 0.86);
+  padding: 0.2em 0.6em;
+  border-radius: 0.7em;
+  background: rgba(14, 35, 86, 0.88);
 }
 /* the words gather at the foot of the picture */
 .var-full-art .cv-art + * {
@@ -583,6 +652,7 @@
 }
 .var-full-art .cv-text {
   flex: 0 1 auto;
+  background: rgba(14, 35, 86, 0.92);
 }
 .var-full-art.fam-spell .cv-type,
 .var-full-art.fam-trap .cv-type,
@@ -595,45 +665,51 @@
 
 /* ---- evolution, mastery, state overlays ---- */
 .stage-1 {
-  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  box-shadow: inset 0 0 0 0.22em var(--accent), inset 0 0.5em 0 0.22em rgba(255, 255, 255, 0.1), 0 0.4em 0 var(--outline);
 }
 .stage-2 {
-  border-color: var(--accent);
-  box-shadow: 0 0.8em 1.6em -0.6em rgba(0, 0, 0, 0.55), 0 0 0 0.2em color-mix(in srgb, var(--accent) 22%, transparent);
+  box-shadow:
+    inset 0 0 0 0.22em var(--accent),
+    inset 0 0.5em 0 0.22em rgba(255, 255, 255, 0.1),
+    0 0.4em 0 var(--outline),
+    0 0 1.4em 0.2em color-mix(in srgb, var(--accent) 70%, transparent);
 }
 .cv-stage {
   position: absolute;
-  top: -0.75em;
+  top: -0.95em;
   left: 50%;
   transform: translateX(-50%);
   z-index: 5;
-  padding: 0.15em 0.7em;
+  padding: 0.05em 0.75em;
   border-radius: 99em;
-  font-size: 0.95em;
-  font-weight: 600;
+  border: 0.2em solid var(--outline);
+  font-size: 1em;
   letter-spacing: 0.1em;
-  color: #15171b;
+  color: #fff;
   background: var(--accent);
+  text-shadow: var(--stroke);
   white-space: nowrap;
 }
 .cv-stars {
   letter-spacing: 0;
+  color: #fac602;
 }
-/* Mastery: a small disc on the left edge, its colour by tier. */
+/* Mastery: a medal on the top edge, its colour by tier. */
 .cv-crest {
   position: absolute;
-  left: 1.4em;
-  top: -0.65em;
+  left: 1.2em;
+  top: -0.9em;
   z-index: 5;
-  width: 1.3em;
-  height: 1.3em;
+  width: 1.7em;
+  height: 1.7em;
   border-radius: 50%;
-  border: 0.2em solid var(--surface);
+  border: 0.2em solid var(--outline);
+  box-shadow: inset 0.15em 0.15em 0 rgba(255, 255, 255, 0.45);
 }
-.crest-1 { background: #c98a54; }
-.crest-2 { background: #dcdad5; }
-.crest-3 { background: #e5b84b; }
-.crest-4 { background: conic-gradient(#ff6a3d, #e5b84b, #3fb57a, #3e8eff, #a589ff, #ff6a3d); }
+.crest-1 { background: #d98a4a; }
+.crest-2 { background: #cfd8e6; }
+.crest-3 { background: #fac602; }
+.crest-4 { background: conic-gradient(#ff6a1a, #fac602, #53ce17, #1f86ff, #a76bff, #ff6a1a); }
 
 /* Duel overlays */
 .card-matchup,
@@ -642,20 +718,22 @@
   position: absolute;
   z-index: 6;
   font-size: 1.15em;
-  font-weight: 600;
-  padding: 0.2em 0.65em;
+  font-weight: 900;
+  padding: 0.1em 0.65em;
   border-radius: 99em;
+  border: 0.18em solid var(--outline);
   white-space: nowrap;
+  color: #fff;
   font-variant-numeric: tabular-nums;
 }
-.card-matchup { top: 10.6em; right: 0.9em; }
-.card-matchup.strong { background: #3fb57a; color: #0b2017; }
-.card-matchup.weak { background: #ef4a52; color: #fff; }
-.card-count { top: 4.3em; right: 0.9em; background: #15171b; color: var(--paper); }
-.card-badge { top: 4.3em; left: 0.9em; max-width: 70%; overflow: hidden; text-overflow: ellipsis; background: var(--paper); color: #15171b; }
+.card-matchup { top: 10.4em; right: 0.9em; }
+.card-matchup.strong { background: #53ce17; }
+.card-matchup.weak { background: #ef3b4a; }
+.card-count { top: 4.3em; right: 0.9em; background: var(--surface); }
+.card-badge { top: 4.3em; left: 0.9em; max-width: 70%; overflow: hidden; text-overflow: ellipsis; background: #fac602; color: var(--outline); }
 
 /* Not owned: desaturated and dimmed, but the art stays readable. */
-.cv.locked { filter: grayscale(1) brightness(0.6); }
+.cv.locked { filter: grayscale(0.9) brightness(0.65); }
 .card-lock {
   position: absolute;
   left: 0;
@@ -665,29 +743,30 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 3em;
-  color: var(--paper);
+  font-size: 3.2em;
+  color: #fff;
   z-index: 6;
+  filter: drop-shadow(0 0.08em 0 var(--outline));
 }
 
-/* Special ready: a paper ring that breathes. The ring is drawn once on a layer
+/* Special ready: a gold glow that breathes. The glow is drawn once on a layer
    of its own and only its opacity changes, so the GPU does the work. */
 .special-ready {
-  border-color: var(--paper);
+  border-color: #fac602;
 }
 .special-ready::after {
   content: "";
   position: absolute;
-  inset: -0.45em;
-  border-radius: 1.55em;
+  inset: -0.5em;
+  border-radius: 1.8em;
   pointer-events: none;
-  border: 0.2em solid var(--paper);
+  box-shadow: 0 0 0 0.25em #fac602, 0 0 1.6em 0.4em rgba(250, 198, 2, 0.75);
   opacity: 0;
   will-change: opacity;
-  animation: ready-ring 1.4s ease-in-out infinite alternate;
+  animation: ready-ring 0.9s ease-in-out infinite alternate;
 }
 @keyframes ready-ring {
-  to { opacity: 0.55; }
+  to { opacity: 1; }
 }
 
 /* ==========================================================================
@@ -715,7 +794,7 @@
   }
 }
 @media (max-width: 639px) {
-  .card.size-hand .cv-text { font-size: calc(1.3em * var(--text-fit, 1)); line-height: 1.22; }
+  .card.size-hand .cv-text { font-size: calc(1.3em * var(--text-fit, 1)); line-height: 1.2; }
   .card.size-hand .cv-type { font-size: 1.05em; }
 }
 .card.size-xs .cv-inner > :not(.cv-art):not(.cv-medallion-band),
@@ -723,12 +802,11 @@
   visibility: hidden;
 }
 
-/* ---- under the pointer: the card lifts a little (no tilt, no glare) ---- */
+/* ---- under the pointer: the card hops up ---- */
 .cv.is-pointer.size-md,
 .cv.is-pointer.size-sm,
 .cv.is-pointer.size-lg {
-  transform: translateY(-0.35em);
-  box-shadow: 0 1.4em 2em -0.8em rgba(0, 0, 0, 0.7);
+  transform: translateY(-0.5em) rotate(-1deg);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -743,22 +821,23 @@
 }
 
 /* Ascendant — the rarity above Mythic, only ever in a duel (a card ascended by
-   the meter, for one play): a spectrum ring that turns around the card. */
+   the meter, for one play): a spectrum halo that turns around the card. */
 .cv-ascendant {
   isolation: isolate;
 }
 .cv-ascendant::before {
   content: "";
   position: absolute;
-  inset: -0.35em;
+  inset: -0.6em;
   z-index: -1;
-  border-radius: 1.5em;
-  background: conic-gradient(from var(--asc-angle, 0deg), #ff6a3d, #e5b84b, #3fb57a, #7fd8e6, #3e8eff, #a589ff, #ff6a3d);
-  animation: ascend-turn 3.2s linear infinite;
+  border-radius: 1.9em;
+  background: conic-gradient(from var(--asc-angle, 0deg), #ff6a1a, #fac602, #53ce17, #3dd8f5, #1f86ff, #a76bff, #ff4d8d, #ff6a1a);
+  filter: blur(0.15em);
+  animation: ascend-turn 2.4s linear infinite;
 }
 .cv-ascendant .card-badge {
-  background: #e5b84b;
-  color: #15171b;
+  background: #fac602;
+  color: var(--outline);
 }
 @property --asc-angle {
   syntax: "<angle>";

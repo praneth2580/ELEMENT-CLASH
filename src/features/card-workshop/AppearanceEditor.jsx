@@ -46,7 +46,7 @@ export function ArtworkEditor({ card, onChange }) {
         <Button size="sm" className="flex-1" onClick={() => setArt({ seed: `${card.id}-${Math.random().toString(36).slice(2, 8)}` })}>
           <Icon name="refresh" /> New variation
         </Button>
-        <Button size="sm" variant="ghost" onClick={() => setVisual({ artPosition: { x: 0, y: 0, scale: 1 } })}>
+        <Button size="sm" variant="neutral" onClick={() => setVisual({ artPosition: { x: 0, y: 0, scale: 1 } })}>
           Reset
         </Button>
       </div>
@@ -73,8 +73,8 @@ export function AppearanceEditor({ card, onChange }) {
           <Select value={v.variant} onChange={(variant) => setVisual({ variant })} options={VISUAL_VARIANTS} labels={labels(VISUAL_VARIANTS)} aria-label="Layout variant" />
         </Field>
       </div>
-      <p className="text-xs leading-relaxed text-slate-400">
-        <Icon name="info" className="text-slate-500" /> Rarity effects: <b className="text-slate-200">{card.rarity}</b> — {RARITY_FINISHES[card.rarity]?.label}. Change rarity in
+      <p className="rounded-[0.9rem] border-[3px] border-outline bg-slate-950/45 px-3 py-2 text-xs leading-relaxed text-slate-300">
+        <Icon name="info" className="text-cyan-300" /> Rarity effects: <b className="font-extrabold text-white">{card.rarity}</b> — {RARITY_FINISHES[card.rarity]?.label}. Change rarity in
         Identity. Appearance never changes a card's statistics.
       </p>
     </div>

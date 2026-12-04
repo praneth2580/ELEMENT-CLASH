@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import Icon from "../../components/Icon";
-import { Button } from "../../components/ui";
+import { Button, buttonClass } from "../../components/ui";
 import {
   ABILITY_LIBRARY,
   CONDITIONS,
@@ -22,12 +22,13 @@ import { Field, NumberField, Select, Toggle, chipClass } from "./fields";
 // and turned into an editable copy.
 
 const labelsOf = (reg) => Object.fromEntries(Object.entries(reg).map(([k, v]) => [k, v.label]));
+const TRASH = buttonClass("danger", "sm", "!h-10 !min-h-0 !w-10 shrink-0 !rounded-[0.75rem] !p-0 sm:!min-h-0");
 const ICON_CHOICES = ["sparkle", "damage", "burn", "poison", "freeze", "stun", "silence", "root", "heart", "shield", "buff", "debuff", "reflect", "summon", "cleanse", "revive", "aura", "air", "water", "earth", "fire", "bolt"];
 
 function ConditionRow({ condition, onChange, onRemove }) {
   const def = CONDITIONS[condition.type];
   return (
-    <div className="flex flex-wrap items-end gap-2 rounded-xl bg-slate-800/40 p-2">
+    <div className="flex flex-wrap items-end gap-2 rounded-[0.9rem] border-[3px] border-outline bg-slate-950/45 p-2">
       <div className="min-w-[9rem] flex-1">
         <Select
           value={condition.type}
@@ -52,7 +53,7 @@ function ConditionRow({ condition, onChange, onRemove }) {
           />
         )}
       </div>
-      <button type="button" className="flex h-10 w-10 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-800 hover:text-rose-400" onClick={onRemove} aria-label="Remove condition">
+      <button type="button" className={TRASH} onClick={onRemove} aria-label="Remove condition">
         <Icon name="trash" />
       </button>
     </div>
@@ -62,13 +63,13 @@ function ConditionRow({ condition, onChange, onRemove }) {
 function EffectRow({ effect, onChange, onRemove, canRemove }) {
   const def = EFFECTS[effect.type];
   return (
-    <div className="space-y-2 rounded-xl bg-slate-800/40 p-2">
+    <div className="space-y-2 rounded-[0.9rem] border-[3px] border-outline bg-slate-950/45 p-2">
       <div className="flex items-end gap-2">
         <div className="flex-1">
           <Select value={effect.type} onChange={(type) => onChange({ ...effect, type, value: EFFECTS[type].flat ? 1 : effect.value || 5 })} options={Object.keys(EFFECTS)} labels={labelsOf(EFFECTS)} aria-label="Effect" />
         </div>
         {canRemove && (
-          <button type="button" className="flex h-10 w-10 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-800 hover:text-rose-400" onClick={onRemove} aria-label="Remove effect">
+          <button type="button" className={TRASH} onClick={onRemove} aria-label="Remove effect">
             <Icon name="trash" />
           </button>
         )}
@@ -153,8 +154,8 @@ function AbilityForm({ ability, onChange, onRemove }) {
         ))}
       </div>
 
-      <button type="button" className="inline-flex min-h-[36px] items-center gap-1.5 text-sm font-medium text-slate-300 hover:text-slate-100" onClick={() => setShowMods((s) => !s)} aria-expanded={showMods}>
-        <Icon name={showMods ? "chevronDown" : "forward"} className="text-slate-500" /> Modifiers
+      <button type="button" className={chipClass(showMods)} onClick={() => setShowMods((s) => !s)} aria-expanded={showMods}>
+        <Icon name={showMods ? "chevronDown" : "forward"} strokeWidth={2.6} /> Modifiers
       </button>
       {showMods && (
         <div className="grid grid-cols-2 gap-2">
@@ -185,17 +186,19 @@ function AbilityForm({ ability, onChange, onRemove }) {
         </div>
       )}
 
-      <p className="rounded-xl bg-slate-800/60 px-3 py-2 text-sm leading-relaxed text-slate-200">
-        <Icon name="scroll" className="text-slate-500" /> {describeAbility({ ...ability, description: undefined })}
+      <p className="rounded-[0.9rem] border-[3px] border-outline bg-slate-800 px-3 py-2 text-sm font-bold leading-relaxed text-white shadow-[inset_0_-3px_0_rgba(0,0,0,.2)]">
+        <Icon name="scroll" className="text-amber-400" /> {describeAbility({ ...ability, description: undefined })}
       </p>
-      <div className="flex items-center justify-between text-xs text-slate-400">
-        <span className="tabular">Strength estimate: {scoreAbility(ability)} points</span>
-        <button type="button" className="inline-flex min-h-[36px] items-center gap-1 text-rose-300 hover:text-rose-200" onClick={onRemove}>
+      <div className="flex items-center justify-between gap-2 text-xs font-extrabold text-slate-300">
+        <span className="tabular">
+          Strength estimate: <b className="font-display text-sm font-normal text-amber-400">{scoreAbility(ability)}</b> points
+        </span>
+        <button type="button" className={buttonClass("danger", "sm")} onClick={onRemove}>
           <Icon name="trash" /> Remove ability
         </button>
       </div>
       {errors.length > 0 && (
-        <ul className="text-xs text-rose-300">
+        <ul className="rounded-[0.9rem] border-[3px] border-outline bg-rose-500/20 px-3 py-2 text-xs font-extrabold text-rose-200">
           {errors.map((e) => (
             <li key={e}>
               <Icon name="warning" /> {e}
@@ -223,7 +226,7 @@ export default function AbilityEditor({ card, onChange }) {
 
   return (
     <div className="space-y-3">
-      <p className="text-xs text-slate-400">
+      <p className="text-xs text-slate-300">
         {fam.label} cards can have up to {fam.maxAbilities} abilit{fam.maxAbilities > 1 ? "ies" : "y"}. Each one is a trigger, optional
         conditions, a target and one or more effects.
       </p>
@@ -231,25 +234,27 @@ export default function AbilityEditor({ card, onChange }) {
         const a = resolved[i];
         const isRef = Boolean(entry.ref);
         return (
-          <div key={a?.id ?? i} className="rounded-xl border border-white/[.08]">
-            <button type="button" className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left transition-colors hover:bg-white/[.03]" onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}>
-              <span className="flex min-w-0 items-center gap-2 text-sm font-semibold text-slate-100">
-                <Icon name={a?.icon ?? "sparkle"} className="text-slate-400" />
+          <div key={a?.id ?? i} className="overflow-hidden rounded-[1rem] border-[3px] border-outline bg-slate-800 shadow-[0_3px_0_rgba(11,27,69,.55)]">
+            <button type="button" className="flex min-h-[46px] w-full items-center justify-between gap-2 px-3 py-2 text-left shadow-[inset_0_-3px_0_rgba(0,0,0,.2),inset_0_2px_0_rgba(255,255,255,.08)] transition-colors hover:bg-slate-700" onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}>
+              <span className="flex min-w-0 items-center gap-2 font-display text-base text-white">
+                <Icon name={a?.icon ?? "sparkle"} className="text-amber-400" />
                 <span className="truncate">{a?.name ?? "Unknown ability"}</span>
                 {isRef && <span className="ec-tag">Library</span>}
               </span>
-              <Icon name="chevronDown" className={`shrink-0 text-slate-500 transition-transform duration-200 ${open === i ? "rotate-180" : ""}`} />
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-outline bg-slate-950 text-white">
+                <Icon name="chevronDown" strokeWidth={3} className={`transition-transform duration-200 ${open === i ? "rotate-180" : ""}`} />
+              </span>
             </button>
             {open === i && (
-              <div className="border-t border-white/[.06] p-3">
+              <div className="border-t-[3px] border-outline bg-slate-900 p-3">
                 {isRef ? (
                   <div className="space-y-2 text-sm">
-                    <p className="text-slate-300">{describeAbility(a)}</p>
+                    <p className="text-slate-100">{describeAbility(a)}</p>
                     <div className="flex gap-2">
                       <Button size="sm" onClick={() => setAt(i, { ...a, id: `${a.id}-${Date.now().toString(36)}`, ref: undefined })}>
                         <Icon name="workshop" /> Customise
                       </Button>
-                      <Button size="sm" variant="ghost" onClick={() => removeAt(i)}>
+                      <Button size="sm" variant="danger" onClick={() => removeAt(i)}>
                         <Icon name="trash" /> Remove
                       </Button>
                     </div>
@@ -298,7 +303,7 @@ export default function AbilityEditor({ card, onChange }) {
           </div>
         </div>
       ) : (
-        <p className="text-xs text-slate-500">Ability slots full.</p>
+        <p className="text-xs font-extrabold text-slate-300">Ability slots full.</p>
       )}
     </div>
   );

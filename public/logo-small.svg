@@ -1,8 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t">
   <title id="t">Element Clash</title>
-  <!-- The emblem for favicons and other tiny sizes: the same pinwheel, filling the square. -->
-  <path d="M246 20 L246 246 A226 226 0 0 1 20 20 Z" fill="#ff6a3d" />
-  <path d="M492 246 L266 246 A226 226 0 0 1 492 20 Z" fill="#7fd8e6" />
-  <path d="M266 492 L266 266 A226 226 0 0 1 492 492 Z" fill="#3e8eff" />
-  <path d="M20 266 L246 266 A226 226 0 0 1 20 492 Z" fill="#3fb57a" />
+  <!-- The emblem for favicons and other tiny sizes: the same outlined pinwheel, filling the square. -->
+  <g stroke="#0b1b45" stroke-width="26" stroke-linejoin="round">
+    <path d="M246 26 L246 246 A220 220 0 0 1 26 26 Z" fill="#ff6a1a" />
+    <path d="M486 246 L266 246 A220 220 0 0 1 486 26 Z" fill="#3dd8f5" />
+    <path d="M266 486 L266 266 A220 220 0 0 1 486 486 Z" fill="#1f86ff" />
+    <path d="M26 266 L246 266 A220 220 0 0 1 26 486 Z" fill="#53ce17" />
+  </g>
 </svg>

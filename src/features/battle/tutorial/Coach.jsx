@@ -1,5 +1,5 @@
-// The tutorial coach: a panel that explains one thing at a time and a paper
-// outline around the part of the screen it's talking about. See steps.js.
+// The tutorial coach: a panel that explains one thing at a time and a chunky
+// yellow outline around the part of the screen it's talking about. See steps.js.
 
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Icon from "../../../components/Icon";
@@ -96,7 +96,7 @@ export default function Coach({ tutorial, state, opponent, playerTurn, touch, hi
     <>
       {rect && (
         <div
-          className="coach-ring pointer-events-none fixed z-40 rounded-xl"
+          className="coach-ring pointer-events-none fixed z-40"
           style={{ top: rect.top - 6, left: rect.left - 6, width: rect.width + 12, height: rect.height + 12 }}
           aria-hidden="true"
         />
@@ -107,22 +107,22 @@ export default function Coach({ tutorial, state, opponent, playerTurn, touch, hi
         aria-label="Tutorial"
         aria-live="polite"
       >
-        <div className="ec-panel ec-panel-gold space-y-2 p-3 shadow-[0_12px_32px_-12px_rgba(0,0,0,.6)] sm:p-4">
+        <div className="ec-panel ec-panel-gold space-y-2 p-3 sm:p-4">
           <div className="flex items-baseline justify-between gap-2">
-            <p className="ec-title flex items-center gap-1.5 text-sm text-slate-100">
-              <Icon name="book" className="text-slate-400" /> {step.title}
+            <p className="ec-title flex items-center gap-1.5 text-base text-white">
+              <Icon name="book" className="text-amber-400 drop-shadow-[0_2px_0_#0b1b45]" /> {step.title}
             </p>
-            <span className="tabular shrink-0 text-xs text-slate-500">
+            <span className="tabular shrink-0 rounded-full border-2 border-outline bg-slate-950 px-2 py-0.5 font-display text-xs text-white">
               {index + 1} / {TUTORIAL_STEPS.length}
             </span>
           </div>
-          <p className="text-sm leading-snug text-slate-200">{text}</p>
+          <p className="text-sm font-bold leading-snug text-slate-100">{text}</p>
           <div className="flex items-center justify-between gap-2">
-            <button type="button" className="-my-2 py-2 text-xs text-slate-400 underline underline-offset-2 hover:text-slate-200" onClick={stop}>
+            <button type="button" className="-my-2 py-2 text-xs font-extrabold text-slate-300 underline underline-offset-2 hover:text-white" onClick={stop}>
               Skip tutorial
             </button>
             {step.done ? (
-              <span className="text-xs text-slate-400">{waiting ? "" : "Your move…"}</span>
+              <span className="text-xs font-extrabold text-amber-400">{waiting ? "" : "Your move…"}</span>
             ) : (
               <Button size="sm" variant="primary" onClick={next} data-sfx="tick">
                 {step.last ? "Let's go" : "Next"} <Icon name="forward" />

@@ -36,8 +36,10 @@ export function generateFor(card, choices) {
 }
 
 const roleClass = (active) =>
-  `flex min-h-[44px] flex-col items-start gap-0.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors ${
-    active ? "bg-slate-100 text-slate-950" : "bg-slate-800/60 text-slate-300 hover:bg-slate-800 hover:text-slate-100"
+  `flex min-h-[44px] flex-col items-start gap-0.5 rounded-[0.9rem] border-[3px] border-outline px-3 py-2 text-left transition-[background-color,color,transform] active:translate-y-px ${
+    active
+      ? "bg-[#1f86ff] text-white shadow-[inset_0_-4px_0_#0b58c2,inset_0_2px_0_rgba(255,255,255,.3)]"
+      : "bg-slate-950 text-slate-200 shadow-[inset_0_-3px_0_rgba(0,0,0,.25)] hover:bg-slate-900 hover:text-white"
   }`;
 
 export default function QuickCreate({ card, choices, onChoose, validation, onSave, onAdvanced, existing }) {
@@ -48,8 +50,8 @@ export default function QuickCreate({ card, choices, onChoose, validation, onSav
       <Panel className="space-y-5 p-4 sm:p-5">
         <SectionTitle icon="sparkle" className="!mb-0">Pick a few things — we'll make the card</SectionTitle>
         {existing && (
-          <p className="rounded-xl bg-slate-800/60 px-3 py-2 text-xs text-slate-300">
-            <Icon name="warning" className="text-slate-400" /> Changing a choice here replaces this design's details with a freshly generated card.
+          <p className="rounded-[0.9rem] border-[3px] border-outline bg-amber-400/15 px-3 py-2 text-xs font-extrabold text-slate-100">
+            <Icon name="warning" className="text-amber-400" /> Changing a choice here replaces this design's details with a freshly generated card.
           </p>
         )}
 
@@ -77,10 +79,10 @@ export default function QuickCreate({ card, choices, onChoose, validation, onSav
           <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
             {ROLE_IDS.map((r) => (
               <button key={r} type="button" aria-pressed={choices.role === r} onClick={() => set({ role: r })} className={roleClass(choices.role === r)}>
-                <span className="flex items-center gap-1.5">
+                <span className="flex items-center gap-1.5 font-display text-[0.95rem]">
                   <Icon name={ROLES[r].icon} /> {ROLES[r].label}
                 </span>
-                <span className={`text-xs font-normal ${choices.role === r ? "text-slate-600" : "text-slate-500"}`}>{ROLES[r].hint}</span>
+                <span className={`text-xs font-bold ${choices.role === r ? "text-white/90" : "text-slate-400"}`}>{ROLES[r].hint}</span>
               </button>
             ))}
           </div>
@@ -107,14 +109,14 @@ export default function QuickCreate({ card, choices, onChoose, validation, onSav
           />
         </Field>
 
-        <div className="grid gap-2 border-t border-white/[.06] pt-4 sm:grid-cols-3">
+        <div className="grid gap-2 border-t-[3px] border-slate-950/70 pt-4 sm:grid-cols-3">
           <Button onClick={() => set({ seed: choices.seed + 1 })} title="Same choices, a different card">
             <Icon name="refresh" /> Reroll
           </Button>
           <Button variant="primary" disabled={validation.state === "invalid"} onClick={() => onSave("saved")}>
             <Icon name="check" /> Save card
           </Button>
-          <Button variant="ghost" onClick={onAdvanced}>
+          <Button variant="neutral" onClick={onAdvanced}>
             <Icon name="gear" /> Fine-tune
           </Button>
         </div>

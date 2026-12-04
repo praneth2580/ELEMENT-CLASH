@@ -1,53 +1,57 @@
 /** @type {import('tailwindcss').Config} */
 
-// Element Clash — "four fields". A quiet graphite-and-paper interface where
-// the only saturated colours are the four elements (and brass, kept for
-// level, XP and rewards). The standard Tailwind colour names are re-pointed at
-// these scales so every screen shares one palette.
+// Element Clash — casual arcade look. A saturated blue field, deep navy
+// panels with heavy outlines, chunky 3D buttons, and bright signal colours.
+// The standard Tailwind colour names are re-pointed at these scales so every
+// screen shares one palette.
 //
-//   graphite #15171B  page        paper #F1EFEA  text, primary actions
-//   surface  #1D2025  panels      line  #33373E  hairlines
-//   fire #FF6A3D · water #3E8EFF · earth #3FB57A · air #7FD8E6 · brass #E5B84B
+//   field   #1f6fe0   page          navy  #15306a  panels     outline #0b1b45
+//   yellow  #fac602   main action   green #53ce17  positive   blue    #1474e0
+//   slate   #40436c   neutral       red   #ef3b4a  danger
 
-// Neutrals: slate-950 is the page, slate-100 is paper.
+// Navy: slate-950 is the deepest well, slate-900 a panel, slate-100 text.
 const ink = {
-  50: "#f8f7f4", 100: "#f1efea", 200: "#dcdad5", 300: "#b8bbc1", 400: "#8e939c",
-  500: "#6b7079", 600: "#4b4f57", 700: "#33373e", 800: "#262a30", 900: "#1d2025", 950: "#15171b",
+  50: "#ffffff", 100: "#f4f8ff", 200: "#d8e6ff", 300: "#aec8f5", 400: "#86a8e3",
+  500: "#6286c9", 600: "#4467aa", 700: "#2c4c8f", 800: "#1e3d7d", 900: "#15306a", 950: "#0e2356",
 };
-// Brass: level, XP, rewards — used sparingly.
+// Yellow: the main action, level, XP, rewards.
 const gold = {
-  50: "#fcf7e8", 100: "#f8ecc8", 200: "#f1db97", 300: "#ebc96c", 400: "#e5b84b",
-  500: "#c99a2e", 600: "#a07a22", 700: "#76591a", 800: "#4f3c13", 900: "#33270d", 950: "#1d1607",
+  50: "#fffbe6", 100: "#fff3b8", 200: "#ffe77a", 300: "#ffdb3d", 400: "#fac602",
+  500: "#e8a800", 600: "#c78400", 700: "#9a6200", 800: "#6b4300", 900: "#422900", 950: "#241600",
 };
 // Danger, damage, health.
 const crimson = {
-  50: "#fff0f0", 100: "#ffdcdc", 200: "#ffbcbc", 300: "#ff9191", 400: "#fb6a6e",
-  500: "#ef4a52", 600: "#cf343e", 700: "#a52831", 800: "#741f26", 900: "#4a161b", 950: "#2a0c0f",
+  50: "#fff0f1", 100: "#ffdadd", 200: "#ffb5bb", 300: "#ff8891", 400: "#ff5f6b",
+  500: "#ef3b4a", 600: "#cc2635", 700: "#a11c29", 800: "#741520", 900: "#4a0e15", 950: "#29070b",
 };
-// Earth; also success.
+// Green: positive, earth.
 const verdant = {
-  50: "#ecfaf2", 100: "#d2f3e0", 200: "#a8e6c3", 300: "#74d29f", 400: "#4fc187",
-  500: "#3fb57a", 600: "#2e9161", 700: "#26704d", 800: "#1e543b", 900: "#163a2a", 950: "#0b2017",
+  50: "#f1fde8", 100: "#ddf9c9", 200: "#bdf29a", 300: "#93e65f", 400: "#6fd935",
+  500: "#53ce17", 600: "#3fa80d", 700: "#33820f", 800: "#286311", 900: "#1b440d", 950: "#0e2606",
 };
 // Air.
 const air = {
-  50: "#effbfd", 100: "#d8f4f8", 200: "#b6eaf1", 300: "#99e1eb", 400: "#7fd8e6",
-  500: "#4fbccd", 600: "#3596a6", 700: "#2c7784", 800: "#245c66", 900: "#1a4048", 950: "#0d2329",
+  50: "#ecfdff", 100: "#cdf8ff", 200: "#a0f0fd", 300: "#6ae5fa", 400: "#3dd8f5",
+  500: "#17bfe0", 600: "#0e98b9", 700: "#117795", 800: "#145d74", 900: "#12404f", 950: "#08242e",
 };
-// Water.
+// Blue: secondary actions, water.
 const water = {
-  50: "#eef5ff", 100: "#d9e8ff", 200: "#b7d3ff", 300: "#8bb8ff", 400: "#5f9dff",
-  500: "#3e8eff", 600: "#2a6fdb", 700: "#2457ab", 800: "#1e437f", 900: "#172f56", 950: "#0c1a31",
+  50: "#ebf5ff", 100: "#d3e9ff", 200: "#a9d2ff", 300: "#74b4ff", 400: "#4396ff",
+  500: "#1474e0", 600: "#0f5cbc", 700: "#0f4a96", 800: "#103b74", 900: "#0e2a51", 950: "#08172e",
 };
 // Fire.
 const fire = {
-  50: "#fff3ee", 100: "#ffe2d6", 200: "#ffc4ad", 300: "#ff9e7d", 400: "#ff8158",
-  500: "#ff6a3d", 600: "#e04f24", 700: "#b33d1b", 800: "#7f2d16", 900: "#521e10", 950: "#2d1008",
+  50: "#fff4ec", 100: "#ffe3d1", 200: "#ffc4a1", 300: "#ff9e66", 400: "#ff7f3a",
+  500: "#ff6a1a", 600: "#e04e08", 700: "#b33b09", 800: "#7f2c0b", 900: "#521d08", 950: "#2d0f04",
 };
 // Violet: the Rift, Epic cards, chests.
 const violet = {
-  50: "#f5f2ff", 100: "#ebe5ff", 200: "#d7ccff", 300: "#bda9ff", 400: "#a589ff",
-  500: "#8d6bf5", 600: "#7352d6", 700: "#5a40a8", 800: "#41307a", 900: "#2b2150", 950: "#18122d",
+  50: "#f6f0ff", 100: "#ebdeff", 200: "#d7bdff", 300: "#bf93ff", 400: "#a76bff",
+  500: "#8f45f5", 600: "#7330d6", 700: "#5a24a8", 800: "#411b7a", 900: "#2a1250", 950: "#170a2d",
+};
+// Slate-purple: neutral buttons.
+const muted = {
+  400: "#5a5e92", 500: "#40436c", 600: "#2f3154", 700: "#23253f",
 };
 
 module.exports = {
@@ -101,12 +105,14 @@ module.exports = {
         water,
         earth: verdant,
         air,
-        paper: "#f1efea",
-        graphite: "#15171b",
+        muted,
+        paper: "#f4f8ff",
+        outline: "#0b1b45",
+        field: "#1f6fe0",
       },
       fontFamily: {
-        display: ["Unbounded", "Geist", "system-ui", "sans-serif"],
-        sans: ["Geist", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+        display: ["\"Lilita One\"", "Nunito", "system-ui", "sans-serif"],
+        sans: ["Nunito", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
       },
       spacing: {
         "safe-b": "env(safe-area-inset-bottom)",

@@ -127,7 +127,7 @@ const RENDER_ZOOM = 1.28;
 function PosterSubject({ img, id, tones }) {
   const size = 140 * RENDER_ZOOM;
   const frame = { x: -size / 2, y: -(img.cy + 70) * RENDER_ZOOM, width: size, height: size };
-  const steps = table(GRAPHITE, GRAPHITE, GRAPHITE, "#2b2f36", "#2b2f36", mix("#454a53", tones.base, 0.3));
+  const steps = table(GRAPHITE, GRAPHITE, GRAPHITE, "#15306a", "#15306a", mix("#2c4c8f", tones.base, 0.3));
   const [lr, lg, lb] = rgb01(tones.glowColor);
   return (
     <g>

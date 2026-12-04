@@ -7,35 +7,53 @@ export const EMPTY_FILTERS = { search: "", element: "", type: "", rarity: "", so
 
 const TYPE_ICONS = { Attack: "sword", Defend: "shield", Heal: "heart" };
 
-/** A native <select> dressed as a filter chip. `active` fills it in paper, like a pressed Chip. */
+/** A native <select> dressed as a chunky filter pill. `active` fills it bright blue, like a pressed Chip. */
 export function PillSelect({ active = false, className = "", children, ...props }) {
   return (
     <span className={`relative inline-flex shrink-0 ${className}`}>
       <select
         {...props}
-        className={`h-9 w-full min-w-0 cursor-pointer appearance-none rounded-full py-1 pl-3 pr-8 text-[0.8rem] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-100 disabled:cursor-not-allowed disabled:opacity-40 sm:h-8 ${
-          active ? "bg-slate-100 text-slate-950" : "bg-slate-800/70 text-slate-300 hover:bg-slate-800 hover:text-slate-100"
+        className={`h-10 w-full min-w-0 cursor-pointer appearance-none rounded-full border-[3px] border-outline py-1 pl-3.5 pr-9 text-[0.85rem] font-extrabold transition-[background-color,color] focus:outline-none focus-visible:border-amber-400 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 ${
+          active
+            ? "bg-[#1f86ff] text-white shadow-[inset_0_-3px_0_#0b58c2,inset_0_2px_0_rgba(255,255,255,.3)]"
+            : "bg-slate-900 text-slate-100 shadow-[inset_0_-3px_0_#0e2356,inset_0_2px_0_rgba(255,255,255,.1)] hover:bg-slate-800"
         }`}
       >
         {children}
       </select>
-      <Icon
-        name="chevronDown"
-        className={`pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 ${active ? "text-slate-950" : "text-slate-500"}`}
-      />
+      <span
+        className={`pointer-events-none absolute right-1.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border-2 border-outline text-white ${
+          active ? "bg-[#0b58c2]" : "bg-slate-950"
+        }`}
+        aria-hidden="true"
+      >
+        <Icon name="chevronDown" strokeWidth={3} className="drop-shadow-[0_1px_0_#0b1b45]" />
+      </span>
     </span>
   );
 }
 
-/** Search field with a leading magnifier. */
+/** Chunky search field with a leading magnifier. */
 export function SearchInput({ className = "", ...props }) {
   return (
     <label className={`relative block min-w-0 ${className}`}>
-      <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
-      <input type="search" className="ec-input h-11 pl-9 text-sm placeholder:text-slate-500 sm:h-10" {...props} />
+      <Icon
+        name="search"
+        size="1.15rem"
+        strokeWidth={2.6}
+        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-300"
+      />
+      <input
+        type="search"
+        className="ec-input h-12 !rounded-full pl-10 text-[0.95rem] shadow-[inset_0_3px_0_rgba(0,0,0,.3),0_3px_0_#0b1b45] placeholder:text-slate-400 sm:h-11"
+        {...props}
+      />
     </label>
   );
 }
+
+/** A chunky divider between groups of pills. */
+export const PillDivider = () => <span className="mx-1 h-7 w-[3px] shrink-0 rounded-full bg-outline/60" aria-hidden="true" />;
 
 export default function CardFilters({ filters, onChange, children }) {
   const set = (key, value) => onChange({ ...filters, [key]: value });
@@ -76,13 +94,13 @@ export default function CardFilters({ filters, onChange, children }) {
         </div>
       </div>
       {/* Chips scroll sideways on phones instead of wrapping into a tall block */}
-      <div className="no-scrollbar -mx-3 flex items-center gap-1.5 overflow-x-auto px-3 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+      <div className="no-scrollbar -mx-3 flex items-center gap-1.5 overflow-x-auto px-3 py-0.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
         {ELEMENT_ORDER.map((el) => (
           <Chip key={el} active={filters.element === el} onClick={() => toggle("element", el)}>
             <ElementIcon element={el} /> {el}
           </Chip>
         ))}
-        <span className="mx-1 h-5 w-px shrink-0 bg-slate-700" aria-hidden="true" />
+        <PillDivider />
         {TYPE_ORDER.map((type) => (
           <Chip key={type} active={filters.type === type} onClick={() => toggle("type", type)}>
             <Icon name={TYPE_ICONS[type]} /> {type}

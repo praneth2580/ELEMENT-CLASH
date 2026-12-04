@@ -1,28 +1,30 @@
 import React, { useId, useRef, useState } from "react";
 
-// Minimal SVG charts on the graphite surface. Conventions: thin flat marks
-// (2px lines, bars ≤ 24px with a 4px rounded end and square baseline),
-// hairline grid, slate axis text, one y-axis, hover/touch tooltips, a legend
-// for ≥ 2 series plus direct end labels, and a table view for every chart.
+// SVG charts in the arcade style, on a navy panel. Conventions: chunky marks
+// with the dark game outline (3.5px lines over an outline stroke, bars ≤ 32px
+// with a rounded end, outlined), a soft grid, light axis text, one y-axis,
+// hover/touch tooltips, a legend for ≥ 2 series plus direct end labels, and
+// a table view for every chart.
 //
-// Colours are the game's flat element colours:
-// - versus:   you (water blue) vs foe (fire orange)
+// Colours are the game's bright element colours:
+// - versus:   you (air cyan) vs foe (fire orange)
 // - elements: Fire, Water, Earth, Air, Neutral (always shown with the element icon too)
 // - types:    Attack, Defend, Heal (fixed order)
 export const CHART_COLORS = {
-  you: "#3e8eff",
-  foe: "#ff6a3d",
-  single: "#b8b2a7",
-  elements: { Fire: "#ff6a3d", Water: "#3e8eff", Earth: "#3fb57a", Air: "#7fd8e6", Neutral: "#b8b2a7" },
-  types: { Attack: "#ef4a52", Defend: "#3e8eff", Heal: "#3fb57a" },
+  you: "#3dd8f5",
+  foe: "#ff6a1a",
+  single: "#fac602",
+  elements: { Fire: "#ff6a1a", Water: "#1f86ff", Earth: "#53ce17", Air: "#3dd8f5", Neutral: "#c3b8a5" },
+  types: { Attack: "#ef3b4a", Defend: "#1f86ff", Heal: "#53ce17" },
 };
 
-const SURFACE = "#1d2025";
-const GRID = "rgba(241,239,234,0.06)";
-const BASELINE = "rgba(241,239,234,0.16)";
-const AXIS_TEXT = "#8e939c";
-const LABEL_TEXT = "#dcdad5";
-const TOOLTIP = "pointer-events-none absolute z-10 -translate-x-1/2 rounded-xl border border-white/[.08] bg-slate-800 px-2.5 py-1.5 text-xs shadow-[0_12px_32px_-12px_rgba(0,0,0,.6)]";
+const OUTLINE = "#0b1b45";
+const GRID = "rgba(174,200,245,0.12)";
+const BASELINE = OUTLINE;
+const AXIS_TEXT = "#aec8f5";
+const LABEL_TEXT = "#ffffff";
+const TOOLTIP =
+  "pointer-events-none absolute z-10 -translate-x-1/2 rounded-[0.8rem] border-[3px] border-outline bg-slate-800 px-2.5 py-1.5 text-xs font-extrabold shadow-[0_3px_0_#0b1b45]";
 
 /** Frame with a title, an optional subtitle, and a Chart/Table toggle. */
 export function ChartFrame({ title, subtitle, table, children, className = "" }) {
@@ -31,14 +33,16 @@ export function ChartFrame({ title, subtitle, table, children, className = "" })
     <figure className={`ec-panel p-3 sm:p-4 ${className}`}>
       <figcaption className="mb-2 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="ec-title text-sm text-slate-100">{title}</div>
-          {subtitle && <div className="text-xs text-slate-500">{subtitle}</div>}
+          <div className="ec-title text-base sm:text-lg">{title}</div>
+          {subtitle && <div className="text-xs font-extrabold text-slate-300">{subtitle}</div>}
         </div>
         {table && (
           <button
             type="button"
             onClick={() => setShowTable((t) => !t)}
-            className="min-h-[32px] shrink-0 rounded-full bg-slate-800 px-3 py-1 text-xs font-medium text-slate-300 hover:bg-slate-700 hover:text-slate-100"
+            className={`min-h-[36px] shrink-0 rounded-full border-[3px] border-outline px-3 py-1 font-display text-xs uppercase tracking-wide text-white transition-transform active:translate-y-px ${
+              showTable ? "bg-[#1f86ff] shadow-[inset_0_-3px_0_#0b58c2]" : "bg-muted-500 shadow-[inset_0_-3px_0_#2a2c4d]"
+            }`}
             aria-pressed={showTable}
           >
             {showTable ? "Chart" : "Table"}
@@ -52,12 +56,12 @@ export function ChartFrame({ title, subtitle, table, children, className = "" })
 
 export function DataTable({ columns, rows }) {
   return (
-    <div className="max-h-72 overflow-auto rounded-xl border border-white/[.06]">
+    <div className="max-h-72 overflow-auto rounded-[0.9rem] border-[3px] border-outline bg-slate-950">
       <table className="w-full text-left text-xs">
-        <thead className="sticky top-0 bg-slate-900 text-slate-500">
+        <thead className="sticky top-0 bg-slate-800 text-amber-400">
           <tr>
             {columns.map((c, i) => (
-              <th key={i} className="px-2 py-1.5 font-medium">
+              <th key={i} className="px-2 py-1.5 font-black uppercase tracking-wide">
                 {c}
               </th>
             ))}
@@ -65,7 +69,7 @@ export function DataTable({ columns, rows }) {
         </thead>
         <tbody>
           {rows.map((r, i) => (
-            <tr key={i} className="border-t border-white/[.06] text-slate-300">
+            <tr key={i} className="border-t-2 border-slate-900 font-bold text-slate-200 odd:bg-slate-900/50">
               {r.map((v, j) => (
                 <td key={j} className="px-2 py-1 tabular-nums">
                   {v}
@@ -81,10 +85,10 @@ export function DataTable({ columns, rows }) {
 
 export function Legend({ items }) {
   return (
-    <ul className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-300">
+    <ul className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs font-extrabold text-slate-100">
       {items.map((it) => (
         <li key={it.label} className="flex items-center gap-1.5">
-          <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: it.color }} />
+          <span className="inline-block h-3.5 w-3.5 rounded-full border-2 border-outline" style={{ background: it.color }} />
           {it.icon}
           {it.label}
         </li>
@@ -99,8 +103,8 @@ const niceMax = (v) => {
   return [1, 2, 2.5, 5, 10].map((m) => m * p).find((m) => m >= v);
 };
 
-/** Bar path with a 4px rounded data end and a square baseline. */
-function barPath(x, y, w, h, r = 4) {
+/** Bar path with a rounded data end and a square baseline. */
+function barPath(x, y, w, h, r = 7) {
   if (h <= 0) return "";
   const rr = Math.min(r, w / 2, h);
   return `M${x} ${y + h} V${y + rr} Q${x} ${y} ${x + rr} ${y} H${x + w - rr} Q${x + w} ${y} ${x + w} ${y + rr} V${y + h} Z`;
@@ -161,17 +165,15 @@ export function LineChart({ series, xLabel = (i) => `#${i + 1}`, xTicks = [], yM
           </text>
         ))}
         <g clipPath={`url(#${clip})`}>
-          {series.map((s) => (
-            <polyline
-              key={s.id}
-              points={s.values.map((v, i) => `${x(i)},${y(v)}`).join(" ")}
-              fill="none"
-              stroke={s.color}
-              strokeWidth="2"
-              strokeLinejoin="round"
-              strokeLinecap="round"
-            />
-          ))}
+          {series.map((s) => {
+            const points = s.values.map((v, i) => `${x(i)},${y(v)}`).join(" ");
+            return (
+              <g key={s.id}>
+                <polyline points={points} fill="none" stroke={OUTLINE} strokeWidth="7" strokeLinejoin="round" strokeLinecap="round" />
+                <polyline points={points} fill="none" stroke={s.color} strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round" />
+              </g>
+            );
+          })}
         </g>
         {/* direct end labels */}
         {series.map((s) => {
@@ -179,8 +181,18 @@ export function LineChart({ series, xLabel = (i) => `#${i + 1}`, xTicks = [], yM
           if (last < 0) return null;
           return (
             <g key={s.id}>
-              <circle cx={x(last)} cy={y(s.values[last])} r="4" fill={s.color} stroke={SURFACE} strokeWidth="2" />
-              <text x={x(last) + 8} y={y(s.values[last]) + 3.5} fontSize="11" fontWeight="500" fill={LABEL_TEXT}>
+              <circle cx={x(last)} cy={y(s.values[last])} r="6" fill={s.color} stroke={OUTLINE} strokeWidth="3" />
+              <text
+                x={x(last) + 11}
+                y={y(s.values[last]) + 4}
+                fontSize="12"
+                fontWeight="900"
+                fill={LABEL_TEXT}
+                stroke={OUTLINE}
+                strokeWidth="3"
+                paintOrder="stroke"
+                strokeLinejoin="round"
+              >
                 {s.label}
               </text>
             </g>
@@ -188,10 +200,10 @@ export function LineChart({ series, xLabel = (i) => `#${i + 1}`, xTicks = [], yM
         })}
         {hover !== null && (
           <g>
-            <line x1={x(hover)} x2={x(hover)} y1={pad.t} y2={H - pad.b} stroke="rgba(241,239,234,0.3)" />
+            <line x1={x(hover)} x2={x(hover)} y1={pad.t} y2={H - pad.b} stroke="rgba(255,255,255,0.45)" strokeWidth="2" strokeDasharray="4 4" />
             {series.map((s) =>
               s.values[hover] === undefined ? null : (
-                <circle key={s.id} cx={x(hover)} cy={y(s.values[hover])} r="4.5" fill={s.color} stroke={SURFACE} strokeWidth="2" />
+                <circle key={s.id} cx={x(hover)} cy={y(s.values[hover])} r="6.5" fill={s.color} stroke={OUTLINE} strokeWidth="3" />
               )
             )}
           </g>
@@ -202,14 +214,14 @@ export function LineChart({ series, xLabel = (i) => `#${i + 1}`, xTicks = [], yM
           className={`${TOOLTIP} top-6 min-w-[8rem]`}
           style={{ left: `${Math.min(85, Math.max(15, (x(hover) / W) * 100))}%` }}
         >
-          <div className="mb-1 font-semibold text-slate-200">{xLabel(hover)}</div>
+          <div className="mb-1 font-black text-amber-400">{xLabel(hover)}</div>
           {series.map((s) => (
             <div key={s.id} className="flex items-center justify-between gap-3 text-slate-300">
               <span className="flex items-center gap-1.5">
-                <span className="inline-block h-2 w-2 rounded-full" style={{ background: s.color }} />
+                <span className="inline-block h-3 w-3 rounded-full border-2 border-outline" style={{ background: s.color }} />
                 {s.label}
               </span>
-              <b className="tabular-nums text-slate-100">{format(s.values[hover])}</b>
+              <b className="tabular-nums font-black text-white">{format(s.values[hover])}</b>
             </div>
           ))}
         </div>
@@ -229,7 +241,7 @@ export function BarChart({ data, height = 180, format = (v) => v, color = CHART_
   const pad = { l: 34, r: 8, t: 16, b: 24 };
   const max = niceMax(Math.max(1, ...data.map((d) => d.value)));
   const band = (W - pad.l - pad.r) / Math.max(1, data.length);
-  const bw = Math.min(24, band * 0.6);
+  const bw = Math.min(32, band * 0.62);
   const y = (v) => pad.t + (1 - v / max) * (H - pad.t - pad.b);
   const [hover, setHover] = useState(null);
 
@@ -251,9 +263,18 @@ export function BarChart({ data, height = 180, format = (v) => v, color = CHART_
             <g key={d.label} onPointerEnter={() => setHover(i)} onPointerDown={() => setHover(i)} onPointerLeave={() => setHover(null)}>
               {/* hit target larger than the mark */}
               <rect x={cx - band / 2} y={pad.t} width={band} height={H - pad.t - pad.b} fill="transparent" />
-              <path d={barPath(cx - bw / 2, top, bw, H - pad.b - top)} fill={d.color ?? color} opacity={hover === null || hover === i ? 1 : 0.55} />
+              <path
+                d={barPath(cx - bw / 2, top, bw, H - pad.b - top)}
+                fill={d.color ?? color}
+                stroke={OUTLINE}
+                strokeWidth="3"
+                strokeLinejoin="round"
+                opacity={hover === null || hover === i ? 1 : 0.55}
+              />
+              {/* gloss along the bar's top */}
+              {H - pad.b - top > 10 && <rect x={cx - bw / 2 + 4} y={top + 4} width={Math.max(0, bw / 2 - 6)} height="3" rx="1.5" fill="#fff" opacity="0.45" />}
               {valueLabels && d.value > 0 && (
-                <text x={cx} y={top - 4} textAnchor="middle" fontSize="10" fill={LABEL_TEXT}>
+                <text x={cx} y={top - 6} textAnchor="middle" fontSize="11" fontWeight="900" fill={LABEL_TEXT} stroke={OUTLINE} strokeWidth="3" paintOrder="stroke">
                   {format(d.value)}
                 </text>
               )}
@@ -263,15 +284,15 @@ export function BarChart({ data, height = 180, format = (v) => v, color = CHART_
             </g>
           );
         })}
-        <line x1={pad.l} x2={W - pad.r} y1={H - pad.b} y2={H - pad.b} stroke={BASELINE} />
+        <line x1={pad.l} x2={W - pad.r} y1={H - pad.b} y2={H - pad.b} stroke={BASELINE} strokeWidth="3" strokeLinecap="round" />
       </svg>
       {hover !== null && (
         <div
           className={`${TOOLTIP} top-0`}
           style={{ left: `${((pad.l + band * hover + band / 2) / W) * 100}%` }}
         >
-          <span className="text-slate-400">{data[hover].hint ?? data[hover].label}: </span>
-          <b className="tabular-nums text-slate-100">{format(data[hover].value)}</b>
+          <span className="text-slate-300">{data[hover].hint ?? data[hover].label}: </span>
+          <b className="tabular-nums font-black text-white">{format(data[hover].value)}</b>
         </div>
       )}
     </div>
@@ -279,7 +300,7 @@ export function BarChart({ data, height = 180, format = (v) => v, color = CHART_
 }
 
 /**
- * Horizontal "share" bars: one thin bar per category with its value and share,
+ * Horizontal "share" bars: one fat glossy bar per category with its value and share,
  * labelled directly. data: [{ label, value, color, icon? }].
  */
 export function ShareBars({ data, format = (v) => v }) {
@@ -289,15 +310,18 @@ export function ShareBars({ data, format = (v) => v }) {
     <ul className="space-y-2">
       {data.map((d) => (
         <li key={d.label} className="grid grid-cols-[6.5rem_1fr_3.5rem] items-center gap-2 text-xs" title={`${d.label}: ${format(d.value)} (${Math.round((d.value / total) * 100)}%)`}>
-          <span className="flex items-center gap-1.5 truncate text-slate-300">
+          <span className="flex items-center gap-1.5 truncate font-extrabold text-slate-100">
             {d.icon}
             {d.label}
           </span>
-          <span className="h-1.5 overflow-hidden rounded-full bg-slate-800">
-            <span className="block h-full rounded-full" style={{ width: `${(d.value / max) * 100}%`, background: d.color }} />
+          <span className="h-4 overflow-hidden rounded-full border-[3px] border-outline bg-slate-950">
+            <span
+              className="block h-full rounded-full"
+              style={{ width: `${(d.value / max) * 100}%`, background: d.color, boxShadow: "inset 0 -3px 0 rgba(0,0,0,.25), inset 0 2px 0 rgba(255,255,255,.45)" }}
+            />
           </span>
-          <span className="text-right tabular-nums text-slate-200">
-            {format(d.value)} <span className="text-slate-500">{Math.round((d.value / total) * 100)}%</span>
+          <span className="text-right font-black tabular-nums text-white">
+            {format(d.value)} <span className="font-extrabold text-slate-400">{Math.round((d.value / total) * 100)}%</span>
           </span>
         </li>
       ))}

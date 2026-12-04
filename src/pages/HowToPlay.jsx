@@ -28,16 +28,29 @@ import {
   MAX_UNITS,
 } from "../scripts/rules";
 
+// Each section's icon sits on a bright tile; the colour comes from the title so the long page reads as distinct blocks.
+const TILE_COLORS = ["#fac602", "#1f86ff", "#53ce17", "#ff6a1a", "#8f45f5", "#1fc4e8", "#ef3b4a"];
+const tileColor = (title) => TILE_COLORS[[...String(title)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % TILE_COLORS.length];
+
 function Section({ icon, title, children }) {
+  const color = tileColor(title);
   return (
     <Panel className="p-4 sm:p-5">
-      <h2 className="ec-title mb-3 flex items-center gap-2 text-sm text-slate-100 sm:text-base">
-        <Icon name={icon} className="text-slate-400" /> {title}
+      <h2 className="ec-title mb-3 flex items-center gap-3 text-lg sm:text-xl">
+        <span
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[0.8rem] border-[3px] border-outline text-xl text-white"
+          style={{ background: color, boxShadow: `inset 0 -4px 0 color-mix(in srgb, ${color} 62%, #000), inset 0 3px 0 rgba(255,255,255,.35)` }}
+        >
+          <Icon name={icon} className="drop-shadow-[0_2px_0_#0b1b45]" />
+        </span>
+        {title}
       </h2>
-      <div className="space-y-2 text-sm text-slate-300 sm:text-base">{children}</div>
+      <div className="space-y-2 text-sm text-slate-200 sm:text-base [&_b]:font-black [&_b]:text-white">{children}</div>
     </Panel>
   );
 }
+
+const TILE = "rounded-[0.9rem] border-[3px] border-outline bg-slate-950 px-3 py-2 text-sm shadow-[inset_0_2px_0_rgba(255,255,255,.05)]";
 
 const SPECIALS = [
   ["heart", "Heal", "Restore HP right away."],
@@ -48,8 +61,8 @@ const SPECIALS = [
 ];
 
 const Tile = ({ icon, name, children }) => (
-  <li className="rounded-xl bg-slate-950/40 px-3 py-2 text-sm ring-1 ring-inset ring-white/[.04]">
-    <Icon name={icon} className="text-slate-400" /> <b className="font-semibold text-slate-100">{name}</b> — {children}
+  <li className={TILE}>
+    <Icon name={icon} className="text-amber-400" /> <b className="font-black text-white">{name}</b> — {children}
   </li>
 );
 
@@ -60,8 +73,8 @@ export default function HowToPlay() {
     <Screen title="How to play">
       <div className="space-y-4">
         <Panel gold className="flex flex-col items-center gap-3 p-4 text-center sm:flex-row sm:text-left">
-          <p className="flex-1 text-sm text-slate-300">
-            <b className="font-semibold text-slate-100">Learn by playing.</b> A guided practice duel against Pip shows you aura, cards, Ascension and turns one step at a
+          <p className="flex-1 text-sm text-slate-200">
+            <b className="ec-title block text-xl">Learn by playing.</b> A guided practice duel against Pip shows you aura, cards, Ascension and turns one step at a
             time. Nothing is recorded.
           </p>
           <ButtonLink variant="primary" to="/battle" state={{ mode: "practice", tutorial: true, returnTo: "/how-to-play" }}>
@@ -125,7 +138,7 @@ export default function HowToPlay() {
         <Section icon="deck" title="Reading a duel card">
           <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
             <Card {...example} size="md" />
-            <ul className="list-disc space-y-1 pl-5 text-sm">
+            <ul className="list-disc space-y-1 pl-5 text-sm marker:text-amber-400">
               <li><b>Gold orb</b> (top left): the aura it costs to play.</li>
               <li><b>Name plate</b> with the card's <b>element</b> on the right. The frame's metal matches the element.</li>
               <li><b>Type line</b>: card type and subtype, and the rarity.</li>
@@ -151,7 +164,7 @@ export default function HowToPlay() {
             The meter under your health builds toward an <b>Ascension</b>: one of your cards evolves into an <b className="text-fuchsia-300">Ascendant</b> —
             a rarity above Mythic — for its next play. It's something you plan for:
           </p>
-          <ol className="list-decimal space-y-1 pl-5">
+          <ol className="list-decimal space-y-1 pl-5 marker:font-display marker:text-amber-400">
             <li>
               <b>Attune.</b> Your meter is attuned to one element — at first, the one your deck holds most of. Only cards of that element charge it
               (a 3-aura card three times as much as a 1-aura card); in your hand they wear a small glowing dot. Tap the meter's icon to re-attune
@@ -170,7 +183,7 @@ export default function HowToPlay() {
           <ul className="grid gap-2 sm:grid-cols-2">
             {Object.entries(ASCENSIONS).map(([element, a]) => (
               <Tile key={element} icon={a.icon} name={element}>
-                When played, {a.rider}. <b className="font-semibold text-slate-100">Seal — {a.seal.name}:</b> {a.seal.text}
+                When played, {a.rider}. <b className="font-black text-white">Seal — {a.seal.name}:</b> {a.seal.text}
               </Tile>
             ))}
           </ul>
@@ -232,9 +245,9 @@ export default function HowToPlay() {
           <p>
             A deck has exactly {DECK_SIZE} cards with at least {MIN_ATTACKS} Attacks. Copy limits:
           </p>
-          <ul className="flex flex-wrap gap-3 text-sm">
+          <ul className="flex flex-wrap gap-2 text-sm">
             {RARITY_ORDER.map((r) => (
-              <li key={r} style={{ color: RARITY_COLORS[r] }}>
+              <li key={r} className="rounded-full border-[3px] border-outline bg-slate-950 px-3 py-0.5 font-black" style={{ color: RARITY_COLORS[r] }}>
                 {r} ×{COPY_LIMITS[r]}
               </li>
             ))}
@@ -249,8 +262,8 @@ export default function HowToPlay() {
           </p>
           <ul className="grid gap-2 sm:grid-cols-2">
             {FAMILY_IDS.map((f) => (
-              <li key={f} className="rounded-xl bg-slate-950/40 px-3 py-2 text-sm ring-1 ring-inset ring-white/[.04]">
-                <Icon name={FAMILIES[f].icon} className="text-slate-400" /> <b className="font-semibold text-slate-100">{f}</b> — {FAMILIES[f].description}
+              <li key={f} className={TILE}>
+                <Icon name={FAMILIES[f].icon} className="text-amber-400" /> <b className="font-black text-white">{f}</b> — {FAMILIES[f].description}
               </li>
             ))}
           </ul>

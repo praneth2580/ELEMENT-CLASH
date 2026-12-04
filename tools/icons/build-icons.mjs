@@ -25,7 +25,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const PUBLIC = join(ROOT, "public");
 const LOGO = pathToFileURL(join(PUBLIC, "logo.svg")).href;
 const LOGO_SMALL = pathToFileURL(join(PUBLIC, "logo-small.svg")).href;
-const BACKDROP = "#15171b";
+const BACKDROP = "#1f6fe0";
 const tmp = mkdtempSync(join(tmpdir(), "ec-icons-"));
 
 // ---- rendering ------------------------------------------------------------------
@@ -87,13 +87,13 @@ function framing(src, w, h) {
 // ---- the social preview ----------------------------------------------------------
 
 const OG = `
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Geist:wght@400;500&display=block" rel="stylesheet">
-<div style="position:relative;width:1200px;height:630px;overflow:hidden;font-family:Geist,system-ui,sans-serif;color:#f1efea;background:#15171b">
-  <img src="${LOGO}" style="position:absolute;left:96px;top:135px;width:360px;height:360px">
-  <div style="position:absolute;left:540px;top:150px;right:72px">
-    <div style="font:700 88px/1 Unbounded,system-ui,sans-serif;letter-spacing:-0.02em">Element<br>Clash</div>
-    <div style="margin-top:36px;font:400 28px/1.45 Geist,sans-serif;color:#b8bbc1">A card duel of the four elements. Chain fire, water, earth and air into combos.</div>
-    <div style="margin-top:24px;font:500 24px Geist,sans-serif;color:#8e939c">Free, in your browser</div>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800&display=block" rel="stylesheet">
+<div style="position:relative;width:1200px;height:630px;overflow:hidden;font-family:Nunito,system-ui,sans-serif;font-weight:700;color:#fff;background:linear-gradient(180deg,#2b84f3 0%,#1f6fe0 45%,#1450c4 100%)">
+  <img src="${LOGO}" style="position:absolute;left:80px;top:125px;width:380px;height:380px">
+  <div style="position:absolute;left:530px;top:140px;right:72px">
+    <div style="font:400 104px/1 'Lilita One',system-ui,sans-serif;letter-spacing:0.01em;text-shadow:0 7px 0 #0b1b45,5px 5px 0 #0b1b45,-5px 5px 0 #0b1b45,5px -4px 0 #0b1b45,-5px -4px 0 #0b1b45,0 12px 0 #0b1b45">Element<br>Clash</div>
+    <div style="margin-top:40px;font:800 28px/1.45 Nunito,sans-serif;color:#eaf2ff">A card duel of the four elements. Chain fire, water, earth and air into combos.</div>
+    <div style="display:inline-block;margin-top:26px;padding:10px 26px;border:4px solid #0b1b45;border-radius:18px;background:#fac602;box-shadow:inset 0 -7px 0 #d48a00,0 5px 0 #0b1b45;font:400 30px 'Lilita One',sans-serif;letter-spacing:0.03em;text-shadow:0 3px 0 #0b1b45,2px 2px 0 #0b1b45,-2px 2px 0 #0b1b45,2px -2px 0 #0b1b45,-2px -2px 0 #0b1b45">PLAY FREE IN YOUR BROWSER</div>
   </div>
 </div>`;
 

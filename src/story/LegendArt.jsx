@@ -4,16 +4,17 @@ import { RARITY_COLORS } from "../scripts/cardPool";
 
 // Small illustrations for story lines that carry a third entry, e.g.
 // ["narrator", "…", "winds"]. Drawn in the same flat poster language as the
-// cards: solid fills in the element colours on a dark ground, no gradients.
+// cards: bright solid fills in the element colours on a deep navy ground,
+// with dark outlines, no gradients.
 
-const EL = { Fire: "#ff6a3d", Water: "#3e8eff", Earth: "#3fb57a", Air: "#7fd8e6" };
-const BRASS = "#e5b84b";
-const PAPER = "#f1efea";
-const INK = "#15171b";
-const CARD = "#262a30";
-const LINE = "#4b4f57";
-const VOID = "#8d6bf5";
-const VOID_LIGHT = "#bda9ff";
+const EL = { Fire: "#ff6a1a", Water: "#1f86ff", Earth: "#53ce17", Air: "#3dd8f5" };
+const BRASS = "#fac602";
+const PAPER = "#ffffff";
+const INK = "#0e2356";
+const CARD = "#1e3d7d";
+const LINE = "#0b1b45";
+const VOID = "#8f45f5";
+const VOID_LIGHT = "#b98bff";
 const STARS = [
   [22, 18], [64, 40], [98, 14], [140, 22], [205, 12], [246, 34], [292, 20], [30, 120], [300, 110], [270, 158], [48, 160], [118, 150],
 ];
@@ -38,7 +39,7 @@ function Glyph({ el, x, y, size = 24, color = EL[el] }) {
 function MiniCard({ x, y, rot = 0, w = 44, h = 62, color = LINE, frame = LINE, children }) {
   return (
     <g transform={`translate(${x} ${y}) rotate(${rot})`}>
-      <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={5} fill={CARD} stroke={frame} strokeWidth={1.4} />
+      <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={5} fill={CARD} stroke={frame} strokeWidth={2.4} />
       <rect x={-w / 2 + 4} y={-h / 2 + 9} width={w - 8} height={h * 0.45} rx={3} fill={color} />
       <rect x={-w / 2 + 6} y={h * 0.12} width={w - 12} height={2} rx={1} fill={LINE} />
       <rect x={-w / 2 + 6} y={h * 0.22} width={w - 18} height={2} rx={1} fill={LINE} />
@@ -60,8 +61,8 @@ function Sky({ fill = INK }) {
   );
 }
 
-const Label = ({ x, y, children, anchor = "middle", color = "#b8bbc1" }) => (
-  <text x={x} y={y} textAnchor={anchor} fontSize="10" fontWeight="500" fill={color} fontFamily="Geist, system-ui, sans-serif">
+const Label = ({ x, y, children, anchor = "middle", color = "#d8e6ff" }) => (
+  <text x={x} y={y} textAnchor={anchor} fontSize="10" fontWeight="800" fill={color} fontFamily="Nunito, system-ui, sans-serif">
     {children}
   </text>
 );
@@ -73,7 +74,7 @@ function Winds() {
   return (
     <>
       <Sky />
-      <circle cx="160" cy="90" r="26" fill="#33373e" />
+      <circle cx="160" cy="90" r="26" fill="#2c4c8f" />
       <path d="M146 80l8 6-4 8 9 5 M168 74l-3 9 8 4 M162 104l6-6" fill="none" stroke={INK} strokeWidth="1.6" strokeLinecap="round" />
       <g className="legend-spin" style={{ transformOrigin: "160px 90px" }}>
         {["Fire", "Air", "Earth", "Water"].map((el, i) => {
@@ -149,13 +150,13 @@ function Sovereign() {
     <>
       <Sky />
       <circle cx="160" cy="44" r="30" fill={BRASS} opacity="0.9" />
-      <polygon points="0,180 70,96 108,120 160,44 214,118 252,92 320,180" fill="#262a30" />
+      <polygon points="0,180 70,96 108,120 160,44 214,118 252,92 320,180" fill="#1e3d7d" />
       <polygon points="160,44 176,66 168,64 160,74 150,62 144,66" fill={PAPER} opacity="0.55" />
       <path d="M146 34 L150 22 L156 30 L160 18 L164 30 L170 22 L174 34 Z" fill={BRASS} stroke={INK} strokeWidth="1" strokeLinejoin="round" />
       {streams.map(([el, d]) => (
         <path key={el} d={d} fill="none" stroke={EL[el]} strokeWidth="2.2" strokeLinecap="round" strokeDasharray="5 5" className="legend-flow" />
       ))}
-      <MiniCard x={160} y={130} w={50} h={70} color="#33373e" frame={BRASS}>
+      <MiniCard x={160} y={130} w={50} h={70} color="#2c4c8f" frame={BRASS}>
         <Glyph el="Fire" x={-9} y={-15} size={13} />
         <Glyph el="Water" x={9} y={-15} size={13} />
         <Glyph el="Earth" x={-9} y={-1} size={13} />
@@ -172,7 +173,7 @@ function Loop({ id }) {
       <Sky />
       <defs>
         <marker id={`${id}-tip`} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-          <path d="M0 0 10 5 0 10Z" fill="#b8bbc1" />
+          <path d="M0 0 10 5 0 10Z" fill="#d8e6ff" />
         </marker>
       </defs>
       <circle cx="58" cy="80" r="27" fill="none" stroke={BRASS} strokeWidth="1" opacity="0.4" />
@@ -180,7 +181,7 @@ function Loop({ id }) {
       <path d={ICON_PATHS.aura} transform="translate(46 68)" fill="none" stroke={INK} strokeWidth="1.6" strokeLinecap="round" />
       <Label x={58} y={124}>aura gathers</Label>
 
-      <path d="M86 78 C 110 70, 122 70, 136 76" fill="none" stroke="#b8bbc1" strokeWidth="1.6" markerEnd={`url(#${id}-tip)`} />
+      <path d="M86 78 C 110 70, 122 70, 136 76" fill="none" stroke="#d8e6ff" strokeWidth="1.6" markerEnd={`url(#${id}-tip)`} />
 
       <MiniCard x={160} y={96} rot={-14} color={EL.Water} />
       <MiniCard x={210} y={96} rot={14} color={EL.Earth} />
@@ -188,14 +189,14 @@ function Loop({ id }) {
       <Label x={185} y={146}>play</Label>
 
       <g>
-        <rect x="270" y="58" width="34" height="48" rx="5" fill="#1d2025" stroke={LINE} />
-        <rect x="266" y="62" width="34" height="48" rx="5" fill={CARD} stroke="#6b7079" />
+        <rect x="270" y="58" width="34" height="48" rx="5" fill="#15306a" stroke={LINE} />
+        <rect x="266" y="62" width="34" height="48" rx="5" fill={CARD} stroke="#6286c9" />
         <path d="M276 76 L290 96 M290 76 L276 96" stroke={LINE} strokeWidth="1.4" />
       </g>
       <Label x={283} y={124}>draw</Label>
-      <path d="M266 92 C 252 100, 246 104, 238 106" fill="none" stroke="#b8bbc1" strokeWidth="1.6" markerEnd={`url(#${id}-tip)`} />
-      <path d="M283 136 C 250 172, 90 172, 60 134" fill="none" stroke="#6b7079" strokeWidth="1.2" strokeDasharray="3 4" markerEnd={`url(#${id}-tip)`} />
-      <Label x={170} y={172} color="#8e939c">next turn</Label>
+      <path d="M266 92 C 252 100, 246 104, 238 106" fill="none" stroke="#d8e6ff" strokeWidth="1.6" markerEnd={`url(#${id}-tip)`} />
+      <path d="M283 136 C 250 172, 90 172, 60 134" fill="none" stroke="#6286c9" strokeWidth="1.2" strokeDasharray="3 4" markerEnd={`url(#${id}-tip)`} />
+      <Label x={170} y={172} color="#aec8f5">next turn</Label>
     </>
   );
 }
@@ -213,7 +214,7 @@ function Ascend() {
   return (
     <>
       <Sky />
-      <line x1="44" y1="160" x2="44" y2="22" stroke="#33373e" strokeWidth="2" />
+      <line x1="44" y1="160" x2="44" y2="22" stroke="#2c4c8f" strokeWidth="2" />
       {rungs.map((r, i) => {
         const y = 158 - i * 20;
         return (
@@ -251,20 +252,20 @@ function Ascend() {
 function LightOut() {
   return (
     <>
-      <Sky fill="#101216" />
+      <Sky fill="#0b1b45" />
       <circle cx="200" cy="48" r="30" fill={BRASS} className="legend-fade" />
-      <polygon points="70,180 150,92 176,110 200,52 232,104 262,86 330,180" fill="#1d2025" />
+      <polygon points="70,180 150,92 176,110 200,52 232,104 262,86 330,180" fill="#15306a" />
       <polygon points="200,52 214,72 206,70 200,80 192,68 186,72" fill={PAPER} opacity="0.3" />
-      <polygon points="-10,180 40,130 70,150 110,120 160,180" fill="#262a30" />
+      <polygon points="-10,180 40,130 70,150 110,120 160,180" fill="#1e3d7d" />
       {/* the Academy's towers, small in the foreground */}
-      <g fill="#33373e">
+      <g fill="#2c4c8f">
         <rect x="38" y="128" width="12" height="40" />
         <polygon points="36,128 44,112 52,128" />
         <rect x="56" y="138" width="10" height="30" />
         <polygon points="54,138 61,126 68,138" />
       </g>
       <rect x="41" y="136" width="5" height="6" fill={BRASS} />
-      <Label x={200} y={30} color="#8e939c">…and then, darkness</Label>
+      <Label x={200} y={30} color="#aec8f5">…and then, darkness</Label>
     </>
   );
 }
@@ -320,7 +321,7 @@ function Crown() {
       ))}
       <path d="M118 112 c 10 18 74 18 84 0" fill="none" stroke={VOID_LIGHT} strokeWidth="2" strokeLinecap="round" />
       {/* hands */}
-      <path d="M96 140 c10 -16 20 -24 30 -28 M224 140 c-10 -16 -20 -24 -30 -28" stroke="#b8bbc1" strokeWidth="5" strokeLinecap="round" fill="none" />
+      <path d="M96 140 c10 -16 20 -24 30 -28 M224 140 c-10 -16 -20 -24 -30 -28" stroke="#d8e6ff" strokeWidth="5" strokeLinecap="round" fill="none" />
       <Label x={160} y={166} color={VOID_LIGHT}>the crown, in the wrong hands</Label>
     </>
   );
@@ -331,7 +332,7 @@ function Rift() {
   return (
     <>
       <Sky />
-      <polygon points="-320,180 0,120 80,104 160,96 240,104 320,118 640,180 640,360 -320,360" fill="#262a30" />
+      <polygon points="-320,180 0,120 80,104 160,96 240,104 320,118 640,180 640,360 -320,360" fill="#1e3d7d" />
       <path d="M160 30 L150 60 L166 78 L148 104 L164 128 L156 160 L172 128 L160 104 L178 78 L162 60 Z" fill={VOID} />
       <path d="M160 30 L150 60 L166 78 L148 104 L164 128 L156 160" fill="none" stroke={VOID_LIGHT} strokeWidth="1.2" strokeLinejoin="round" />
       {[[120, 70], [206, 84], [132, 136], [196, 140]].map(([x, y], i) => (

@@ -72,9 +72,9 @@ export default function CardAnalysis() {
 
   return (
     <Screen title="Card analysis" back="/decks" backLabel="Decks" wide>
-      <div className="mb-4 flex flex-wrap items-center gap-3">
+      <div className="ec-panel mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 p-3 sm:p-4">
         <label className="flex items-center gap-2 text-sm">
-          <span className="ec-label">Analyse</span>
+          <span className="text-[11px] font-black uppercase tracking-wide text-amber-400">Analyse</span>
           <select className="ec-input w-auto" value={scope} onChange={(e) => setScope(e.target.value)} aria-label="What to analyse">
             {decks.map((d) => (
               <option key={d.id} value={`deck:${d.id}`}>
@@ -85,11 +85,11 @@ export default function CardAnalysis() {
             <option value="pool">All duel cards</option>
           </select>
         </label>
-        <span className="text-xs text-slate-500">{title} · owned cards use their upgraded values</span>
+        <span className="text-xs font-extrabold text-slate-300">{title} · owned cards use their upgraded values</span>
       </div>
 
       {a.size === 0 ? (
-        <p className="py-10 text-center text-slate-400">No cards to analyse here yet.</p>
+        <p className="ec-title py-10 text-center text-xl">No cards to analyse here yet.</p>
       ) : (
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
