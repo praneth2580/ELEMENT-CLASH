@@ -15,6 +15,7 @@
 // on the PATH as google-chrome or chromium). Run: npm run icons
 // (or `npm run icons -- og` for just the social preview).
 
+import { createHash } from "node:crypto";
 import { execFile } from "node:child_process";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -156,7 +157,32 @@ async function main() {
   await pool(jobs);
   writeFileSync(join(PUBLIC, "favicon.ico"), ico(favicons.map((f) => ({ size: f.size, data: readFileSync(f.file) }))));
   rmSync(tmp, { recursive: true, force: true });
+  const version = stampIconUrls();
+  console.log(`Stamped icon URLs in manifest.json and index.html with ?v=${version}.`);
   console.log(`Built ${icons.length} icons, 2 maskable icons, logo.png, favicon.ico and og-image.png with ${chrome}.`);
+}
+
+// ---- cache busting ----------------------------------------------------------------
+// Installed apps keep their launcher icon until the manifest points at NEW icon
+// URLs, so every icon URL carries ?v=<hash of the emblem sources>. Re-running
+// this script after changing the emblem changes the hash and the URLs.
+
+const ICON_URL = /((?:logos\/[^"?]+|logo(?:-small)?\.(?:svg|png)|favicon\.ico))(?:\?v=[0-9a-f]+)?(?=")/g;
+
+function stampIconUrls() {
+  const hash = createHash("sha256");
+  for (const f of ["logo.svg", "logo-small.svg"]) hash.update(readFileSync(join(PUBLIC, f)));
+  const version = hash.digest("hex").slice(0, 8);
+  const manifestPath = join(PUBLIC, "manifest.json");
+  // Every icon in the manifest (app icons and shortcut icons; screenshots don't match).
+  writeFileSync(manifestPath, readFileSync(manifestPath, "utf8").replace(ICON_URL, `$1?v=${version}`));
+  const htmlPath = join(PUBLIC, "index.html");
+  const html = readFileSync(htmlPath, "utf8").replace(
+    /(href|src)="(%PUBLIC_URL%\/)((?:logos\/[^"?]+|logo(?:-small)?\.(?:svg|png)|favicon\.ico))(?:\?v=[0-9a-f]+)?"/g,
+    `$1="$2$3?v=${version}"`
+  );
+  writeFileSync(htmlPath, html);
+  return version;
 }
 
 main().catch((err) => {

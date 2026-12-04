@@ -5,11 +5,14 @@
  *    shell when offline. New deploys are picked up on the next visit.
  *  - Hashed build files (/static/…): cache first — their names change on
  *    every build, so a cached copy is never stale.
- *  - Other same-origin files (icons, manifest) and Google Fonts: stale-while-
+ *  - The manifest and icons: network first (revalidated past the HTTP
+ *    cache), cache only when offline. The browser checks the manifest for
+ *    a new launcher icon, so it must never be handed a stale copy.
+ *  - Other same-origin files (card art) and Google Fonts: stale-while-
  *    revalidate — instant from cache, refreshed in the background.
  * Bump VERSION to drop every old cache on the next activation.
  */
-const VERSION = "v6"; // bump to replace every cached file (e.g. after new icons)
+const VERSION = "v7"; // bump to replace every cached file (e.g. after new icons)
 const SHELL_CACHE = `ec-shell-${VERSION}`;
 const ASSET_CACHE = `ec-assets-${VERSION}`;
 const SCOPE = self.registration.scope; // e.g. https://host/ELEMENT-CLASH/
@@ -19,7 +22,8 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(SHELL_CACHE)
-      .then((cache) => cache.addAll(SHELL))
+      // cache: "reload" skips the HTTP cache, so a new worker never stores an old icon.
+      .then((cache) => cache.addAll(SHELL.map((url) => new Request(url, { cache: "reload" }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -44,6 +48,24 @@ async function networkFirst(request) {
     return response;
   } catch {
     return (await cache.match(new URL("index.html", SCOPE).href)) || (await cache.match(new URL("./", SCOPE).href)) || Response.error();
+  }
+}
+
+// The manifest and icons (icon URLs carry ?v=<hash>; offline, any cached copy of the file will do).
+const ICON_FILE = /\/(manifest\.json|favicon\.ico|logo(-small)?\.(svg|png)|logos\/.+)$/;
+
+async function networkFirstAsset(request) {
+  const cache = await caches.open(ASSET_CACHE);
+  try {
+    const response = await fetch(request, { cache: "no-cache" });
+    if (response.ok) cache.put(request, response.clone());
+    return response;
+  } catch {
+    return (
+      (await cache.match(request, { ignoreSearch: true })) ||
+      (await caches.match(request, { ignoreSearch: true })) ||
+      Response.error()
+    );
   }
 }
 
@@ -76,7 +98,9 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate" && url.href.startsWith(SCOPE)) {
     event.respondWith(networkFirst(request));
   } else if (url.origin === self.location.origin && url.href.startsWith(SCOPE)) {
-    event.respondWith(url.pathname.includes("/static/") ? cacheFirst(request) : staleWhileRevalidate(request));
+    if (url.pathname.includes("/static/")) event.respondWith(cacheFirst(request));
+    else if (ICON_FILE.test(url.pathname)) event.respondWith(networkFirstAsset(request));
+    else event.respondWith(staleWhileRevalidate(request));
   } else if (FONT_HOSTS.includes(url.hostname)) {
     event.respondWith(staleWhileRevalidate(request));
   }
