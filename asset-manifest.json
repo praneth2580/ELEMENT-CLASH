@@ -1,15 +1,15 @@
 {
   "files": {
-    "main.css": "/ELEMENT-CLASH/static/css/main.fa7e2b50.css",
-    "main.js": "/ELEMENT-CLASH/static/js/main.acc300ee.js",
+    "main.css": "/ELEMENT-CLASH/static/css/main.0a21885b.css",
+    "main.js": "/ELEMENT-CLASH/static/js/main.870cbf1d.js",
     "static/js/453.e2fcaec1.chunk.js": "/ELEMENT-CLASH/static/js/453.e2fcaec1.chunk.js",
     "index.html": "/ELEMENT-CLASH/index.html",
-    "main.fa7e2b50.css.map": "/ELEMENT-CLASH/static/css/main.fa7e2b50.css.map",
-    "main.acc300ee.js.map": "/ELEMENT-CLASH/static/js/main.acc300ee.js.map",
+    "main.0a21885b.css.map": "/ELEMENT-CLASH/static/css/main.0a21885b.css.map",
+    "main.870cbf1d.js.map": "/ELEMENT-CLASH/static/js/main.870cbf1d.js.map",
     "453.e2fcaec1.chunk.js.map": "/ELEMENT-CLASH/static/js/453.e2fcaec1.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.fa7e2b50.css",
-    "static/js/main.acc300ee.js"
+    "static/css/main.0a21885b.css",
+    "static/js/main.870cbf1d.js"
   ]
 }

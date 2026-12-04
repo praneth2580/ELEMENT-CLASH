@@ -10,9 +10,15 @@
  *    a new launcher icon, so it must never be handed a stale copy.
  *  - Other same-origin files (card art) and Google Fonts: stale-while-
  *    revalidate — instant from cache, refreshed in the background.
- * Bump VERSION to drop every old cache on the next activation.
+ *  - version.json: never cached — it's how the app learns a new version is out.
+ *
+ * Updates: a new worker installs in the background and WAITS; the app shows an
+ * "Update" button, which sends SKIP_WAITING, and reloads once it takes over.
+ *
+ * VERSION is stamped from package.json at build time (tools/stamp-build.mjs),
+ * so every deploy gets fresh caches and the old ones are dropped.
  */
-const VERSION = "v7"; // bump to replace every cached file (e.g. after new icons)
+const VERSION = "v1.0.0"; // replaced with "v<package version>" in build/service-worker.js
 const SHELL_CACHE = `ec-shell-${VERSION}`;
 const ASSET_CACHE = `ec-assets-${VERSION}`;
 const SCOPE = self.registration.scope; // e.g. https://host/ELEMENT-CLASH/
@@ -24,8 +30,12 @@ self.addEventListener("install", (event) => {
       .open(SHELL_CACHE)
       // cache: "reload" skips the HTTP cache, so a new worker never stores an old icon.
       .then((cache) => cache.addAll(SHELL.map((url) => new Request(url, { cache: "reload" }))))
-      .then(() => self.skipWaiting())
   );
+});
+
+// The app's "Update" button: take over now instead of when every tab closes.
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "SKIP_WAITING") self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
@@ -94,6 +104,8 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
+
+  if (url.pathname.endsWith("/version.json")) return; // straight to the network
 
   if (request.mode === "navigate" && url.href.startsWith(SCOPE)) {
     event.respondWith(networkFirst(request));
