@@ -7,6 +7,7 @@ import Icon from "../components/Icon";
 import useInstallPrompt from "../hooks/useInstallPrompt";
 import { InstallSteps } from "../components/InstallPrompt";
 import { isStandalone } from "../pwa";
+import useAppUpdate from "../hooks/useAppUpdate";
 import { audioSupported, sfx } from "../audio";
 
 /** A bright icon tile with a dark outline and a darker lip. */
@@ -119,6 +120,8 @@ export default function Settings() {
   const [confirmClear, setConfirmClear] = useState(false);
   const [resetDone, setResetDone] = useState(false);
   const app = useInstallPrompt();
+  const appUpdate = useAppUpdate();
+  const [checked, setChecked] = useState(false);
 
   return (
     <Screen title="Settings">
@@ -180,6 +183,30 @@ export default function Settings() {
             <p className="rounded-[0.9rem] border-[3px] border-outline bg-slate-950 p-3 text-sm text-slate-300">
               This browser can't install apps, or hasn't offered to yet. Open the game in Chrome, Edge or Samsung Internet (or Safari on iPhone, iPad and Mac), or look for
               "Install" in the browser's menu.
+            </p>
+          )}
+        </Section>
+
+        <Section icon="refresh" color="#53ce17" title="Updates" text="New versions download in the background. Switch whenever you like — your progress is kept.">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="ec-tag tabular !text-sm">Version {appUpdate.current}</span>
+            {appUpdate.available ? (
+              <Button variant="success" onClick={appUpdate.update}>
+                <Icon name="refresh" strokeWidth={3} /> Update{appUpdate.latest ? ` to ${appUpdate.latest}` : ""}
+              </Button>
+            ) : (
+              <Button
+                variant="secondary"
+                disabled={appUpdate.checking}
+                onClick={() => appUpdate.check().then(() => setChecked(true))}
+              >
+                <Icon name="refresh" strokeWidth={3} /> {appUpdate.checking ? "Checking…" : "Check for updates"}
+              </Button>
+            )}
+          </div>
+          {checked && !appUpdate.available && !appUpdate.checking && (
+            <p className="mt-2 text-sm font-extrabold text-emerald-400">
+              <Icon name="check" /> {appUpdate.latest ? "You're on the latest version." : "Couldn't reach the server — try again when you're online."}
             </p>
           )}
         </Section>

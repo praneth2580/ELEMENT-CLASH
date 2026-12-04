@@ -19,8 +19,11 @@
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
-    "predeploy": "npm run build",
-    "deploy": "gh-pages -d build",
+    "postbuild": "node tools/stamp-build.mjs",
+    "deploy": "node tools/deploy.mjs",
+    "deploy:major": "node tools/deploy.mjs major",
+    "deploy:minor": "node tools/deploy.mjs minor",
+    "deploy:patch": "node tools/deploy.mjs patch",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
     "art:subjects": "node tools/render-subjects.mjs",

@@ -12,6 +12,8 @@
 //
 // The prompt event can fire before React mounts, so it's captured at startup.
 
+import { APP_VERSION } from "./version";
+
 let deferredPrompt = null;
 const listeners = new Set();
 const notify = () => listeners.forEach((fn) => fn());
@@ -34,12 +36,98 @@ export function initPwa() {
     notify();
   });
   window.matchMedia?.("(display-mode: standalone)").addEventListener?.("change", notify);
-  if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register(`${process.env.PUBLIC_URL}/service-worker.js`).catch(() => {
-        // Offline support is optional; the game works without it.
+  if (process.env.NODE_ENV === "production") {
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker
+          .register(`${process.env.PUBLIC_URL}/service-worker.js`)
+          .then(watchRegistration)
+          .catch(() => {
+            // Offline support is optional; the game works without it.
+          });
       });
+      // The new worker took over after "Update": load the new version.
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (update.applying) window.location.reload();
+      });
+    }
+    // Look for a new version now and then, and whenever the app comes back to the front.
+    window.addEventListener("load", () => checkForUpdate());
+    setInterval(() => checkForUpdate(), UPDATE_POLL_MS);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && Date.now() - update.checkedAt > 60 * 1000) checkForUpdate();
     });
+  }
+}
+
+// ---- updates --------------------------------------------------------------------------
+// Every deploy (npm run deploy) bumps the version and publishes version.json
+// next to index.html. A newer version is "available" when version.json names
+// another version than the running one, or a new service worker is installed
+// and waiting. "Update" hands over to the waiting worker (if any) and reloads.
+
+const UPDATE_POLL_MS = 30 * 60 * 1000;
+const update = { registration: null, waiting: false, latest: null, checking: false, checkedAt: 0, applying: false };
+
+function watchRegistration(registration) {
+  update.registration = registration;
+  if (registration.waiting && navigator.serviceWorker.controller) markWaiting();
+  registration.addEventListener("updatefound", () => {
+    const worker = registration.installing;
+    worker?.addEventListener("statechange", () => {
+      // "installed" with a controller in place = an update waiting its turn
+      // (on the very first install there's nothing to update).
+      if (worker.state === "installed" && navigator.serviceWorker.controller) markWaiting();
+    });
+  });
+}
+
+function markWaiting() {
+  update.waiting = true;
+  notify();
+}
+
+/** { available, latest, checking, current } — `latest` is the newest version seen online. */
+export function updateStatus() {
+  return {
+    current: APP_VERSION,
+    latest: update.latest,
+    available: update.waiting || Boolean(update.latest && update.latest !== APP_VERSION),
+    checking: update.checking,
+  };
+}
+
+/** Asks the server for the newest version. Resolves the new status. */
+export async function checkForUpdate() {
+  if (update.checking) return updateStatus();
+  update.checking = true;
+  notify();
+  try {
+    const [info] = await Promise.all([
+      fetch(`${process.env.PUBLIC_URL}/version.json`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
+      update.registration?.update().catch(() => {}),
+    ]);
+    if (info?.version) update.latest = info.version;
+  } catch {
+    // offline: try again later
+  } finally {
+    update.checking = false;
+    update.checkedAt = Date.now();
+    notify();
+  }
+  return updateStatus();
+}
+
+/** Switches to the new version: activates the waiting service worker, then reloads. */
+export function applyUpdate() {
+  const waiting = update.registration?.waiting;
+  update.applying = true;
+  if (waiting) {
+    waiting.postMessage({ type: "SKIP_WAITING" });
+    // controllerchange reloads; this is the fallback if it never comes.
+    setTimeout(() => window.location.reload(), 4000);
+  } else {
+    window.location.reload();
   }
 }
 

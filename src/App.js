@@ -22,6 +22,7 @@ import LogViewer from "./pages/LogViewer";
 import CardAnalysis from "./pages/CardAnalysis";
 import { AudioDirector } from "./audio";
 import InstallPrompt from "./components/InstallPrompt";
+import UpdateBanner from "./components/UpdateBanner";
 
 /** Each new screen opens at its top, not at the scroll position of the last one.
  * A layout effect, so screens that scroll themselves on mount (the Journey's
@@ -40,6 +41,7 @@ export function AppRoutes() {
       <ScrollToTop />
       <AudioDirector />
       <InstallPrompt />
+      <UpdateBanner />
       <Routes>
         <Route path="/" element={<MainMenu />} />
         <Route path="/play" element={<MatchSetup />} />

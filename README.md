@@ -302,6 +302,14 @@ npm run sim
 # Rebuild every icon and the link preview from public/logo.svg
 npm run icons
 
-# Deploy to GitHub Pages
-npm run deploy
+# Deploy to GitHub Pages with a new version number (commit your work first)
+npm run deploy          # minor: 1.4.0 → 1.5.0 (the default)
+npm run deploy major    # major: 1.4.0 → 2.0.0   (also: npm run deploy:major)
+npm run deploy patch    # patch: 1.4.0 → 1.4.1
 ```
+
+`npm run deploy` bumps `version` in package.json, builds (the version is
+stamped into the service worker and `build/version.json`), publishes to the
+`gh-pages` branch, then commits the bump as `Release vX.Y.Z`, tags it and
+pushes. Open tabs and installed apps check `version.json` and show an
+**Update** button (also in Settings → Updates, with the running version).
