@@ -16,6 +16,8 @@ import { FAMILY_IDS } from "../cards/types/families";
 import { CARDS } from "../scripts/cardPool";
 import { OPPONENTS, opponentsUpTo } from "../scripts/opponents";
 import "../Card.css";
+import { ArenaScene } from "../features/battle/ArenaBackdrop";
+import { ARENAS, ARENA_IDS } from "../scripts/arenas";
 
 const variant = (card, patch) => {
   const c = cloneCard(card);
@@ -67,6 +69,17 @@ function Showcase() {
 
   return (
     <Screen title="Card showcase" back="/settings" backLabel="Settings" wide>
+      {/* Each battlefield as a phone (portrait) and a wide screen would crop it. */}
+      <Row title="Battlefields">
+        {ARENA_IDS.map((id) => (
+          <Labelled key={id} label={ARENAS[id].name}>
+            <div className="flex items-end gap-2">
+              <ArenaScene arena={id} className="h-[260px] w-[120px] rounded-[0.9rem] border-[3px] border-outline" />
+              <ArenaScene arena={id} className="h-[170px] w-[265px] rounded-[0.9rem] border-[3px] border-outline" />
+            </div>
+          </Labelled>
+        ))}
+      </Row>
       <Row title="Card families">
         {byFamily.map((c) => (
           <Labelled key={c.id} label={c.family}>

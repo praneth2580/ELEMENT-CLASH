@@ -13,6 +13,84 @@
   background: transparent;
 }
 
+/* ---- the battlefield (ArenaBackdrop.jsx) ------------------------------------
+   A full-screen scene behind the duel; the play mat turns a little see-through
+   over it so the place shows, while the seats and cards stay solid. */
+.arena-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  animation: arena-in 0.6s ease-out both;
+}
+/* A navy veil at the top and bottom keeps the bars and the hand readable. */
+.arena-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(11, 27, 69, 0.35) 0%, rgba(11, 27, 69, 0) 22%, rgba(11, 27, 69, 0) 70%, rgba(11, 27, 69, 0.4) 100%);
+}
+/* The duel column paints over the backdrop (positioned, after it in the page);
+   no z-index, so the fixed overlays (effects, banners, modals) keep their layering. */
+.battle-stage {
+  position: relative;
+}
+.has-arena .table-felt {
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'><path d='M22 6l8 16-8 16-8-16z' fill='white' fill-opacity='0.025'/></svg>"),
+    linear-gradient(180deg, rgba(23, 55, 122, 0.6) 0%, rgba(18, 48, 106, 0.66) 55%, rgba(15, 42, 96, 0.74) 100%);
+}
+.has-arena .field-slot {
+  background: rgba(14, 35, 86, 0.3);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+.has-arena .table-engraving {
+  color: #fff;
+  text-shadow: 0 2px 0 var(--ec-outline);
+}
+@keyframes arena-in {
+  from { opacity: 0; }
+}
+
+/* Ambient motion: small, slow, looping. transform-box keeps SVG shapes turning
+   and scaling about their own centre. */
+.arena-backdrop svg * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.ab-slow { animation-duration: 14s !important; }
+.ab-drift { animation: ab-drift 9s ease-in-out infinite alternate; }
+.ab-float { animation: ab-float 4.5s ease-in-out infinite alternate; }
+.ab-pulse { animation: ab-pulse 2.8s ease-in-out infinite alternate; }
+.ab-twinkle { animation: ab-twinkle 2.4s ease-in-out infinite; }
+.ab-smoke { animation: ab-smoke 6s ease-in-out infinite alternate; }
+.ab-bubble { animation: ab-bubble 2.6s ease-in-out infinite; }
+.ab-ember { animation: ab-ember 4s linear infinite; }
+.ab-drip { animation: ab-drip 3.3s ease-in infinite; }
+.ab-wind { stroke-dasharray: 60 400; animation: ab-wind 3.6s linear infinite; }
+.ab-leaf { animation: ab-leaf 6.5s linear infinite; }
+.ab-flow { animation: ab-flow 1.4s linear infinite; }
+.ab-fall { animation: ab-flow 0.9s linear infinite; }
+.ab-firefly { animation: ab-firefly 4.8s ease-in-out infinite; }
+@keyframes ab-drift { from { transform: translateX(-24px); } to { transform: translateX(24px); } }
+@keyframes ab-float { from { transform: translateY(-10px); } to { transform: translateY(12px); } }
+@keyframes ab-pulse { from { opacity: 0.55; } to { opacity: 1; } }
+@keyframes ab-twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.6); } }
+@keyframes ab-smoke { from { transform: translate(-6px, 6px) scale(0.96); } to { transform: translate(10px, -14px) scale(1.06); } }
+@keyframes ab-bubble { 0%, 100% { transform: scale(0.2); opacity: 0; } 30% { opacity: 1; } 70% { transform: scale(1); opacity: 1; } 85% { transform: scale(1.25); opacity: 0; } }
+@keyframes ab-ember { from { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } to { transform: translateY(-520px); opacity: 0; } }
+@keyframes ab-drip { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: 1; } 80% { transform: translateY(400px); opacity: 1; } 100% { transform: translateY(420px); opacity: 0; } }
+@keyframes ab-wind { from { stroke-dashoffset: 460; } to { stroke-dashoffset: 0; } }
+@keyframes ab-leaf { from { transform: translate(0, 0) rotate(0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } to { transform: translate(120px, 420px) rotate(360deg); opacity: 0; } }
+@keyframes ab-flow { to { stroke-dashoffset: -108; } }
+@keyframes ab-firefly { 0%, 100% { transform: translate(0, 0); opacity: 0.2; } 50% { transform: translate(18px, -26px); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .arena-backdrop,
+  .arena-backdrop svg * {
+    animation: none !important;
+  }
+}
+
 /* The play area: a deep navy mat with a heavy outline, a bevel and a faint
    diamond pattern. */
 .table-felt {

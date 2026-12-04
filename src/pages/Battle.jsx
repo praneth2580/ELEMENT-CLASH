@@ -14,6 +14,7 @@ import useDocumentTitle from "../hooks/useDocumentTitle";
 import { buildOpponentDeck } from "../scripts/opponents";
 import { AI_SPEEDS } from "../scripts/progression";
 import { ARENAS } from "../scripts/arenas";
+import ArenaBackdrop from "../features/battle/ArenaBackdrop";
 import { ASCENSIONS, burstElement, feedsBurst, isAscendable, isPrimed, liftFor } from "../scripts/burst";
 import { HAND_SIZE, canAfford, elementMultiplier, guards, mainValue, matchupLabel, previewAttackDamage } from "../scripts/rules";
 import { MOODS } from "../scripts/temperament";
@@ -332,10 +333,11 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
   const canClash = state.stakesEnabled && canAct && !state.clashed.Player && state.stakes < 4;
 
   return (
-    <div className="battle-bg table-room min-h-[100dvh] text-slate-100">
+    <div className={`battle-bg table-room min-h-[100dvh] text-slate-100 ${arena ? "has-arena" : ""}`}>
+      <ArenaBackdrop arena={state.arena} />
       {/* One calm column (landscape phones: board left, hand right). The battlefield
           and hand are sized from the space left over (useFitCards), so nothing scrolls. */}
-      <div ref={stageRef} className="mx-auto flex h-[100dvh] max-w-3xl flex-col lg:max-w-6xl px-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-[calc(0.5rem+env(safe-area-inset-top))] short:pb-[calc(0.125rem+env(safe-area-inset-bottom))] short:pt-[calc(0.25rem+env(safe-area-inset-top))] sm:px-4 sm:pb-3 sm:pt-3 land:max-w-6xl land:pb-[calc(0.375rem+env(safe-area-inset-bottom))] land:pl-[max(0.75rem,env(safe-area-inset-left))] land:pr-[max(0.75rem,env(safe-area-inset-right))] land:pt-[calc(0.375rem+env(safe-area-inset-top))]">
+      <div ref={stageRef} className="battle-stage mx-auto flex h-[100dvh] max-w-3xl flex-col lg:max-w-6xl px-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-[calc(0.5rem+env(safe-area-inset-top))] short:pb-[calc(0.125rem+env(safe-area-inset-bottom))] short:pt-[calc(0.25rem+env(safe-area-inset-top))] sm:px-4 sm:pb-3 sm:pt-3 land:max-w-6xl land:pb-[calc(0.375rem+env(safe-area-inset-bottom))] land:pl-[max(0.75rem,env(safe-area-inset-left))] land:pr-[max(0.75rem,env(safe-area-inset-right))] land:pt-[calc(0.375rem+env(safe-area-inset-top))]">
         <main className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 short:gap-1.5 land:flex-row land:gap-3">
           <div className="contents land:flex land:min-h-0 land:min-w-0 land:flex-[1.2] land:flex-col land:gap-1.5">
             {/* Top bar */}
