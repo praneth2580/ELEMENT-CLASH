@@ -15,584 +15,584 @@
   ],
   "icons": [
     {
-      "src": "logo.svg",
+      "src": "logo.svg?v=1e5b060b",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "favicon.ico",
+      "src": "favicon.ico?v=1e5b060b",
       "sizes": "32x32",
       "type": "image/x-icon"
     },
     {
-      "src": "logos/windows11/SmallTile.scale-100.png",
+      "src": "logos/windows11/SmallTile.scale-100.png?v=1e5b060b",
       "sizes": "71x71",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/SmallTile.scale-125.png",
+      "src": "logos/windows11/SmallTile.scale-125.png?v=1e5b060b",
       "sizes": "89x89",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/SmallTile.scale-150.png",
+      "src": "logos/windows11/SmallTile.scale-150.png?v=1e5b060b",
       "sizes": "107x107",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/SmallTile.scale-200.png",
+      "src": "logos/windows11/SmallTile.scale-200.png?v=1e5b060b",
       "sizes": "142x142",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/SmallTile.scale-400.png",
+      "src": "logos/windows11/SmallTile.scale-400.png?v=1e5b060b",
       "sizes": "284x284",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square150x150Logo.scale-100.png",
+      "src": "logos/windows11/Square150x150Logo.scale-100.png?v=1e5b060b",
       "sizes": "150x150",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square150x150Logo.scale-125.png",
+      "src": "logos/windows11/Square150x150Logo.scale-125.png?v=1e5b060b",
       "sizes": "188x188",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square150x150Logo.scale-150.png",
+      "src": "logos/windows11/Square150x150Logo.scale-150.png?v=1e5b060b",
       "sizes": "225x225",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square150x150Logo.scale-200.png",
+      "src": "logos/windows11/Square150x150Logo.scale-200.png?v=1e5b060b",
       "sizes": "300x300",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square150x150Logo.scale-400.png",
+      "src": "logos/windows11/Square150x150Logo.scale-400.png?v=1e5b060b",
       "sizes": "600x600",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Wide310x150Logo.scale-100.png",
+      "src": "logos/windows11/Wide310x150Logo.scale-100.png?v=1e5b060b",
       "sizes": "310x150",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Wide310x150Logo.scale-125.png",
+      "src": "logos/windows11/Wide310x150Logo.scale-125.png?v=1e5b060b",
       "sizes": "388x188",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Wide310x150Logo.scale-150.png",
+      "src": "logos/windows11/Wide310x150Logo.scale-150.png?v=1e5b060b",
       "sizes": "465x225",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Wide310x150Logo.scale-200.png",
+      "src": "logos/windows11/Wide310x150Logo.scale-200.png?v=1e5b060b",
       "sizes": "620x300",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Wide310x150Logo.scale-400.png",
+      "src": "logos/windows11/Wide310x150Logo.scale-400.png?v=1e5b060b",
       "sizes": "1240x600",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/LargeTile.scale-100.png",
+      "src": "logos/windows11/LargeTile.scale-100.png?v=1e5b060b",
       "sizes": "310x310",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/LargeTile.scale-125.png",
+      "src": "logos/windows11/LargeTile.scale-125.png?v=1e5b060b",
       "sizes": "388x388",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/LargeTile.scale-150.png",
+      "src": "logos/windows11/LargeTile.scale-150.png?v=1e5b060b",
       "sizes": "465x465",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/LargeTile.scale-200.png",
+      "src": "logos/windows11/LargeTile.scale-200.png?v=1e5b060b",
       "sizes": "620x620",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/LargeTile.scale-400.png",
+      "src": "logos/windows11/LargeTile.scale-400.png?v=1e5b060b",
       "sizes": "1240x1240",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.scale-100.png",
+      "src": "logos/windows11/Square44x44Logo.scale-100.png?v=1e5b060b",
       "sizes": "44x44",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.scale-125.png",
+      "src": "logos/windows11/Square44x44Logo.scale-125.png?v=1e5b060b",
       "sizes": "55x55",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.scale-150.png",
+      "src": "logos/windows11/Square44x44Logo.scale-150.png?v=1e5b060b",
       "sizes": "66x66",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.scale-200.png",
+      "src": "logos/windows11/Square44x44Logo.scale-200.png?v=1e5b060b",
       "sizes": "88x88",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.scale-400.png",
+      "src": "logos/windows11/Square44x44Logo.scale-400.png?v=1e5b060b",
       "sizes": "176x176",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/StoreLogo.scale-100.png",
+      "src": "logos/windows11/StoreLogo.scale-100.png?v=1e5b060b",
       "sizes": "50x50",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/StoreLogo.scale-125.png",
+      "src": "logos/windows11/StoreLogo.scale-125.png?v=1e5b060b",
       "sizes": "63x63",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/StoreLogo.scale-150.png",
+      "src": "logos/windows11/StoreLogo.scale-150.png?v=1e5b060b",
       "sizes": "75x75",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/StoreLogo.scale-200.png",
+      "src": "logos/windows11/StoreLogo.scale-200.png?v=1e5b060b",
       "sizes": "100x100",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/StoreLogo.scale-400.png",
+      "src": "logos/windows11/StoreLogo.scale-400.png?v=1e5b060b",
       "sizes": "200x200",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/SplashScreen.scale-100.png",
+      "src": "logos/windows11/SplashScreen.scale-100.png?v=1e5b060b",
       "sizes": "620x300",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/SplashScreen.scale-125.png",
+      "src": "logos/windows11/SplashScreen.scale-125.png?v=1e5b060b",
       "sizes": "775x375",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/SplashScreen.scale-150.png",
+      "src": "logos/windows11/SplashScreen.scale-150.png?v=1e5b060b",
       "sizes": "930x450",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/SplashScreen.scale-200.png",
+      "src": "logos/windows11/SplashScreen.scale-200.png?v=1e5b060b",
       "sizes": "1240x600",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/SplashScreen.scale-400.png",
+      "src": "logos/windows11/SplashScreen.scale-400.png?v=1e5b060b",
       "sizes": "2480x1200",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.targetsize-16.png",
+      "src": "logos/windows11/Square44x44Logo.targetsize-16.png?v=1e5b060b",
       "sizes": "16x16",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.targetsize-20.png",
+      "src": "logos/windows11/Square44x44Logo.targetsize-20.png?v=1e5b060b",
       "sizes": "20x20",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.targetsize-24.png",
+      "src": "logos/windows11/Square44x44Logo.targetsize-24.png?v=1e5b060b",
       "sizes": "24x24",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.targetsize-30.png",
+      "src": "logos/windows11/Square44x44Logo.targetsize-30.png?v=1e5b060b",
       "sizes": "30x30",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.targetsize-32.png",
+      "src": "logos/windows11/Square44x44Logo.targetsize-32.png?v=1e5b060b",
       "sizes": "32x32",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.targetsize-36.png",
+      "src": "logos/windows11/Square44x44Logo.targetsize-36.png?v=1e5b060b",
       "sizes": "36x36",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.targetsize-40.png",
+      "src": "logos/windows11/Square44x44Logo.targetsize-40.png?v=1e5b060b",
       "sizes": "40x40",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.targetsize-44.png",
+      "src": "logos/windows11/Square44x44Logo.targetsize-44.png?v=1e5b060b",
       "sizes": "44x44",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.targetsize-48.png",
+      "src": "logos/windows11/Square44x44Logo.targetsize-48.png?v=1e5b060b",
       "sizes": "48x48",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.targetsize-60.png",
+      "src": "logos/windows11/Square44x44Logo.targetsize-60.png?v=1e5b060b",
       "sizes": "60x60",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.targetsize-64.png",
+      "src": "logos/windows11/Square44x44Logo.targetsize-64.png?v=1e5b060b",
       "sizes": "64x64",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.targetsize-72.png",
+      "src": "logos/windows11/Square44x44Logo.targetsize-72.png?v=1e5b060b",
       "sizes": "72x72",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.targetsize-80.png",
+      "src": "logos/windows11/Square44x44Logo.targetsize-80.png?v=1e5b060b",
       "sizes": "80x80",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.targetsize-96.png",
+      "src": "logos/windows11/Square44x44Logo.targetsize-96.png?v=1e5b060b",
       "sizes": "96x96",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.targetsize-256.png",
+      "src": "logos/windows11/Square44x44Logo.targetsize-256.png?v=1e5b060b",
       "sizes": "256x256",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.altform-unplated_targetsize-16.png",
+      "src": "logos/windows11/Square44x44Logo.altform-unplated_targetsize-16.png?v=1e5b060b",
       "sizes": "16x16",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.altform-unplated_targetsize-20.png",
+      "src": "logos/windows11/Square44x44Logo.altform-unplated_targetsize-20.png?v=1e5b060b",
       "sizes": "20x20",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.altform-unplated_targetsize-24.png",
+      "src": "logos/windows11/Square44x44Logo.altform-unplated_targetsize-24.png?v=1e5b060b",
       "sizes": "24x24",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.altform-unplated_targetsize-30.png",
+      "src": "logos/windows11/Square44x44Logo.altform-unplated_targetsize-30.png?v=1e5b060b",
       "sizes": "30x30",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.altform-unplated_targetsize-32.png",
+      "src": "logos/windows11/Square44x44Logo.altform-unplated_targetsize-32.png?v=1e5b060b",
       "sizes": "32x32",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.altform-unplated_targetsize-36.png",
+      "src": "logos/windows11/Square44x44Logo.altform-unplated_targetsize-36.png?v=1e5b060b",
       "sizes": "36x36",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.altform-unplated_targetsize-40.png",
+      "src": "logos/windows11/Square44x44Logo.altform-unplated_targetsize-40.png?v=1e5b060b",
       "sizes": "40x40",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.altform-unplated_targetsize-44.png",
+      "src": "logos/windows11/Square44x44Logo.altform-unplated_targetsize-44.png?v=1e5b060b",
       "sizes": "44x44",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.altform-unplated_targetsize-48.png",
+      "src": "logos/windows11/Square44x44Logo.altform-unplated_targetsize-48.png?v=1e5b060b",
       "sizes": "48x48",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.altform-unplated_targetsize-60.png",
+      "src": "logos/windows11/Square44x44Logo.altform-unplated_targetsize-60.png?v=1e5b060b",
       "sizes": "60x60",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.altform-unplated_targetsize-64.png",
+      "src": "logos/windows11/Square44x44Logo.altform-unplated_targetsize-64.png?v=1e5b060b",
       "sizes": "64x64",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.altform-unplated_targetsize-72.png",
+      "src": "logos/windows11/Square44x44Logo.altform-unplated_targetsize-72.png?v=1e5b060b",
       "sizes": "72x72",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.altform-unplated_targetsize-80.png",
+      "src": "logos/windows11/Square44x44Logo.altform-unplated_targetsize-80.png?v=1e5b060b",
       "sizes": "80x80",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.altform-unplated_targetsize-96.png",
+      "src": "logos/windows11/Square44x44Logo.altform-unplated_targetsize-96.png?v=1e5b060b",
       "sizes": "96x96",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.altform-unplated_targetsize-256.png",
+      "src": "logos/windows11/Square44x44Logo.altform-unplated_targetsize-256.png?v=1e5b060b",
       "sizes": "256x256",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.altform-lightunplated_targetsize-16.png",
+      "src": "logos/windows11/Square44x44Logo.altform-lightunplated_targetsize-16.png?v=1e5b060b",
       "sizes": "16x16",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.altform-lightunplated_targetsize-20.png",
+      "src": "logos/windows11/Square44x44Logo.altform-lightunplated_targetsize-20.png?v=1e5b060b",
       "sizes": "20x20",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.altform-lightunplated_targetsize-24.png",
+      "src": "logos/windows11/Square44x44Logo.altform-lightunplated_targetsize-24.png?v=1e5b060b",
       "sizes": "24x24",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.altform-lightunplated_targetsize-30.png",
+      "src": "logos/windows11/Square44x44Logo.altform-lightunplated_targetsize-30.png?v=1e5b060b",
       "sizes": "30x30",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.altform-lightunplated_targetsize-32.png",
+      "src": "logos/windows11/Square44x44Logo.altform-lightunplated_targetsize-32.png?v=1e5b060b",
       "sizes": "32x32",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.altform-lightunplated_targetsize-36.png",
+      "src": "logos/windows11/Square44x44Logo.altform-lightunplated_targetsize-36.png?v=1e5b060b",
       "sizes": "36x36",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.altform-lightunplated_targetsize-40.png",
+      "src": "logos/windows11/Square44x44Logo.altform-lightunplated_targetsize-40.png?v=1e5b060b",
       "sizes": "40x40",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.altform-lightunplated_targetsize-44.png",
+      "src": "logos/windows11/Square44x44Logo.altform-lightunplated_targetsize-44.png?v=1e5b060b",
       "sizes": "44x44",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.altform-lightunplated_targetsize-48.png",
+      "src": "logos/windows11/Square44x44Logo.altform-lightunplated_targetsize-48.png?v=1e5b060b",
       "sizes": "48x48",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.altform-lightunplated_targetsize-60.png",
+      "src": "logos/windows11/Square44x44Logo.altform-lightunplated_targetsize-60.png?v=1e5b060b",
       "sizes": "60x60",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.altform-lightunplated_targetsize-64.png",
+      "src": "logos/windows11/Square44x44Logo.altform-lightunplated_targetsize-64.png?v=1e5b060b",
       "sizes": "64x64",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.altform-lightunplated_targetsize-72.png",
+      "src": "logos/windows11/Square44x44Logo.altform-lightunplated_targetsize-72.png?v=1e5b060b",
       "sizes": "72x72",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.altform-lightunplated_targetsize-80.png",
+      "src": "logos/windows11/Square44x44Logo.altform-lightunplated_targetsize-80.png?v=1e5b060b",
       "sizes": "80x80",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.altform-lightunplated_targetsize-96.png",
+      "src": "logos/windows11/Square44x44Logo.altform-lightunplated_targetsize-96.png?v=1e5b060b",
       "sizes": "96x96",
       "type": "image/png"
     },
     {
-      "src": "logos/windows11/Square44x44Logo.altform-lightunplated_targetsize-256.png",
+      "src": "logos/windows11/Square44x44Logo.altform-lightunplated_targetsize-256.png?v=1e5b060b",
       "sizes": "256x256",
       "type": "image/png"
     },
     {
-      "src": "logos/android/android-launchericon-512-512.png",
+      "src": "logos/android/android-launchericon-512-512.png?v=1e5b060b",
       "sizes": "512x512",
       "type": "image/png"
     },
     {
-      "src": "logos/android/android-launchericon-192-192.png",
+      "src": "logos/android/android-launchericon-192-192.png?v=1e5b060b",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "logos/android/android-launchericon-144-144.png",
+      "src": "logos/android/android-launchericon-144-144.png?v=1e5b060b",
       "sizes": "144x144",
       "type": "image/png"
     },
     {
-      "src": "logos/android/android-launchericon-96-96.png",
+      "src": "logos/android/android-launchericon-96-96.png?v=1e5b060b",
       "sizes": "96x96",
       "type": "image/png"
     },
     {
-      "src": "logos/android/android-launchericon-72-72.png",
+      "src": "logos/android/android-launchericon-72-72.png?v=1e5b060b",
       "sizes": "72x72",
       "type": "image/png"
     },
     {
-      "src": "logos/android/android-launchericon-48-48.png",
+      "src": "logos/android/android-launchericon-48-48.png?v=1e5b060b",
       "sizes": "48x48",
       "type": "image/png"
     },
     {
-      "src": "logos/ios/16.png",
+      "src": "logos/ios/16.png?v=1e5b060b",
       "sizes": "16x16",
       "type": "image/png"
     },
     {
-      "src": "logos/ios/20.png",
+      "src": "logos/ios/20.png?v=1e5b060b",
       "sizes": "20x20",
       "type": "image/png"
     },
     {
-      "src": "logos/ios/29.png",
+      "src": "logos/ios/29.png?v=1e5b060b",
       "sizes": "29x29",
       "type": "image/png"
     },
     {
-      "src": "logos/ios/32.png",
+      "src": "logos/ios/32.png?v=1e5b060b",
       "sizes": "32x32",
       "type": "image/png"
     },
     {
-      "src": "logos/ios/40.png",
+      "src": "logos/ios/40.png?v=1e5b060b",
       "sizes": "40x40",
       "type": "image/png"
     },
     {
-      "src": "logos/ios/50.png",
+      "src": "logos/ios/50.png?v=1e5b060b",
       "sizes": "50x50",
       "type": "image/png"
     },
     {
-      "src": "logos/ios/57.png",
+      "src": "logos/ios/57.png?v=1e5b060b",
       "sizes": "57x57",
       "type": "image/png"
     },
     {
-      "src": "logos/ios/58.png",
+      "src": "logos/ios/58.png?v=1e5b060b",
       "sizes": "58x58",
       "type": "image/png"
     },
     {
-      "src": "logos/ios/60.png",
+      "src": "logos/ios/60.png?v=1e5b060b",
       "sizes": "60x60",
       "type": "image/png"
     },
     {
-      "src": "logos/ios/64.png",
+      "src": "logos/ios/64.png?v=1e5b060b",
       "sizes": "64x64",
       "type": "image/png"
     },
     {
-      "src": "logos/ios/72.png",
+      "src": "logos/ios/72.png?v=1e5b060b",
       "sizes": "72x72",
       "type": "image/png"
     },
     {
-      "src": "logos/ios/76.png",
+      "src": "logos/ios/76.png?v=1e5b060b",
       "sizes": "76x76",
       "type": "image/png"
     },
     {
-      "src": "logos/ios/80.png",
+      "src": "logos/ios/80.png?v=1e5b060b",
       "sizes": "80x80",
       "type": "image/png"
     },
     {
-      "src": "logos/ios/87.png",
+      "src": "logos/ios/87.png?v=1e5b060b",
       "sizes": "87x87",
       "type": "image/png"
     },
     {
-      "src": "logos/ios/100.png",
+      "src": "logos/ios/100.png?v=1e5b060b",
       "sizes": "100x100",
       "type": "image/png"
     },
     {
-      "src": "logos/ios/114.png",
+      "src": "logos/ios/114.png?v=1e5b060b",
       "sizes": "114x114",
       "type": "image/png"
     },
     {
-      "src": "logos/ios/120.png",
+      "src": "logos/ios/120.png?v=1e5b060b",
       "sizes": "120x120",
       "type": "image/png"
     },
     {
-      "src": "logos/ios/128.png",
+      "src": "logos/ios/128.png?v=1e5b060b",
       "sizes": "128x128",
       "type": "image/png"
     },
     {
-      "src": "logos/ios/144.png",
+      "src": "logos/ios/144.png?v=1e5b060b",
       "sizes": "144x144",
       "type": "image/png"
     },
     {
-      "src": "logos/ios/152.png",
+      "src": "logos/ios/152.png?v=1e5b060b",
       "sizes": "152x152",
       "type": "image/png"
     },
     {
-      "src": "logos/ios/167.png",
+      "src": "logos/ios/167.png?v=1e5b060b",
       "sizes": "167x167",
       "type": "image/png"
     },
     {
-      "src": "logos/ios/180.png",
+      "src": "logos/ios/180.png?v=1e5b060b",
       "sizes": "180x180",
       "type": "image/png"
     },
     {
-      "src": "logos/ios/192.png",
+      "src": "logos/ios/192.png?v=1e5b060b",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "logos/ios/256.png",
+      "src": "logos/ios/256.png?v=1e5b060b",
       "sizes": "256x256",
       "type": "image/png"
     },
     {
-      "src": "logos/ios/512.png",
+      "src": "logos/ios/512.png?v=1e5b060b",
       "sizes": "512x512",
       "type": "image/png"
     },
     {
-      "src": "logos/ios/1024.png",
+      "src": "logos/ios/1024.png?v=1e5b060b",
       "sizes": "1024x1024",
       "type": "image/png"
     },
     {
-      "src": "logos/maskable-192.png",
+      "src": "logos/maskable-192.png?v=1e5b060b",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "logos/maskable-512.png",
+      "src": "logos/maskable-512.png?v=1e5b060b",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -607,7 +607,7 @@
       "url": "./#/story",
       "icons": [
         {
-          "src": "logos/android/android-launchericon-96-96.png",
+          "src": "logos/android/android-launchericon-96-96.png?v=1e5b060b",
           "sizes": "96x96",
           "type": "image/png"
         }
@@ -619,7 +619,7 @@
       "url": "./#/play",
       "icons": [
         {
-          "src": "logos/android/android-launchericon-96-96.png",
+          "src": "logos/android/android-launchericon-96-96.png?v=1e5b060b",
           "sizes": "96x96",
           "type": "image/png"
         }
@@ -631,7 +631,7 @@
       "url": "./#/rift",
       "icons": [
         {
-          "src": "logos/android/android-launchericon-96-96.png",
+          "src": "logos/android/android-launchericon-96-96.png?v=1e5b060b",
           "sizes": "96x96",
           "type": "image/png"
         }
