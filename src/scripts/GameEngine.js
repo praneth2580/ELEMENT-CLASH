@@ -1,7 +1,7 @@
 import Player from "./Player";
 import AI from "./Ai";
 import { ARENAS } from "./arenas";
-import { isBurstReady, unleashBurst } from "./burst";
+import { ascendCard, attune, canAscend, isAscendable } from "./burst";
 import { FATIGUE_START, MAX_ROUNDS, canAfford, checkLowHealth, createContext, fatigueDamage, resolveCard, rulesFor, unitsStrike } from "./rules";
 import { getOpponent } from "./opponents";
 import { moodFor, temperamentOf } from "./temperament";
@@ -19,7 +19,7 @@ export const MAX_STAKES = 4;
  * AI's turn → next round. Turns strictly alternate.
  *
  * A turn: start (aura, shield decay, burns, gear, relics, burst bleed) → play
- * any number of affordable cards, swap one card, unleash a full burst → end
+ * any number of affordable cards, swap one card, re-attune the meter, ascend a card with a primed and sealed meter → end
  * (units strike, relics, draw back up to the hand size).
  *
  * The AI plays like a person at a table: it thinks, picks a card up (now and
@@ -206,6 +206,7 @@ export default class GameEngine {
     if (side === "ai") {
       this.aiPlan = null;
       this.aiIntent = null;
+      this.aiEndChecked = false;
     }
     if (side === "player") this.beginTurn("ai");
     else this.startRound();
@@ -251,18 +252,24 @@ export default class GameEngine {
     return true;
   }
 
-  /** Unleashes `entity`'s full burst. */
-  burst(entity, foe) {
-    if (!isBurstReady(entity.burst)) return false;
-    const { element, name, lines } = unleashBurst(entity, foe);
-    this.logLines(entity.name, lines);
-    this.emit({ type: "burst", side: entity.name, element, name });
-    const low = [];
-    checkLowHealth(foe, low);
-    checkLowHealth(entity, low);
-    this.logLines(entity.name, low);
+  /** `entity` ascends its hand card `uid` — only with a primed (full) meter whose seal is met. */
+  ascend(entity, foe, uid) {
+    const done = ascendCard(entity, uid, foe);
+    if (!done) return false;
+    this.logLines(entity.name, done.lines);
+    this.emit({ type: "ascend", side: entity.name, element: done.element, name: done.card.name, uid, mult: done.mult });
     this.flushEvents();
-    this.checkWinner();
+    return true;
+  }
+
+  /** Re-attunes `entity`'s burst to `element` (half the charge spills). */
+  attune(entity, element) {
+    const before = entity.burst.charge;
+    if (!attune(entity, element)) return false;
+    const spilt = before - entity.burst.charge;
+    this.addLog(entity.name, `🔁 ${entity.label} attunes their Ascension to ${element}${spilt ? `: ${spilt} charge spills` : ""}.`);
+    this.emit({ type: "attune", side: entity.name, element });
+    this.flushEvents();
     return true;
   }
 
@@ -301,13 +308,22 @@ export default class GameEngine {
     return ok;
   }
 
-  playerBurst() {
+  /** Ascend the hand card `uid` (primed and sealed meter, a card of its element). */
+  playerAscend(uid) {
     if (!this.playerCanAct()) return false;
-    const ok = this.burst(this.player, this.ai);
+    const ok = this.ascend(this.player, this.ai, uid);
     if (ok) {
       this.canMulligan = false;
-      this.aiStung = true; // a burst rattles anyone
+      this.aiStung = true; // an Ascendant card in the foe's hand rattles anyone
     }
+    return ok;
+  }
+
+  /** Re-attune your Ascension meter to another element (half its charge spills). */
+  playerAttune(element) {
+    if (!this.playerCanAct()) return false;
+    const ok = this.attune(this.player, element);
+    if (ok) this.canMulligan = false;
     return ok;
   }
 
@@ -375,6 +391,15 @@ export default class GameEngine {
     // Skip steps that can't happen any more (a card was lost, aura was drained).
     while (this.aiPlan.length && !this.aiStepPossible(this.aiPlan[0])) this.aiPlan.shift();
     if (!this.aiPlan.length) {
+      // Last look before ending the turn: a seal that would be lost by waiting is used now.
+      if (!this.aiEndChecked && canAscend(this.ai, this.player)) {
+        this.aiEndChecked = true;
+        if (this.ai.ascendBeforeEnd(this.player)) {
+          const uid = this.ai.pickAscension(this.player);
+          this.aiIntent = { step: { kind: "ascend", uid }, uid };
+          return "consider";
+        }
+      }
       if (this.ai.turnPlays.length === 0) this.addLog(this.ai.name, `${this.ai.label} passes.`);
       this.endTurn();
       return null;
@@ -391,16 +416,19 @@ export default class GameEngine {
   }
 
   aiStepPossible(step) {
-    if (step.kind === "burst") return isBurstReady(this.ai.burst);
+    if (step.kind === "ascend") {
+      const card = this.ai.hand.find((c) => c.uid === step.uid);
+      return canAscend(this.ai, this.player) && Boolean(card) && isAscendable(this.ai.burst, card);
+    }
     const card = this.ai.hand.find((c) => c.uid === step.uid);
     if (step.kind === "swap") return Boolean(card) && !this.ai.swapped;
     return Boolean(card) && canAfford(card, this.ai);
   }
 
   aiAct(step) {
-    if (step.kind === "burst") {
-      this.burst(this.ai, this.player);
-      this.aiPlan = null; // the hand and the board changed: think again
+    if (step.kind === "ascend") {
+      this.ascend(this.ai, this.player, step.uid);
+      this.aiPlan = null; // the hand changed: think again (now with an Ascendant card)
       return this.winner ? null : "think";
     }
     if (step.kind === "swap") {
@@ -409,10 +437,9 @@ export default class GameEngine {
       return "think";
     }
     const index = this.ai.hand.findIndex((c) => c.uid === step.uid);
-    const wasReady = isBurstReady(this.ai.burst);
     if (index >= 0) this.play(this.ai, this.player, index, step.target ?? null);
-    // The meter just filled: it may want to unleash it now, before it bleeds.
-    if (!wasReady && isBurstReady(this.ai.burst)) this.aiPlan = null;
+    // It can ascend now (primed and sealed): think again — now, or after a few more resonant cards?
+    if (canAscend(this.ai, this.player)) this.aiPlan = null;
     return this.winner ? null : "act";
   }
 

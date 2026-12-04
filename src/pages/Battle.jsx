@@ -14,12 +14,13 @@ import useDocumentTitle from "../hooks/useDocumentTitle";
 import { buildOpponentDeck } from "../scripts/opponents";
 import { AI_SPEEDS } from "../scripts/progression";
 import { ARENAS } from "../scripts/arenas";
-import { BURSTS, burstElement, isBurstReady } from "../scripts/burst";
+import { ASCENSIONS, burstElement, feedsBurst, isAscendable, isPrimed, liftFor } from "../scripts/burst";
 import { HAND_SIZE, canAfford, elementMultiplier, guards, mainValue, matchupLabel, previewAttackDamage } from "../scripts/rules";
 import { MOODS } from "../scripts/temperament";
 import { useProfile } from "../state/ProfileContext";
 import { cardTooltip } from "../features/battle/cardInfo";
 import { ArenaBadge, BurstFx, BurstMeter, UnitRow } from "../features/battle/Board";
+import { ELEMENT_THEMES } from "../cards/themes/themes";
 import { Confetti, Floaters, TiltCard, useChatter, useFloaters, useTouchFirst } from "../features/battle/effects";
 import useDragPlay from "../features/battle/useDragPlay";
 import CombatantBar from "../features/battle/CombatantBar";
@@ -100,7 +101,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
   const [selected, setSelected] = useState(null); // touch: index of the card being inspected
   const tutorial = useTutorial(coached);
 
-  const { state, playCard, burst, swap, mulligan, clash, endTurn, restart, forfeit } = useGame({
+  const { state, playCard, ascend, attune, swap, mulligan, clash, endTurn, restart, forfeit } = useGame({
     engineConfig: {
       // Upgraded cards (levels, upgrades, evolution) go in as card objects;
       // the engine plays them exactly like the originals.
@@ -126,13 +127,23 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
   }, [matchId]);
   const choosingHand = Boolean(mulliganPicks) && state.canMulligan;
   const [swapMode, setSwapMode] = useState(false);
+  const [ascendMode, setAscendMode] = useState(false); // picking a card to ascend
   const playerTurn = turn === "player" && !winner && !paused;
   const canAct = playerTurn && !choosingHand;
   const aiThinking = turn === "ai" && !winner && !paused;
   const latest = stripEmoji(log[log.length - 1]?.text ?? "");
   const canPlayAny = player.hand.some((c) => canAfford(c, player));
-  const burstReady = isBurstReady(player.burst);
-  const burstInfo = BURSTS[burstElement(player.burst)];
+  // Ascension: the meter is primed when full, sealed when its seal is met, ready when there's a card to ascend too.
+  const burstElementNow = burstElement(player.burst);
+  const burstPrimed = isPrimed(player.burst);
+  const burstReady = Boolean(player.burst.ready);
+  const sealedNoCard = burstPrimed && player.burst.sealed && !burstReady;
+  const ascendInfo = ASCENSIONS[burstElementNow];
+  const ascendBonus = player.burst.bonus ?? 0; // resonance: +0.15× per attuned card played this turn
+  const multFor = (card) => liftFor(card) + ascendBonus;
+  useEffect(() => {
+    if (!canAct || !burstReady) setAscendMode(false);
+  }, [canAct, burstReady]);
   const handCount = player.hand.length;
   const mood = MOODS[state.aiMood] ?? MOODS.focused;
   const foePortrait = mood.mouth ? { ...opponent.portrait, mouth: mood.mouth } : opponent.portrait;
@@ -197,6 +208,14 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
     swap(index);
   }
 
+  function doAscend(index) {
+    const card = player.hand[index];
+    if (!card || !isAscendable(player.burst, card)) return;
+    setSelected(null);
+    setAscendMode(false);
+    ascend(card.uid);
+  }
+
   function finishMulligan(indices) {
     mulligan(indices);
     setMulliganPicks(null);
@@ -214,6 +233,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
     }
     if (!canAct) return;
     if (swapMode) return doSwap(index);
+    if (ascendMode) return doAscend(index);
     if (!touch || selected === index) {
       if (canAfford(player.hand[index], player)) play(index);
     } else setSelected(index);
@@ -235,8 +255,8 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
   const dragged = drag ? player.hand[drag.index] : null;
   const aimingAtUnits = dragged?.type === "Attack" && ai.units.length > 0;
 
-  // Nothing left to do (no affordable card, no burst): the turn ends by itself after a few seconds.
-  const stuck = canAct && !canPlayAny && !burstReady && !drag && !swapMode && !tutorial.step;
+  // Nothing left to do (no affordable card, nothing to ascend): the turn ends by itself after a few seconds.
+  const stuck = canAct && !canPlayAny && !burstReady && !drag && !swapMode && !ascendMode && !tutorial.step;
   const [autoEnd, setAutoEnd] = useState(null);
   useEffect(() => {
     if (!stuck) {
@@ -257,7 +277,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
     return () => clearInterval(timer);
   }, [stuck, state, finishTurn]);
 
-  // Keyboard: 1–5 plays a card, B unleashes the burst, E (or S) ends the turn, Esc opens the menu.
+  // Keyboard: 1–5 plays a card, A picks a card to ascend, E (or S) ends the turn, Esc opens the menu.
   useEffect(() => {
     function onKey(event) {
       if (event.key === "Escape" && !winner && !menuOpen && !logOpen) setMenuOpen(true);
@@ -268,22 +288,23 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
         finishTurn();
         return;
       }
-      if (key === "b" && burstReady) {
-        burst();
+      if (key === "a" && burstReady) {
+        setAscendMode((on) => !on);
         return;
       }
       const index = Number(event.key) - 1;
       if (index >= 0 && index < player.hand.length) {
         setSelected(null);
         if (swapMode) doSwap(index);
+        else if (ascendMode) doAscend(index);
         else playCard(index);
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-    // doSwap only uses stable setters and swap()
+    // doSwap / doAscend only use stable setters, swap() and ascend()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [canAct, swapMode, burstReady, burst, player.hand.length, playCard, finishTurn, winner, menuOpen, logOpen]);
+  }, [canAct, swapMode, ascendMode, burstReady, player.hand.length, playCard, finishTurn, winner, menuOpen, logOpen]);
 
   const status = winner
     ? "Game over"
@@ -406,7 +427,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                     title={title ? `${profile.playerName} · ${title}` : profile.playerName}
                     active={playerTurn}
                     avatar={<Portrait portrait={PLAYER_PORTRAIT} size={40} title="You" className="h-9 w-9 sm:h-10 sm:w-10 land:h-8 land:w-8" />}
-                    burst={<BurstMeter stats={player} noBleed={state.rules.noBleed} />}
+                    burst={<BurstMeter stats={player} noBleed={state.rules.noBleed} onAttune={canAct ? attune : null} />}
                   />
                 </div>
               </div>
@@ -450,12 +471,18 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                 <>
                   <p className="min-w-0 flex-1 truncate text-left">
                     {canAct
-                      ? swapMode
+                      ? ascendMode
+                        ? `Pick a ${burstElementNow} card to make Ascendant — the lower its rarity, the higher it climbs.`
+                        : swapMode
                         ? "Pick a card to swap for a new one."
                         : autoEnd
                         ? `Nothing to play — ending your turn in ${autoEnd}…`
                         : !canPlayAny && !burstReady
                         ? "Out of aura — end your turn."
+                        : sealedNoCard
+                        ? `Ascension is sealed — you need a ${burstElementNow} card in hand.`
+                        : burstPrimed && !burstReady
+                        ? `Ascension is primed. ${ascendInfo.seal.hint}`
                         : touch
                         ? "Tap a card to read it, or drag it onto the table."
                         : ""
@@ -466,13 +493,25 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                   {canAct && burstReady && (
                     <Button
                       size="sm"
-                      variant="primary"
-                      className="burst-btn shrink-0"
+                      variant={ascendMode ? "ghost" : "primary"}
+                      className={`shrink-0 ${ascendMode ? "border-slate-700" : "burst-btn"}`}
                       data-coach="burst"
-                      onClick={burst}
-                      title={`Unleash ${burstInfo.name} (B): ${burstInfo.text}`}
+                      onClick={() => {
+                        setSwapMode(false);
+                        setAscendMode((on) => !on);
+                      }}
+                      aria-pressed={ascendMode}
+                      title={`Ascend (A): a ${burstElementNow} card in your hand becomes Ascendant for its next play — its numbers multiplied (a Common ×2 … a Mythic ×1.5${
+                        ascendBonus ? `, +${+ascendBonus.toFixed(2)} from resonance` : ""
+                      }), same aura cost, and ${ascendInfo.rider}.${ascendBonus ? "" : " Play more cards of its element first for resonance (+0.15× each)."}`}
                     >
-                      <Icon name={burstInfo.icon} /> {burstInfo.name}
+                      {ascendMode ? (
+                        "Cancel"
+                      ) : (
+                        <>
+                          <Icon name="sparkle" /> Ascend{ascendBonus > 0 && <span className="ml-1 opacity-80">+{+ascendBonus.toFixed(2)}×</span>}
+                        </>
+                      )}
                     </Button>
                   )}
                   {canAct && !player.swapped && !touch && (
@@ -480,7 +519,10 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                       size="sm"
                       variant="ghost"
                       className={`shrink-0 border-slate-700 ${swapMode ? "!border-amber-400 text-amber-200" : ""}`}
-                      onClick={() => setSwapMode((on) => !on)}
+                      onClick={() => {
+                        setAscendMode(false);
+                        setSwapMode((on) => !on);
+                      }}
                       title="Once a turn: discard a card and draw another. You can also drag a card onto the swap slot."
                       aria-pressed={swapMode}
                     >
@@ -523,6 +565,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                 const marked = choosingHand && mulliganPicks.has(index);
                 const isSelected = (touch && selected === index) || marked;
                 const affordable = canAfford(card, player);
+                const ascendable = ascendMode && isAscendable(player.burst, card);
                 const isDragged = drag?.index === index;
                 const shown = isAttack ? previewAttackDamage(card, player, ai) : card.board ? undefined : mainValue(card, player);
                 const guard = guards(ai)[0];
@@ -539,17 +582,19 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                         {...bind(index)}
                         onClick={() => handleCardTap(index)}
                         data-sfx={touch && selected !== index ? "tick" : "none"}
-                        disabled={choosingHand ? false : !canAct || (!touch && !affordable && !swapMode)}
+                        disabled={choosingHand ? false : !canAct || (ascendMode ? !ascendable : !touch && !affordable && !swapMode)}
                         aria-label={
                           choosingHand
                             ? `${marked ? "Keep" : "Redraw"} ${card.name}`
                             : swapMode
                             ? `Swap ${card.name}`
+                            : ascendMode
+                            ? `Ascend ${card.name}${ascendable ? ` (×${+multFor(card).toFixed(2)})` : ""}`
                             : `Play ${card.name} (${index + 1})${affordable ? "" : ", not enough aura"}`
                         }
                         aria-pressed={touch || choosingHand ? isSelected : undefined}
                         className={`hand-card relative block rounded-2xl transition-transform duration-200 ${
-                          choosingHand || swapMode || (canAct && affordable) ? "" : "hand-dim cursor-not-allowed"
+                          ascendMode ? (ascendable ? "is-ascend-pick" : "hand-dim cursor-not-allowed") : choosingHand || swapMode || (canAct && affordable) ? "" : "hand-dim cursor-not-allowed"
                         } ${isSelected ? "hand-selected" : ""}`}
                         data-tooltip-id={touch || drag ? undefined : "card-tip"}
                         data-tooltip-content={touch || drag ? undefined : cardTooltip(card, player, ai)}
@@ -562,6 +607,14 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                             displayValue={shown}
                           />
                         </TiltCard>
+                        {ascendable && (
+                          <span className="ascend-mult" aria-hidden="true">
+                            ×{+multFor(card).toFixed(2)}
+                          </span>
+                        )}
+                        {feedsBurst(player.burst, card) && !choosingHand && (
+                          <span className="burst-feed" style={{ "--burst": ELEMENT_THEMES[card.element]?.glow }} title="Charges your Ascension" aria-hidden="true" />
+                        )}
                         {marked && (
                           <span className="mulligan-mark" aria-hidden="true">
                             <Icon name="refresh" />

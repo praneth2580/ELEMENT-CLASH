@@ -15,7 +15,7 @@
 //   noStance                  elements are never strong or weak
 //   turnAura / maxAura        extra aura each turn / a higher aura cap
 //   fatigueStart              the round fatigue starts
-//   burstRate                 multiplier on Element Burst charge
+//   burstRate                 multiplier on Ascension meter charge
 //   noBleed                   the burst never bleeds
 //   burnOpponent              (Field cards) the player's opponent takes this at the start of each of their turns
 
@@ -82,14 +82,14 @@ export const ARENAS = {
     name: "Wellspring",
     element: "Water",
     icon: "sparkle",
-    text: "Element Bursts charge twice as fast.",
+    text: "Ascension meters charge twice as fast.",
     rule: { burstRate: 2 },
   },
   shrine: {
     name: "Moonlit Shrine",
     element: "Air",
     icon: "heart",
-    text: "Healing restores 50% more, and bursts never bleed.",
+    text: "Healing restores 50% more, and Ascension meters never bleed.",
     rule: { healPct: 50, noBleed: true },
   },
 };

@@ -13,7 +13,7 @@ import { FEATURES, FIRST_WIN_XP } from "../scripts/journey";
 import { SCALING_START_LEVEL } from "../scripts/encounters";
 import { BOONS, BOON_IDS, MODIFIERS, MODIFIER_IDS } from "../scripts/traits";
 import { ARENAS, ARENA_IDS } from "../scripts/arenas";
-import { BLEED_FROM, BURSTS } from "../scripts/burst";
+import { ASCENSIONS, BLEED_FROM } from "../scripts/burst";
 import { KEYWORDS, KEYWORD_IDS } from "../scripts/keywords";
 import {
   ADVANTAGE_MULTIPLIER,
@@ -61,7 +61,7 @@ export default function HowToPlay() {
       <div className="space-y-4">
         <Panel gold className="flex flex-col items-center gap-3 p-4 text-center sm:flex-row sm:text-left">
           <p className="flex-1 text-sm text-slate-300">
-            <b className="text-amber-200">Learn by playing.</b> A guided practice duel against Pip shows you aura, cards, the Element Burst and turns one step at a
+            <b className="text-amber-200">Learn by playing.</b> A guided practice duel against Pip shows you aura, cards, Ascension and turns one step at a
             time. Nothing is recorded.
           </p>
           <ButtonLink variant="primary" to="/battle" state={{ mode: "practice", tutorial: true, returnTo: "/how-to-play" }}>
@@ -141,21 +141,37 @@ export default function HowToPlay() {
           </p>
         </Section>
 
-        <Section icon="bolt" title="Element Burst">
+        <Section icon="sparkle" title="Ascension">
           <p>
-            Every aura you spend fills your <b>burst meter</b> — a 3-aura card fills it three times as much as a 1-aura card. When it's full, unleash
-            it at any moment of your turn. It costs nothing, and takes the element you've spent the most aura on this charge:
+            The meter under your health builds toward an <b>Ascension</b>: one of your cards evolves into an <b className="text-fuchsia-200">Ascendant</b> —
+            a rarity above Mythic — for its next play. It's something you plan for:
           </p>
+          <ol className="list-decimal space-y-1 pl-5">
+            <li>
+              <b>Attune.</b> Your meter is attuned to one element — at first, the one your deck holds most of. Only cards of that element charge it
+              (a 3-aura card three times as much as a 1-aura card); in your hand they wear a small glowing dot. Tap the meter's icon to re-attune
+              during your turn, but half the charge spills out.
+            </li>
+            <li>
+              <b>Seal.</b> A full meter is only <i>primed</i>. It can ascend a card once its element's <b>seal</b> is met — set it up first.
+            </li>
+            <li>
+              <b>Ascend.</b> Press <b>Ascend</b> and pick a card of the attuned element in your hand (an attack, shield, heal or unit). Until you play
+              it, it's Ascendant: its numbers multiplied at the same aura cost — the lower its rarity, the higher it climbs (a Common ×2, an
+              Uncommon ×1.9, a Rare ×1.8, an Epic ×1.7, a Legendary ×1.6, a Mythic ×1.5) — plus its element's bonus when it's played. Every card of
+              that element you played earlier the same turn adds +0.15× (<i>resonance</i>, up to three). Once played, it goes back to normal.
+            </li>
+          </ol>
           <ul className="grid gap-2 sm:grid-cols-2">
-            {Object.entries(BURSTS).map(([element, b]) => (
-              <Tile key={element} icon={b.icon} name={`${b.name} (${element})`}>
-                {b.text}
+            {Object.entries(ASCENSIONS).map(([element, a]) => (
+              <Tile key={element} icon={a.icon} name={element}>
+                When played, {a.rider}. <b className="text-amber-200">Seal — {a.seal.name}:</b> {a.seal.text}
               </Tile>
             ))}
           </ul>
           <p>
-            Holding a full meter is a risk: below {Math.round(BLEED_FROM * 100)}% HP your meter <b>bleeds</b> a little at the start of each of your
-            turns — the lower your HP, the faster. Your opponent has a meter too.
+            Holding a charge is a risk: below {Math.round(BLEED_FROM * 100)}% HP your meter <b>bleeds</b> a little at the start of each of your
+            turns — the lower your HP, the faster. Your opponent has a meter too, and you'll see when they ascend a card.
           </p>
         </Section>
 

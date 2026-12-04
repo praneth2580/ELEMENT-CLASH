@@ -33,8 +33,8 @@ export const TUTORIAL_STEPS = [
   {
     id: "burst",
     target: "you",
-    title: "Charge your burst",
-    text: "Every aura you spend fills the burst meter under your health — pricier cards fill it more. When it's full, unleash it any time in your turn for a big effect of the element you've spent the most on. Careful: below 75% HP the meter bleeds a little each turn.",
+    title: "Charge your Ascension",
+    text: "The meter under your health is attuned to one element (tap its icon to change it). Only cards of that element charge it — they wear a small glowing dot. When it's full and its seal is met (Fire needs the foe's shield broken, Earth needs 10 shield, and so on), press Ascend and pick a card of that element: it becomes Ascendant, a rarity above Mythic, with far bigger numbers for its next play (the lower its rarity, the higher it climbs). Careful: below 75% HP the meter bleeds a little each turn.",
   },
   {
     id: "end",

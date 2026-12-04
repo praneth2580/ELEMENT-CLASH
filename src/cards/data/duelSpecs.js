@@ -42,7 +42,7 @@ export const DUEL_SPECS = {
   // ---------------------------------------------------------------- relics
   "relic-ember-idol": { kind: "relic", cost: 1, charges: 3, trigger: "turnStart", buff: 3, text: "Start of your turn: your next attack deals +3." },
   "relic-aegis-stone": { kind: "relic", cost: 1, charges: 1, trigger: "lowHealth", shield: 20, text: "When you fall below 30% HP: gain 20 shield." },
-  "relic-prism-of-winds": { kind: "relic", cost: 2, charges: 4, trigger: "cardPlayed", burstBoost: 2, text: "Your next 4 cards charge your burst twice as much." },
+  "relic-prism-of-winds": { kind: "relic", cost: 2, charges: 4, trigger: "cardPlayed", burstBoost: 2, text: "Your next 4 cards charge your Ascension twice as much." },
   "relic-aura-chalice": { kind: "relic", cost: 1, charges: 3, trigger: "turnStart", aura: 1, text: "Start of your turn: +1 aura." },
   "relic-wanderers-compass": { kind: "relic", cost: 1, charges: 2, trigger: "turnEnd", draw: 1, text: "End of your turn: draw an extra card." },
 

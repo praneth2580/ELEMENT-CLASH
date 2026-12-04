@@ -26,7 +26,7 @@ test("duel: bot policies vs Nyx with random themed decks", () => {
       `${policy.padEnd(6)} win ${pct(runs.filter((r) => r.won).length, N)}  draw ${pct(runs.filter((r) => r.winner === "draw").length, N)}` +
         `  rounds ${avg(runs.map((r) => r.rounds)).toFixed(1)}  winner HP ${avg(runs.map((r) => r.winnerHP)).toFixed(0)}` +
         `  cards/turn ${(avg(runs.map((r) => r.plays)) / avg(runs.map((r) => r.turns))).toFixed(2)}` +
-        `  bursts ${avg(runs.map((r) => r.bursts)).toFixed(1)}  fatigue ${pct(runs.filter((r) => r.fatigue).length, N)}`,
+        `  ascensions ${avg(runs.map((r) => r.bursts)).toFixed(1)}  fatigue ${pct(runs.filter((r) => r.fatigue).length, N)}`,
       `       rounds ${JSON.stringify(hist)}`
     );
   }

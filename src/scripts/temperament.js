@@ -1,5 +1,5 @@
 // How an opponent behaves at the table, beyond which cards it picks: how long
-// it thinks, whether it hesitates over a card, when it unleashes its burst,
+// it thinks, whether it hesitates over a card, when it ascends a card,
 // how bold it is with the stakes, and how its mood swings as the duel goes.
 //
 // Every opponent has a temperament (rivals by name, generated foes by
@@ -13,7 +13,7 @@ export const TEMPERAMENTS = {
     think: [450, 900], // ms at normal speed, at the start of its turn
     consider: [350, 650], // holding a card up before playing it
     hesitate: 0.35, // chance to pick up one card, then change its mind
-    burst: "asap", // unleashes the moment the meter is full
+    burst: "asap", // unleashes the moment the burst is primed and sealed
     boldness: 0.55, // takes and raises the stakes
     tilt: 0.8, // how much its mood moves its play
   },

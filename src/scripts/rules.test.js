@@ -16,7 +16,7 @@ import Entity from "./Entity";
 import AI, { enumeratePlans } from "./Ai";
 import GameEngine from "./GameEngine";
 import { ARENAS, combineRules } from "./arenas";
-import { BURST_MAX, bleedFor, burstElement, chargeFor, isBurstReady, unleashBurst } from "./burst";
+import { BURST_MAX, ASCENDANT, RARITY_LIFT, ascendCard, ascendPower, attune, bleedFor, canAscend, chargeFor, isPrimed, mainElement, resonance, sealMet } from "./burst";
 import { getCard } from "./cardPool";
 import { moodFor, moodStyle, temperamentOf } from "./temperament";
 
@@ -225,16 +225,29 @@ describe("battlefields", () => {
   });
 });
 
-describe("Element Burst", () => {
-  test("spending aura charges the meter, more for pricier cards, toward the card's element", () => {
+describe("Ascension", () => {
+  test("only cards of the attuned element charge the meter, more for pricier ones", () => {
     const [a, d] = duel();
+    expect(a.burst.element).toBe("Fire"); // the deck's main element
     a.aura = 6;
     resolveCard(card({ element: "Water", cost: 1, value: 0 }), a, d);
-    expect(a.burst.charge).toBe(chargeFor(1));
+    expect(a.burst.charge).toBe(0);
+    resolveCard(card({ element: "Fire", cost: 1, value: 0 }), a, d);
     resolveCard(card({ element: "Fire", cost: 3, value: 0 }), a, d);
     expect(a.burst.charge).toBe(chargeFor(1) + chargeFor(3));
     expect(chargeFor(3)).toBe(3 * chargeFor(1));
-    expect(burstElement(a.burst)).toBe("Fire");
+  });
+
+  test("a meter starts attuned to what the deck holds most of", () => {
+    expect(mainElement([{ element: "Air" }, { element: "Water" }, { element: "Water" }, { element: "Neutral" }])).toBe("Water");
+  });
+
+  test("re-attuning spills half the charge", () => {
+    const [a] = duel();
+    a.burst = { charge: 60, element: "Fire" };
+    expect(attune(a, "Fire")).toBe(false);
+    expect(attune(a, "Earth")).toBe(true);
+    expect(a.burst).toEqual({ charge: 30, element: "Earth" });
   });
 
   test("Wellspring doubles the charge", () => {
@@ -249,59 +262,137 @@ describe("Element Burst", () => {
     expect(bleedFor(75, 100)).toBe(0);
     expect(bleedFor(25, 100)).toBeGreaterThan(bleedFor(50, 100));
     const [a] = duel();
-    a.burst = { charge: 80, spent: { Fire: 8 } };
+    a.burst = { charge: 80, element: "Fire" };
     a.HP = 40;
     expect(a.startTurn().bleed).toBe(bleedFor(40, 100));
     expect(a.burst.charge).toBe(80 - bleedFor(40, 100));
     const [b] = duel("shrine");
-    b.burst = { charge: 80, spent: { Fire: 8 } };
+    b.burst = { charge: 80, element: "Fire" };
     b.HP = 40;
     b.startTurn();
     expect(b.burst.charge).toBe(80);
   });
 
-  test("each element bursts its own way, and the meter empties", () => {
-    const full = (element) => ({ charge: BURST_MAX, spent: { [element]: 10 } });
+  test("a full meter is only primed: each element has a seal to meet first", () => {
+    const full = (element) => ({ charge: BURST_MAX, element });
+    // Fire — Breach: the foe has no shield.
     let [a, d] = duel();
     a.burst = full("Fire");
-    d.addShield(20);
-    expect(isBurstReady(a.burst)).toBe(true);
-    expect(unleashBurst(a, d).name).toBe("Inferno");
-    expect(d.HP).toBe(82); // through the shield
-    expect(d.pendingDotDamage()).toBe(12);
-    expect(a.burst.charge).toBe(0);
-
+    a.hand = [{ ...card({ element: "Fire" }), uid: 1 }];
+    d.addShield(5);
+    expect(isPrimed(a.burst)).toBe(true);
+    expect(canAscend(a)).toBe(false);
+    d.shield = 0;
+    expect(canAscend(a)).toBe(true);
+    // Water — Flow: a Shield or Heal card this turn.
     [a, d] = duel();
     a.burst = full("Water");
-    a.HP = 50;
-    a.addEffect({ type: "damage-over-time", value: 3, remaining: 2 });
-    unleashBurst(a, d);
-    expect(a.HP).toBe(72);
-    expect(a.effects.some((e) => e.type === "damage-over-time")).toBe(false);
-    expect(a.shield).toBe(10);
-
-    [a, d] = duel();
+    a.aura = 3;
+    expect(sealMet(a)).toBe(false);
+    resolveCard(card({ type: "Defend", element: "Earth", cost: 1, value: 4 }), a, d);
+    expect(sealMet(a)).toBe(true);
+    a.startTurn();
+    expect(sealMet(a)).toBe(false); // it's this turn's plays that count
+    // Earth — Bedrock: 10 shield.
+    [a] = duel();
     a.burst = full("Earth");
-    d.addShield(25);
-    unleashBurst(a, d);
-    expect(d.shield).toBe(0);
-    expect(d.HP).toBe(90);
-    expect(a.shield).toBe(22);
-
+    a.addShield(9);
+    expect(sealMet(a)).toBe(false);
+    a.addShield(1);
+    expect(sealMet(a)).toBe(true);
+    // Air — Gust: 2 cards this turn.
     [a, d] = duel();
     a.burst = full("Air");
-    a.aura = 6;
-    unleashBurst(a, d);
-    expect(a.aura).toBe(9); // past the cap
-    expect(previewAttackDamage(card({ element: "Earth", value: 10 }), a, d)).toBe(18);
+    a.aura = 3;
+    resolveCard(card({ cost: 1, value: 1 }), a, d);
+    expect(sealMet(a)).toBe(false);
+    resolveCard(card({ cost: 1, value: 1 }), a, d);
+    expect(sealMet(a)).toBe(true);
   });
 
-  test("the engine unleashes only a full meter, on your turn", () => {
+  test("ascending needs a card of the attuned element in hand", () => {
+    const [a] = duel();
+    a.burst = { charge: BURST_MAX, element: "Fire" };
+    a.hand = [{ ...card({ element: "Water" }), uid: 1 }];
+    expect(canAscend(a)).toBe(false);
+    expect(ascendCard(a, 1)).toBeNull();
+    a.hand.push({ ...card({ element: "Fire" }), uid: 2 });
+    expect(canAscend(a)).toBe(true);
+  });
+
+  test("an Ascendant card: rarity above Mythic, bigger numbers, same cost, its rider — for one play", () => {
+    const [a, d] = duel();
+    a.burst = { charge: BURST_MAX, element: "Fire" };
+    const original = { ...card({ element: "Fire", value: 15, cost: 2, special: { type: "block", value: 3 } }), uid: 7 };
+    a.hand = [original];
+    const done = ascendCard(a, 7);
+    expect(done.mult).toBe(2); // a Common climbs furthest
+    expect(a.hand[0]).toMatchObject({ uid: 7, rarity: ASCENDANT, value: 30, cost: 2, special: { value: 6 } });
+    expect(a.burst).toEqual({ charge: 0, element: "Fire" }); // the meter empties, still attuned
+    a.aura = 2;
+    resolveCard(a.takeCard(0), a, d);
+    expect(d.HP).toBe(70);
+    expect(d.pendingDotDamage()).toBe(12); // Blaze: burn 4 × 3
+    expect(a.discard[a.discard.length - 1]).toBe(original); // back to its old self
+  });
+
+  test("the lower the rarity, the higher the climb; resonance adds +0.15× per attuned card played first (up to three)", () => {
+    const [a] = duel();
+    a.burst = { charge: BURST_MAX, element: "Fire" };
+    const common = card({ rarity: "Common" });
+    const legendary = card({ rarity: "Legendary" });
+    expect(ascendPower(a, common)).toBe(RARITY_LIFT.Common);
+    expect(ascendPower(a, legendary)).toBeLessThan(ascendPower(a, common));
+    a.turnPlays = ["Fire", "Water", "Fire"];
+    expect(resonance(a)).toBe(2);
+    expect(ascendPower(a, common)).toBeCloseTo(RARITY_LIFT.Common + 0.3);
+    a.turnPlays = ["Fire", "Fire", "Fire", "Fire", "Fire"];
+    expect(ascendPower(a, common)).toBeCloseTo(RARITY_LIFT.Common + 0.45);
+  });
+
+  test("Ascendant units arrive with multiplied attack and health", () => {
+    const [a, d] = duel();
+    a.burst = { charge: BURST_MAX, element: "Earth" };
+    a.addShield(10);
+    const unit = { ...board("char-stonewarden"), uid: 3 };
+    a.hand = [unit];
+    expect(ascendCard(a, 3)).not.toBeNull();
+    a.aura = 6;
+    resolveCard(a.takeCard(0), a, d);
+    const lift = RARITY_LIFT[unit.rarity];
+    expect(a.units[0]).toMatchObject({ attack: Math.round(unit.board.attack * lift), health: Math.round(unit.board.health * lift) });
+    expect(a.shield).toBeGreaterThanOrEqual(10); // Stone: +10 shield
+  });
+
+  test("the engine ascends only with a primed and sealed meter, on your turn, and lets you re-attune", () => {
     const game = new GameEngine();
-    expect(game.playerBurst()).toBe(false);
-    game.player.burst = { charge: BURST_MAX, spent: { Earth: 5 } };
-    expect(game.playerBurst()).toBe(true);
-    expect(game.getState().events.some((e) => e.type === "burst" && e.side === "Player")).toBe(true);
+    const fire = { ...card({ element: "Earth" }), uid: 901 };
+    game.player.hand = [fire];
+    expect(game.playerAscend(901)).toBe(false);
+    game.player.burst = { charge: BURST_MAX, element: "Earth" };
+    expect(game.playerAscend(901)).toBe(false); // Bedrock: no shield yet
+    game.player.addShield(12);
+    expect(game.getState().player.burst.ready).toBe(true);
+    expect(game.playerAscend(901)).toBe(true);
+    expect(game.player.hand[0].rarity).toBe(ASCENDANT);
+    expect(game.getState().events.some((e) => e.type === "ascend" && e.side === "Player")).toBe(true);
+    expect(game.playerAttune("Air")).toBe(true);
+    expect(game.player.burst.element).toBe("Air");
+  });
+
+  test("the AI ascends a card when it can, and plays it", () => {
+    let ascended = 0;
+    for (let k = 0; k < 20; k++) {
+      const game = new GameEngine({ opponent: "brakk" }); // a brute: ascends as soon as it can
+      game.playerEndTurn();
+      game.ai.burst = { charge: BURST_MAX, element: "Earth" };
+      game.ai.hand = [{ ...card({ element: "Earth", cost: 1, value: 12 }), uid: 999 }];
+      game.ai.aura = 3;
+      game.ai.addShield(15);
+      game.aiPlay();
+      if (game.log.some((l) => / ascends /.test(l.text))) ascended++;
+    }
+    expect(ascended).toBe(20);
   });
 });
 

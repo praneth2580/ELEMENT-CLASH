@@ -228,8 +228,11 @@ export function RulesSummary() {
         they spring, and a <b>Field</b> card changes the battlefield's rules for a few rounds.
       </li>
       <li>
-        <b>Element Burst:</b> spending aura fills your meter (pricier cards fill it more). When it's full, unleash it any time in
-        your turn — the effect follows the element you've spent the most aura on. Below 75% HP the meter bleeds a little every turn.
+        <b>Ascension:</b> your meter is attuned to one element (tap its icon to change it; half the charge spills). Only that
+        element's cards charge it. Full, it's primed — once its seal is met (Fire: the foe has no shield; Water: you played a
+        Shield or Heal card this turn; Earth: you have 10+ shield; Air: you played 2+ cards this turn), press Ascend and pick a
+        card of that element: it becomes Ascendant (above Mythic) for its next play — numbers ×2 for a Common down to ×1.5 for
+        a Mythic, same cost, plus its element's bonus. Each attuned card played first that turn adds +0.15×. Below 75% HP the meter bleeds a little every turn.
       </li>
       <li>
         The element of the last card someone played is their <b>stance</b>. Attacking a stance your
@@ -246,7 +249,7 @@ export function RulesSummary() {
         side with more HP wins.
       </li>
       <li>Drag a card onto the table to play it. Touch: tap a card to see what it will do, tap it again to play it.</li>
-      <li>Keyboard: press 1–5 to play a card, B to unleash your burst, E to end your turn, Esc for the menu.</li>
+      <li>Keyboard: press 1–5 to play a card, A to ascend a card, E to end your turn, Esc for the menu.</li>
     </ul>
   );
 }

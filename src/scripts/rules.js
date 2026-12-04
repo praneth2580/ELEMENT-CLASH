@@ -3,7 +3,7 @@
 //
 // A turn: you get AURA_PER_TURN aura, then play as many cards as you can pay
 // for (each card costs its aura cost), then end your turn: your units strike
-// and you draw back up to HAND_SIZE. Spending aura charges your Element Burst
+// and you draw back up to HAND_SIZE. Spending aura charges your Ascension meter
 // (burst.js). The battlefield (arenas.js) and any Field card in play bend
 // some of these rules.
 //
@@ -15,7 +15,7 @@
 //   Trap                            lies hidden until its condition is met
 
 import { NO_RULES, combineRules } from "./arenas";
-import { chargeFor, BURST_MAX } from "./burst";
+import { applyRider, chargeFor, feedsBurst, BURST_MAX } from "./burst";
 
 export const MAX_HP = 100;
 // Aura: +AURA_PER_TURN at the start of your turn. Unspent aura carries over,
@@ -209,6 +209,7 @@ export function resolveCard(card, attacker, defender, { target = null } = {}) {
     if (card.special) lines.push(applySpecial(card.special, attacker, defender));
     const keywordLine = applyKeyword(card, attacker);
     if (keywordLine) lines.push(keywordLine);
+    if (card.ascended) applyRider(card, attacker, defender, lines);
   }
 
   chargeBurst(attacker, card, cost);
@@ -216,6 +217,7 @@ export function resolveCard(card, attacker, defender, { target = null } = {}) {
   checkLowHealth(defender, lines);
 
   attacker.turnPlays = [...(attacker.turnPlays ?? []), card.element];
+  attacker.turnTypes = [...(attacker.turnTypes ?? []), card.type];
   attacker.stance = card.element;
   return { lines, target: landed?.uid ?? null };
 }
@@ -516,9 +518,9 @@ export function fireRelics(entity, trigger, lines) {
 
 // ---------------------------------------------------------------- burst
 
-/** Spending `cost` aura on `card` charges the burst, toward the card's element. */
+/** Spending `cost` aura on a card of the attuned element charges the burst (other elements don't). */
 export function chargeBurst(entity, card, cost) {
-  if (!entity.burst) return;
+  if (!entity.burst || !feedsBurst(entity.burst, card)) return;
   const rules = rulesFor(entity);
   let charge = chargeFor(cost) * (rules.burstRate ?? 1);
   const prism = (entity.relics ?? []).find((r) => r.trigger === "cardPlayed" && r.burstBoost);
@@ -526,10 +528,7 @@ export function chargeBurst(entity, card, cost) {
     charge *= prism.burstBoost;
     spendRelic(entity, prism);
   }
-  const element = card.element && card.element !== "Neutral" ? card.element : null;
-  const spent = { ...entity.burst.spent };
-  if (element) spent[element] = (spent[element] ?? 0) + Math.max(1, cost);
-  entity.burst = { charge: Math.min(BURST_MAX, Math.round(entity.burst.charge + charge)), spent };
+  entity.burst = { ...entity.burst, charge: Math.min(BURST_MAX, Math.round(entity.burst.charge + charge)) };
 }
 
 // ---------------------------------------------------------------- units' turn

@@ -40,7 +40,7 @@ export function useFloaters(stats, matchId) {
 
 // What the opponent reacts to, most important first.
 const EVENT_LINES = [
-  ["burst", (e) => (e.side === "AI" ? "burst" : "yourBurst")],
+  ["ascend", (e) => (e.side === "AI" ? "burst" : "yourBurst")],
   ["clash", (e) => (e.side === "AI" ? "clash" : "yourClash")],
   ["trap", (e) => (e.side === "AI" ? "trap" : "yourTrap")],
   ["mood", (e) => (e.mood === "focused" ? null : e.mood)],

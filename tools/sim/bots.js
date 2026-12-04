@@ -1,37 +1,42 @@
 // Bot players for the balance simulations.
 
 import GameEngine from "../../src/scripts/GameEngine";
-import { enumeratePlans, evaluatePosition, simulate, DEFAULT_STYLE } from "../../src/scripts/Ai";
+import { chooseAscension, enumeratePlans, evaluatePosition, simulate, DEFAULT_STYLE } from "../../src/scripts/Ai";
 import { canAfford, resolveCard } from "../../src/scripts/rules";
-import { isBurstReady } from "../../src/scripts/burst";
+import { canAscend } from "../../src/scripts/burst";
 
 const best = (plans) => plans.reduce((a, b) => (b.score > a.score ? b : a));
 
-/** Plays the given steps ({ uid, target }) in order; returns how many cards were played. */
+/** Plays the given steps ({ uid, target }) in order, ascending a card the moment it can (then stops: the hand changed). */
 function playSteps(g, steps) {
   let plays = 0;
   for (const { uid, target } of steps) {
     const i = g.player.hand.findIndex((c) => c.uid === uid);
     if (i >= 0 && g.playerPlay(i, { target })) plays++;
     if (g.winner) break;
+    if (canAscend(g.player, g.ai)) {
+      g.playerAscend(chooseAscension(g.player, g.ai));
+      return { plays, burst: true };
+    }
   }
-  return plays;
+  return { plays, burst: false };
 }
 
-/** Bots unleash a full burst as soon as it's ready (it changes the hand, so the turn is planned again after it). */
+/** Bots ascend their best card as soon as the meter is primed and sealed. */
 function burstIfReady(g) {
-  if (!g.winner && isBurstReady(g.player.burst)) g.playerBurst();
+  if (!g.winner && canAscend(g.player, g.ai)) g.playerAscend(chooseAscension(g.player, g.ai));
 }
 
-/** Plays a turn: burst whenever the meter is full, otherwise the plan `plan(g)` returns. */
+/** Plays a turn: the plan `plan(g)` returns, ascending whenever it can (and planning again after). */
 const withBurst = (plan) => (g) => {
   let plays = 0;
-  for (let pass = 0; pass < 4 && !g.winner; pass++) {
+  for (let pass = 0; pass < 5 && !g.winner; pass++) {
     burstIfReady(g);
     const steps = g.winner ? [] : plan(g);
     if (!steps.length) break;
-    plays += playSteps(g, steps);
-    if (!isBurstReady(g.player.burst)) break; // it filled mid-turn: unleash and plan again
+    const done = playSteps(g, steps);
+    plays += done.plays;
+    if (!done.burst) break;
   }
   burstIfReady(g);
   return plays;
@@ -105,7 +110,7 @@ export function playDuel(config, policy = "greedy") {
     rounds: g.round,
     hpLeft: g.player.HP,
     winnerHP: g.winner === "Player" ? g.player.HP : g.ai.HP,
-    bursts: g.log.filter((l) => l.text.includes("unleashes")).length,
+    bursts: g.log.filter((l) => l.text.includes(" ascends ")).length,
     fatigue: g.log.some((l) => l.text.includes("Fatigue")),
     ...stats,
   };

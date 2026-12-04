@@ -147,7 +147,7 @@ test("tutorial: replayed from Settings, it coaches a practice duel step by step 
   expect(within(coach()).getByText(/^play a card$/i)).toBeInTheDocument();
   expect(within(coach()).queryByRole("button", { name: /^next$/i })).toBeNull();
   fireEvent.click(screen.getAllByRole("button", { name: /^play /i })[0]);
-  expect(within(coach()).getByText(/^charge your burst$/i)).toBeInTheDocument();
+  expect(within(coach()).getByText(/^charge your ascension$/i)).toBeInTheDocument();
   fireEvent.click(within(coach()).getByRole("button", { name: /^next$/i }));
   expect(within(coach()).getByText(/^end your turn$/i)).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: /end turn/i }));
@@ -191,7 +191,11 @@ test("ending the turn without playing keeps the hand; the log viewer shows the d
   const before = screen.getAllByRole("button", { name: /^play /i }).map((b) => b.getAttribute("aria-label"));
   fireEvent.click(screen.getByRole("button", { name: /end turn/i }));
   expect(screen.getByText(/pip's turn/i)).toBeInTheDocument();
-  expect(screen.getAllByRole("button", { name: /^play /i }).map((b) => b.getAttribute("aria-label"))).toEqual(before);
+  // Same hand (plus one card on the Tidepool Grotto, where everyone draws an extra card at the end of a turn).
+  const after = screen.getAllByRole("button", { name: /^play /i }).map((b) => b.getAttribute("aria-label"));
+  const grotto = screen.queryAllByText(/tidepool grotto/i).length > 0;
+  expect(after.slice(0, before.length)).toEqual(before);
+  expect(after).toHaveLength(before.length + (grotto ? 1 : 0));
   act(() => jest.advanceTimersByTime(1500));
   fireEvent.click(screen.getByRole("button", { name: /menu/i }));
   fireEvent.click(screen.getByRole("button", { name: /^forfeit match/i }));

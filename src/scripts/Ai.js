@@ -1,4 +1,4 @@
-import { BURST_MAX, isBurstReady, unleashBurst } from "./burst";
+import { ASCENSIONS, ascendPower, ascendables, ascendedVersion, burstElement, canAscend, feedsBurst, isPrimed, resonance, sealMet } from "./burst";
 import Entity, { cloneContext } from "./Entity";
 import { AURA_PER_TURN, canAfford, cardCost, guards, previewAttackDamage, resolveCard } from "./rules";
 import { moodNoise, moodStyle, temperamentOf } from "./temperament";
@@ -60,6 +60,9 @@ export function evaluatePosition(me, them, style = DEFAULT_STYLE) {
   const myHpWeight = (me.HP < me.maxHP * 0.35 ? 1.5 : 1) * s.safety;
   const theirHpWeight = (them.HP < them.maxHP * 0.35 ? 1.3 : 1) * s.damage;
   const charge = me.burst?.charge ?? 0;
+  // A primed burst is worth more once its seal is met (and more again with resonance),
+  // so the AI plans turns that open the seal: breaking shields, building one, …
+  const primed = isPrimed(me.burst) ? (sealMet(me, them) ? 10 + 3 * resonance(me) : 4) : 0;
 
   return (
     myHpWeight * me.HP -
@@ -71,8 +74,7 @@ export function evaluatePosition(me, them, style = DEFAULT_STYLE) {
     s.dot * (Math.min(them.HP, them.pendingDotDamage()) - Math.min(me.HP, me.pendingDotDamage())) +
     s.aura * Math.min(me.aura, 6) + // unspent aura can power a bigger turn later
     s.board * (boardValue(me) - boardValue(them, { countTraps: false })) +
-    s.burst * charge +
-    (charge >= BURST_MAX ? 6 : 0)
+    s.burst * (charge + primed * 8.33)
   );
 }
 
@@ -131,6 +133,28 @@ export function enumeratePlans(me, them, style) {
   return plans;
 }
 
+/**
+ * Which hand card `me` should ascend: the one whose Ascendant form, played
+ * now, leaves the best position (one it can't afford yet only if none can be
+ * played now). Returns its uid, or null.
+ */
+export function chooseAscension(me, them, style = DEFAULT_STYLE) {
+  let best = null;
+  for (const card of ascendables(me)) {
+    let score;
+    if (canAfford(card, me)) {
+      const [self, foe] = simulate(me, them);
+      const index = self.hand.findIndex((c) => c.uid === card.uid);
+      const ascended = ascendedVersion(card, ascendPower(me, card));
+      self.hand[index] = ascended;
+      resolveCard(self.takeCard(index), self, foe, { target: chooseTarget(ascended, self, foe) });
+      score = evaluatePosition(self, foe, style);
+    } else score = -WIN_SCORE + (card.value ?? 0);
+    if (!best || score > best.score) best = { uid: card.uid, score };
+  }
+  return best?.uid ?? null;
+}
+
 export default class AI extends Entity {
   /**
    * options.randomChance: chance to play a random turn instead of the best one.
@@ -154,12 +178,12 @@ export default class AI extends Entity {
 
   /**
    * Chooses what to do this turn against `opponent`: a list of steps, each
-   * { kind: "card", uid, target } or { kind: "burst" } or { kind: "swap", uid }.
-   * A burst or a swap changes the hand, so the plan ends there and is made
-   * again afterwards.
+   * { kind: "card", uid, target } or { kind: "ascend", uid } or { kind: "swap", uid }.
+   * An ascension or a swap changes the hand, so the plan ends there and is
+   * made again afterwards.
    */
   planTurn(opponent) {
-    if (this.shouldBurst(opponent)) return [{ kind: "burst" }];
+    if (this.shouldAscend(opponent)) return [{ kind: "ascend", uid: this.pickAscension(opponent) }];
     const swap = this.swapChoice();
     if (swap) return [{ kind: "swap", uid: swap.uid }];
 
@@ -177,21 +201,38 @@ export default class AI extends Entity {
     return (best?.steps ?? []).map((s) => ({ kind: "card", ...s }));
   }
 
-  /** Whether to unleash a full burst now, by temperament. */
-  shouldBurst(opponent) {
-    if (!isBurstReady(this.burst)) return false;
+  /** Which card to ascend (see chooseAscension). */
+  pickAscension(opponent) {
+    return chooseAscension(this, opponent, this.currentStyle());
+  }
+
+  /**
+   * Whether to ascend a card now (primed, sealed, a card of its element in
+   * hand), by temperament. Patient ones first play the attuned cards they can,
+   * for resonance; proud and cold ones wait until it decides the duel.
+   */
+  shouldAscend(opponent) {
+    if (!canAscend(this, opponent)) return false;
     const hurt = this.HP < this.maxHP * 0.75; // the meter is bleeding
     const foeLow = opponent.HP < opponent.maxHP * 0.35;
     const stuck = !this.hand.some((c) => canAfford(c, this));
+    const moreResonance =
+      resonance(this) < 3 && this.hand.filter((c) => feedsBurst(this.burst, c) && canAfford(c, this)).length > 1; // keep one to ascend
     switch (this.temperament.burst) {
       case "asap":
         return true;
       case "patient":
-        return hurt || foeLow || stuck;
+        return hurt || foeLow || stuck || !moreResonance;
       case "finisher": {
         if (this.HP < this.maxHP * 0.5 || stuck) return true;
+        const uid = this.pickAscension(opponent);
+        const card = this.hand.find((c) => c.uid === uid);
+        if (!card || !canAfford(card, this)) return false;
         const [self, foe] = simulate(this, opponent);
-        unleashBurst(self, foe);
+        const index = self.hand.findIndex((c) => c.uid === uid);
+        const ascended = ascendedVersion(card, ascendPower(this, card));
+        self.hand[index] = ascended;
+        resolveCard(self.takeCard(index), self, foe, { target: chooseTarget(ascended, self, foe) });
         return foe.isDefeated() || foe.HP < foe.maxHP * 0.25;
       }
       case "surprise":
@@ -199,6 +240,18 @@ export default class AI extends Entity {
       default:
         return true;
     }
+  }
+
+  /**
+   * Its turn is about to end with a sealed meter. A seal that comes from this
+   * turn's plays (Flow, Gust) is lost by waiting, so it ascends now (the card
+   * stays Ascendant in hand); a lasting one a finisher may keep — unless the
+   * meter is bleeding.
+   */
+  ascendBeforeEnd(opponent) {
+    if (!canAscend(this, opponent)) return false;
+    if (this.temperament.burst !== "finisher") return true;
+    return Boolean(ASCENSIONS[burstElement(this.burst)].seal.turnLocked) || this.HP < this.maxHP * 0.75;
   }
 
   /** A card to swap away when nothing in hand is playable: the priciest one. */
@@ -225,6 +278,7 @@ function randomPlan(me, opponent) {
     self.takeCard(index);
     self.spendAura(cardCost(card, self));
     self.turnPlays = [...self.turnPlays, card.element];
+    self.turnTypes = [...(self.turnTypes ?? []), card.type];
     steps.push({ kind: "card", uid: card.uid, target: chooseTarget(card, self, opponent) });
   }
 }

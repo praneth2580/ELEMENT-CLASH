@@ -40,6 +40,7 @@ const Card = ({
   keyword,
   rarity,
   board,
+  ascended,
   progress,
   size = "md",
   specialReady,
@@ -50,15 +51,17 @@ const Card = ({
   badge,
   className = "",
 }) => {
+  // Ascendant (a rarity above Mythic, only ever in a duel) wears the Mythic frame and more on top.
+  const shownRarity = ascended ? "Mythic" : rarity;
   const def = useMemo(() => {
     const base = getBaseCard(id);
     // Board cards (units, gear, relics, fields, traps) draw their own definition, duel rules and all.
-    if (board && base?.duel) return base;
-    const record = { id, name, element, type, rarity, value, cost, ...(special ? { special } : {}), ...(keyword ? { keyword } : {}) };
+    if (board && base?.duel) return ascended ? { ...base, rarity: shownRarity, duel: { ...base.duel, ...board } } : base;
+    const record = { id, name, element, type, rarity: shownRarity, value, cost, ...(special ? { special } : {}), ...(keyword ? { keyword } : {}) };
     return fromLegacy(record, base ? { visual: base.visual, collectionNumber: base.collectionNumber } : {});
     // special is an object that may be recreated with the same contents
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, name, element, type, rarity, value, cost, Boolean(board), special?.type, special?.value, special?.duration, keyword?.type, keyword?.value]);
+  }, [id, name, element, type, shownRarity, value, cost, Boolean(board), board?.attack, board?.health, Boolean(ascended), special?.type, special?.value, special?.duration, keyword?.type, keyword?.value]);
 
   return (
     <CardView
@@ -70,8 +73,8 @@ const Card = ({
       displayValue={displayValue !== value ? displayValue : undefined}
       count={count}
       locked={locked}
-      badge={badge}
-      className={className}
+      badge={badge ?? (ascended ? `Ascendant ×${+ascended.mult.toFixed(2)}` : undefined)}
+      className={`${className} ${ascended ? "cv-ascendant" : ""}`}
     />
   );
 };

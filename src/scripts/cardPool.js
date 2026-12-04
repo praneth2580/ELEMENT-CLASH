@@ -38,6 +38,7 @@ export const RARITY_COLORS = {
   Epic: "#c084fc",
   Legendary: "#facc15",
   Mythic: "#fb7185",
+  Ascendant: "#f0abfc", // above Mythic: a card ascended in a duel
 };
 
 export function getCard(id) {

@@ -1,5 +1,5 @@
 // Battle sounds, worked out from how the duel's state changed: the card each
-// side played (by element), bursts and traps springing, damage, shields,
+// side played (by element), ascensions and traps springing, damage, shields,
 // healing, whose turn it is, and the result. Also sets the battle music to the opponent's element.
 
 import { useEffect, useRef } from "react";
@@ -38,7 +38,7 @@ export default function useBattleSounds(state, opponent) {
     const lastSeen = p.events?.[p.events.length - 1]?.id ?? -1;
     for (const e of state.events ?? []) {
       if (e.id <= lastSeen) continue;
-      if (e.type === "burst") sfx("combo", { tier: 3 });
+      if (e.type === "ascend") sfx("combo", { tier: 3 });
       else if (e.type === "trap") sfx("combo", { delay: 0.05, tier: 1 });
       else if (e.type === "clash") sfx("combo", { tier: 2 });
     }

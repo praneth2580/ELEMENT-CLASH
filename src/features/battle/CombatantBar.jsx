@@ -1,5 +1,5 @@
 // A seat at the card table: a nameplate with portrait, name, aura, HP (with
-// shield) and the Element Burst meter, and — only when there is something to
+// shield) and the Ascension meter, and — only when there is something to
 // show — stance, effects, gear, relics and traps.
 // Effects of the same kind are merged into one chip so a pile of burns reads
 // as one number. `compact` (the opponent) keeps just HP and small effect icons:

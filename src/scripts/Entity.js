@@ -1,5 +1,5 @@
 import { shuffle } from "../functions";
-import { bleedFor, emptyBurst } from "./burst";
+import { bleedFor, canAscend, emptyBurst, mainElement, resonance, resonanceBonus, revertAscended, sealMet } from "./burst";
 import { getCard } from "./cardPool";
 import { buildThemedDeck } from "./deckRules";
 import { AURA_PER_TURN, HAND_SIZE, MAX_AURA, MAX_HP, MAX_SHIELD, SHIELD_RETAIN, createContext, fireRelics, rulesFor, sumEffects } from "./rules";
@@ -37,8 +37,8 @@ export default class Entity {
     this.stance = null; // element of the last card played
     this.turnsTaken = 0;
     this.turnPlays = []; // elements played this turn
+    this.turnTypes = []; // and their types (Attack, Defend, …)
     this.swapped = false; // the once-a-turn card swap is used
-    this.burst = emptyBurst();
     // On the board
     this.units = [];
     this.equipment = null;
@@ -48,6 +48,7 @@ export default class Entity {
     this.handSize = handSize;
     // `cards`: the deck as card ids or card objects. Defaults to a random deck.
     this.deck = shuffle((cards ?? buildThemedDeck()).map(instantiate));
+    this.burst = emptyBurst(mainElement(this.deck)); // attuned to what the deck holds most of
     this.hand = [];
     this.discard = [];
     if (this.traits.startShield) this.addShield(this.traits.startShield);
@@ -79,7 +80,7 @@ export default class Entity {
   takeCard(index) {
     const [card] = this.hand.splice(index, 1);
     if (!card) return null;
-    this.discard.push(card);
+    this.discard.push(revertAscended(card)); // an Ascendant card is Ascendant for one play
     return card;
   }
 
@@ -88,14 +89,14 @@ export default class Entity {
     if (this.swapped || !this.hand[index]) return null;
     const [old] = this.hand.splice(index, 1);
     const drawn = this.drawCard();
-    this.discard.push(old); // after the draw, so the same card can't come straight back
+    this.discard.push(revertAscended(old)); // after the draw, so the same card can't come straight back
     this.swapped = true;
     return drawn ?? old;
   }
 
   /** Before the first turn: put these hand cards back, shuffle, and draw as many. */
   mulligan(indices) {
-    const back = [...new Set(indices)].sort((a, b) => b - a).map((i) => this.hand.splice(i, 1)[0]).filter(Boolean);
+    const back = [...new Set(indices)].sort((a, b) => b - a).map((i) => revertAscended(this.hand.splice(i, 1)[0])).filter(Boolean);
     for (let i = 0; i < back.length; i++) this.drawCard();
     this.deck = shuffle([...this.deck, ...back]);
     return back.length;
@@ -142,6 +143,7 @@ export default class Entity {
     const bleed = rules.noBleed ? 0 : Math.min(this.burst.charge, bleedFor(this.HP, this.maxHP));
     if (bleed) this.burst = { ...this.burst, charge: this.burst.charge - bleed };
     this.turnPlays = [];
+    this.turnTypes = [];
     this.swapped = false;
     this.rally = 0;
     return { aura: this.aura - before, dot, fortified, regen, bleed, gearShield, relicLines };
@@ -276,7 +278,8 @@ export default class Entity {
       effects: this.effects.map((e) => ({ ...e })),
       hand: [...this.hand],
       turnPlays: [...this.turnPlays],
-      burst: { charge: this.burst.charge, spent: { ...this.burst.spent } },
+      turnTypes: [...this.turnTypes],
+      burst: { ...this.burst },
       units: this.units.map((u) => ({ ...u })),
       equipment: this.equipment && { ...this.equipment },
       relics: this.relics.map((r) => ({ ...r })),
@@ -302,7 +305,8 @@ export default class Entity {
       turnPlays: [...this.turnPlays],
       swapped: this.swapped,
       effects: this.effects.map((e) => ({ ...e })),
-      burst: { charge: this.burst.charge, spent: { ...this.burst.spent } },
+      turnTypes: [...this.turnTypes],
+      burst: { ...this.burst, sealed: sealMet(this), ready: canAscend(this), resonance: resonance(this), bonus: resonanceBonus(this) },
       units: this.units.map((u) => ({ ...u })),
       equipment: this.equipment && { ...this.equipment },
       relics: this.relics.map((r) => ({ ...r })),

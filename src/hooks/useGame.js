@@ -33,7 +33,8 @@ export default function useGame({ engineConfig, aiDelay = NORMAL_SPEED, paused =
 
   /** Plays the card at `index` from your hand, aimed at `target` (an enemy unit's uid). False if you can't. */
   const playCard = useCallback((index, options) => act(() => engine.playerPlay(index, options)), [engine, act]);
-  const burst = useCallback(() => act(() => engine.playerBurst()), [engine, act]);
+  const ascend = useCallback((uid) => act(() => engine.playerAscend(uid)), [engine, act]);
+  const attune = useCallback((element) => act(() => engine.playerAttune(element)), [engine, act]);
   const swap = useCallback((index) => act(() => engine.playerSwap(index)), [engine, act]);
   const mulligan = useCallback((indices) => act(() => engine.playerMulligan(indices)), [engine, act]);
   const clash = useCallback(() => act(() => engine.playerClash()), [engine, act]);
@@ -73,5 +74,5 @@ export default function useGame({ engineConfig, aiDelay = NORMAL_SPEED, paused =
     return () => clearTimeout(timer);
   }, [paused, state, aiWait, aiDelay, engine, sync]);
 
-  return { state, playCard, burst, swap, mulligan, clash, endTurn, restart, forfeit, engine };
+  return { state, playCard, ascend, attune, swap, mulligan, clash, endTurn, restart, forfeit, engine };
 }
