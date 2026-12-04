@@ -8,6 +8,8 @@
 //   met             — rival ids met in the story (they can then be challenged in Duel)
 //   completed       — chapter ids finished
 //   endings         — endings reached
+//   version         — STORY_VERSION; saves from an older story restart at
+//                     chapter 1 (keeping the rivals met and endings reached)
 // }
 //
 // All functions are pure (profile in → profile out).
@@ -22,7 +24,10 @@ import { MAX_HP } from "./rules";
 
 const RIVAL_IDS = new Set(OPPONENTS.map((o) => o.id));
 
-export const emptyStory = () => ({ chapter: 0, beat: 0, flags: {}, choices: {}, met: [], completed: [], endings: [] });
+/** Bumped when the chapters change shape (2: the four element chapters). */
+export const STORY_VERSION = 2;
+
+export const emptyStory = () => ({ chapter: 0, beat: 0, flags: {}, choices: {}, met: [], completed: [], endings: [], version: STORY_VERSION });
 
 export const flagsMatch = (when, flags) => !when || Object.entries(when).every(([k, v]) => flags?.[k] === v);
 
@@ -48,7 +53,7 @@ export function sceneLines(lines = [], flags = {}, playerName = "You") {
   return lines
     .map((l) => (Array.isArray(l) ? l : flagsMatch(l.when, flags) ? l.line : null))
     .filter(Boolean)
-    .map(([speaker, text]) => [speaker, text.replaceAll("{name}", playerName)]);
+    .map(([speaker, text, art]) => (art ? [speaker, text.replaceAll("{name}", playerName), art] : [speaker, text.replaceAll("{name}", playerName)]));
 }
 
 // ---- duels ----------------------------------------------------------------------
@@ -84,7 +89,7 @@ export const storyTraits = (beat, flags) => (beat?.allies ? mergeTraits(...allyB
 export function currentDuel(story) {
   const at = currentBeat(story);
   if (!at?.beat || at.beat.type !== "duel") return null;
-  return { ...at, opponent: storyFoe(at.beat, at.chapter.id, at.index), traits: storyTraits(at.beat, story.flags) };
+  return { ...at, opponent: storyFoe(at.beat, at.chapter.id, at.index), traits: storyTraits(at.beat, story.flags), arena: at.beat.arena ?? null, power: at.beat.power ?? 1 };
 }
 
 // ---- moving on --------------------------------------------------------------------
@@ -168,7 +173,7 @@ export function beginStory(profile) {
 /** Story progress, for menus: { chapterNo, total, title, subtitle, finished }. */
 export function storyProgress(story) {
   const chapter = currentChapter(story);
-  return { chapterNo: Math.min(story.chapter + 1, CHAPTERS.length), total: CHAPTERS.length, title: chapter?.title, subtitle: chapter?.subtitle, finished: !chapter, act: chapter?.act };
+  return { chapterNo: Math.min(story.chapter + 1, CHAPTERS.length), total: CHAPTERS.length, title: chapter?.title, subtitle: chapter?.subtitle, finished: !chapter };
 }
 
 /**
@@ -181,6 +186,10 @@ export function sanitizeStory(raw, legacyLevel = 0) {
     return { ...fresh, met: OPPONENTS.filter((o) => legacyLevel > 0 && o.unlockLevel <= legacyLevel).map((o) => o.id) };
   }
   const count = (n) => (Number.isInteger(n) && n >= 0 ? n : 0);
+  const met = Array.isArray(raw.met) ? [...new Set(raw.met.filter((id) => RIVAL_IDS.has(id)))] : [];
+  const endings = Array.isArray(raw.endings) ? raw.endings.filter((e) => typeof e === "string") : [];
+  // An older story: its chapters no longer exist, so start again from chapter 1.
+  if (raw.version !== STORY_VERSION) return { ...fresh, met, endings };
   const chapter = Math.min(count(raw.chapter), CHAPTERS.length);
   const beatsInChapter = CHAPTERS[chapter]?.beats.length ?? 0;
   const strings = (obj) => Object.fromEntries(Object.entries(obj && typeof obj === "object" ? obj : {}).filter(([k, v]) => typeof k === "string" && typeof v === "string"));
@@ -189,8 +198,9 @@ export function sanitizeStory(raw, legacyLevel = 0) {
     beat: Math.min(count(raw.beat), beatsInChapter),
     flags: strings(raw.flags),
     choices: strings(raw.choices),
-    met: Array.isArray(raw.met) ? [...new Set(raw.met.filter((id) => RIVAL_IDS.has(id)))] : [],
+    met,
     completed: Array.isArray(raw.completed) ? raw.completed.filter((id) => CHAPTER_IDS.includes(id)) : [],
-    endings: Array.isArray(raw.endings) ? raw.endings.filter((e) => typeof e === "string") : [],
+    endings,
+    version: STORY_VERSION,
   };
 }

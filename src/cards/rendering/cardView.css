@@ -972,3 +972,319 @@
 @media (prefers-reduced-motion: reduce) {
   .cv-ascendant::before { animation: none; }
 }
+
+/* ==========================================================================
+   Card face v2 — laid out the way card games read: big art on top, the name
+   on a metal banner across its bottom edge (rarity gem at its centre), a big
+   cost gem and an element gem in the top corners, and the numbers as bold,
+   shaped badges (a red burst for damage, a steel shield, a green heart; a
+   unit's attack and health in the bottom corners). The small print — the
+   collection number, target chips — stays on the big detail view only.
+   ========================================================================== */
+.cv-inner {
+  padding-bottom: 0.4em;
+}
+
+/* ---- art: bigger, nearly edge to edge ---- */
+.cv-art {
+  height: calc(13em * var(--art-fit, 1));
+  margin: 0.32em 0.32em 0;
+  border-radius: 0.55em 0.55em 0.3em 0.3em;
+  border-width: 0.09em;
+}
+.cv-art-tall { height: calc(15.4em * var(--art-fit, 1)); }
+.cv-art-hazard { height: calc(12.2em * var(--art-fit, 1)); }
+.cv-art-arch { height: calc(12em * var(--art-fit, 1)); border-radius: 5em 5em 0.3em 0.3em; }
+/* a soft shade at the top (under the gems) and the bottom (under the banner) */
+.cv-art:not(.cv-art-wide):not(.cv-art-round)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.35), transparent 24%, transparent 64%, rgba(0, 0, 0, 0.55));
+}
+
+/* ---- the name banner ---- */
+.cv-name,
+.cv-cost ~ .cv-name {
+  position: relative;
+  z-index: 3;
+  justify-content: center;
+  height: 2.55em;
+  margin: -1.35em 0.15em 0;
+  padding: 0 0.9em;
+  overflow: visible;
+  border-radius: 0.55em;
+  border: 0.1em solid #0b0906;
+  background: linear-gradient(180deg, var(--m3) 0%, var(--m2) 38%, var(--m1) 100%);
+  box-shadow: 0 0.25em 0.45em rgba(0, 0, 0, 0.7), inset 0 0.08em 0 rgba(255, 255, 255, 0.45);
+}
+.cv-name::before {
+  content: "";
+  position: absolute;
+  inset: 0.2em;
+  border-radius: 0.38em;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.72));
+  box-shadow: inset 0 0 0 0.06em rgba(255, 255, 255, 0.12);
+}
+.cv-name-text {
+  position: relative;
+  flex: 0 1 auto;
+  text-align: center;
+  font-size: 1.28em;
+  color: #fff6e0;
+  text-shadow: 0 0.08em 0 #000, 0 0 0.5em color-mix(in srgb, var(--glow) 45%, transparent);
+}
+/* the rarity gem, on the banner's bottom edge */
+.cv-rgem {
+  position: absolute;
+  left: 50%;
+  bottom: -0.6em;
+  z-index: 4;
+  width: 1.05em;
+  height: 1.05em;
+  transform: translateX(-50%) rotate(45deg);
+  background: linear-gradient(135deg, #fff 0%, var(--gem) 42%, color-mix(in srgb, var(--gem) 40%, #000) 100%);
+  border: 0.11em solid #0b0906;
+  box-shadow: 0 0 0.55em var(--gem);
+}
+/* Field cards keep the banner over their wide art — at its foot now */
+.cv-art-wide .cv-name {
+  position: absolute;
+  top: auto;
+  bottom: 0.3em;
+  left: 0.3em;
+  right: 0.3em;
+  margin: 0;
+}
+
+/* ---- type line: centred under the banner ---- */
+.cv-type {
+  justify-content: center;
+  margin: 0.75em 0.75em 0;
+  font-size: 0.8em;
+  color: color-mix(in srgb, var(--ink) 55%, #8a8a8a);
+}
+
+/* ---- cost and element gems ---- */
+.cv-cost {
+  top: 0.12em;
+  left: 0.12em;
+  width: 3.45em;
+  height: 3.45em;
+  background: radial-gradient(circle at 35% 28%, #fffbe6 0, #ffe08a 18%, #e2a92c 46%, #8a5a10 76%, #3b2405 100%);
+  border: 0.14em solid #1a1205;
+  box-shadow:
+    0 0 0 0.1em #f4dc8f,
+    0 0 1em rgba(255, 196, 70, 0.45),
+    0 0.25em 0.5em rgba(0, 0, 0, 0.75),
+    inset 0 -0.3em 0.4em rgba(0, 0, 0, 0.45),
+    inset 0 0.2em 0.3em rgba(255, 255, 255, 0.55);
+}
+.cv-cost span {
+  font-size: 1.95em;
+  color: #fffdf6;
+  -webkit-text-stroke: 0.07em #2a1a03;
+  paint-order: stroke fill;
+  text-shadow: 0 0.08em 0 #2a1a03;
+}
+.cv-elgem {
+  position: absolute;
+  top: 0.62em;
+  right: 0.62em;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 2.45em;
+  height: 2.45em;
+  border-radius: 50%;
+  color: #fff;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 40%, #fff) 0, var(--accent) 38%, color-mix(in srgb, var(--accent) 30%, #000) 100%);
+  border: 0.12em solid #0b0b0b;
+  box-shadow: 0 0 0 0.08em var(--m3), 0 0 0.8em var(--glow), 0 0.2em 0.4em rgba(0, 0, 0, 0.7);
+}
+.cv-elgem svg {
+  width: 1.35em;
+  height: 1.35em;
+  filter: drop-shadow(0 0.06em 0.1em rgba(0, 0, 0, 0.8));
+}
+.card.size-xs .cv-elgem,
+.card.size-back .cv-elgem {
+  display: none;
+}
+/* the badges that sat under the old name plate move clear of the gems */
+.card-count { top: 4.1em; }
+.card-badge { top: 4.1em; }
+
+/* ---- rules text: centred, in a darker inset panel ---- */
+.cv-text {
+  margin: 0.45em 0.6em 0;
+  padding: 0.55em 0.7em;
+  text-align: center;
+  color: #efe9dc;
+  background: linear-gradient(180deg, rgba(12, 9, 6, 0.55), rgba(0, 0, 0, 0.72));
+  border: 0.08em solid color-mix(in srgb, var(--m3) 35%, transparent);
+}
+.cv-main {
+  font-weight: 600;
+}
+
+/* ---- the numbers: bold, shaped badges ---- */
+.cv-bottom {
+  min-height: 3.6em;
+  margin: 0.3em 0.45em 0;
+}
+.cv-bottom .cv-stat,
+.cv-statrow-unit .cv-stat {
+  position: relative;
+  flex: none;
+  flex-direction: column;
+  gap: 0;
+  width: 3.6em;
+  min-width: 3.6em;
+  height: 3.6em;
+  padding: 0;
+  border-radius: 50%;
+  border: 0.14em solid #0b0b0b;
+  box-shadow:
+    0 0 0 0.09em rgba(255, 255, 255, 0.55),
+    0 0.25em 0.5em rgba(0, 0, 0, 0.75),
+    inset 0 0.25em 0.3em rgba(255, 255, 255, 0.35),
+    inset 0 -0.3em 0.4em rgba(0, 0, 0, 0.45);
+}
+.cv-bottom .cv-stat-icon,
+.cv-statrow-unit .cv-stat-icon {
+  font-size: 0.78em;
+  margin-bottom: -0.1em;
+}
+.cv-bottom .cv-stat-num,
+.cv-statrow-unit .cv-stat-num {
+  font-size: 1.75em;
+  -webkit-text-stroke: 0.05em rgba(0, 0, 0, 0.85);
+  paint-order: stroke fill;
+}
+.cv-bottom .cv-stat-base {
+  position: absolute;
+  top: -1em;
+  right: 0;
+  padding: 0 0.3em;
+  border-radius: 0.3em;
+  background: rgba(0, 0, 0, 0.7);
+}
+.cv-stat-dmg { background: radial-gradient(circle at 35% 28%, #ffc2a0, #e5492c 45%, #6b130b); }
+.cv-stat-def { background: radial-gradient(circle at 35% 28%, #d6e8f5, #4f7fa8 45%, #142636); }
+.cv-stat-heal { background: radial-gradient(circle at 35% 28%, #d6fbd0, #3fae5a 45%, #0f3d1c); }
+/* a shield shape for the shield value */
+.cv-bottom .cv-stat-def {
+  border-radius: 0.5em 0.5em 50% 50% / 0.5em 0.5em 60% 60%;
+}
+/* a unit: attack (a gold blade badge) bottom left, health (a red drop) bottom right */
+.cv-statrow-unit {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.3em 0.4em 0;
+  gap: 0;
+}
+.cv-statrow-unit .cv-stat-atk {
+  border-radius: 0.6em;
+  transform: rotate(45deg);
+  width: 3.1em;
+  min-width: 3.1em;
+  height: 3.1em;
+  margin: 0.25em;
+  background: radial-gradient(circle at 30% 30%, #ffe6a8, #e3a42a 45%, #6a4008);
+}
+.cv-statrow-unit .cv-stat-atk > * {
+  transform: rotate(-45deg);
+}
+.cv-statrow-unit .cv-stat-hp {
+  border-radius: 50% 50% 50% 50% / 58% 58% 42% 42%;
+  background: radial-gradient(circle at 35% 28%, #ffb3b3, #d63a43 45%, #5b0f15);
+}
+
+/* ---- small print: on the big detail view only ---- */
+.card:not(.size-lg) .cv-chips {
+  display: none;
+}
+.card:not(.size-lg) .cv-footer:not(:has(.cv-footer-level)) {
+  display: none;
+}
+.card:not(.size-lg) .cv-footer > span:first-child,
+.card:not(.size-lg) .cv-footer-rarity {
+  visibility: hidden;
+}
+
+/* ---- the light on the card: a glare that follows the pointer; rarer cards
+   catch it as a holographic rainbow. A grid card also tilts towards it. ---- */
+.cv-glare {
+  position: absolute;
+  inset: 0.5em;
+  z-index: 6;
+  border-radius: 0.7em;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  mix-blend-mode: soft-light;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.15) 28%, transparent 58%);
+}
+.cv.is-pointer .cv-glare {
+  opacity: 1;
+}
+.cv[data-rarity="Rare"] .cv-glare,
+.cv[data-rarity="Epic"] .cv-glare,
+.cv[data-rarity="Legendary"] .cv-glare,
+.cv[data-rarity="Mythic"] .cv-glare,
+.cv[data-rarity="Ascendant"] .cv-glare {
+  mix-blend-mode: color-dodge;
+  background:
+    radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgba(255, 255, 255, 0.5), transparent 42%),
+    linear-gradient(115deg, transparent 18%, rgba(255, 107, 154, 0.35) 34%, rgba(255, 211, 107, 0.4) 44%, rgba(107, 255, 216, 0.4) 54%, rgba(107, 180, 255, 0.35) 64%, transparent 80%);
+  background-size: 100% 100%, 260% 260%;
+  background-position: center, var(--mx, 50%) var(--my, 50%);
+}
+.cv.is-pointer[data-rarity="Rare"] .cv-glare,
+.cv.is-pointer[data-rarity="Epic"] .cv-glare {
+  opacity: 0.6;
+}
+.cv.is-pointer.size-md,
+.cv.is-pointer.size-sm,
+.cv.is-pointer.size-lg {
+  transform: perspective(50em) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(-0.3em);
+  box-shadow:
+    0 1.2em 2.2em rgba(0, 0, 0, 0.75),
+    0 0 1.4em color-mix(in srgb, var(--glow) 35%, transparent),
+    inset 0 0 0 0.07em rgba(255, 255, 255, 0.28),
+    inset 0 0 0 0.2em rgba(0, 0, 0, 0.35);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cv.is-pointer.size-md,
+  .cv.is-pointer.size-sm,
+  .cv.is-pointer.size-lg {
+    transform: none;
+  }
+}
+
+/* The number badge sits at the bottom-right, overlapping the text panel's
+   corner, instead of taking a row of its own. */
+.cv-bottom {
+  position: relative;
+  z-index: 2;
+  min-height: 0;
+  margin-top: -1.9em;
+  margin-right: 0.15em;
+  pointer-events: none;
+}
+.cv-bottom > .cv-stat {
+  margin-left: auto;
+}
+.cv-text:has(+ .cv-bottom),
+.cv-text:has(+ .cv-statrow-unit) {
+  padding-bottom: 1.5em;
+}
+.cv-statrow-unit {
+  position: relative;
+  z-index: 2;
+  margin-top: -2em;
+  pointer-events: none;
+}

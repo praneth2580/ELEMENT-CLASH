@@ -6,6 +6,8 @@ import React, { useEffect, useRef, useState } from "react";
 import Icon from "../../components/Icon";
 import { ElementIcon } from "../../components/ui";
 import { ELEMENT_THEMES } from "../../cards/themes/themes";
+import { getBaseCard } from "../../cards/core/registry";
+import CardArtwork from "../../cards/rendering/CardArtwork";
 import { ARENAS } from "../../scripts/arenas";
 import { ASCENSIONS, BLEED_FROM, BURST_ELEMENTS, BURST_MAX, burstElement } from "../../scripts/burst";
 
@@ -35,6 +37,7 @@ export function UnitRow({ units, side, targetable = false, events = [], classNam
 
 function UnitToken({ unit, targetable, anim, foe }) {
   const hurt = unit.health < unit.maxHealth;
+  const art = getBaseCard(unit.id);
   return (
     <div
       className={`unit-token ${unit.guard ? "is-guard" : ""} ${unit.ready ? "" : "is-asleep"} ${targetable ? "is-target" : ""} ${anim ? `anim-unit-${anim}` : ""} ${foe ? "is-foe" : ""}`}
@@ -44,17 +47,16 @@ function UnitToken({ unit, targetable, anim, foe }) {
         unit.ready ? "" : ". Strikes from next turn"
       }`}
     >
+      <div className="unit-art">{art ? <CardArtwork card={art} /> : <ElementIcon element={unit.element} />}</div>
       <div className="unit-name">
-        <ElementIcon element={unit.element} /> <span>{unit.name.split(/[ ,]/)[0]}</span>
+        <span>{unit.name.split(/[ ,]/)[0]}</span>
       </div>
-      <div className="unit-stats">
-        <b className="unit-atk">
-          <Icon name="sword" /> {unit.attack}
-        </b>
-        <b className={`unit-hp ${hurt ? "is-hurt" : ""}`}>
-          <Icon name="heart" /> {unit.health}
-        </b>
-      </div>
+      <b className="unit-atk" aria-label={`${unit.attack} attack`}>
+        <span>{unit.attack}</span>
+      </b>
+      <b className={`unit-hp ${hurt ? "is-hurt" : ""}`} aria-label={`${unit.health} health`}>
+        <span>{unit.health}</span>
+      </b>
       {unit.guard && (
         <span className="unit-badge" aria-label="Guard">
           <Icon name="shield" />

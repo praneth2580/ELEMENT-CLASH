@@ -6,6 +6,7 @@ import Icon from "../../components/Icon";
 import { lineFor } from "../../scripts/temperament";
 
 let floaterId = 0;
+const LAND_MS = 270;
 
 /** Floating "-12" / "+8" numbers and a hit counter (for the shake) from stat changes. */
 export function useFloaters(stats, matchId) {
@@ -30,9 +31,15 @@ export function useFloaters(stats, matchId) {
     if (!out.length) return;
     const stamped = out.map((o) => ({ ...o, id: floaterId++ }));
     const ids = stamped.map((s) => s.id);
-    setItems((current) => [...current, ...stamped]);
-    if (dHP < 0) setHits((h) => h + 1);
-    timers.current.push(setTimeout(() => setItems((current) => current.filter((i) => !ids.includes(i.id))), 1400));
+    // Damage shows as the bolt lands (see CombatFx), not as it leaves.
+    const delay = dHP < 0 ? LAND_MS : 0;
+    timers.current.push(
+      setTimeout(() => {
+        setItems((current) => [...current, ...stamped]);
+        if (dHP < 0) setHits((h) => h + 1);
+      }, delay)
+    );
+    timers.current.push(setTimeout(() => setItems((current) => current.filter((i) => !ids.includes(i.id))), delay + 1400));
   }, [stats, matchId]);
 
   return { items, hits };
@@ -148,6 +155,13 @@ export function Floaters({ items }) {
         <span key={f.id} className={`floater ${f.kind}`}>
           {f.text}
           {f.kind.startsWith("shield") && <Icon name="shield" className="ml-1" />}
+          {(f.kind === "heal" || f.kind === "shield") && (
+            <span className="floater-motes">
+              {[0, 1, 2, 3, 4, 5].map((k) => (
+                <i key={k} style={{ "--k": k }} />
+              ))}
+            </span>
+          )}
         </span>
       ))}
     </div>

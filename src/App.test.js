@@ -45,12 +45,12 @@ test("story: begin from the main menu, read the opening, fight Pip; a loss lets 
   renderApp("/", { ...createProfile(), playerName: "Ash" });
   expect(screen.getByRole("heading", { name: /element clash/i })).toBeInTheDocument();
   fireEvent.click(screen.getByRole("link", { name: /begin the story/i }));
-  expect(screen.getByRole("heading", { name: /the trial of sparks/i })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: /^sparks$/i })).toBeInTheDocument();
 
-  // Read the opening scene line by line ({name} is the player's name).
-  expect(screen.getByText(/the academy of the four winds stands/i)).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: /^next$/i }));
-  expect(screen.getByText(/^Ash\. Good/)).toBeInTheDocument();
+  // The opening plays as a comic: panel by panel ({name} is the player's name).
+  expect(screen.getByText(/four winds tore the world apart/i)).toBeInTheDocument();
+  for (let i = 0; i < 4; i++) fireEvent.click(screen.getByRole("button", { name: /^next$/i }));
+  expect(screen.getByText(/^Ash\. Your trial/)).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: /^skip$/i }));
   fireEvent.click(screen.getByRole("button", { name: /^continue/i }));
 
@@ -61,7 +61,7 @@ test("story: begin from the main menu, read the opening, fight Pip; a loss lets 
   fireEvent.click(screen.getByRole("button", { name: /^menu$/i }));
   fireEvent.click(screen.getByRole("button", { name: /^forfeit match/i }));
   const results = screen.getByRole("dialog", { name: /defeat/i });
-  expect(within(results).getByText(/do you want to go again/i)).toBeInTheDocument(); // the script's own loss line
+  expect(within(results).getByText(/you should go again/i)).toBeInTheDocument(); // the script's own loss line
   expect(within(results).getByRole("button", { name: /try again/i })).toBeInTheDocument();
   expect(saved().story.chapter).toBe(0); // the story waits for a win
   fireEvent.click(within(results).getByRole("button", { name: /back to the story/i }));
@@ -94,7 +94,7 @@ test("free duel with Pip: you and Pip take turns, Pip talks, and a forfeit is re
   expect(left).toBeLessThan(gain);
   expect(screen.getAllByRole("button", { name: /^play /i })).toHaveLength(draws(hand[0]) ? 5 : 4);
   fireEvent.click(screen.getByRole("button", { name: /end turn/i }));
-  expect(screen.getByText(/pip's turn/i)).toBeInTheDocument();
+  expect(screen.getAllByText(/pip's turn/i).length).toBeGreaterThan(0);
 
   // Pip takes his turn, then round 2 starts with yours.
   letAiPlay();
@@ -109,12 +109,12 @@ test("free duel with Pip: you and Pip take turns, Pip talks, and a forfeit is re
   fireEvent.keyDown(window, { key: "1" });
   expect(screen.getAllByRole("button", { name: /^play /i })).toHaveLength(draws(first) ? held : held - 1);
   fireEvent.keyDown(window, { key: "e" });
-  expect(screen.getByText(/pip's turn/i)).toBeInTheDocument();
+  expect(screen.getAllByText(/pip's turn/i).length).toBeGreaterThan(0);
   letAiPlay();
   expect(screen.getAllByText(/^round 3$/i).length).toBeGreaterThan(0);
   expect(aura()).toBeLessThanOrEqual(nexus ? 8 : 6);
   fireEvent.keyDown(window, { key: "e" });
-  expect(screen.getByText(/pip's turn/i)).toBeInTheDocument();
+  expect(screen.getAllByText(/pip's turn/i).length).toBeGreaterThan(0);
 
   // Forfeit through the pause menu (it works on Pip's turn too) records a loss with no rewards.
   fireEvent.click(screen.getByRole("button", { name: /^menu$/i }));
@@ -190,7 +190,7 @@ test("ending the turn without playing keeps the hand; the log viewer shows the d
   keepHand();
   const before = screen.getAllByRole("button", { name: /^play /i }).map((b) => b.getAttribute("aria-label"));
   fireEvent.click(screen.getByRole("button", { name: /end turn/i }));
-  expect(screen.getByText(/pip's turn/i)).toBeInTheDocument();
+  expect(screen.getAllByText(/pip's turn/i).length).toBeGreaterThan(0);
   // Same hand (plus one card on the Tidepool Grotto, where everyone draws an extra card at the end of a turn).
   const after = screen.getAllByRole("button", { name: /^play /i }).map((b) => b.getAttribute("aria-label"));
   const grotto = screen.queryAllByText(/tidepool grotto/i).length > 0;

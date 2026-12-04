@@ -66,6 +66,7 @@ const P = {
   star: "M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8Z",
   flag: "M5.5 21V4 M5.5 4.5h11l-2 4 2 4h-11",
   play: "M7.5 4.5v15l12-7.5Z",
+  pause: "M7.5 5h3v14h-3Z M13.5 5h3v14h-3Z",
   refresh: "M19.5 12a7.5 7.5 0 1 1-2.2-5.3 M19.5 4v4h-4",
   pack: "M4.5 8 12 4l7.5 4v8.5L12 20.5l-7.5-4Z M4.5 8 12 12l7.5-4 M12 12v8.5 M8 6l7.5 4",
   zoomIn: "M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13Z M15.5 15.5 20.5 20.5 M10.5 7.5v6 M7.5 10.5h6",
@@ -99,7 +100,7 @@ const P = {
 };
 
 // Icons drawn as solid shapes rather than outlines.
-const FILLED = new Set(["fire", "water", "heart", "star", "play", "bolt", "damage", "burn"]);
+const FILLED = new Set(["fire", "water", "heart", "star", "play", "pause", "bolt", "damage", "burn"]);
 
 export default function Icon({ name, size = "1em", className = "", title, strokeWidth = 1.7, filled }) {
   const d = P[name];
@@ -127,3 +128,5 @@ export default function Icon({ name, size = "1em", className = "", title, stroke
 }
 
 export const ICON_NAMES = Object.keys(P);
+/** The raw 24×24 path data, for drawing icons inside a larger SVG. */
+export const ICON_PATHS = P;

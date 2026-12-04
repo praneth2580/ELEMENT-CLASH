@@ -110,7 +110,7 @@ export default function Journey() {
           <XpBar xp={profile.xp} className="mt-2" />
         </div>
         <p className="w-full text-sm text-slate-400 sm:w-auto sm:max-w-xs">
-          Win duels for XP (first wins give a bonus). Every level grants {SHARDS_PER_LEVEL} shards and brings a new foe. The road never ends:
+          The road between the Academy and the four lands never empties. Win duels for XP (first wins give a bonus). Every level grants {SHARDS_PER_LEVEL} shards and brings a new foe. The road never ends:
           an elite every 5 levels, a boss every 10.
         </p>
       </section>

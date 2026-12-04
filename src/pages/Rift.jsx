@@ -250,7 +250,7 @@ export default function Rift() {
     <Screen title="The Rift">
       {level >= unlockAt && (
         <Tip id="rift" title="How the Rift works" className="mb-4">
-          A run is a chain of duels against ever-stronger foes. Your HP carries over (with a short rest between duels), and every win lets you
+          Where Nyx fell, the summit tore open — and things keep climbing out. A run is a chain of duels against ever-stronger foes. Your HP carries over (with a short rest between duels), and every win lets you
           pick a boon. One loss ends the run — the deeper you got, the bigger the reward.
         </Tip>
       )}

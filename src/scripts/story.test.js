@@ -1,8 +1,10 @@
-import { CHAPTERS } from "../story/chapters";
+import { CHAPTERS, VILLAIN } from "../story/chapters";
+import { ARENAS } from "./arenas";
 import { SPEAKER_IDS } from "../story/speakers";
 import { getCard } from "./cardPool";
 import { createProfile, sanitizeProfile, unlockedOpponents } from "./progression";
-import { advanceStory, afterStoryDuel, beginStory, chooseStory, currentBeat, currentDuel, sanitizeStory, sceneLines, storyFinished, storyFoe } from "./story";
+import { LEGEND_SCENES } from "../story/LegendArt";
+import { STORY_VERSION, advanceStory, afterStoryDuel, beginStory, chooseStory, currentBeat, currentDuel, sanitizeStory, sceneLines, storyFinished, storyFoe } from "./story";
 import { OPPONENTS } from "./opponents";
 
 const FLAGS = { ally: ["mara", "ignis"], zephyra: ["spared", "captured"], ending: ["balance", "crowned", "free"] };
@@ -46,9 +48,37 @@ describe("story data", () => {
           expect(foe.name).toBeTruthy();
           expect(foe.maxHP).toBeGreaterThan(0);
           expect(foe.reward.win).toBeGreaterThan(0);
+          expect(ARENAS[beat.arena]).toBeTruthy(); // every duel is fought somewhere in the story
+          expect(beat.power).toBeGreaterThanOrEqual(1);
+          expect(beat.power).toBeLessThanOrEqual(5);
         }
       });
     }
+  });
+});
+
+describe("the timeline", () => {
+  test("four chapters, one per element, each a step up in power, ending with the villain", () => {
+    expect(CHAPTERS.map((c) => c.element)).toEqual(["Fire", "Water", "Earth", "Air"]);
+    const peak = CHAPTERS.map((c) => Math.max(...c.beats.filter((b) => b.type === "duel").map((b) => b.power)));
+    for (let i = 1; i < peak.length; i++) expect(peak[i]).toBeGreaterThanOrEqual(peak[i - 1]);
+    const finale = CHAPTERS.at(-1).beats.filter((b) => b.type === "duel").at(-1);
+    expect(finale.foe.opponent).toBe(VILLAIN);
+    expect(finale.power).toBe(5);
+    expect(finale.allies).toBe(true);
+  });
+
+  test("the villain is foreshadowed: every chapter before the last has a void-threaded boss or Nyx herself", () => {
+    for (const chapter of CHAPTERS.slice(0, -1)) {
+      const duels = chapter.beats.filter((b) => b.type === "duel");
+      expect(duels.some((b) => b.foe.opponent === VILLAIN || /void/i.test(b.foe.title ?? ""))).toBe(true);
+    }
+  });
+
+  test("scene lines stay comic-short", () => {
+    for (const chapter of CHAPTERS)
+      for (const beat of chapter.beats)
+        for (const l of beat.lines ?? []) expect((Array.isArray(l) ? l : l.line)[1].length).toBeLessThanOrEqual(80);
   });
 });
 
@@ -65,32 +95,37 @@ describe("playing the story", () => {
     // every story rival is met along the way
     expect(new Set(profile.story.met)).toEqual(new Set(OPPONENTS.map((o) => o.id)));
     expect(profile.track.titles.length).toBe(1);
-    expect(log.duels.length).toBeGreaterThan(20);
+    expect(log.duels.length).toBeGreaterThanOrEqual(12);
     // the ally choice gave its card
     expect(profile.collection[ally === "mara" ? "burning-frosted-strike" : "searing-magma-fist"]).toBeGreaterThan(0);
   });
 
-  test("choices change the story: Ignis's mood, the Hollow ambush and the finale's allies", () => {
-    const mara = playThrough({ ally: "mara", zephyra: "captured", crown: "free" }).log.duels;
-    const ignis = playThrough({ ally: "ignis", zephyra: "spared", crown: "free" }).log.duels;
-    const ignisDuel = (duels) => duels.find((d) => d.id === "ignis");
-    expect(ignisDuel(mara).modifiers.map((m) => m.id)).toContain("ferocious");
-    expect(ignisDuel(ignis).modifiers).toEqual([]);
-    const ambush = (duels) => duels.find((d) => d.id.startsWith("story-ch6"));
-    expect(ambush(mara).rank).toBe("elite");
-    expect(ambush(ignis).rank).toBe("foe");
+  test("choices change the story: the climb up the storm and the finale's allies", () => {
+    const captured = playThrough({ ally: "mara", zephyra: "captured", crown: "free" }).log.duels;
+    const spared = playThrough({ ally: "ignis", zephyra: "spared", crown: "free" }).log.duels;
+    const storm = (duels) => duels.find((d) => d.id.startsWith("story-air"));
+    expect(storm(captured).rank).toBe("elite");
+    expect(storm(spared).rank).toBe("foe");
   });
 
   test("losing a duel leaves the story where it was; chapters pay their rewards", () => {
     let p = beginStory(createProfile());
-    p = advanceStory(p); // ch1 opening scene
-    expect(currentDuel(p.story).opponent.id).toBe("pip");
+    p = advanceStory(p); // the opening comic
+    const first = currentDuel(p.story);
+    expect(first.opponent.id).toBe("pip");
+    expect(first.arena).toBe("nexus");
     expect(p.story.met).toEqual(["pip"]);
     const before = p.story;
     expect(afterStoryDuel(p, "loss").story).toEqual(before);
-    p = afterStoryDuel(p, "win");
-    const shards = p.shards;
-    p = advanceStory(p); // closing scene → chapter complete
+    let shards = p.shards;
+    for (let guard = 0; guard < 50 && p.story.chapter === 0; guard++) {
+      const at = currentBeat(p.story);
+      if (at.beat.type === "duel") p = afterStoryDuel(p, "win");
+      else {
+        if (at.index === at.chapter.beats.length - 1) shards = p.shards;
+        p = advanceStory(p);
+      }
+    }
     expect(p.story.chapter).toBe(1);
     expect(p.shards).toBe(shards + CHAPTERS[0].rewards.shards);
   });
@@ -98,6 +133,13 @@ describe("playing the story", () => {
   test("scene lines fill in the player's name and honour conditional lines", () => {
     const lines = sceneLines([["sel", "Hello, {name}."], { when: { ending: "free" }, line: ["narrator", "Wild."] }], { ending: "balance" }, "Ash");
     expect(lines).toEqual([["sel", "Hello, Ash."]]);
+  });
+
+  test("a line's illustration is kept, and every one named in the story exists", () => {
+    expect(sceneLines([["narrator", "Hi, {name}.", "winds"]], {}, "Ash")).toEqual([["narrator", "Hi, Ash.", "winds"]]);
+    const named = CHAPTERS.flatMap((c) => c.beats.flatMap((b) => b.lines ?? [])).map((l) => (Array.isArray(l) ? l : l.line)[2]).filter(Boolean);
+    expect(named.length).toBeGreaterThan(0);
+    for (const art of named) expect(LEGEND_SCENES).toContain(art);
   });
 });
 
@@ -115,5 +157,14 @@ describe("rivals and saves", () => {
     delete old.story;
     expect(sanitizeProfile(JSON.parse(JSON.stringify(old))).story.met.length).toBeGreaterThan(3);
     expect(sanitizeProfile(JSON.parse(JSON.stringify(createProfile()))).story.met).toEqual([]);
+  });
+
+  test("a save from the old nine-chapter story restarts at chapter 1, keeping rivals met and endings", () => {
+    const old = { chapter: 7, beat: 2, flags: { ally: "mara" }, choices: { ally: "mara" }, met: ["pip", "mara", "nyx"], completed: ["ch1", "ch2"], endings: ["free"] };
+    const story = sanitizeStory(old);
+    expect(story).toMatchObject({ chapter: 0, beat: 0, flags: {}, completed: [], met: ["pip", "mara", "nyx"], endings: ["free"], version: STORY_VERSION });
+    // …and a current save is kept as it is
+    const current = { ...old, chapter: 2, beat: 1, completed: ["fire", "water"], version: STORY_VERSION };
+    expect(sanitizeStory(current)).toMatchObject({ chapter: 2, beat: 1, completed: ["fire", "water"], flags: { ally: "mara" } });
   });
 });

@@ -219,6 +219,201 @@ code {
   }
 }
 
+/* ---- Story legend illustrations ------------------------------------------- */
+.legend-art {
+  animation: legend-in 0.5s ease-out;
+}
+.legend-spin {
+  animation: legend-spin 24s linear infinite;
+}
+.legend-flow {
+  animation: legend-flow 1.2s linear infinite;
+}
+.legend-pulse {
+  animation: legend-pulse 2.4s ease-in-out infinite;
+}
+.legend-fade {
+  animation: legend-fade 3s ease-in forwards;
+}
+@keyframes legend-fade {
+  to { opacity: 0.08; }
+}
+@keyframes legend-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+@keyframes legend-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes legend-flow {
+  to { stroke-dashoffset: -10; }
+}
+@keyframes legend-pulse {
+  50% { transform: scale(1.08); opacity: 0.6; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .legend-art,
+  .legend-spin,
+  .legend-flow,
+  .legend-pulse,
+  .legend-fade {
+    animation: none;
+  }
+}
+
+/* ---- Story comics ------------------------------------------------------------ */
+/* A panel: inked border, a slight tilt, halftone dots; it slides in, its
+   picture slowly pans, the figures step in and the bubble pops. */
+.comic-panel {
+  border: 3px solid #0a0a0f;
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px #f5e6c4, 0 10px 24px rgba(0, 0, 0, 0.55);
+  transform: rotate(var(--tilt, 0deg));
+  background: #0a0a0f;
+  animation: comic-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.comic-panel.is-past {
+  filter: saturate(0.75) brightness(0.8);
+  transition: filter 0.4s;
+}
+.comic-pan {
+  animation: comic-pan 9s ease-out both;
+}
+.comic-halftone {
+  background-image: radial-gradient(rgba(0, 0, 0, 0.28) 0.9px, transparent 1.3px);
+  background-size: 5px 5px;
+  mix-blend-mode: multiply;
+}
+.comic-figure {
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.7));
+  animation: comic-step-left 0.5s 0.1s ease-out both;
+}
+.comic-figure.from-right {
+  animation-name: comic-step-right;
+}
+.comic-figure.is-partner {
+  filter: brightness(0.7) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.7));
+}
+.comic-caption {
+  background: #fde68a;
+  color: #1c1306;
+  border: 2px solid #0a0a0f;
+  box-shadow: 3px 3px 0 #0a0a0f;
+  padding: 0.35rem 0.55rem;
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: clamp(0.78rem, 1.9vw, 0.95rem);
+  line-height: 1.3;
+  animation: comic-drop 0.4s 0.15s ease-out both;
+}
+.comic-bubble {
+  background: #fffdf5;
+  color: #111014;
+  border: 2px solid #0a0a0f;
+  border-radius: 1.1rem;
+  padding: 0.45rem 0.7rem;
+  font-weight: 700;
+  font-size: clamp(0.82rem, 2vw, 1rem);
+  line-height: 1.25;
+  box-shadow: 3px 3px 0 rgba(10, 10, 15, 0.85);
+  transform-origin: 15% 100%;
+  animation: comic-pop 0.35s 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+.comic-bubble.is-right {
+  transform-origin: 85% 100%;
+}
+/* the tail points down towards the speaker */
+.comic-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -14px;
+  left: 18%;
+  border: 8px solid transparent;
+  border-top: 14px solid #0a0a0f;
+  border-bottom: 0;
+}
+.comic-bubble::before {
+  content: "";
+  position: absolute;
+  bottom: -9px;
+  left: calc(18% + 2px);
+  border: 6px solid transparent;
+  border-top: 10px solid #fffdf5;
+  border-bottom: 0;
+  z-index: 1;
+}
+.comic-bubble.is-right::after {
+  left: auto;
+  right: 18%;
+}
+.comic-bubble.is-right::before {
+  left: auto;
+  right: calc(18% + 2px);
+}
+.comic-bubble.is-shout {
+  border-radius: 4px;
+  background: #fff7d6;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  font-weight: 900;
+  clip-path: polygon(0 8%, 6% 0, 14% 6%, 24% 0, 34% 7%, 46% 0, 57% 6%, 68% 0, 79% 7%, 90% 0, 100% 8%, 97% 50%, 100% 92%, 90% 100%, 78% 94%, 66% 100%, 54% 94%, 42% 100%, 30% 94%, 18% 100%, 6% 94%, 0 92%, 3% 50%);
+  padding: 0.7rem 0.9rem;
+  animation-name: comic-shake;
+}
+.comic-bubble.is-shout::before,
+.comic-bubble.is-shout::after {
+  display: none;
+}
+.comic-name {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9a6b12;
+}
+.comic-progress-run {
+  width: 0;
+  animation-name: comic-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@keyframes comic-in {
+  from { opacity: 0; transform: rotate(var(--tilt, 0deg)) translateX(24px) scale(0.94); }
+}
+@keyframes comic-pan {
+  from { transform: scale(1.14) translate(2%, 1%); }
+  to { transform: scale(1.02) translate(0, 0); }
+}
+@keyframes comic-step-left {
+  from { opacity: 0; transform: translateX(-30%); }
+}
+@keyframes comic-step-right {
+  from { opacity: 0; transform: translateX(30%); }
+}
+@keyframes comic-drop {
+  from { opacity: 0; transform: translateY(-12px); }
+}
+@keyframes comic-pop {
+  from { opacity: 0; transform: scale(0.4); }
+}
+@keyframes comic-shake {
+  0% { opacity: 0; transform: scale(0.4); }
+  60% { opacity: 1; transform: scale(1.08) rotate(-2deg); }
+  80% { transform: scale(0.98) rotate(1.5deg); }
+}
+@keyframes comic-progress {
+  to { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .comic-panel,
+  .comic-pan,
+  .comic-figure,
+  .comic-caption,
+  .comic-bubble {
+    animation: none;
+  }
+}
+
 /* ---- Home screen ---------------------------------------------------------- */
 .home-bg {
   background:

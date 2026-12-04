@@ -75,16 +75,21 @@ export default function HowToPlay() {
 
         <Section icon="book" title="The story">
           <p>
-            The game is a story in nine chapters — from your trial at the Academy of the Four Winds to the summit where the Elemental Sovereign's
-            crown waits — followed by six region acts. Scenes play out between duels; tap or press Enter to read on.
+            The story is four chapters, one per element — <b>Sparks</b> (Fire), <b>Tides</b> (Water), <b>Stone</b> (Earth) and <b>Storm</b> (Air) —
+            on one timeline. Each chapter's boss carries the same black void threads and leaves a clue to the next, and all four lead to{" "}
+            <b>Nyx, the Void Archmage</b>.
+          </p>
+          <p>
+            Scenes play as <b>comics</b>: panels slide in by themselves like a short video. Tap or press Enter to go on sooner, Space to pause, ←
+            to go back. Every story duel is fought at a place from the story, and shows its <b>power</b> (1–5) — each chapter is a step up.
           </p>
           <p>
             You meet every rival in the story, and once met they can be challenged any time in <b>Duel</b>. Lose a story duel and you simply try
             again — the story waits for you.
           </p>
           <p>
-            A few <b>choices</b> matter: who you help first decides your ally (and a reward card), sparing or capturing a thief changes a later
-            fight, and the crown's fate decides your ending — and how the region acts begin. In the biggest duels your allies fight beside you.
+            A few <b>choices</b> matter: who stands with you at the summit (and a reward card), sparing or capturing a thief changes the climb,
+            and the crown's fate decides your ending. In the biggest duels your allies fight beside you.
           </p>
         </Section>
 

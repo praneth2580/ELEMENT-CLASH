@@ -61,15 +61,21 @@ const CostOrb = ({ value, title }) => (
   </div>
 );
 
-// Names stay on one line; fitCard() shrinks long ones to fit the plate.
-const NamePlate = ({ name, element }) => (
+// Names stay on one line; fitCard() shrinks long ones to fit the banner.
+// The banner crosses the bottom of the art, with the rarity gem at its centre.
+const NamePlate = ({ name, rarity }) => (
   <div className="cv-name">
     <span className="cv-name-text" title={name}>
       {name}
     </span>
-    <span className="cv-name-el" title={element}>
-      <Icon name={ELEMENT_THEMES[element]?.icon ?? "neutral"} />
-    </span>
+    {rarity && <i className="cv-rgem" role="img" aria-label={rarity} title={rarity} />}
+  </div>
+);
+
+/** The element, as a gem in the top-right corner (the cost is top-left). */
+const ElementGem = ({ element }) => (
+  <div className="cv-elgem" title={element}>
+    <Icon name={ELEMENT_THEMES[element]?.icon ?? "neutral"} />
   </div>
 );
 
@@ -99,7 +105,6 @@ const TypeLine = ({ card }) => {
           {card.subtype}
         </span>
       )}
-      <span className="cv-type-rarity">{card.rarity}</span>
     </div>
   );
 };
@@ -168,6 +173,9 @@ function Footer({ card, progress }) {
 
 // ---------------------------------------------------------------- layouts
 
+// The main number's badge: a red burst for damage, a steel shield, a green heart.
+const VALUE_TONE = { damage: "dmg", shield: "def", healingPower: "heal" };
+
 function SpellLayout({ card, displayValue }) {
   const s = card.duel ? { auraCost: card.duel.cost, damage: card.duel.damage, shield: card.duel.shield } : card.stats ?? {};
   const key = s.damage ? "damage" : s.healingPower ? "healingPower" : s.shield ? "shield" : null;
@@ -176,8 +184,8 @@ function SpellLayout({ card, displayValue }) {
   return (
     <>
       <CostOrb value={s.auraCost ?? 0} title={`Costs ${s.auraCost ?? 0} aura`} />
-      <NamePlate name={card.name} element={card.element} />
       <ArtWindow card={card} />
+      <NamePlate name={card.name} rarity={card.rarity} />
       <TypeLine card={card} />
       <div className="cv-text">
         {card.duel ? (
@@ -195,7 +203,7 @@ function SpellLayout({ card, displayValue }) {
           {!card.duel && s.target && <span className="cv-chip"><Icon name="target" /> {enumLabel(s.target)}</span>}
           {!card.duel && s.duration > 0 && <span className="cv-chip"><Icon name="hourglass" /> {s.duration}</span>}
         </div>
-        {key && <StatGem value={shown} base={base} icon={ATTRIBUTES[key].icon} label={ATTRIBUTES[key].label} />}
+        {key && <StatGem value={shown} base={base} icon={ATTRIBUTES[key].icon} label={ATTRIBUTES[key].label} tone={VALUE_TONE[key]} />}
       </div>
     </>
   );
@@ -206,10 +214,10 @@ function CharacterLayout({ card }) {
   if (card.duel) return <UnitLayout card={card} />;
   return (
     <>
-      <NamePlate name={card.name} element={card.element} />
       <ArtWindow card={card} shape="tall">
         <span className="cv-art-badge">{card.subtype}</span>
       </ArtWindow>
+      <NamePlate name={card.name} rarity={card.rarity} />
       <div className="cv-text cv-text-tight">
         <AbilityLines card={card} limit={3} />
         <Flavor card={card} />
@@ -230,8 +238,8 @@ function UnitLayout({ card }) {
   return (
     <>
       <CostOrb value={d.cost} title={`Costs ${d.cost} aura`} />
-      <NamePlate name={card.name} element={card.element} />
       <ArtWindow card={card} shape="tall" />
+      <NamePlate name={card.name} rarity={card.rarity} />
       <TypeLine card={card} />
       <div className="cv-text cv-text-tight">
         <DuelText card={card} />
@@ -255,8 +263,8 @@ function EquipmentLayout({ card }) {
     return (
       <>
         <CostOrb value={d.cost} title={`Costs ${d.cost} aura`} />
-        <NamePlate name={card.name} element={card.element} />
         <ArtWindow card={card} shape="arch" />
+        <NamePlate name={card.name} rarity={card.rarity} />
         <TypeLine card={card} />
         <div className="cv-text">
           <DuelText card={card} />
@@ -269,12 +277,12 @@ function EquipmentLayout({ card }) {
   }
   return (
     <>
-      <NamePlate name={card.name} element={card.element} />
       <ArtWindow card={card} shape="arch">
         <span className="cv-art-badge cv-art-badge-slot">
           <Icon name="equipment" /> {enumLabel(s.equipmentSlot)}
         </span>
       </ArtWindow>
+      <NamePlate name={card.name} rarity={card.rarity} />
       <TypeLine card={card} />
       <div className="cv-mods">
         {mods.map((k) => (
@@ -304,10 +312,10 @@ function RelicLayout({ card }) {
     return (
       <>
         <CostOrb value={d.cost} title={`Costs ${d.cost} aura`} />
-        <NamePlate name={card.name} element={card.element} />
         <div className="cv-medallion-band">
           <ArtWindow card={card} shape="round" />
         </div>
+        <NamePlate name={card.name} rarity={card.rarity} />
         <TypeLine card={card} />
         <div className="cv-text">
           <DuelText card={card} />
@@ -320,10 +328,10 @@ function RelicLayout({ card }) {
   }
   return (
     <>
-      <NamePlate name={card.name} element={card.element} />
       <div className="cv-medallion-band">
         <ArtWindow card={card} shape="round" />
       </div>
+      <NamePlate name={card.name} rarity={card.rarity} />
       <TypeLine card={card} />
       <div className="cv-text">
         <p className="cv-main cv-trigger"><Icon name="bolt" /> {enumLabel(s.triggerCondition)}</p>
@@ -346,7 +354,7 @@ function FieldLayout({ card }) {
       <>
         <CostOrb value={d.cost} title={`Costs ${d.cost} aura`} />
         <ArtWindow card={card} shape="wide">
-          <NamePlate name={card.name} element={card.element} />
+          <NamePlate name={card.name} rarity={card.rarity} />
         </ArtWindow>
         <TypeLine card={card} />
         <div className="cv-text">
@@ -362,7 +370,7 @@ function FieldLayout({ card }) {
   return (
     <>
       <ArtWindow card={card} shape="wide">
-        <NamePlate name={card.name} element={card.element} />
+        <NamePlate name={card.name} rarity={card.rarity} />
       </ArtWindow>
       <TypeLine card={card} />
       <div className="cv-text">
@@ -392,15 +400,15 @@ function TrapLayout({ card }) {
     return (
       <>
         <CostOrb value={d.cost} title={`Costs ${d.cost} aura`} />
-        <NamePlate name={card.name} element={card.element} />
         <ArtWindow card={card} shape="hazard" />
+        <NamePlate name={card.name} rarity={card.rarity} />
         <TypeLine card={card} />
         <div className="cv-text cv-text-tight">
           <DuelText card={card} />
         </div>
         <div className="cv-bottom">
           <Pips count={d.charges ?? 1} label={`Hidden · ${d.charges ?? 1} charge${(d.charges ?? 1) > 1 ? "s" : ""}`} />
-          {d.damage ? <StatGem value={d.damage} icon="damage" label="Damage" /> : null}
+          {d.damage ? <StatGem value={d.damage} icon="damage" label="Damage" tone="dmg" /> : null}
         </div>
       </>
     );
@@ -408,8 +416,8 @@ function TrapLayout({ card }) {
   return (
     <>
       <CostOrb value={s.activationCost ?? 0} title={`Activation costs ${s.activationCost ?? 0} aura`} />
-      <NamePlate name={card.name} element={card.element} />
       <ArtWindow card={card} shape="hazard" />
+      <NamePlate name={card.name} rarity={card.rarity} />
       <TypeLine card={card} />
       <div className="cv-trap-trigger">
         <span>Trigger</span> {enumLabel(s.triggerCondition)}
@@ -421,7 +429,7 @@ function TrapLayout({ card }) {
       </div>
       <div className="cv-bottom">
         <Pips count={s.charges ?? 1} label={`${s.charges ?? 1} charge${(s.charges ?? 1) > 1 ? "s" : ""}`} />
-        {s.damage ? <StatGem value={s.damage} icon="damage" label="Damage" /> : null}
+        {s.damage ? <StatGem value={s.damage} icon="damage" label="Damage" tone="dmg" /> : null}
       </div>
     </>
   );
@@ -566,6 +574,46 @@ function useFitCard(ref, deps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 }
+// The light on the card: one pointer listener for every card on the page. It
+// marks the card under the pointer (.is-pointer) and tells it where the pointer
+// is (--mx/--my for the glare, --tilt-x/--tilt-y for the tilt), once a frame.
+if (typeof document !== "undefined" && typeof requestAnimationFrame === "function" && !document.__cvLight) {
+  document.__cvLight = true;
+  let current = null;
+  let frame = 0;
+  let last = null;
+  const leave = () => {
+    current?.classList.remove("is-pointer");
+    current = null;
+  };
+  const update = () => {
+    frame = 0;
+    const el = last?.target?.closest?.(".cv");
+    if (el !== current) leave();
+    if (!el || el.classList.contains("size-xs")) return;
+    const r = el.getBoundingClientRect();
+    const x = Math.min(1, Math.max(0, (last.clientX - r.left) / r.width));
+    const y = Math.min(1, Math.max(0, (last.clientY - r.top) / r.height));
+    el.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
+    el.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
+    el.style.setProperty("--tilt-x", `${((0.5 - y) * 10).toFixed(2)}deg`);
+    el.style.setProperty("--tilt-y", `${((x - 0.5) * 12).toFixed(2)}deg`);
+    el.classList.add("is-pointer");
+    current = el;
+  };
+  document.addEventListener(
+    "pointermove",
+    (e) => {
+      if (e.pointerType === "touch") return;
+      last = e;
+      if (!frame) frame = requestAnimationFrame(update);
+    },
+    { passive: true }
+  );
+  document.addEventListener("pointerleave", leave);
+  window.addEventListener("blur", leave);
+}
+
 const STAGE_MARK = ["", "Ascended", "Awakened"];
 
 /**
@@ -623,7 +671,9 @@ function CardView({
           <i />
         </div>
       )}
+      <ElementGem element={card.element} />
       <div className="card-shine" />
+      <div className="cv-glare" aria-hidden="true" />
       {stage > 0 && (
         <div className="cv-stage" title={`${STAGE_MARK[stage]}${progress?.stars ? ` · ${progress.stars} stars` : ""}`}>
           {"✦".repeat(stage)}

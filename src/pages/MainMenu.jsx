@@ -29,7 +29,7 @@ import useDocumentTitle from "../hooks/useDocumentTitle";
 const CTA =
   "relative flex min-h-[52px] items-center justify-center gap-2 rounded-md border border-amber-200/70 bg-gradient-to-b from-amber-300 via-amber-400 to-amber-600 px-6 py-3 font-display text-base font-black uppercase tracking-[0.12em] text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,.55),0_2px_0_#33270d,0_8px_24px_-6px_rgba(212,171,74,.7)] transition hover:-translate-y-0.5 hover:from-amber-200 active:translate-y-px";
 
-const MAIN_CHAPTERS = CHAPTERS.filter((c) => c.act === "main").length;
+const MAIN_CHAPTERS = CHAPTERS.length;
 const RARITY_ORDER = { Legendary: 5, Epic: 4, Rare: 3, Uncommon: 2, Common: 1 };
 
 const milestoneLabel = (m) => (m.kind === "opponent" ? `New rival: ${m.title}` : m.title);
@@ -98,13 +98,9 @@ function StoryHero({ profile, story }) {
   return (
     <Hero
       face={face}
-      label={
-        chapter.act === "main"
-          ? `Chapter ${story.chapterNo} of ${MAIN_CHAPTERS} · ${chapter.subtitle}`
-          : `${chapter.subtitle} · The region acts`
-      }
+      label={`Chapter ${story.chapterNo} of ${MAIN_CHAPTERS} · ${chapter.subtitle}`}
       title={story.title}
-      text={duel ? `Next: a duel with ${duel.opponent.name}` : fresh ? "The wind is blowing from all four directions at once." : "The story continues."}
+      text={duel ? `Next: a duel with ${duel.opponent.name}` : fresh ? "Four winds, one Academy — and a light about to go out." : "The story continues."}
       to="/story"
       icon="book"
       action={fresh ? "Begin the story" : "Continue the story"}
@@ -352,9 +348,7 @@ export default function MainMenu() {
             status={
               story.finished
                 ? `Finished · ${profile.story.endings.length} ending${profile.story.endings.length === 1 ? "" : "s"}`
-                : story.act === "main"
-                  ? `Chapter ${story.chapterNo} of ${MAIN_CHAPTERS}`
-                  : "The region acts"
+                : `Chapter ${story.chapterNo} of ${MAIN_CHAPTERS}`
             }
             progress={story.finished ? 1 : (story.chapterNo - 1) / story.total}
           />

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { Tooltip } from "react-tooltip";
 import "react-tooltip/dist/react-tooltip.css";
@@ -25,6 +25,7 @@ import { Confetti, Floaters, TiltCard, useChatter, useFloaters, useTouchFirst } 
 import useDragPlay from "../features/battle/useDragPlay";
 import CombatantBar from "../features/battle/CombatantBar";
 import TableCards, { tableWidth } from "../features/battle/TableCards";
+import CombatFx from "../features/battle/CombatFx";
 import { resolveBattle } from "../features/battle/modes";
 import { RESULT_TEXT } from "../features/battle/results/shared";
 import { lineText, speechClass } from "../features/battle/speech";
@@ -150,6 +151,11 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
   // Size the cards to the space the layout leaves them (see useFitCards).
   const fieldRef = useRef(null);
   const handRef = useRef(null);
+  // Where combat effects fly from and to, and what shakes on a big hit.
+  const foeSeatRef = useRef(null);
+  const youSeatRef = useRef(null);
+  const stageRef = useRef(null);
+  const fxAnchors = useMemo(() => ({ field: fieldRef, foe: foeSeatRef, you: youSeatRef }), []);
   // Table: this turn's cards in an overlapping row (room for at least three). The
   // table gives way first on a cramped screen (it's clipped, never pushing the hand off).
   const tableCount = state.table.cards.length;
@@ -170,10 +176,18 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
   const arena = ARENAS[state.arena];
   useEffect(() => {
     if (winner) return undefined;
-    setBanner(round === 1 ? { title: `${opponent.name} · Round 1`, sub: arena ? `${arena.name} — ${arena.text}` : null } : { title: `Round ${round}` });
+    setBanner(round === 1 ? { title: `${opponent.name} · Round 1`, sub: arena ? `${arena.name} — ${arena.text}` : null } : { title: "Your turn", sub: `Round ${round}` });
     const t = setTimeout(() => setBanner(null), round === 1 && arena ? 2600 : 1300);
     return () => clearTimeout(t);
   }, [round, matchId, winner, opponent.name, arena]);
+  // …and the opponent's turn gets a short banner of its own.
+  const turnNow = state.turn;
+  useEffect(() => {
+    if (winner || turnNow !== "ai") return undefined;
+    setBanner({ title: `${opponent.shortName ?? opponent.name}'s turn`, foe: true });
+    const t = setTimeout(() => setBanner(null), 1000);
+    return () => clearTimeout(t);
+  }, [turnNow, winner, opponent.shortName, opponent.name]);
 
   const { outcome, setOutcome, finishMatch, finishTurn } = useMatchRecording({ state, mode, opponent, deck, endTurn });
 
@@ -321,7 +335,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
     <div className="battle-bg table-room min-h-[100dvh] text-slate-100" style={{ "--foe-glow": `${opponent.portrait.bg[1]}33` }}>
       {/* One calm column (landscape phones: board left, hand right). The battlefield
           and hand are sized from the space left over (useFitCards), so nothing scrolls. */}
-      <div className="mx-auto flex h-[100dvh] max-w-3xl flex-col lg:max-w-6xl px-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-[calc(0.5rem+env(safe-area-inset-top))] short:pb-[calc(0.125rem+env(safe-area-inset-bottom))] short:pt-[calc(0.25rem+env(safe-area-inset-top))] sm:px-4 sm:pb-3 sm:pt-3 land:max-w-6xl land:pb-[calc(0.375rem+env(safe-area-inset-bottom))] land:pl-[max(0.75rem,env(safe-area-inset-left))] land:pr-[max(0.75rem,env(safe-area-inset-right))] land:pt-[calc(0.375rem+env(safe-area-inset-top))]">
+      <div ref={stageRef} className="mx-auto flex h-[100dvh] max-w-3xl flex-col lg:max-w-6xl px-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-[calc(0.5rem+env(safe-area-inset-top))] short:pb-[calc(0.125rem+env(safe-area-inset-bottom))] short:pt-[calc(0.25rem+env(safe-area-inset-top))] sm:px-4 sm:pb-3 sm:pt-3 land:max-w-6xl land:pb-[calc(0.375rem+env(safe-area-inset-bottom))] land:pl-[max(0.75rem,env(safe-area-inset-left))] land:pr-[max(0.75rem,env(safe-area-inset-right))] land:pt-[calc(0.375rem+env(safe-area-inset-top))]">
         <main className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 short:gap-1.5 land:flex-row land:gap-3">
           <div className="contents land:flex land:min-h-0 land:min-w-0 land:flex-[1.2] land:flex-col land:gap-1.5">
             {/* Top bar */}
@@ -362,7 +376,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
             {/* The card table: the opponent's seat at the far side, yours at the near side. */}
             <section data-drop={drag ? "table" : undefined} className={`table-felt relative m-[9px] ${drag && !aimingAtUnits ? "is-drop" : ""} flex min-h-0 flex-1 flex-col gap-2 rounded-[1.75rem] p-2 sm:p-3 land:gap-1.5 lg:grid lg:grid-cols-[minmax(17rem,22rem)_1fr] lg:grid-rows-[auto_1fr_auto] lg:gap-x-6 lg:p-5`}>
               {/* Opponent: just who they are, their health and their hand size. */}
-              <div className="relative mx-auto w-full max-w-md lg:col-start-1 lg:row-start-1" data-coach="foe">
+              <div ref={foeSeatRef} className="relative mx-auto w-full max-w-md lg:col-start-1 lg:row-start-1" data-coach="foe">
                 <Floaters items={foeFx.items} />
                 <div key={`foe-hit-${foeFx.hits}`} className={foeFx.hits ? "anim-hit" : ""}>
                   <CombatantBar
@@ -418,7 +432,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                 <p className="line-clamp-1 w-full shrink-0 text-center text-[11px] text-emerald-50/50 sm:text-xs">{latest}</p>
               </div>
 
-              <div className="relative mx-auto w-full max-w-md lg:col-start-1 lg:row-start-3" data-coach="you">
+              <div ref={youSeatRef} className="relative mx-auto w-full max-w-md lg:col-start-1 lg:row-start-3" data-coach="you">
                 <UnitRow units={player.units} side="Player" events={events} className="mb-1" />
                 <Floaters items={youFx.items} />
                 <div key={`you-hit-${youFx.hits}`} className={youFx.hits ? "anim-hit" : ""}>
@@ -594,7 +608,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                         }
                         aria-pressed={touch || choosingHand ? isSelected : undefined}
                         className={`hand-card relative block rounded-2xl transition-transform duration-200 ${
-                          ascendMode ? (ascendable ? "is-ascend-pick" : "hand-dim cursor-not-allowed") : choosingHand || swapMode || (canAct && affordable) ? "" : "hand-dim cursor-not-allowed"
+                          ascendMode ? (ascendable ? "is-ascend-pick" : "hand-dim cursor-not-allowed") : choosingHand || swapMode ? "" : canAct && affordable ? "is-playable" : "hand-dim cursor-not-allowed"
                         } ${isSelected ? "hand-selected" : ""}`}
                         data-tooltip-id={touch || drag ? undefined : "card-tip"}
                         data-tooltip-content={touch || drag ? undefined : cardTooltip(card, player, ai)}
@@ -638,9 +652,10 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
       </div>
 
       <BurstFx events={events} />
+      <CombatFx key={matchId} events={events} table={state.table} anchors={fxAnchors} stage={stageRef} />
 
       {banner && (
-        <div className={`turn-banner ${banner.sub ? "is-long" : ""}`} key={`${matchId}-${round}`} aria-hidden="true">
+        <div className={`turn-banner ${banner.sub && round === 1 ? "is-long" : ""} ${banner.foe ? "is-foe" : ""}`} key={`${matchId}-${round}-${banner.title}`} aria-hidden="true">
           <div>
             {banner.title}
             {banner.sub && <small className="turn-banner-sub">{banner.sub}</small>}

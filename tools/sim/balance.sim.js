@@ -81,18 +81,27 @@ test("rift: depth reached by a greedy bot with random boons", () => {
   ]);
 });
 
-test("story: every story duel with the starter deck (no allies)", () => {
+// Power scaling targets for a greedy bot with only the starter deck (players
+// with packs and upgrades do better): power 1 ≈ 85%+, 2 ≈ 75%, 3 ≈ 60%, 4 ≈ 50%, 5 ≈ 40%.
+const POWER_TARGET = { 1: "85%+", 2: "~75%", 3: "~60%", 4: "~50%", 5: "~40%" };
+
+test("story: every story duel with the starter deck, at its battlefield, with allies where the story gives them", () => {
   const deck = starterDeck();
   const lines = [];
-  CHAPTERS.forEach((chapter) => {
-    chapter.beats.forEach((beat, index) => {
-      if (beat.type !== "duel") return;
-      const opponent = storyFoe(beat, chapter.id, index);
-      const runs = Array.from({ length: Math.min(N, 40) }, () =>
-        playDuel({ opponent, playerDeck: deck, createAiDeck: () => buildOpponentDeck(opponent, deck), playerTraits: storyTraits(beat, {}) })
-      );
-      lines.push(`${chapter.id.padEnd(22)} ${opponent.name.padEnd(22)} win ${pct(runs.filter((r) => r.won).length, runs.length)}`);
+  for (const flags of [{ ally: "mara", zephyra: "spared" }, { ally: "ignis", zephyra: "captured" }]) {
+    lines.push(`-- ally ${flags.ally}, Zephyra ${flags.zephyra}`);
+    CHAPTERS.forEach((chapter) => {
+      chapter.beats.forEach((beat, index) => {
+        if (beat.type !== "duel" || !Object.entries(beat.when ?? {}).every(([k, v]) => flags[k] === v)) return;
+        const opponent = storyFoe(beat, chapter.id, index);
+        const runs = Array.from({ length: Math.min(N, 80) }, () =>
+          playDuel({ opponent, playerDeck: deck, createAiDeck: () => buildOpponentDeck(opponent, deck), playerTraits: storyTraits(beat, flags), arena: beat.arena })
+        );
+        lines.push(
+          `${chapter.id.padEnd(6)} p${beat.power} ${opponent.name.padEnd(26)} ${String(beat.arena).padEnd(10)} win ${pct(runs.filter((r) => r.won).length, runs.length).padStart(4)}  (target ${POWER_TARGET[beat.power]})`
+        );
+      });
     });
-  });
+  }
   report("Story duels (greedy bot, starter deck)", lines);
 });

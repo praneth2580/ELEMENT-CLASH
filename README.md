@@ -124,13 +124,22 @@ Holding a charge while hurt is risky: below 75% HP the meter **bleeds** at the s
 
 ## 📖 The Story
 
-The main game is a story ([`src/story/chapters.js`](src/story/chapters.js)): nine chapters from your trial at the Academy of the Four Winds to the summit of the Elemental Sovereign, then six region acts (the Ashen Wastes, the Drowned Coast, Thornwood Deep, the Stormspire Peaks, the Hollow Crypts and home through the Borderlands), each ending in a boss.
+The main game is a story ([`src/story/chapters.js`](src/story/chapters.js)) in **four chapters, one per element**, on one timeline:
 
-- **Scenes** play between duels as dialogue with portraits over painted backdrops (built with the card-art scene kit).
+| Chapter | Where | Rival | Boss | Clue to the next |
+|---|---|---|---|---|
+| 1 · Sparks (Fire) | The Academy, the Ember Court | Pip, Ignis | a void-threaded beast in the caldera | a void shard crusted with sea salt |
+| 2 · Tides (Water) | The Drowned Coast | Mara | the drowned bell | Nyx's notes and a map of the High Pass |
+| 3 · Stone (Earth) | The High Pass, the Hollow | Brakk | Nyx herself (she escapes) | she flies up the storm to the crown |
+| 4 · Storm (Air) | The summit | Zephyra, the Sovereign | **Nyx, crowned in void** | — the Rift she leaves behind |
+
+- **Scenes are motion comics** ([`ComicPlayer.jsx`](src/story/ComicPlayer.jsx)): each line is a panel (speech bubble or caption, the speakers' portraits, a panning backdrop or a drawn illustration from [`LegendArt.jsx`](src/story/LegendArt.jsx)), three panels to a strip, auto-playing with a progress bar, pause, back and skip.
+- **Power scaling**: every story duel has a power (1–5) and a fixed battlefield from the story; foes are tuned with the balance sim so each chapter is a step up (`npm run sim -- -t story`).
 - **Rivals are met in the story**; once met, they can be challenged any time in Duel. Road foes still unlock with your level.
-- **Choices**: who you help first (Mara's shrines or Ignis's court — your ally and a reward card), whether you spare the sky-thief Zephyra (changes the Hollow ambush and the finale), and the crown's fate — **three endings** (restore the Sovereign, wear the crown, or shatter it), each with its own epilogue and title, which also colour the region acts.
+- **Choices**: who stands with you at the summit (Mara or Ignis — your ally and a reward card), whether you spare the sky-thief Zephyra (she flies you up the storm, and helps in the finale), and the crown's fate — **three endings** (restore the Sovereign, wear the crown, or shatter it), each with its own epilogue and title.
 - In the biggest duels **your allies fight beside you** (start shield, extra damage or extra aura).
 - Losing a story duel costs nothing; try again until you win. Chapters pay shards and packs.
+- Saves from the older nine-chapter story restart at chapter 1, keeping the rivals already met and endings reached.
 
 The story engine ([`story.js`](src/scripts/story.js)) is data-driven: a chapter is a list of scene and duel beats, and any beat or line can depend on flags set by choices.
 
