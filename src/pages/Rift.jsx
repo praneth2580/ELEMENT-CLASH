@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import Icon from "../components/Icon";
 import Portrait from "../components/Portrait";
 import { ModifierChips } from "../components/GameUI";
-import { Button, Modal, Panel, Screen, SectionTitle } from "../components/ui";
+import { Button, buttonClass, Modal, Panel, Screen, SectionTitle } from "../components/ui";
 import { FEATURES } from "../scripts/journey";
 import { isDeckPlayable } from "../scripts/progression";
 import { REST_HEAL, REST_SHARE, riftDuelReward, riftEndBonus, riftFoe, riftMaxHp, riftRank } from "../scripts/rift";
@@ -15,12 +15,19 @@ const RANK_LABEL = { foe: "Foe", elite: "Elite", boss: "Boss" };
 
 function HpBar({ hp, max }) {
   const pct = Math.max(0, Math.round((hp / max) * 100));
-  const color = pct > 50 ? "from-emerald-500 to-emerald-400" : pct > 25 ? "from-amber-500 to-amber-400" : "from-rose-600 to-rose-500";
+  const color = pct > 50 ? "bg-emerald-500" : pct > 25 ? "bg-orange-500" : "bg-rose-500";
   return (
-    <div className="relative h-5 overflow-hidden rounded-sm border border-black bg-slate-950" role="meter" aria-label="Run HP" aria-valuenow={hp} aria-valuemax={max}>
-      <div className={`absolute inset-y-0 left-0 bg-gradient-to-r ${color}`} style={{ width: `${pct}%` }} />
-      <div className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white drop-shadow">
-        <Icon name="heart" className="mr-1" /> {hp} / {max}
+    <div role="meter" aria-label="Run HP" aria-valuenow={hp} aria-valuemax={max}>
+      <div className="mb-1.5 flex items-center justify-between text-xs text-slate-400">
+        <span>
+          <Icon name="heart" className="mr-1 text-rose-500" /> Run HP
+        </span>
+        <span className="tabular font-display font-semibold text-slate-100">
+          {hp} / {max}
+        </span>
+      </div>
+      <div className="h-1.5 overflow-hidden rounded-full bg-slate-950">
+        <div className={`h-full rounded-full transition-all duration-500 ${color}`} style={{ width: `${pct}%` }} />
       </div>
     </div>
   );
@@ -34,13 +41,13 @@ function BoonCard({ id, stacks = 0, onChoose }) {
       type="button"
       onClick={onChoose}
       data-sfx="boon"
-      className="ec-panel group flex flex-col items-center gap-2 p-4 text-center transition hover:-translate-y-0.5 hover:border-amber-400/70"
+      className="ec-panel group flex flex-col items-center gap-2 p-4 text-center transition-colors hover:bg-slate-800 active:scale-[0.98]"
       aria-label={`Choose ${boon.name}`}
     >
-      <span className="flex h-12 w-12 items-center justify-center rounded-full border border-amber-500/40 bg-slate-950 text-2xl text-amber-300 group-hover:shadow-[0_0_16px_-2px_rgba(212,171,74,.7)]">
+      <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-fuchsia-400/15 text-2xl text-fuchsia-300">
         <Icon name={boon.icon} />
       </span>
-      <span className="font-display text-sm font-bold uppercase tracking-wider text-amber-100">{boon.name}</span>
+      <span className="ec-title text-sm text-slate-100">{boon.name}</span>
       <span className="text-sm text-slate-300">{boon.describe()}</span>
       {stacks > 0 && <span className="text-xs text-slate-500">You have ×{stacks}</span>}
     </button>
@@ -68,7 +75,7 @@ function StartRun() {
         </ul>
         <div className="mt-4 flex flex-wrap gap-2 text-sm">
           <span className="ec-tag">
-            <Icon name="trophy" className="text-amber-400" /> Deepest: {rift.best}
+            <Icon name="trophy" className="text-slate-400" /> Deepest: {rift.best}
           </span>
           <span className="ec-tag">
             <Icon name="refresh" /> Runs: {rift.runs}
@@ -80,7 +87,7 @@ function StartRun() {
         <SectionTitle icon="deck">Choose a deck</SectionTitle>
         {playable.length === 0 ? (
           <p className="text-sm text-slate-400">
-            You have no playable deck. <Link to="/decks" className="text-amber-300 underline">Build one</Link> first.
+            You have no playable deck. <Link to="/decks" className="text-slate-100 underline underline-offset-2">Build one</Link> first.
           </p>
         ) : (
           <div className="grid gap-2 sm:grid-cols-2">
@@ -90,7 +97,7 @@ function StartRun() {
                 type="button"
                 onClick={() => setDeckId(d.id)}
                 aria-pressed={d.id === deckId}
-                className={`rounded-md border px-3 py-2 text-left ${d.id === deckId ? "border-amber-400/80 bg-amber-400/10" : "border-slate-800 bg-slate-900/70 hover:border-slate-600"}`}
+                className={`min-h-[44px] rounded-xl px-3 py-2 text-left transition-colors ${d.id === deckId ? "bg-slate-800 ring-2 ring-slate-100" : "bg-slate-950/40 ring-1 ring-white/[.06] hover:bg-slate-800"}`}
               >
                 <span className="font-semibold text-slate-100">{d.name}</span>
               </button>
@@ -122,12 +129,12 @@ function ActiveRun() {
       <Panel gold className="p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="ec-label !text-amber-300">Rift run · {deck?.name}</div>
-            <h2 className="font-display text-2xl font-bold text-amber-50">Depth {run.depth}</h2>
+            <div className="ec-label">Rift run · {deck?.name}</div>
+            <h2 className="ec-title tabular text-2xl text-slate-100">Depth {run.depth}</h2>
           </div>
           <div className="flex flex-wrap gap-2 text-sm">
             <span className="ec-tag">
-              <Icon name="shard" className="text-cyan-300" /> +{run.shards} this run
+              <Icon name="shard" className="text-cyan-400" /> +{run.shards} this run
             </span>
             <span className="ec-tag">
               <Icon name="sparkle" className="text-fuchsia-300" /> +{run.essence} Essence
@@ -140,7 +147,7 @@ function ActiveRun() {
         {Object.keys(run.boons).length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1.5" aria-label="Your boons">
             {Object.entries(run.boons).map(([id, n]) => (
-              <span key={id} className="ec-tag !border-emerald-600/60 !text-emerald-200" title={BOONS[id].describe()}>
+              <span key={id} className="ec-tag !text-fuchsia-200" title={BOONS[id].describe()}>
                 <Icon name={BOONS[id].icon} /> {BOONS[id].name}
                 {n > 1 && <b className="ml-0.5">×{n}</b>}
               </span>
@@ -196,14 +203,13 @@ function NextFoe({ run, onFight }) {
   const reward = riftDuelReward(run.depth, foe);
   return (
     <Panel className="relative overflow-hidden p-4 sm:p-5">
-      <div className="pointer-events-none absolute inset-0 opacity-30" style={{ background: `radial-gradient(circle at 12% 40%, ${foe.portrait.bg[1]}, transparent 55%)` }} />
       <div className="relative flex items-center gap-4">
-        <Portrait portrait={foe.portrait} size={96} title={foe.name} className="h-20 w-20 shrink-0 drop-shadow-xl sm:h-24 sm:w-24" />
+        <Portrait portrait={foe.portrait} size={96} title={foe.name} className="h-20 w-20 shrink-0 sm:h-24 sm:w-24" />
         <div className="min-w-0">
-          <div className={`ec-label ${rank === "boss" ? "!text-rose-300" : rank === "elite" ? "!text-amber-300" : ""}`}>
+          <div className={`ec-label ${rank === "boss" ? "!text-rose-400" : rank === "elite" ? "!text-fuchsia-300" : ""}`}>
             {RANK_LABEL[rank]} at depth {run.depth}
           </div>
-          <h3 className="font-display text-xl font-bold text-amber-50">{foe.name}</h3>
+          <h3 className="ec-title mt-0.5 text-xl text-slate-100">{foe.name}</h3>
           <p className="text-sm text-slate-400">
             {foe.personality} · {foe.maxHP} HP
           </p>
@@ -223,19 +229,19 @@ function NextFoe({ run, onFight }) {
 export function RunOver({ summary }) {
   return (
     <Panel gold className="p-5 text-center">
-      <h2 className="ec-title text-xl text-amber-200">Run over</h2>
+      <h2 className="ec-title text-xl text-slate-100">Run over</h2>
       <p className="mt-2 text-slate-300">
         You cleared <b>{summary.cleared}</b> depth{summary.cleared === 1 ? "" : "s"}.
-        {summary.newBest && <span className="ml-1 text-amber-300">New best!</span>}
+        {summary.newBest && <span className="ml-1 font-medium text-amber-400">New best!</span>}
       </p>
-      <p className="mt-2 text-lg font-bold">
-        <span className="text-fuchsia-200">+{summary.bonusEssence} bonus Essence</span>
+      <p className="tabular mt-2 font-display text-lg font-semibold">
+        <span className="text-fuchsia-300">+{summary.bonusEssence} bonus Essence</span>
       </p>
       <p className="text-sm text-slate-400">
         This run: +{summary.shards} shards · +{summary.essence} Essence in total · deepest ever: {summary.best}
       </p>
       <div className="mt-4 flex flex-wrap justify-center gap-2">
-        <Link to="/rewards" className="inline-flex items-center gap-2 rounded-md border border-fuchsia-500/50 px-4 py-2 text-sm text-fuchsia-200">
+        <Link to="/rewards" className={buttonClass("secondary")}>
           <Icon name="crown" /> Reward track
         </Link>
       </div>
@@ -256,7 +262,9 @@ export default function Rift() {
       )}
       {level < unlockAt ? (
         <Panel className="mx-auto max-w-lg p-6 text-center">
-          <Icon name="lock" size="2rem" className="text-slate-500" />
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-800 text-slate-400">
+            <Icon name="lock" size="1.5rem" />
+          </span>
           <p className="mt-2 text-slate-300">The Rift opens at level {unlockAt}.</p>
         </Panel>
       ) : profile.rift.current ? (

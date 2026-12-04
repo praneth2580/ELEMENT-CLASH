@@ -25,7 +25,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const PUBLIC = join(ROOT, "public");
 const LOGO = pathToFileURL(join(PUBLIC, "logo.svg")).href;
 const LOGO_SMALL = pathToFileURL(join(PUBLIC, "logo-small.svg")).href;
-const BACKDROP = "radial-gradient(circle at 50% 40%, #1a2030, #090b10 75%)";
+const BACKDROP = "#15171b";
 const tmp = mkdtempSync(join(tmpdir(), "ec-icons-"));
 
 // ---- rendering ------------------------------------------------------------------
@@ -87,21 +87,13 @@ function framing(src, w, h) {
 // ---- the social preview ----------------------------------------------------------
 
 const OG = `
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Inter:wght@500;600&display=block" rel="stylesheet">
-<div style="position:relative;width:1200px;height:630px;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:#e8e4d8;
-  background:radial-gradient(ellipse 70% 90% at 28% 50%, rgba(212,171,74,.18), transparent 60%), radial-gradient(circle at 80% 20%, #1b2232, #090b10 70%)">
-  <div style="position:absolute;inset:18px;border:2px solid rgba(212,171,74,.45);border-radius:18px"></div>
-  <div style="position:absolute;inset:26px;border:1px solid rgba(212,171,74,.18);border-radius:12px"></div>
-  <img src="${LOGO}" style="position:absolute;left:70px;top:95px;width:440px;height:440px;filter:drop-shadow(0 20px 40px rgba(0,0,0,.7))">
-  <div style="position:absolute;left:570px;top:118px;right:56px">
-    <div style="font:600 18px Inter,sans-serif;letter-spacing:.22em;white-space:nowrap;text-transform:uppercase;color:#d4ab4a">A card duel of the four elements</div>
-    <div style="margin-top:18px;font:800 92px/0.95 Cinzel,Georgia,serif;letter-spacing:.04em;text-transform:uppercase">
-      <span style="background:linear-gradient(180deg,#f1f5f9,#94a3b8);-webkit-background-clip:text;color:transparent">Element</span><br>
-      <span style="background:linear-gradient(180deg,#fef3c7,#d4ab4a);-webkit-background-clip:text;color:transparent">Clash</span>
-    </div>
-    <div style="margin-top:28px;height:4px;width:360px;border-radius:2px;background:linear-gradient(90deg,#f97316,#a5f3fc,#38bdf8,#84cc16)"></div>
-    <div style="margin-top:24px;font:500 25px/1.45 Inter,sans-serif;color:#cbd5e1">Chain fire, water, earth and air into combos. A story campaign, rival duels and an endless Rift.</div>
-    <div style="margin-top:18px;font:600 22px Inter,sans-serif;color:#fcd34d">Free · Plays in your browser</div>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Geist:wght@400;500&display=block" rel="stylesheet">
+<div style="position:relative;width:1200px;height:630px;overflow:hidden;font-family:Geist,system-ui,sans-serif;color:#f1efea;background:#15171b">
+  <img src="${LOGO}" style="position:absolute;left:96px;top:135px;width:360px;height:360px">
+  <div style="position:absolute;left:540px;top:150px;right:72px">
+    <div style="font:700 88px/1 Unbounded,system-ui,sans-serif;letter-spacing:-0.02em">Element<br>Clash</div>
+    <div style="margin-top:36px;font:400 28px/1.45 Geist,sans-serif;color:#b8bbc1">A card duel of the four elements. Chain fire, water, earth and air into combos.</div>
+    <div style="margin-top:24px;font:500 24px Geist,sans-serif;color:#8e939c">Free, in your browser</div>
   </div>
 </div>`;
 

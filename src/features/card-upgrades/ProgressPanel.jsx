@@ -29,10 +29,10 @@ import { useProfile } from "../../state/ProfileContext";
 
 function Row({ title, icon, children, right }) {
   return (
-    <section className="rounded border border-slate-800 bg-slate-950/50 p-3">
+    <section className="border-t border-white/[.06] pt-4 first:border-t-0 first:pt-0">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <h3 className="ec-title flex items-center gap-2 text-xs text-amber-200">
-          <Icon name={icon} className="text-amber-400" /> {title}
+        <h3 className="ec-title flex items-center gap-2 text-sm text-slate-100">
+          <Icon name={icon} className="text-slate-500" /> {title}
         </h3>
         {right}
       </div>
@@ -41,9 +41,9 @@ function Row({ title, icon, children, right }) {
   );
 }
 
-const Bar = ({ value, max, className = "from-amber-700 to-amber-300" }) => (
-  <div className="h-2 overflow-hidden rounded-sm border border-slate-700 bg-slate-950">
-    <div className={`h-full bg-gradient-to-r ${className}`} style={{ width: `${Math.min(100, (value / Math.max(1, max)) * 100)}%` }} />
+const Bar = ({ value, max, className = "bg-amber-400" }) => (
+  <div className="h-1.5 overflow-hidden rounded-full bg-slate-800">
+    <div className={`h-full rounded-full transition-[width] duration-300 ${className}`} style={{ width: `${Math.min(100, (value / Math.max(1, max)) * 100)}%` }} />
   </div>
 );
 
@@ -73,17 +73,17 @@ export default function ProgressPanel({ def }) {
   };
 
   return (
-    <div className="space-y-3">
-      {error && <p className="rounded border border-rose-700 bg-rose-950/60 px-3 py-2 text-sm text-rose-200">{error}</p>}
+    <div className="space-y-4">
+      {error && <p className="rounded-xl bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{error}</p>}
 
-      <Row title="Copies" icon="copy" right={<span className="text-sm text-slate-300">{owned} / {limit}</span>}>
+      <Row title="Copies" icon="copy" right={<span className="tabular font-display text-sm font-semibold text-slate-100">{owned} / {limit}</span>}>
         <p className="text-sm text-slate-400">
           {inDecks ? `Your decks use up to ${inDecks}. ` : ""}
           {owned > 1 ? "Spare copies can be salvaged for shards." : owned === 1 ? "One copy owned." : "You don't own this card yet."}
         </p>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           {def.origin !== "fusion" && (
-            <Button size="sm" variant="primary" disabled={!canCraft(profile, def)} onClick={() => run(() => craftCard(def.id))}>
+            <Button size="sm" variant={canCraft(profile, def) ? "primary" : "secondary"} disabled={!canCraft(profile, def)} onClick={() => run(() => craftCard(def.id))}>
               <Icon name="anvil" /> {owned >= limit ? "Max copies" : craftOpen ? `Craft · ${craftCost(def)}` : `Craft (Lv ${FEATURES.crafting.level})`}
             </Button>
           )}
@@ -101,11 +101,11 @@ export default function ProgressPanel({ def }) {
             right={<span className="text-xs text-slate-400">{STAGES[p.stage].name}</span>}
           >
             <Bar value={p.xp} max={xpToNextLevel(p.level)} />
-            <div className="mt-1 flex justify-between text-xs text-slate-400">
-              <span>{lvl.capped ? "Level cap" : `${Math.min(p.xp, lvl.need)} / ${lvl.need} card XP`}</span>
+            <div className="mt-1.5 flex justify-between gap-3 text-xs text-slate-400">
+              <span className="tabular">{lvl.capped ? "Level cap" : `${Math.min(p.xp, lvl.need)} / ${lvl.need} card XP`}</span>
               <span>Earn XP by playing this card in duels</span>
             </div>
-            <Button size="sm" variant="primary" className="mt-2 w-full" disabled={!lvl.ok} onClick={() => run(() => levelUpCard(def))}>
+            <Button size="sm" variant={lvl.ok ? "primary" : "secondary"} className="mt-3 w-full" disabled={!lvl.ok} onClick={() => run(() => levelUpCard(def))}>
               <Icon name="evolve" /> Level up · {lvl.cost}
             </Button>
             {!lvl.ok && <p className="mt-1 text-xs text-slate-500">{lvl.reason}</p>}
@@ -115,7 +115,7 @@ export default function ProgressPanel({ def }) {
             title="Upgrades"
             icon="anvil"
             right={
-              <span className="text-xs text-slate-300">
+              <span className="tabular text-xs text-amber-400">
                 {points.free} point{points.free === 1 ? "" : "s"} free
               </span>
             }
@@ -123,7 +123,7 @@ export default function ProgressPanel({ def }) {
             {options.length === 0 ? (
               <p className="text-sm text-slate-500">This card has nothing to upgrade.</p>
             ) : (
-              <ul className="space-y-1.5">
+              <ul className="space-y-2">
                 {options.map((u) => {
                   const spent = p.upgrades?.[u.key] ?? 0;
                   const check = canUpgrade(profile, def, u.key);
@@ -137,12 +137,12 @@ export default function ProgressPanel({ def }) {
                           {u.perPoint} per point
                         </span>
                       </span>
-                      <span className="flex gap-0.5" aria-label={`${spent} of ${u.maxPoints}`}>
+                      <span className="flex gap-1" aria-label={`${spent} of ${u.maxPoints}`}>
                         {Array.from({ length: u.maxPoints }, (_, i) => (
-                          <i key={i} className={`h-2.5 w-2.5 rotate-45 border ${i < spent ? "border-amber-300 bg-amber-400" : "border-slate-600 bg-slate-900"}`} />
+                          <i key={i} className={`h-2 w-2 rounded-full ${i < spent ? "bg-amber-400" : "bg-slate-700"}`} />
                         ))}
                       </span>
-                      <Button size="sm" className="!min-h-[34px] !px-2" disabled={!check.ok} title={check.reason || `Upgrade ${label}`} aria-label={`Upgrade ${label}`} onClick={() => run(() => upgradeCard(def, u.key))}>
+                      <Button size="sm" className="!h-9 !min-h-0 !w-9 !rounded-full !p-0" disabled={!check.ok} title={check.reason || `Upgrade ${label}`} aria-label={`Upgrade ${label}`} onClick={() => run(() => upgradeCard(def, u.key))}>
                         <Icon name="plus" />
                       </Button>
                     </li>
@@ -169,12 +169,12 @@ export default function ProgressPanel({ def }) {
                 </p>
                 <ul className="mb-2 space-y-1 text-sm">
                   {evo.requirements.map((r) => (
-                    <li key={r.label} className={r.met ? "text-emerald-300" : "text-slate-500"}>
+                    <li key={r.label} className={r.met ? "text-emerald-400" : "text-slate-500"}>
                       <Icon name={r.met ? "check" : "close"} /> {r.label}
                     </li>
                   ))}
                 </ul>
-                <Button size="sm" variant="primary" className="w-full" disabled={!evo.ok} onClick={() => run(() => evolveCard(def))}>
+                <Button size="sm" variant={evo.ok ? "primary" : "secondary"} className="w-full" disabled={!evo.ok} onClick={() => run(() => evolveCard(def))}>
                   <Icon name="sparkle" /> {evo.target.name === "Ascended" ? "Ascend" : "Awaken"} · {evo.cost}
                 </Button>
               </>
@@ -186,7 +186,7 @@ export default function ProgressPanel({ def }) {
             {star.unlocked ? (
               <>
                 <p className="mb-2 text-sm text-slate-400">Each star adds +1 to the card's main stats (and +1 special every third star). There is no limit — each costs a little more.</p>
-                <Button size="sm" variant="primary" className="w-full" disabled={!star.ok} onClick={() => run(() => addCardStar(def))}>
+                <Button size="sm" variant={star.ok ? "primary" : "secondary"} className="w-full" disabled={!star.ok} onClick={() => run(() => addCardStar(def))}>
                   <Icon name="star" /> Add star ★{star.stars + 1} · {star.cost} <Icon name="shard" />
                 </Button>
               </>
@@ -200,15 +200,15 @@ export default function ProgressPanel({ def }) {
           <Row title={`Mastery: ${mastery.title}`} icon="crown" right={<span className="text-xs text-slate-400">{mastery.uses} plays</span>}>
             {mastery.next !== null ? (
               <>
-                <Bar value={mastery.uses} max={mastery.next} className="from-fuchsia-800 to-fuchsia-300" />
-                <p className="mt-1 text-xs text-slate-400">
+                <Bar value={mastery.uses} max={mastery.next} className="bg-fuchsia-400" />
+                <p className="tabular mt-1.5 text-xs text-slate-400">
                   {mastery.next - mastery.uses} more plays for the next mastery rank
                 </p>
               </>
             ) : (
-              <p className="text-sm text-amber-200">Grandmaster: every mastery reward earned.</p>
+              <p className="text-sm text-amber-400">Grandmaster: every mastery reward earned.</p>
             )}
-            {mastery.reward && <p className="mt-1 text-xs text-slate-300">Reward earned: {mastery.reward}</p>}
+            {mastery.reward && <p className="mt-1 text-xs text-slate-300">Reward earned: <span className="text-amber-400">{mastery.reward}</span></p>}
           </Row>
 
           {p.history?.length > 0 && (

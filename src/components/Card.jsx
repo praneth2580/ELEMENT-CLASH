@@ -79,44 +79,19 @@ const Card = ({
   );
 };
 
-/** The back of a card (AI hand, deck piles): engraved steel with the four-element sigil. */
+/** The back of a card (AI hand, deck piles): graphite, with the four-element pinwheel. */
 export function CardBack({ size = "xs", className = "" }) {
   return (
     <div className={`card card-back size-${size} ${className}`} aria-hidden="true">
       <svg viewBox="0 0 100 150" className="card-back-svg">
-        <defs>
-          <linearGradient id="cb-metal" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#f4dc8f" />
-            <stop offset="0.35" stopColor="#94701f" />
-            <stop offset="0.6" stopColor="#e2c46c" />
-            <stop offset="1" stopColor="#4d3a12" />
-          </linearGradient>
-          <radialGradient id="cb-core" cx="0.5" cy="0.5" r="0.6">
-            <stop offset="0" stopColor="#2c313c" />
-            <stop offset="1" stopColor="#090b10" />
-          </radialGradient>
-          <pattern id="cb-weave" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="6" height="6" fill="#0e1117" />
-            <path d="M0 0 H6" stroke="#1c2029" strokeWidth="1.2" />
-          </pattern>
-        </defs>
-        <rect width="100" height="150" rx="8" fill="url(#cb-metal)" />
-        <rect x="3.5" y="3.5" width="93" height="143" rx="6" fill="#000" />
-        <rect x="5" y="5" width="90" height="140" rx="5" fill="url(#cb-weave)" />
-        <rect x="9" y="9" width="82" height="132" rx="3" fill="none" stroke="#b98e32" strokeOpacity="0.55" strokeWidth="0.8" />
-        <g transform="translate(50 75)">
-          <circle r="30" fill="url(#cb-core)" stroke="url(#cb-metal)" strokeWidth="2.2" />
-          <circle r="24" fill="none" stroke="#b98e32" strokeOpacity="0.6" strokeWidth="0.6" strokeDasharray="2 2" />
-          <polygon points="0,-20 20,0 0,20 -20,0" fill="none" stroke="url(#cb-metal)" strokeWidth="1.6" />
-          <circle cx="0" cy="-20" r="3.4" fill="#e8682a" stroke="#000" strokeWidth="0.6" />
-          <circle cx="20" cy="0" r="3.4" fill="#2aa3d6" stroke="#000" strokeWidth="0.6" />
-          <circle cx="0" cy="20" r="3.4" fill="#9bc24a" stroke="#000" strokeWidth="0.6" />
-          <circle cx="-20" cy="0" r="3.4" fill="#d8e6ee" stroke="#000" strokeWidth="0.6" />
-          <text y="3.6" textAnchor="middle" fontSize="10" fontFamily="Cinzel, Georgia, serif" fontWeight="700" fill="#e2c46c">
-            EC
-          </text>
+        <rect x="0.5" y="0.5" width="99" height="149" rx="6" fill="#1d2025" stroke="#33373e" />
+        <rect x="6" y="6" width="88" height="138" rx="3.5" fill="none" stroke="#2b2f36" />
+        <g transform="translate(50 75) scale(0.11) translate(-256 -256)">
+          <path d="M250 70 L250 250 A180 180 0 0 1 70 70 Z" fill="#ff6a3d" />
+          <path d="M442 250 L262 250 A180 180 0 0 1 442 70 Z" fill="#7fd8e6" />
+          <path d="M262 442 L262 262 A180 180 0 0 1 442 442 Z" fill="#3e8eff" />
+          <path d="M70 262 L250 262 A180 180 0 0 1 70 442 Z" fill="#3fb57a" />
         </g>
-        <path d="M50 14 l4 6 -4 6 -4 -6Z M50 124 l4 6 -4 6 -4 -6Z" fill="#b98e32" />
       </svg>
     </div>
   );

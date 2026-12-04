@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import Icon from "../../components/Icon";
-import { Button, ElementIcon, Modal, Panel, Screen, SectionTitle } from "../../components/ui";
+import { Button, Chip, ElementIcon, Modal, Panel, Screen, SectionTitle, buttonClass } from "../../components/ui";
 import { resolveAbilities, scoreAbility } from "../../cards/abilities/abilities";
 import { FACTION_IDS } from "../../cards/data/factions";
 import { ELEMENT_IDS } from "../../cards/elements/elements";
@@ -59,22 +59,24 @@ function DesignList() {
           <Button onClick={() => setImportOpen(true)}>
             <Icon name="upload" /> Import
           </Button>
-          <Button variant="primary" onClick={() => navigate("/workshop/new")}>
+          <Button variant={designs.length ? "primary" : "secondary"} onClick={() => navigate("/workshop/new")}>
             <Icon name="plus" /> New card
           </Button>
         </div>
       </div>
 
       {designs.length === 0 ? (
-        <Panel gold className="mx-auto max-w-lg p-8 text-center">
-          <Icon name="workshop" size="2.5rem" className="text-amber-300" />
-          <h2 className="ec-title mt-3 text-amber-100">No designs yet</h2>
+        <Panel className="mx-auto max-w-lg p-8 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-800 text-2xl text-slate-300">
+            <Icon name="workshop" />
+          </div>
+          <h2 className="ec-title mt-4 text-lg text-slate-100">No designs yet</h2>
           <p className="mt-2 text-sm text-slate-400">Start from a blank card, or open any card in your collection and choose “Edit a copy”.</p>
-          <div className="mt-4 flex justify-center gap-2">
+          <div className="mt-5 flex justify-center gap-2">
             <Button variant="primary" onClick={() => navigate("/workshop/new")}>
               <Icon name="plus" /> New card
             </Button>
-            <Link to="/collection" className="inline-flex items-center rounded-md border border-slate-700 px-4 py-2 text-sm text-slate-300">
+            <Link to="/collection" className={buttonClass("secondary")}>
               Browse collection
             </Link>
           </div>
@@ -90,7 +92,7 @@ function DesignList() {
             renderItem={(c, ready) => {
               const v = validateCard(c);
               return (
-                <Link to={`/workshop/${c.id}`} className="flex flex-col items-center gap-2 transition-transform hover:-translate-y-1" aria-label={`Edit ${c.name}`}>
+                <Link to={`/workshop/${c.id}`} className="flex flex-col items-center gap-2 rounded-xl transition-transform duration-200 hover:-translate-y-1" aria-label={`Edit ${c.name}`}>
                   {ready ? <CardView card={c} size="sm" /> : <CardSlot />}
                   <span className="flex flex-wrap justify-center gap-1">
                     {c.meta?.status === "draft" && <span className="ec-tag">Draft</span>}
@@ -149,7 +151,7 @@ function ImportModal({ open, onClose, onImport, takenIds }) {
             }}
           />
         </div>
-        <textarea className="ec-input h-36 font-mono text-xs" value={text} onChange={(e) => setText(e.target.value)} placeholder='{"format":"element-clash-card", …}' aria-label="Card JSON" />
+        <textarea className="ec-input h-36 font-mono text-xs placeholder:text-slate-600" value={text} onChange={(e) => setText(e.target.value)} placeholder='{"format":"element-clash-card", …}' aria-label="Card JSON" />
         <Button size="sm" disabled={!text.trim()} onClick={() => parse(text)}>
           Check
         </Button>
@@ -157,10 +159,10 @@ function ImportModal({ open, onClose, onImport, takenIds }) {
         {result?.cards?.length > 0 && (
           <div className="space-y-2">
             {result.cards.map(({ card, notes }) => (
-              <div key={card.id} className="flex items-start gap-3 rounded border border-slate-800 p-2">
+              <div key={card.id} className="flex items-start gap-3 rounded-xl border border-white/[.06] p-2">
                 <CardView card={card} size="sm" style={{ fontSize: 4 }} />
                 <div className="min-w-0 space-y-1">
-                  <div className="font-display font-bold text-amber-100">{card.name}</div>
+                  <div className="font-semibold text-slate-100">{card.name}</div>
                   <ValidationBadge state={validateCard(card).state} />
                   {notes.length > 0 && (
                     <ul className="text-xs text-slate-400">
@@ -190,22 +192,14 @@ function IdentityEditor({ card, onChange }) {
   return (
     <div className="space-y-3">
       <Field label="Name">
-        <input className="ec-input" value={card.name} maxLength={40} onChange={(e) => set({ name: e.target.value })} aria-label="Card name" />
+        <input className="ec-input text-sm" value={card.name} maxLength={40} onChange={(e) => set({ name: e.target.value })} aria-label="Card name" />
       </Field>
       <Field label="Card type">
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className="flex flex-wrap gap-1.5">
           {FAMILY_IDS.map((f) => (
-            <button
-              key={f}
-              type="button"
-              aria-pressed={card.family === f}
-              onClick={() => onChange(changeType(card, f, card.subtype))}
-              className={`flex flex-col items-center gap-1 rounded-md border px-1 py-2 text-[11px] font-bold uppercase tracking-wider ${
-                card.family === f ? "border-amber-400/80 bg-amber-400/15 text-amber-100" : "border-slate-700 bg-slate-950 text-slate-400"
-              }`}
-            >
-              <Icon name={FAMILIES[f].icon} size="1.25rem" /> {f}
-            </button>
+            <Chip key={f} active={card.family === f} onClick={() => onChange(changeType(card, f, card.subtype))}>
+              <Icon name={FAMILIES[f].icon} /> {f}
+            </Chip>
           ))}
         </div>
       </Field>
@@ -213,20 +207,16 @@ function IdentityEditor({ card, onChange }) {
         <Select value={card.subtype} onChange={(s) => onChange(changeType(card, card.family, s))} options={fam.subtypes} labels={Object.fromEntries(fam.subtypes.map((s) => [s, s]))} aria-label="Subtype" />
       </Field>
       <Field label="Element">
-        <div className="grid grid-cols-5 gap-1.5">
+        <div className="flex flex-wrap gap-1.5">
           {ELEMENT_IDS.map((el) => (
-            <button
+            <Chip
               key={el}
-              type="button"
-              aria-pressed={card.element === el}
+              active={card.element === el}
               title={el}
               onClick={() => set({ element: el, visual: { ...card.visual, art: { ...card.visual.art, scene: el } } })}
-              className={`flex flex-col items-center gap-0.5 rounded-md border py-2 text-[10px] font-semibold ${
-                card.element === el ? "border-amber-400/80 bg-amber-400/15 text-amber-100" : "border-slate-700 bg-slate-950 text-slate-400"
-              }`}
             >
-              <ElementIcon element={el} className="text-lg" /> {el}
-            </button>
+              <ElementIcon element={el} /> {el}
+            </Chip>
           ))}
         </div>
       </Field>
@@ -239,11 +229,11 @@ function IdentityEditor({ card, onChange }) {
         </Field>
       </div>
       <Field label="Description" hint={`${(card.description ?? "").length}/280 · shown as flavour text`}>
-        <textarea className="ec-input h-20" maxLength={280} value={card.description ?? ""} onChange={(e) => set({ description: e.target.value })} aria-label="Description" />
+        <textarea className="ec-input h-20 text-sm" maxLength={280} value={card.description ?? ""} onChange={(e) => set({ description: e.target.value })} aria-label="Description" />
       </Field>
       <Field label="Tags" hint="Comma separated, used for search">
         <input
-          className="ec-input"
+          className="ec-input text-sm"
           value={(card.tags ?? []).join(", ")}
           onChange={(e) => set({ tags: e.target.value.split(",").map((t) => t.trim()).filter(Boolean).slice(0, 8) })}
           aria-label="Tags"
@@ -255,17 +245,17 @@ function IdentityEditor({ card, onChange }) {
 
 const Meter = ({ label, value, limit }) => {
   const ratio = limit ? value / limit : 0;
-  const color = ratio <= 1 ? "from-emerald-700 to-emerald-400" : ratio <= 1.3 ? "from-amber-700 to-amber-300" : "from-rose-800 to-rose-400";
+  const color = ratio <= 1 ? "bg-emerald-500" : ratio <= 1.3 ? "bg-slate-100" : "bg-rose-500";
   return (
     <div>
       <div className="flex justify-between text-xs">
         <span className="text-slate-300">{label}</span>
-        <span className={ratio > 1 ? "text-amber-200" : "text-slate-400"}>
+        <span className={`tabular ${ratio > 1 ? "font-semibold text-slate-100" : "text-slate-400"}`}>
           {value} / {limit}
         </span>
       </div>
-      <div className="mt-1 h-2.5 overflow-hidden rounded-sm border border-slate-700 bg-slate-950">
-        <div className={`h-full bg-gradient-to-r ${color}`} style={{ width: `${Math.min(100, ratio * 100)}%` }} />
+      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-800">
+        <div className={`h-full rounded-full transition-[width] duration-300 ${color}`} style={{ width: `${Math.min(100, ratio * 100)}%` }} />
       </div>
     </div>
   );
@@ -295,13 +285,13 @@ function BalancePanel({ card, validation }) {
           {resolveAbilities(card.abilities).map((a, i) => (
             <li key={i} className="flex justify-between">
               <span>{a.name}</span>
-              <span>{scoreAbility(a)} pts</span>
+              <span className="tabular">{scoreAbility(a)} pts</span>
             </li>
           ))}
         </ul>
       )}
       {validation.errors.length > 0 && (
-        <ul className="space-y-1 rounded border border-rose-800 bg-rose-950/40 p-3 text-rose-200">
+        <ul className="space-y-1 rounded-xl bg-rose-500/10 p-3 text-rose-300">
           {validation.errors.map((e) => (
             <li key={e}>
               <Icon name="close" /> {e}
@@ -310,10 +300,10 @@ function BalancePanel({ card, validation }) {
         </ul>
       )}
       {validation.warnings.length > 0 && (
-        <ul className="space-y-1 rounded border border-amber-800 bg-amber-950/30 p-3 text-amber-200">
+        <ul className="space-y-1 rounded-xl bg-white/[.04] p-3 text-slate-300">
           {validation.warnings.map((e) => (
             <li key={e}>
-              <Icon name="warning" /> {e}
+              <Icon name="warning" className="text-slate-400" /> {e}
             </li>
           ))}
         </ul>
@@ -360,8 +350,8 @@ function SavePanel({ card, validation, saved, dirty, onSave, onDuplicate, onDele
             <Icon name="trash" /> Delete design
           </Button>
         ) : (
-          <div className="space-y-2 rounded border border-rose-800 bg-rose-950/30 p-3">
-            <p className="text-rose-100">Delete “{card.name}”? This can't be undone.</p>
+          <div className="space-y-3 rounded-xl bg-rose-500/10 p-3">
+            <p className="text-rose-200">Delete “{card.name}”? This can't be undone.</p>
             <div className="grid grid-cols-2 gap-2">
               <Button onClick={() => setConfirmDelete(false)}>Cancel</Button>
               <Button variant="danger" onClick={onDelete}>
@@ -465,13 +455,13 @@ function Editor({ initial, isSaved, startMode = "advanced" }) {
       }
     >
       {flash && (
-        <div role="status" className="fixed left-1/2 top-16 z-30 -translate-x-1/2 rounded-md border border-amber-500/60 bg-slate-950/95 px-4 py-2 text-sm text-amber-100 shadow-xl">
+        <div role="status" className="fixed left-1/2 top-16 z-30 -translate-x-1/2 rounded-full bg-slate-100 px-4 py-2 text-sm font-medium text-slate-950 shadow-[0_12px_32px_-12px_rgba(0,0,0,.6)]">
           {flash}
         </div>
       )}
 
       {/* Mode: Quick (generated) or Advanced (everything) */}
-      <div role="tablist" aria-label="Workshop mode" className="mb-4 grid grid-cols-2 gap-1.5 sm:inline-grid sm:w-auto">
+      <div role="tablist" aria-label="Workshop mode" className="mb-4 grid grid-cols-2 gap-1 rounded-full bg-slate-900 p-1 ring-1 ring-inset ring-white/[.06] sm:inline-grid sm:w-auto">
         {MODES.map((m) => (
           <button
             key={m.id}
@@ -480,8 +470,8 @@ function Editor({ initial, isSaved, startMode = "advanced" }) {
             aria-selected={mode === m.id}
             onClick={() => setMode(m.id)}
             title={m.hint}
-            className={`flex items-center justify-center gap-1.5 rounded-md border px-4 py-2 font-display text-xs font-bold uppercase tracking-[0.1em] ${
-              mode === m.id ? "border-amber-400/80 bg-amber-400/15 text-amber-100" : "border-slate-800 bg-slate-950/60 text-slate-500 hover:text-slate-300"
+            className={`flex min-h-[40px] items-center justify-center gap-1.5 rounded-full px-5 py-1.5 text-sm font-medium transition-colors sm:min-h-[36px] ${
+              mode === m.id ? "bg-slate-100 text-slate-950" : "text-slate-400 hover:text-slate-100"
             }`}
           >
             <Icon name={m.icon} /> {m.label}
@@ -502,20 +492,26 @@ function Editor({ initial, isSaved, startMode = "advanced" }) {
       ) : (
         <>
         {/* Step navigation */}
-        <nav aria-label="Workshop steps" className="no-scrollbar -mx-3 mb-4 flex gap-1.5 overflow-x-auto px-3 sm:mx-0 sm:px-0">
+        <nav aria-label="Workshop steps" className="no-scrollbar -mx-3 mb-4 flex gap-1.5 overflow-x-auto px-3 sm:mx-0 sm:flex-wrap sm:px-0">
           {STEPS.map((s, i) => (
             <button
               key={s.id}
               type="button"
               onClick={() => setStep(s.id)}
               aria-current={step === s.id ? "step" : undefined}
-              className={`flex shrink-0 items-center gap-1.5 rounded-md border px-3 py-2 font-display text-[11px] font-bold uppercase tracking-[0.1em] ${
-                step === s.id ? "border-amber-400/80 bg-amber-400/15 text-amber-100" : "border-slate-800 bg-slate-950/60 text-slate-500 hover:text-slate-300"
+              className={`flex min-h-[36px] shrink-0 items-center gap-2 rounded-full py-1 pl-1.5 pr-3.5 text-[0.8rem] font-medium transition-colors sm:min-h-[32px] ${
+                step === s.id ? "bg-slate-100 text-slate-950" : "bg-slate-800/70 text-slate-300 hover:bg-slate-800 hover:text-slate-100"
               }`}
             >
-              <span className="flex h-5 w-5 items-center justify-center rounded-full border border-current text-[10px]">{i + 1}</span>
+              <span
+                className={`tabular flex h-6 w-6 items-center justify-center rounded-full font-display text-[10px] font-semibold sm:h-5 sm:w-5 ${
+                  step === s.id ? "bg-slate-950 text-slate-100" : "bg-slate-900 text-slate-400"
+                }`}
+              >
+                {i + 1}
+              </span>
               {s.label}
-              {s.id === "balance" && validation.state !== "valid" && <Icon name="warning" className="text-amber-300" />}
+              {s.id === "balance" && validation.state !== "valid" && <Icon name="warning" className="text-rose-400" />}
             </button>
           ))}
         </nav>
@@ -561,7 +557,7 @@ function Editor({ initial, isSaved, startMode = "advanced" }) {
         </div>
 
         {/* Phone step controls */}
-        <div className="sticky bottom-0 z-10 -mx-3 mt-4 grid grid-cols-2 gap-2 border-t border-slate-800 bg-slate-950 px-3 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden">
+        <div className="sticky bottom-0 z-10 -mx-3 mt-4 grid grid-cols-2 gap-2 border-t border-white/[.06] bg-slate-950/95 px-3 py-3 backdrop-blur-md pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden">
           <Button disabled={index === 0} onClick={() => setStep(STEPS[index - 1].id)}>
             <Icon name="back" /> Back
           </Button>

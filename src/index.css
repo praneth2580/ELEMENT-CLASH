@@ -3,16 +3,30 @@
 @tailwind utilities;
 
 /* ==========================================================================
-   Element Clash — global look: dark steel, antique gold, engraved panels.
+   Element Clash — "four fields".
+   Graphite and paper, hairlines instead of ornament, flat surfaces instead of
+   gradients. The four elements are the only saturated colours; brass marks
+   level, XP and rewards. Display type (Unbounded) for titles and numbers,
+   Geist for everything else, always in sentence case.
    ========================================================================== */
 
 :root {
-  --ec-bg: #090b10;
-  --ec-gold: #d4ab4a;
-  --ec-gold-soft: rgba(212, 171, 74, 0.28);
-  --ec-gold-faint: rgba(212, 171, 74, 0.12);
-  /* Fine grain so flat areas read as material, not plastic. */
-  --ec-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --ec-bg: #15171b;
+  --ec-surface: #1d2025;
+  --ec-raised: #262a30;
+  --ec-line: #33373e;
+  --ec-line-soft: rgba(241, 239, 234, 0.08);
+  --ec-paper: #f1efea;
+  --ec-mute: #8e939c;
+  --ec-brass: #e5b84b;
+  --ec-fire: #ff6a3d;
+  --ec-water: #3e8eff;
+  --ec-earth: #3fb57a;
+  --ec-air: #7fd8e6;
+  --ec-neutral: #b8b2a7;
+  --ec-danger: #ef4a52;
+  --ec-display: Unbounded, Geist, system-ui, sans-serif;
+  --ec-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 html,
@@ -23,23 +37,18 @@ body {
 
 body {
   margin: 0;
-  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  color: #dde1e8;
+  font-family: Geist, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-feature-settings: "ss01", "cv11";
+  color: var(--ec-paper);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   overscroll-behavior-y: none;
   /* Never scroll sideways on a phone: anything that pokes past the edge
-     (confetti, floating damage numbers) is clipped. clip, unlike hidden,
-     keeps sticky headers working. */
+     (floating damage numbers) is clipped. clip, unlike hidden, keeps sticky
+     headers working. */
   overflow-x: clip;
-  background:
-    var(--ec-grain),
-    radial-gradient(ellipse 120% 60% at 50% -10%, #1d2230 0%, transparent 60%),
-    radial-gradient(ellipse 80% 50% at 50% 110%, #1a1408 0%, transparent 60%),
-    var(--ec-bg);
-  background-attachment: fixed;
 }
 
 /* Touch: no grey tap flash, no double-tap zoom delay on controls. */
@@ -54,8 +63,12 @@ select {
 }
 
 :focus-visible {
-  outline: 2px solid var(--ec-gold);
+  outline: 2px solid var(--ec-paper);
   outline-offset: 2px;
+}
+
+::selection {
+  background: rgba(241, 239, 234, 0.25);
 }
 
 /* Inputs at 16px stop iOS from zooming in on focus. */
@@ -76,118 +89,74 @@ select {
 }
 
 code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+/* Game numbers line up. */
+.tabular {
+  font-variant-numeric: tabular-nums;
 }
 
 @layer components {
-  /* Display type: engraved small caps for titles and labels. */
+  /* Display type: wide geometric, sentence case. */
   .ec-title {
-    font-family: Cinzel, Georgia, serif;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-  .ec-label {
-    font-size: 0.68rem;
+    font-family: var(--ec-display);
     font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: #9ba2af;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+  }
+  /* A quiet caption above or beside content (sentence case, never shouted). */
+  .ec-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--ec-mute);
   }
 
-  /* Engraved panel: dark steel plate, thin gilt edge, corner brackets. */
+  /* A panel: a flat surface with a hairline edge. */
   .ec-panel {
     position: relative;
-    border-radius: 0.5rem;
-    border: 1px solid rgba(212, 171, 74, 0.18);
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 40%),
-      linear-gradient(180deg, #151922, #0e1117);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.04),
-      inset 0 0 0 1px rgba(0, 0, 0, 0.5),
-      0 8px 24px -12px rgba(0, 0, 0, 0.8);
+    border-radius: 1rem;
+    border: 1px solid var(--ec-line-soft);
+    background: var(--ec-surface);
   }
-  .ec-panel::before,
-  .ec-panel::after {
-    content: "";
-    position: absolute;
-    width: 10px;
-    height: 10px;
-    pointer-events: none;
-    border-color: rgba(212, 171, 74, 0.55);
-    border-style: solid;
-  }
-  .ec-panel::before {
-    top: -1px;
-    left: -1px;
-    border-width: 1px 0 0 1px;
-    border-top-left-radius: 0.5rem;
-  }
-  .ec-panel::after {
-    right: -1px;
-    bottom: -1px;
-    border-width: 0 1px 1px 0;
-    border-bottom-right-radius: 0.5rem;
-  }
-  /* Highlighted panel (selected, featured). */
+  /* The highlighted panel (selected, featured): one step lighter. */
   .ec-panel-gold {
-    border-color: rgba(212, 171, 74, 0.5);
-    background:
-      radial-gradient(ellipse at top, rgba(212, 171, 74, 0.1), transparent 65%),
-      linear-gradient(180deg, #171a22, #0e1016);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 233, 170, 0.08),
-      0 0 0 1px rgba(0, 0, 0, 0.6),
-      0 0 28px -10px rgba(212, 171, 74, 0.45);
+    border-color: rgba(241, 239, 234, 0.16);
+    background: var(--ec-raised);
   }
 
-  /* Gilt hairline divider with a diamond in the middle. */
   .ec-divider {
-    position: relative;
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(212, 171, 74, 0.45), transparent);
-  }
-  .ec-divider::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 6px;
-    height: 6px;
-    transform: translate(-50%, -50%) rotate(45deg);
-    background: #0e1117;
-    border: 1px solid rgba(212, 171, 74, 0.7);
+    background: var(--ec-line);
   }
 
-  /* Small engraved tag (replaces the old bright pills). */
+  /* A small tag. */
   .ec-tag {
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
-    border-radius: 0.25rem;
-    border: 1px solid rgba(155, 162, 175, 0.22);
-    background: rgba(9, 11, 16, 0.6);
-    padding: 0.15rem 0.5rem;
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    color: #c3c8d2;
+    border-radius: 999px;
+    background: rgba(241, 239, 234, 0.06);
+    padding: 0.15rem 0.55rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #dcdad5;
     white-space: nowrap;
   }
 
   .ec-input {
     width: 100%;
-    border-radius: 0.375rem;
-    border: 1px solid #2c313c;
-    background: #090b10;
-    padding: 0.5rem 0.75rem;
-    color: #eef0f4;
-    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
+    border-radius: 0.625rem;
+    border: 1px solid var(--ec-line);
+    background: var(--ec-bg);
+    padding: 0.55rem 0.75rem;
+    color: var(--ec-paper);
+    transition: border-color 0.15s;
   }
   .ec-input:focus {
     outline: none;
-    border-color: rgba(212, 171, 74, 0.7);
+    border-color: rgba(241, 239, 234, 0.6);
   }
 }
 
@@ -196,7 +165,7 @@ code {
   animation: backdrop-in 0.2s ease-out both;
 }
 .modal-sheet {
-  animation: sheet-up 0.28s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  animation: sheet-up 0.3s var(--ec-ease) both;
 }
 @media (min-width: 640px) {
   .modal-sheet {
@@ -210,7 +179,7 @@ code {
   from { transform: translateY(100%); }
 }
 @keyframes sheet-pop {
-  from { opacity: 0; transform: scale(0.94); }
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
 }
 @media (prefers-reduced-motion: reduce) {
   .modal-backdrop,
@@ -260,63 +229,56 @@ code {
   }
 }
 
-/* ---- Story comics ------------------------------------------------------------ */
-/* A panel: inked border, a slight tilt, halftone dots; it slides in, its
-   picture slowly pans, the figures step in and the bubble pops. */
+/* ---- Story scenes ------------------------------------------------------------ */
+/* A panel: a rounded frame; it fades in, its picture drifts slowly, the
+   figures step in and the line of dialogue appears beneath them. */
 .comic-panel {
-  border: 3px solid #0a0a0f;
-  border-radius: 3px;
-  box-shadow: 0 0 0 2px #f5e6c4, 0 10px 24px rgba(0, 0, 0, 0.55);
-  transform: rotate(var(--tilt, 0deg));
-  background: #0a0a0f;
-  animation: comic-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: var(--ec-surface);
+  border: 1px solid var(--ec-line-soft);
+  animation: comic-in 0.4s var(--ec-ease) both;
 }
 .comic-panel.is-past {
-  filter: saturate(0.75) brightness(0.8);
+  filter: saturate(0.6) brightness(0.75);
   transition: filter 0.4s;
 }
 .comic-pan {
   animation: comic-pan 9s ease-out both;
 }
 .comic-halftone {
-  background-image: radial-gradient(rgba(0, 0, 0, 0.28) 0.9px, transparent 1.3px);
-  background-size: 5px 5px;
-  mix-blend-mode: multiply;
+  display: none;
 }
 .comic-figure {
-  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.7));
-  animation: comic-step-left 0.5s 0.1s ease-out both;
+  animation: comic-step-left 0.45s 0.1s var(--ec-ease) both;
 }
 .comic-figure.from-right {
   animation-name: comic-step-right;
 }
 .comic-figure.is-partner {
-  filter: brightness(0.7) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.7));
+  filter: brightness(0.6) saturate(0.7);
 }
 .comic-caption {
-  background: #fde68a;
-  color: #1c1306;
-  border: 2px solid #0a0a0f;
-  box-shadow: 3px 3px 0 #0a0a0f;
-  padding: 0.35rem 0.55rem;
-  font-family: Georgia, "Times New Roman", serif;
-  font-style: italic;
-  font-size: clamp(0.78rem, 1.9vw, 0.95rem);
-  line-height: 1.3;
-  animation: comic-drop 0.4s 0.15s ease-out both;
+  background: rgba(21, 23, 27, 0.86);
+  color: var(--ec-paper);
+  border-radius: 0.6rem;
+  padding: 0.45rem 0.7rem;
+  font-size: clamp(0.8rem, 1.9vw, 0.95rem);
+  line-height: 1.4;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: comic-drop 0.35s 0.15s ease-out both;
 }
 .comic-bubble {
-  background: #fffdf5;
-  color: #111014;
-  border: 2px solid #0a0a0f;
-  border-radius: 1.1rem;
-  padding: 0.45rem 0.7rem;
-  font-weight: 700;
-  font-size: clamp(0.82rem, 2vw, 1rem);
-  line-height: 1.25;
-  box-shadow: 3px 3px 0 rgba(10, 10, 15, 0.85);
+  background: var(--ec-paper);
+  color: #15171b;
+  border-radius: 1rem;
+  padding: 0.5rem 0.8rem;
+  font-weight: 500;
+  font-size: clamp(0.84rem, 2vw, 1rem);
+  line-height: 1.35;
   transform-origin: 15% 100%;
-  animation: comic-pop 0.35s 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+  animation: comic-pop 0.3s 0.25s var(--ec-ease) both;
 }
 .comic-bubble.is-right {
   transform-origin: 85% 100%;
@@ -325,51 +287,32 @@ code {
 .comic-bubble::after {
   content: "";
   position: absolute;
-  bottom: -14px;
-  left: 18%;
-  border: 8px solid transparent;
-  border-top: 14px solid #0a0a0f;
-  border-bottom: 0;
-}
-.comic-bubble::before {
-  content: "";
-  position: absolute;
   bottom: -9px;
-  left: calc(18% + 2px);
-  border: 6px solid transparent;
-  border-top: 10px solid #fffdf5;
+  left: 18%;
+  border: 7px solid transparent;
+  border-top: 10px solid var(--ec-paper);
   border-bottom: 0;
-  z-index: 1;
 }
 .comic-bubble.is-right::after {
   left: auto;
   right: 18%;
 }
-.comic-bubble.is-right::before {
-  left: auto;
-  right: calc(18% + 2px);
-}
 .comic-bubble.is-shout {
-  border-radius: 4px;
-  background: #fff7d6;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  font-weight: 900;
-  clip-path: polygon(0 8%, 6% 0, 14% 6%, 24% 0, 34% 7%, 46% 0, 57% 6%, 68% 0, 79% 7%, 90% 0, 100% 8%, 97% 50%, 100% 92%, 90% 100%, 78% 94%, 66% 100%, 54% 94%, 42% 100%, 30% 94%, 18% 100%, 6% 94%, 0 92%, 3% 50%);
-  padding: 0.7rem 0.9rem;
+  background: var(--ec-brass);
+  font-family: var(--ec-display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  padding: 0.6rem 0.9rem;
   animation-name: comic-shake;
 }
-.comic-bubble.is-shout::before,
 .comic-bubble.is-shout::after {
-  display: none;
+  border-top-color: var(--ec-brass);
 }
 .comic-name {
   display: block;
-  font-size: 0.62rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #9a6b12;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #6b7079;
 }
 .comic-progress-run {
   width: 0;
@@ -378,28 +321,27 @@ code {
   animation-fill-mode: forwards;
 }
 @keyframes comic-in {
-  from { opacity: 0; transform: rotate(var(--tilt, 0deg)) translateX(24px) scale(0.94); }
+  from { opacity: 0; transform: translateY(10px); }
 }
 @keyframes comic-pan {
-  from { transform: scale(1.14) translate(2%, 1%); }
-  to { transform: scale(1.02) translate(0, 0); }
+  from { transform: scale(1.08); }
+  to { transform: scale(1.01); }
 }
 @keyframes comic-step-left {
-  from { opacity: 0; transform: translateX(-30%); }
+  from { opacity: 0; transform: translateX(-16%); }
 }
 @keyframes comic-step-right {
-  from { opacity: 0; transform: translateX(30%); }
+  from { opacity: 0; transform: translateX(16%); }
 }
 @keyframes comic-drop {
-  from { opacity: 0; transform: translateY(-12px); }
+  from { opacity: 0; transform: translateY(-6px); }
 }
 @keyframes comic-pop {
-  from { opacity: 0; transform: scale(0.4); }
+  from { opacity: 0; transform: translateY(6px) scale(0.96); }
 }
 @keyframes comic-shake {
-  0% { opacity: 0; transform: scale(0.4); }
-  60% { opacity: 1; transform: scale(1.08) rotate(-2deg); }
-  80% { transform: scale(0.98) rotate(1.5deg); }
+  0% { opacity: 0; transform: scale(0.9); }
+  60% { opacity: 1; transform: scale(1.03); }
 }
 @keyframes comic-progress {
   to { width: 100%; }
@@ -416,57 +358,52 @@ code {
 
 /* ---- Home screen ---------------------------------------------------------- */
 .home-bg {
-  background:
-    radial-gradient(ellipse 80% 40% at 50% 0%, rgba(212, 171, 74, 0.08), transparent 70%),
-    radial-gradient(ellipse 60% 50% at 50% 100%, rgba(80, 60, 140, 0.08), transparent 70%);
+  background: none;
 }
-/* A game mode: a tinted tile with its icon as a big watermark. */
+/* A game mode: a flat tile; its colour is a single bar of its tone. */
 .mode-tile {
-  border-color: color-mix(in srgb, var(--tone) 40%, transparent);
-  background:
-    radial-gradient(circle at 85% 15%, color-mix(in srgb, var(--tone) 30%, transparent), transparent 65%),
-    linear-gradient(180deg, #161a23, #0c0f15);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.05),
-    0 10px 24px -14px color-mix(in srgb, var(--tone) 70%, black);
+  border-color: var(--ec-line-soft);
+  background: var(--ec-surface);
+  transition: background-color 0.2s, border-color 0.2s, transform 0.2s var(--ec-ease);
+}
+.mode-tile::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--tone);
 }
 .mode-tile:hover {
-  border-color: color-mix(in srgb, var(--tone) 75%, transparent);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.05),
-    0 12px 28px -10px color-mix(in srgb, var(--tone) 80%, black);
+  background: var(--ec-raised);
+  border-color: color-mix(in srgb, var(--tone) 45%, transparent);
 }
 .mode-tile-mark {
   position: absolute;
-  right: -0.08em;
-  top: -0.06em;
-  font-size: 4.5rem;
+  right: 1rem;
+  top: 1rem;
+  font-size: 1.5rem;
   color: var(--tone);
-  opacity: 0.22;
-  transition: transform 0.3s, opacity 0.3s;
+  transition: transform 0.25s var(--ec-ease);
 }
 .mode-tile:hover .mode-tile-mark {
-  transform: scale(1.08) rotate(-6deg);
-  opacity: 0.32;
-}
-@media (min-width: 640px) {
-  .mode-tile-mark { font-size: 6rem; }
+  transform: translate(2px, -2px);
 }
 .mode-tile.is-locked {
-  filter: saturate(0.2);
-  opacity: 0.7;
+  filter: saturate(0);
+  opacity: 0.55;
 }
-/* A chest waiting to be opened glows. */
+/* A chest waiting to be opened: its edge in violet, with a slow pulse. */
 .chest-ready {
-  border-color: rgba(232, 121, 249, 0.6);
+  border-color: rgba(165, 137, 255, 0.5);
 }
-/* The glow is drawn once; only its opacity pulses (no repaint per frame). */
 .chest-ready > .chest-glow {
   position: absolute;
-  inset: 0;
+  inset: -1px;
   border-radius: inherit;
   pointer-events: none;
-  box-shadow: 0 0 22px -4px rgba(232, 121, 249, 0.7);
+  border: 1px solid #a589ff;
   opacity: 0;
   animation: chest-glow 2.2s ease-in-out infinite;
 }
@@ -480,11 +417,11 @@ code {
 }
 .deck-showcase > div {
   transform-origin: 50% 100%;
-  transform: translateX(calc(-50% + var(--i) * 34%)) rotate(calc(var(--i) * 8deg));
-  transition: transform 0.3s;
+  transform: translateX(calc(-50% + var(--i) * 34%)) rotate(calc(var(--i) * 6deg));
+  transition: transform 0.3s var(--ec-ease);
 }
 .deck-showcase:hover > div {
-  transform: translateX(calc(-50% + var(--i) * 40%)) rotate(calc(var(--i) * 10deg)) translateY(-3px);
+  transform: translateX(calc(-50% + var(--i) * 42%)) rotate(calc(var(--i) * 8deg)) translateY(-3px);
 }
 @media (prefers-reduced-motion: reduce) {
   .chest-ready > .chest-glow { animation: none; }

@@ -18,10 +18,12 @@ import {
 } from "../scripts/deckRules";
 import Icon from "../components/Icon";
 import { ElementIcon } from "../components/ui";
+import { RARITY_FINISHES } from "../cards/themes/themes";
 import { useProfile } from "../state/ProfileContext";
 import "../Card.css";
 
 const TYPE_ICONS = { Attack: "sword", Defend: "shield", Heal: "heart" };
+const ELEMENT_HEX = { Fire: "var(--ec-fire)", Water: "var(--ec-water)", Earth: "var(--ec-earth)", Air: "var(--ec-air)", Neutral: "var(--ec-neutral)" };
 const cardKey = (card) => card.id;
 const columnWidth = (viewport) => (viewport >= 640 ? 150 : 140);
 
@@ -76,7 +78,7 @@ function DeckEditor({ deck }) {
       <div className="grid gap-3 sm:gap-4 lg:grid-cols-[1fr_20rem] lg:gap-6">
         {/* Deck panel: a sticky bar under the header on phones, right column on desktop */}
         <aside className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-[5] -mx-3 -mt-4 sm:-mx-4 sm:-mt-6 lg:static lg:order-last lg:mx-0 lg:mt-0">
-          <div className="max-h-[calc(100dvh-3.5rem-env(safe-area-inset-top))] space-y-3 overflow-y-auto overscroll-contain border-b border-slate-800 bg-slate-950 px-3 py-3 sm:px-4 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:rounded-lg lg:border lg:border-amber-500/20 lg:bg-[#10131a] lg:p-4">
+          <div className="max-h-[calc(100dvh-3.5rem-env(safe-area-inset-top))] space-y-3 overflow-y-auto overscroll-contain border-b border-white/[.06] bg-slate-950/95 px-3 py-3 backdrop-blur-md sm:px-4 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:space-y-4 lg:rounded-2xl lg:border lg:bg-slate-900 lg:p-4 lg:backdrop-blur-none">
             {/* Always visible: count, progress, status */}
             <button
               type="button"
@@ -84,23 +86,21 @@ function DeckEditor({ deck }) {
               aria-expanded={expanded}
               className="block w-full text-left lg:cursor-default"
             >
-              <div className="mb-1 flex items-center justify-between gap-2 text-sm">
-                <span className="font-semibold">
+              <div className="mb-2 flex items-center justify-between gap-2 text-sm">
+                <span className="tabular font-display font-semibold text-slate-100">
                   {deck.cards.length}/{DECK_SIZE} cards
                 </span>
-                <span className="flex items-center gap-2 text-slate-400">
-                  <span className={valid ? "text-emerald-300" : "text-amber-300"}>{valid ? "Valid" : "Incomplete"}</span>
-                  <span>
-                    <Icon name="aura" /> avg {summary.avgCost.toFixed(1)}
+                <span className="flex items-center gap-3 text-xs text-slate-400">
+                  <span className={valid ? "font-medium text-emerald-400" : ""}>{valid ? "Valid" : "Incomplete"}</span>
+                  <span className="tabular inline-flex items-center gap-1">
+                    <Icon name="aura" className="text-slate-500" /> avg {summary.avgCost.toFixed(1)}
                   </span>
-                  <span aria-hidden="true" className={`transition-transform lg:hidden ${expanded ? "rotate-180" : ""}`}>
-                    ▾
-                  </span>
+                  <Icon name="chevronDown" className={`transition-transform duration-200 lg:hidden ${expanded ? "rotate-180" : ""}`} />
                 </span>
               </div>
-              <div className="h-2 overflow-hidden rounded-sm border border-slate-700 bg-slate-950">
+              <div className="h-1.5 overflow-hidden rounded-full bg-slate-800">
                 <div
-                  className={`h-full transition-all ${valid ? "bg-emerald-500" : "bg-amber-500"}`}
+                  className={`h-full rounded-full transition-[width] duration-300 ${valid ? "bg-emerald-500" : "bg-slate-300"}`}
                   style={{ width: `${Math.min(100, (deck.cards.length / DECK_SIZE) * 100)}%` }}
                 />
               </div>
@@ -132,62 +132,94 @@ function DeckEditor({ deck }) {
               </Button>
             </div>
 
-            <div className={`space-y-3 ${expanded ? "block" : "hidden"} lg:block`}>
+            <div className={`space-y-4 ${expanded ? "block" : "hidden"} lg:block`}>
             <label className="block">
-              <span className="text-xs uppercase tracking-wide text-slate-400">Deck name</span>
+              <span className="ec-label">Deck name</span>
               <input
                 value={deck.name}
                 maxLength={40}
                 onChange={(e) => update({ name: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 focus:border-amber-400 focus:outline-none sm:py-1.5"
+                className="ec-input mt-1 text-sm"
               />
             </label>
 
-            <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-slate-300">
-              {Object.entries(summary.types).map(([type, n]) => (
-                <span key={type} className={type === "Attack" && n < MIN_ATTACKS ? "text-rose-300" : ""}>
-                  <Icon name={TYPE_ICONS[type]} /> {n}
-                </span>
-              ))}
-              <span className="text-slate-600">|</span>
-              {Object.entries(summary.elements)
-                .filter(([, n]) => n > 0)
-                .map(([el, n]) => (
-                  <span key={el}>
-                    <ElementIcon element={el} titled /> {n}
-                  </span>
-                ))}
+            {/* Deck stats: card types as quiet tiles, elements as one segmented bar */}
+            <div className="space-y-3">
+              <div className="grid grid-cols-3 gap-2">
+                {Object.entries(summary.types)
+                  .filter(([type, n]) => n > 0 || type === "Attack")
+                  .map(([type, n]) => {
+                  const short = type === "Attack" && n < MIN_ATTACKS;
+                  return (
+                    <div key={type} className="rounded-xl bg-slate-800/60 px-3 py-2">
+                      <div className="flex items-center gap-1.5 text-xs text-slate-400">
+                        <Icon name={TYPE_ICONS[type]} className="text-slate-500" /> {type}
+                      </div>
+                      <div className={`tabular mt-0.5 font-display text-lg font-semibold ${short ? "text-rose-400" : "text-slate-100"}`}>{n}</div>
+                    </div>
+                  );
+                })}
+              </div>
+              {deck.cards.length > 0 && (
+                <div>
+                  <div className="flex h-1.5 gap-0.5 overflow-hidden rounded-full bg-slate-800">
+                    {Object.entries(summary.elements)
+                      .filter(([, n]) => n > 0)
+                      .map(([el, n]) => (
+                        <span key={el} className="h-full" style={{ width: `${(n / deck.cards.length) * 100}%`, background: ELEMENT_HEX[el] }} />
+                      ))}
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-300">
+                    {Object.entries(summary.elements)
+                      .filter(([, n]) => n > 0)
+                      .map(([el, n]) => (
+                        <span key={el} className="tabular inline-flex items-center gap-1">
+                          <ElementIcon element={el} titled /> {n}
+                        </span>
+                      ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             {valid ? (
-              <p className="rounded border border-emerald-700/60 bg-emerald-950/50 px-3 py-2 text-sm text-emerald-200"><Icon name="check" /> Ready to play</p>
+              <p className="flex items-center gap-2 text-sm font-medium text-emerald-400"><Icon name="check" /> Ready to play</p>
             ) : (
-              <ul className="space-y-1 rounded-lg bg-rose-950/40 px-3 py-2 text-sm text-rose-200">
+              <ul className="space-y-1 text-sm text-rose-300">
                 {errors.slice(0, 4).map((error) => (
-                  <li key={error}>• {error}</li>
+                  <li key={error} className="flex gap-2">
+                    <span className="mt-[0.45rem] h-1 w-1 shrink-0 rounded-full bg-rose-400" aria-hidden="true" />
+                    {error}
+                  </li>
                 ))}
               </ul>
             )}
 
-            <ol className="space-y-1 pr-1 text-sm lg:max-h-72 lg:overflow-y-auto" aria-label="Cards in deck">
-              {rows.length === 0 && <li className="text-slate-500">Tap cards to add them.</li>}
+            <ol className="border-t border-white/[.06] pr-1 text-sm lg:max-h-72 lg:overflow-y-auto" aria-label="Cards in deck">
+              {rows.length === 0 && <li className="py-3 text-slate-500">Tap cards to add them.</li>}
               {rows.map(({ card, n }) => (
-                <li key={card.id} className="flex items-center gap-2 rounded-md bg-slate-800/70 px-2 py-1.5 lg:py-1">
-                  <span className="w-5 text-center text-amber-300">{card.cost}</span>
-                  <span className="w-5 text-center">
+                <li key={card.id} className="flex items-center gap-2.5 border-b border-white/[.06] py-1.5 last:border-b-0">
+                  <span className="tabular flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 font-display text-xs font-bold text-slate-950">
+                    {card.cost}
+                  </span>
+                  <span className="flex w-4 shrink-0 justify-center">
                     <ElementIcon element={card.element} titled />
                   </span>
-                  <span className="min-w-0 flex-1 truncate" style={{ color: RARITY_COLORS[card.rarity] }}>
-                    {card.name}
-                  </span>
-                  <span className="text-slate-400">×{n}</span>
+                  <span className="min-w-0 flex-1 truncate text-slate-100">{card.name}</span>
+                  <i
+                    className="h-1.5 w-1.5 shrink-0 rounded-full"
+                    style={{ background: RARITY_FINISHES[card.rarity]?.gem ?? RARITY_COLORS[card.rarity] }}
+                    title={card.rarity}
+                    aria-hidden="true"
+                  />
+                  <span className="tabular w-6 text-right text-xs text-slate-400">×{n}</span>
                   <button
                     type="button"
                     onClick={() => remove(card.id)}
                     aria-label={`Remove ${card.name}`}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg text-lg text-slate-300 hover:bg-slate-700 active:bg-slate-700 lg:h-6 lg:w-6 lg:text-base"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-800 hover:text-slate-100 active:bg-slate-800 lg:h-7 lg:w-7"
                   >
-                    −
+                    <Icon name="minus" />
                   </button>
                 </li>
               ))}
@@ -205,11 +237,13 @@ function DeckEditor({ deck }) {
               Owned only
             </Chip>
           </CardFilters>
-          <p className="text-xs text-slate-400 sm:text-sm">
+          <p className="border-t border-white/[.06] pt-3 text-xs text-slate-400">
             {deck.cards.length >= DECK_SIZE ? (
-              <span className="text-amber-300">Deck is full — remove a card (−) to add another.</span>
+              <span className="text-slate-200">Deck is full — remove a card (−) to add another.</span>
             ) : (
-              <>{shown.length} cards · tap a card to add it.</>
+              <>
+                <span className="tabular font-display font-semibold text-slate-100">{shown.length}</span> cards · tap a card to add it.
+              </>
             )}{" "}
             Badge shows copies in deck / copies you can use.
           </p>
@@ -233,8 +267,8 @@ function DeckEditor({ deck }) {
                     disabled={!check.ok}
                     title={check.ok ? `Add ${card.name}` : check.reason}
                     aria-label={`Add ${card.name}`}
-                    className={`rounded-2xl transition-transform ${
-                      check.ok ? "hover:-translate-y-1 active:scale-95" : "cursor-not-allowed opacity-50"
+                    className={`rounded-2xl transition-transform duration-200 ${
+                      check.ok ? "hover:-translate-y-1 active:scale-[0.97]" : "cursor-not-allowed opacity-40"
                     }`}
                   >
                     {ready ? <Card {...card} size="sm" locked={owned === 0} count={`${counts[card.id] || 0}/${usable}`} /> : <CardSlot />}

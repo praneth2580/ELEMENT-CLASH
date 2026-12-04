@@ -40,7 +40,7 @@ function Row({ title, children }) {
 const Labelled = ({ label, children }) => (
   <figure className="flex flex-col items-center gap-1.5">
     {children}
-    <figcaption className="text-[11px] uppercase tracking-wider text-slate-500">{label}</figcaption>
+    <figcaption className="text-xs text-slate-500">{label}</figcaption>
   </figure>
 );
 
@@ -66,7 +66,7 @@ function Showcase() {
   const spell = BASE_CARDS[0];
 
   return (
-    <Screen title="Card Showcase" back="/settings" backLabel="Settings" wide>
+    <Screen title="Card showcase" back="/settings" backLabel="Settings" wide>
       <Row title="Card families">
         {byFamily.map((c) => (
           <Labelled key={c.id} label={c.family}>

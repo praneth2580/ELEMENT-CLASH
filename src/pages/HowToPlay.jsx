@@ -31,8 +31,8 @@ import {
 function Section({ icon, title, children }) {
   return (
     <Panel className="p-4 sm:p-5">
-      <h2 className="ec-title mb-3 flex items-center gap-2 text-sm text-amber-200 sm:text-base">
-        <Icon name={icon} className="text-amber-400" /> {title}
+      <h2 className="ec-title mb-3 flex items-center gap-2 text-sm text-slate-100 sm:text-base">
+        <Icon name={icon} className="text-slate-400" /> {title}
       </h2>
       <div className="space-y-2 text-sm text-slate-300 sm:text-base">{children}</div>
     </Panel>
@@ -48,8 +48,8 @@ const SPECIALS = [
 ];
 
 const Tile = ({ icon, name, children }) => (
-  <li className="rounded border border-slate-800 bg-slate-950/50 px-3 py-2 text-sm">
-    <Icon name={icon} className="text-amber-400" /> <b>{name}</b> — {children}
+  <li className="rounded-xl bg-slate-950/40 px-3 py-2 text-sm ring-1 ring-inset ring-white/[.04]">
+    <Icon name={icon} className="text-slate-400" /> <b className="font-semibold text-slate-100">{name}</b> — {children}
   </li>
 );
 
@@ -57,11 +57,11 @@ export default function HowToPlay() {
   const example = CARDS.find((c) => c.type === "Attack" && c.rarity === "Rare") ?? CARDS[0];
 
   return (
-    <Screen title="How to Play">
+    <Screen title="How to play">
       <div className="space-y-4">
         <Panel gold className="flex flex-col items-center gap-3 p-4 text-center sm:flex-row sm:text-left">
           <p className="flex-1 text-sm text-slate-300">
-            <b className="text-amber-200">Learn by playing.</b> A guided practice duel against Pip shows you aura, cards, Ascension and turns one step at a
+            <b className="font-semibold text-slate-100">Learn by playing.</b> A guided practice duel against Pip shows you aura, cards, Ascension and turns one step at a
             time. Nothing is recorded.
           </p>
           <ButtonLink variant="primary" to="/battle" state={{ mode: "practice", tutorial: true, returnTo: "/how-to-play" }}>
@@ -148,7 +148,7 @@ export default function HowToPlay() {
 
         <Section icon="sparkle" title="Ascension">
           <p>
-            The meter under your health builds toward an <b>Ascension</b>: one of your cards evolves into an <b className="text-fuchsia-200">Ascendant</b> —
+            The meter under your health builds toward an <b>Ascension</b>: one of your cards evolves into an <b className="text-fuchsia-300">Ascendant</b> —
             a rarity above Mythic — for its next play. It's something you plan for:
           </p>
           <ol className="list-decimal space-y-1 pl-5">
@@ -170,7 +170,7 @@ export default function HowToPlay() {
           <ul className="grid gap-2 sm:grid-cols-2">
             {Object.entries(ASCENSIONS).map(([element, a]) => (
               <Tile key={element} icon={a.icon} name={element}>
-                When played, {a.rider}. <b className="text-amber-200">Seal — {a.seal.name}:</b> {a.seal.text}
+                When played, {a.rider}. <b className="font-semibold text-slate-100">Seal — {a.seal.name}:</b> {a.seal.text}
               </Tile>
             ))}
           </ul>
@@ -249,8 +249,8 @@ export default function HowToPlay() {
           </p>
           <ul className="grid gap-2 sm:grid-cols-2">
             {FAMILY_IDS.map((f) => (
-              <li key={f} className="rounded border border-slate-800 bg-slate-950/50 px-3 py-2 text-sm">
-                <Icon name={FAMILIES[f].icon} className="text-amber-400" /> <b>{f}</b> — {FAMILIES[f].description}
+              <li key={f} className="rounded-xl bg-slate-950/40 px-3 py-2 text-sm ring-1 ring-inset ring-white/[.04]">
+                <Icon name={FAMILIES[f].icon} className="text-slate-400" /> <b className="font-semibold text-slate-100">{f}</b> — {FAMILIES[f].description}
               </li>
             ))}
           </ul>

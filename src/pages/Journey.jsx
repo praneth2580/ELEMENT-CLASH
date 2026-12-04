@@ -18,12 +18,15 @@ function foeLabel(o) {
 function Milestone({ m, reached, profile }) {
   if (m.kind === "region") {
     return (
-      <div className="relative overflow-hidden rounded-lg border border-amber-500/40 bg-gradient-to-r from-amber-500/10 to-transparent p-3 sm:col-span-2">
-        <div className="ec-label !text-amber-300">
-          <Icon name="map" /> New region
+      <div className="relative flex items-center gap-3 overflow-hidden rounded-2xl bg-slate-800 p-3 sm:col-span-2">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-2xl text-slate-200 sm:h-14 sm:w-14">
+          <Icon name="map" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="ec-label">New region</div>
+          <div className="ec-title text-slate-100">{m.title}</div>
+          <div className="text-xs text-slate-400">{m.description}</div>
         </div>
-        <div className="ec-title text-amber-50">{m.title}</div>
-        <div className="text-xs text-slate-400">{m.description}</div>
       </div>
     );
   }
@@ -32,25 +35,25 @@ function Milestone({ m, reached, profile }) {
     const record = profile.stats.byOpponent[o.id];
     const content = (
       <div
-        className={`flex items-center gap-3 rounded-lg border p-3 ${
-          reached ? "border-slate-700 bg-slate-900/80" : "border-slate-800/70 bg-slate-950/50"
-        } ${reached ? "transition hover:-translate-y-0.5 hover:border-amber-400/60 active:scale-[0.98]" : ""}`}
+        className={`flex items-center gap-3 rounded-2xl border p-3 ${
+          reached ? "border-white/[.06] bg-slate-900" : "border-white/[.04] bg-slate-950"
+        } ${reached ? "transition-colors hover:bg-slate-800 active:scale-[0.98]" : ""}`}
       >
         <Portrait portrait={o.portrait} size={56} dim={!reached} title={reached ? o.name : "Locked rival"} className="h-12 w-12 sm:h-14 sm:w-14" />
         <div className="min-w-0 flex-1">
-          <div className={`text-xs font-semibold uppercase tracking-wider ${o.boss ? "text-rose-300" : o.generated ? "text-amber-300/80" : "text-rose-300"}`}>{foeLabel(o)}</div>
-          <div className="truncate font-bold">{reached ? o.name : "???"}</div>
+          <div className={`text-xs font-medium first-letter:uppercase ${o.boss || o.rank === "boss" ? "text-rose-400" : "text-slate-400"}`}>{foeLabel(o)}</div>
+          <div className={`truncate font-semibold ${reached ? "text-slate-100" : "text-slate-500"}`}>{reached ? o.name : "???"}</div>
           <div className="truncate text-xs text-slate-400">
             {reached ? (o.generated ? o.title : `${o.title} · ${o.personality}`) : o.generated ? "Something waits on the road ahead" : "Reach this level to meet them"}
           </div>
         </div>
         {reached &&
           (record?.wins ? (
-            <span className="ec-tag !border-emerald-600/60 !text-emerald-200">
+            <span className="ec-tag !text-emerald-300">
               <Icon name="check" /> Defeated
             </span>
           ) : (
-            <span className="ec-tag !border-amber-400 !bg-amber-500 !text-slate-950">
+            <span className="ec-tag !bg-slate-100 font-semibold !text-slate-950">
               Duel <Icon name="forward" />
             </span>
           ))}
@@ -67,21 +70,21 @@ function Milestone({ m, reached, profile }) {
 
   return (
     <div
-      className={`flex items-center gap-3 rounded-lg border p-3 ${
-        reached ? "border-slate-700 bg-slate-900/80" : "border-slate-800/70 bg-slate-950/50 opacity-70"
+      className={`flex items-center gap-3 rounded-2xl border p-3 ${
+        reached ? "border-white/[.06] bg-slate-900" : "border-white/[.04] bg-slate-950 opacity-70"
       }`}
     >
-      <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-2xl sm:h-14 sm:w-14 ${reached ? "bg-slate-800" : "bg-slate-900 grayscale"}`}>
-        <Icon name={m.icon} className="text-amber-300" />
+      <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-2xl sm:h-14 sm:w-14 ${reached ? "bg-slate-800 text-slate-200" : "bg-slate-900 text-slate-500"}`}>
+        <Icon name={m.icon} />
       </span>
       <div className="min-w-0 flex-1">
-        <div className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
+        <div className="text-xs font-medium text-slate-400">
           {m.kind === "feature" ? "Feature" : m.kind === "slots" ? "Upgrade" : "Reward"}
         </div>
-        <div className="font-bold">{m.title}</div>
+        <div className={`font-semibold ${reached ? "text-slate-100" : "text-slate-400"}`}>{m.title}</div>
         <div className="text-xs text-slate-400">{m.description}</div>
       </div>
-      {reached && <Icon name="check" className="text-emerald-300" />}
+      {reached && <Icon name="check" className="text-emerald-400" />}
     </div>
   );
 }
@@ -100,12 +103,12 @@ export default function Journey() {
 
   return (
     <Screen title="Journey">
-      <section className="ec-panel ec-panel-gold mb-6 flex flex-wrap items-center gap-3 p-4 sm:mb-8 sm:gap-4 sm:p-5">
-        <LevelBadge level={level} className="h-12 min-w-[3rem] text-xl" />
+      <section className="ec-panel mb-6 flex flex-wrap items-center gap-3 p-4 sm:mb-8 sm:gap-4 sm:p-5">
+        <LevelBadge level={level} className="!h-12 !min-w-[3rem] !text-xl" />
         <div className="min-w-0 flex-1 sm:min-w-[12rem]">
-          <div className="font-bold">
+          <div className="ec-title text-slate-100">
             {profile.playerName} · Level {level}
-            {level > STORY_LEVEL && <span className="ml-2 text-xs font-normal text-amber-300">Beyond the Sovereign</span>}
+            {level > STORY_LEVEL && <span className="ml-2 font-sans text-xs font-normal text-amber-400">Beyond the Sovereign</span>}
           </div>
           <XpBar xp={profile.xp} className="mt-2" />
         </div>
@@ -115,7 +118,7 @@ export default function Journey() {
         </p>
       </section>
 
-      <ol className="relative ml-4 space-y-6 border-l-2 border-slate-800 pl-6 sm:ml-0 sm:pl-10">
+      <ol className="relative ml-4 space-y-6 border-l border-slate-700 pl-6 sm:ml-4 sm:pl-10">
         {levels.map((lvl) => {
           const reached = level >= lvl;
           const current = level === lvl;
@@ -123,21 +126,21 @@ export default function Journey() {
           return (
             <li key={lvl} ref={current ? currentRef : undefined} className="relative">
               <span
-                className={`absolute -left-[2.35rem] top-1 flex h-8 w-8 items-center justify-center rounded-full border-2 text-sm font-black sm:-left-[3.35rem] ${
+                className={`tabular absolute -left-[2.5rem] top-0 flex h-8 w-8 items-center justify-center rounded-full font-display text-xs font-semibold ring-4 ring-slate-950 sm:-left-[3.5rem] ${
                   current
-                    ? "border-amber-300 bg-amber-500 text-slate-950 shadow-[0_0_16px_#f59e0b]"
+                    ? "bg-amber-400 text-slate-950"
                     : reached
-                    ? "border-emerald-400 bg-emerald-600 text-white"
-                    : "border-slate-700 bg-slate-900 text-slate-500"
+                    ? "bg-slate-100 text-slate-950"
+                    : "border border-slate-700 bg-slate-900 text-slate-500"
                 }`}
               >
                 {lvl}
               </span>
               <div className="mb-2 flex items-baseline gap-2">
-                <h2 className={`font-bold ${reached ? "" : "text-slate-500"}`}>Level {lvl}</h2>
-                <span className="text-xs text-slate-500">
+                <h2 className={`ec-title text-sm sm:text-base ${reached ? "text-slate-100" : "text-slate-500"}`}>Level {lvl}</h2>
+                <span className="tabular text-xs text-slate-500">
                   {lvl === 1 ? "Start" : `${xpForLevel(lvl)} XP`}
-                  {current && <span className="ml-2 font-semibold text-amber-300">◀ You are here</span>}
+                  {current && <span className="ml-2 font-medium text-amber-400">◀ You are here</span>}
                 </span>
               </div>
               {items.length > 0 ? (
@@ -156,7 +159,7 @@ export default function Journey() {
         })}
       </ol>
       <div className="mt-8 flex flex-col items-center gap-2 text-center">
-        <p className="font-serif text-sm italic text-slate-500">The road goes ever on…</p>
+        <p className="text-sm text-slate-500">The road goes ever on…</p>
         <Button onClick={() => setShown((n) => n + 10)}>
           <Icon name="map" /> Show the next 10 levels
         </Button>

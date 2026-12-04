@@ -29,15 +29,15 @@ export default function FusionPanel({ def, onFused }) {
   const preview = useMemo(() => (partner ? buildFusion(def, partner, { at: "preview" }) : null), [def, partner]);
 
   return (
-    <div className="space-y-3 text-sm">
-      <p className="text-slate-400">
+    <div className="space-y-4 text-sm">
+      <p className="leading-relaxed text-slate-400">
         Fusion combines two owned cards of the same type into a new, stronger card one rarity higher. Both need level{" "}
         {FUSION_MIN_LEVEL}+, one copy of each is consumed, and the elements must match or form a synergy. Fused cards are
         collection cards — they can't be played in duels yet.
       </p>
       <label className="block">
         <span className="ec-label">Fuse with</span>
-        <select className="ec-input mt-1" value={partnerId} onChange={(e) => { setPartnerId(e.target.value); setConfirm(false); setError(""); }}>
+        <select className="ec-input mt-1 text-sm" value={partnerId} onChange={(e) => { setPartnerId(e.target.value); setConfirm(false); setError(""); }}>
           <option value="">Choose a {def.family.toLowerCase()} you own…</option>
           {partners.map((d) => (
             <option key={d.id} value={d.id}>
@@ -51,12 +51,12 @@ export default function FusionPanel({ def, onFused }) {
       {status && (
         <>
           {status.synergy && (
-            <p className="rounded border border-amber-600/50 bg-amber-950/40 px-3 py-2 text-amber-100">
-              <Icon name="fusion" /> <b>{status.synergy.name}</b> synergy: {status.synergy.description}
+            <p className="rounded-xl bg-slate-800/60 px-3 py-2 text-slate-300">
+              <Icon name="fusion" className="text-fuchsia-400" /> <b className="text-slate-100">{status.synergy.name}</b> synergy: {status.synergy.description}
             </p>
           )}
           {status.reasons.length > 0 && (
-            <ul className="space-y-0.5 text-rose-300">
+            <ul className="space-y-1 text-rose-300">
               {status.reasons.map((r) => (
                 <li key={r}>
                   <Icon name="close" /> {r}
@@ -65,19 +65,19 @@ export default function FusionPanel({ def, onFused }) {
             </ul>
           )}
           {preview && (
-            <div className="flex flex-col items-center gap-2">
+            <div className="flex flex-col items-center gap-2 border-t border-white/[.06] pt-4">
               <span className="ec-label">Result preview</span>
               <CardView card={preview} size="sm" />
             </div>
           )}
           {error && <p className="text-rose-300">{error}</p>}
           {!confirm ? (
-            <Button variant="primary" className="w-full" disabled={!status.ok} onClick={() => setConfirm(true)}>
+            <Button variant={status.ok ? "primary" : "secondary"} className="w-full" disabled={!status.ok} onClick={() => setConfirm(true)}>
               <Icon name="fusion" /> Fuse · {status.cost} shards
             </Button>
           ) : (
-            <div className="space-y-2 rounded border border-rose-700/60 bg-rose-950/30 p-3">
-              <p className="text-rose-100">
+            <div className="space-y-3 rounded-xl bg-rose-500/10 p-3">
+              <p className="text-rose-200">
                 This consumes one copy of {def.name} and {partner.name} and {status.cost} shards. It can't be undone.
               </p>
               <div className="grid grid-cols-2 gap-2">

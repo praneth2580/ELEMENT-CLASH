@@ -12,11 +12,11 @@ import { getOpponent, isOpponentId } from "../scripts/opponents";
 // the full battle log.
 
 const RESULT_STYLE = {
-  win: "!border-emerald-600/60 !text-emerald-200",
-  loss: "!border-rose-600/60 !text-rose-200",
-  draw: "!text-slate-200",
+  win: "!bg-emerald-500/15 !text-emerald-300",
+  loss: "!bg-rose-500/15 !text-rose-300",
+  draw: "!text-slate-300",
 };
-const ACTOR = { Player: "text-sky-300", AI: "text-orange-300", system: "text-amber-300" };
+const ACTOR = { Player: "text-sky-300", AI: "text-orange-300", system: "text-slate-400" };
 
 function MatchDetail({ log, onDelete }) {
   const opponent = isOpponentId(log.opponentId) ? getOpponent(log.opponentId) : null;
@@ -56,8 +56,8 @@ function MatchDetail({ log, onDelete }) {
         {opponent && <Portrait portrait={opponent.portrait} size={64} title={opponent.name} className="h-12 w-12 sm:h-16 sm:w-16" />}
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className={`ec-tag uppercase ${RESULT_STYLE[log.result]}`}>{log.forfeit ? "forfeit" : log.result}</span>
-            <span className="truncate font-display font-bold text-amber-50">vs {log.opponentName}</span>
+            <span className={`ec-tag capitalize ${RESULT_STYLE[log.result]}`}>{log.forfeit ? "forfeit" : log.result}</span>
+            <span className="ec-title truncate text-slate-100">vs {log.opponentName}</span>
           </div>
           <div className="text-xs text-slate-400">
             {log.deckName} · {s.rounds} rounds · {new Date(log.date).toLocaleString()}
@@ -106,7 +106,7 @@ function MatchDetail({ log, onDelete }) {
       </ChartFrame>
 
       <Panel className="p-3 sm:p-4">
-        <div className="ec-title mb-2 text-xs text-amber-200 sm:text-sm">Battle log</div>
+        <div className="ec-title mb-2 text-sm text-slate-100">Battle log</div>
         <ol className="max-h-[28rem] space-y-3 overflow-y-auto pr-1 text-sm">
           {byRound.map(([round, entries]) => (
             <li key={round}>
@@ -149,8 +149,10 @@ export default function LogViewer() {
     >
       {logs.length === 0 ? (
         <Panel className="mx-auto max-w-md p-8 text-center">
-          <Icon name="scroll" size="2.5rem" className="text-amber-300" />
-          <h2 className="ec-title mt-3 text-amber-100">No duels recorded yet</h2>
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-800 text-slate-300">
+            <Icon name="scroll" size="1.5rem" />
+          </span>
+          <h2 className="ec-title mt-3 text-slate-100">No duels recorded yet</h2>
           <p className="mt-2 text-sm text-slate-400">Every duel you finish is logged here turn by turn — the last 30 are kept.</p>
         </Panel>
       ) : (
@@ -165,15 +167,15 @@ export default function LogViewer() {
                   type="button"
                   onClick={() => setParams({ id: l.id })}
                   aria-current={active ? "true" : undefined}
-                  className={`flex w-60 shrink-0 items-center gap-2.5 rounded-lg border p-2.5 text-left lg:w-full ${
-                    active ? "border-amber-400/80 bg-amber-400/10" : "border-slate-800 bg-slate-900/70 hover:border-slate-600"
+                  className={`flex w-60 shrink-0 items-center gap-2.5 rounded-2xl border p-2.5 text-left transition-colors lg:w-full ${
+                    active ? "border-transparent bg-slate-800 ring-2 ring-inset ring-slate-100" : "border-white/[.06] bg-slate-900 hover:bg-slate-800"
                   }`}
                 >
                   {o && <Portrait portrait={o.portrait} size={40} title={o.name} />}
                   <span className="min-w-0">
-                    <span className="block truncate font-display text-sm font-bold text-slate-100">{l.opponentName}</span>
+                    <span className="ec-title block truncate text-sm text-slate-100">{l.opponentName}</span>
                     <span className="block text-[11px] text-slate-400">
-                      <span className={l.result === "win" ? "text-emerald-300" : l.result === "loss" ? "text-rose-300" : ""}>{l.forfeit ? "Forfeit" : l.result}</span> ·{" "}
+                      <span className={`capitalize ${l.result === "win" ? "text-emerald-300" : l.result === "loss" ? "text-rose-300" : ""}`}>{l.forfeit ? "Forfeit" : l.result}</span> ·{" "}
                       {l.summary.rounds} rds · {new Date(l.date).toLocaleDateString()}
                     </span>
                   </span>

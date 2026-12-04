@@ -11,7 +11,7 @@ import CardArtwork from "../../cards/rendering/CardArtwork";
 import { ARENAS } from "../../scripts/arenas";
 import { ASCENSIONS, BLEED_FROM, BURST_ELEMENTS, BURST_MAX, burstElement } from "../../scripts/burst";
 
-const glow = (element) => ELEMENT_THEMES[element]?.glow ?? "#fbbf24";
+const glow = (element) => ELEMENT_THEMES[element]?.glow ?? "#b8b2a7";
 
 // ---------------------------------------------------------------- units
 
@@ -149,7 +149,7 @@ export function BurstMeter({ stats, noBleed = false, compact = false, onAttune =
   useEffect(() => {
     if (!onAttune) setPicking(false);
   }, [onAttune]);
-  const status = ready ? "READY" : sealed ? "No card" : primed ? info.seal.name : charge;
+  const status = ready ? "Ready" : sealed ? "No card" : primed ? info.seal.name : charge;
   return (
     <div className="relative">
       <div
@@ -228,7 +228,7 @@ export function BurstMeter({ stats, noBleed = false, compact = false, onAttune =
   );
 }
 
-/** A card ascends: the whole table flashes in its element's colour, with the card's name. */
+/** A card ascends: a ring opens in its element's colour behind one banner with the card's name. */
 export function BurstFx({ events }) {
   const seen = useRef(null);
   const timer = useRef(null);
@@ -250,17 +250,14 @@ export function BurstFx({ events }) {
   if (!shown) return null;
   const c = glow(shown.element);
   return (
-    <div className={`burst-fx combo-burst is-fusion pointer-events-none fixed inset-0 z-50 flex flex-col items-center justify-center`} style={{ "--c1": c, "--c2": "#fff7d6" }} aria-live="polite">
-      <div className="combo-ring" />
-      <div className="combo-sparks" aria-hidden="true">
-        {Array.from({ length: 20 }, (_, i) => (
-          <i key={i} style={{ "--a": `${18 * i}deg`, "--d": `${(i % 4) * 50}ms` }} />
-        ))}
-      </div>
+    <div className={`burst-fx combo-burst is-fusion pointer-events-none fixed inset-0 z-50 flex flex-col items-center justify-center`} style={{ "--c1": c }} aria-live="polite">
+      <div className="combo-ring" aria-hidden="true" />
       <div className="combo-name">
-        <span className="combo-tier">{shown.side === "Player" ? "You ascend" : "Enemy ascends"} · Ascendant ×{+shown.mult.toFixed(2)}</span>
+        <span className="combo-tier">
+          {shown.side === "Player" ? "You ascend" : "Enemy ascends"} · Ascendant <span className="tabular font-display font-semibold text-slate-100">×{+shown.mult.toFixed(2)}</span>
+        </span>
         <span className="combo-title">
-          <ElementIcon element={shown.element} /> {shown.name}
+          <ElementIcon element={shown.element} className="shrink-0" /> {shown.name}
         </span>
       </div>
     </div>

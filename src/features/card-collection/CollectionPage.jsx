@@ -1,7 +1,8 @@
 import React, { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Icon from "../../components/Icon";
-import { Button, Chip, ElementIcon, Modal, Panel, Screen } from "../../components/ui";
+import { Button, Chip, ElementIcon, Modal, Panel, Screen, buttonClass } from "../../components/ui";
+import { PillSelect, SearchInput } from "../../components/CardFilters";
 import CardView from "../../cards/rendering/CardView";
 import { ArtAsPicture, usePrefetchArt } from "../../cards/rendering/CardArtwork";
 import VirtualGrid, { CardSlot } from "../../components/VirtualGrid";
@@ -30,35 +31,40 @@ function Completion({ stats }) {
       <div className="flex items-end justify-between gap-3">
         <div>
           <div className="ec-label">Collection</div>
-          <div className="font-display text-2xl font-bold text-amber-100">
+          <div className="tabular mt-1 font-display text-2xl font-semibold text-slate-100">
             {stats.overall.have}
-            <span className="text-base text-slate-500"> / {stats.overall.total}</span>
+            <span className="text-base font-medium text-slate-500"> / {stats.overall.total}</span>
           </div>
         </div>
         <div className="text-right text-xs text-slate-400">
-          <div className="font-display text-lg font-bold text-amber-300">{pct}%</div>
-          {stats.copies} copies · {stats.duplicates} duplicated
+          <div className="tabular font-display text-lg font-semibold text-slate-100">{pct}%</div>
+          <span className="tabular">
+            {stats.copies} copies · {stats.duplicates} duplicated
+          </span>
         </div>
       </div>
-      <div className="mt-3 hidden grid-cols-2 gap-x-4 gap-y-2 text-xs sm:grid sm:grid-cols-3 lg:grid-cols-2">
+      <div className="mt-4 hidden grid-cols-2 gap-x-5 gap-y-3 text-xs sm:grid sm:grid-cols-3 lg:grid-cols-2">
         {stats.byRarity.map((r) => (
           <div key={r.id}>
-            <div className="flex justify-between">
-              <span style={{ color: RARITY_FINISHES[r.id].gem }}>{r.id}</span>
-              <span className="text-slate-500">
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-1.5 text-slate-300">
+                <i className="h-1.5 w-1.5 rounded-full" style={{ background: RARITY_FINISHES[r.id].gem }} aria-hidden="true" />
+                {r.id}
+              </span>
+              <span className="tabular text-slate-500">
                 {r.have}/{r.total}
               </span>
             </div>
-            <div className="mt-1 h-1 overflow-hidden rounded-sm bg-slate-800">
-              <div className="h-full" style={{ width: `${(r.have / r.total) * 100}%`, background: RARITY_FINISHES[r.id].gem }} />
+            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-800">
+              <div className="h-full rounded-full" style={{ width: `${(r.have / r.total) * 100}%`, background: RARITY_FINISHES[r.id].gem }} />
             </div>
           </div>
         ))}
       </div>
-      <div className="mt-3 hidden flex-wrap gap-1.5 sm:flex">
+      <div className="mt-4 hidden flex-wrap gap-1.5 border-t border-white/[.06] pt-4 sm:flex">
         {stats.byFamily.map((f) => (
           <span key={f.id} className="ec-tag">
-            <Icon name={FAMILIES[f.id].icon} /> {f.id} {f.have}/{f.total}
+            <Icon name={FAMILIES[f.id].icon} className="text-slate-500" /> {f.id} <span className="tabular text-slate-400">{f.have}/{f.total}</span>
           </span>
         ))}
       </div>
@@ -72,19 +78,19 @@ function PackPanel({ onOpen }) {
   const totalOdds = Object.values(PACK_WEIGHTS).reduce((a, b) => a + b, 0);
   const label = profile.freePacks > 0 ? `Open free pack (${profile.freePacks} left)` : `Open pack · ${PACK_COST}`;
   return (
-    <Panel gold className="p-4">
+    <Panel className="p-4">
       <div className="flex items-center gap-3">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded border border-amber-500/50 bg-slate-950 text-2xl text-amber-300">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-xl text-fuchsia-400">
           <Icon name="pack" />
         </span>
         <div className="min-w-0">
-          <h2 className="ec-title text-sm text-amber-100">Card pack</h2>
-          <p className="text-xs text-slate-400">{PACK_SIZE} duel cards, the last Uncommon or better.</p>
+          <h2 className="ec-title text-sm text-slate-100">Card pack</h2>
+          <p className="mt-0.5 text-xs text-slate-400">{PACK_SIZE} duel cards, the last Uncommon or better.</p>
         </div>
       </div>
       {open ? (
         <>
-          <p className="mt-2 text-[11px] text-slate-500">
+          <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
             Odds: {RARITY_ORDER.map((r) => `${r} ${Math.round((PACK_WEIGHTS[r] / totalOdds) * 100)}%`).join(" · ")}. Copies over the limit become shards.
           </p>
           <Button variant="primary" className="mt-3 w-full" disabled={!canOpenPack(profile)} onClick={onOpen}>
@@ -93,8 +99,8 @@ function PackPanel({ onOpen }) {
           {!canOpenPack(profile) && <p className="mt-2 text-xs text-slate-400">Win duels to earn more shards.</p>}
         </>
       ) : (
-        <p className="mt-2 text-sm text-slate-400">
-          <Icon name="lock" /> Unlocks at level {FEATURES.packs.level}.
+        <p className="mt-3 flex items-center gap-1.5 text-sm text-slate-400">
+          <Icon name="lock" className="text-slate-500" /> Unlocks at level {FEATURES.packs.level}.
         </p>
       )}
     </Panel>
@@ -123,7 +129,7 @@ export default function CollectionPage() {
           type="button"
           onClick={() => setInspect(def.id)}
           aria-label={`${def.name} details`}
-          className="rounded-xl transition-transform hover:-translate-y-1 active:scale-95"
+          className="rounded-xl transition-transform duration-200 hover:-translate-y-1 active:scale-[0.97]"
         >
           {ready ? (
             <CardView
@@ -144,15 +150,15 @@ export default function CollectionPage() {
             onClick={() => toggleFavourite(def.id)}
             aria-label={favourite ? `Unfavourite ${def.name}` : `Favourite ${def.name}`}
             aria-pressed={favourite}
-            className={`flex h-8 w-8 items-center justify-center rounded-full border bg-slate-950/90 ${
-              favourite ? "border-amber-400 text-amber-300" : "border-slate-700 text-slate-600 hover:text-slate-300"
+            className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
+              favourite ? "bg-slate-800 text-slate-100" : "text-slate-600 hover:bg-slate-800 hover:text-slate-300"
             }`}
           >
             <Icon name="star" filled={favourite} />
           </button>
-          {owned > 0 && progress.level > 1 && <span className="text-amber-300">Lv {progress.level}</span>}
+          {owned > 0 && progress.level > 1 && <span className="tabular font-display font-semibold text-amber-400">Lv {progress.level}</span>}
           {!isDuelReady(def) && (
-            <span title="Collection only — not playable in duels yet">
+            <span className="inline-flex items-center gap-1" title="Collection only — not playable in duels yet">
               <Icon name="book" /> Collection
             </span>
           )}
@@ -168,10 +174,10 @@ export default function CollectionPage() {
       wide
       actions={
         <>
-        <Link to="/analysis?scope=collection" className="hidden items-center gap-1.5 rounded-md border border-slate-700 px-2.5 py-1.5 font-display text-xs font-bold uppercase tracking-[0.1em] text-slate-300 hover:border-amber-500/60 hover:text-amber-200 sm:inline-flex">
+        <Link to="/analysis?scope=collection" className={buttonClass("ghost", "sm", "hidden sm:inline-flex")}>
           <Icon name="stats" /> Analysis
         </Link>
-        <Link to="/workshop" className="hidden items-center gap-1.5 rounded-md border border-slate-700 px-2.5 py-1.5 font-display text-xs font-bold uppercase tracking-[0.1em] text-slate-300 hover:border-amber-500/60 hover:text-amber-200 sm:inline-flex">
+        <Link to="/workshop" className={buttonClass("ghost", "sm", "hidden sm:inline-flex")}>
           <Icon name="workshop" /> Workshop
         </Link>
         </>
@@ -179,70 +185,62 @@ export default function CollectionPage() {
     >
       <div className="grid gap-4 lg:grid-cols-[1fr_19rem]">
         <section className="min-w-0 space-y-3 sm:space-y-4">
-          {/* Filters */}
-          <Panel className="space-y-2 p-3">
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <label className="relative min-w-0 flex-1">
-                <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
-                <input
-                  type="search"
-                  value={filters.search}
-                  onChange={(e) => set("search", e.target.value)}
-                  placeholder="Search name, ability, faction…"
-                  aria-label="Search cards"
-                  className="ec-input pl-9"
-                />
-              </label>
-              <div className="grid grid-cols-2 gap-2 sm:flex">
-                <select className="ec-input sm:w-auto" value={filters.sort} onChange={(e) => set("sort", e.target.value)} aria-label="Sort by">
-                  {Object.entries(SORTS).map(([k, v]) => (
-                    <option key={k} value={k}>
-                      Sort: {v}
-                    </option>
-                  ))}
-                </select>
-                <select className="ec-input sm:w-auto" value={filters.minLevel} onChange={(e) => set("minLevel", Number(e.target.value))} aria-label="Level">
-                  {LEVEL_FILTERS.map((l) => (
-                    <option key={l} value={l}>
-                      {l ? `Level ${l}+` : "Any level"}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-2 wide:grid-cols-3">
-              <select className="ec-input" value={filters.family} onChange={(e) => set("family", e.target.value)} aria-label="Card type">
+          {/* Filters: a search field, then pill selects and chips */}
+          <div className="space-y-2.5">
+            <SearchInput
+              value={filters.search}
+              onChange={(e) => set("search", e.target.value)}
+              placeholder="Search name, ability, faction…"
+              aria-label="Search cards"
+            />
+            <div className="no-scrollbar -mx-3 flex items-center gap-1.5 overflow-x-auto px-3 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+              <PillSelect value={filters.sort} onChange={(e) => set("sort", e.target.value)} aria-label="Sort by">
+                {Object.entries(SORTS).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    Sort: {v}
+                  </option>
+                ))}
+              </PillSelect>
+              <span className="mx-1 h-5 w-px shrink-0 bg-slate-700" aria-hidden="true" />
+              <PillSelect value={filters.family} onChange={(e) => set("family", e.target.value)} aria-label="Card type" active={Boolean(filters.family)}>
                 <option value="">All types</option>
                 {FAMILY_IDS.map((f) => (
                   <option key={f} value={f}>
                     {f}
                   </option>
                 ))}
-              </select>
-              <select className="ec-input" value={filters.subtype} onChange={(e) => set("subtype", e.target.value)} aria-label="Subtype" disabled={!filters.family}>
+              </PillSelect>
+              <PillSelect value={filters.subtype} onChange={(e) => set("subtype", e.target.value)} aria-label="Subtype" disabled={!filters.family} active={Boolean(filters.subtype)}>
                 <option value="">{filters.family ? "All subtypes" : "Subtype"}</option>
                 {(FAMILIES[filters.family]?.subtypes ?? []).map((s) => (
                   <option key={s} value={s}>
                     {s}
                   </option>
                 ))}
-              </select>
-              <select className="ec-input col-span-2 wide:col-span-1" value={filters.rarity} onChange={(e) => set("rarity", e.target.value)} aria-label="Rarity">
+              </PillSelect>
+              <PillSelect value={filters.rarity} onChange={(e) => set("rarity", e.target.value)} aria-label="Rarity" active={Boolean(filters.rarity)}>
                 <option value="">All rarities</option>
                 {RARITY_IDS.map((r) => (
                   <option key={r} value={r}>
                     {r}
                   </option>
                 ))}
-              </select>
+              </PillSelect>
+              <PillSelect value={filters.minLevel} onChange={(e) => set("minLevel", Number(e.target.value))} aria-label="Level" active={filters.minLevel > 0}>
+                {LEVEL_FILTERS.map((l) => (
+                  <option key={l} value={l}>
+                    {l ? `Level ${l}+` : "Any level"}
+                  </option>
+                ))}
+              </PillSelect>
             </div>
-            <div className="no-scrollbar -mx-3 flex items-center gap-2 overflow-x-auto px-3 sm:mx-0 sm:flex-wrap sm:px-0">
+            <div className="no-scrollbar -mx-3 flex items-center gap-1.5 overflow-x-auto px-3 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
               {ELEMENT_IDS.map((el) => (
                 <Chip key={el} active={filters.element === el} onClick={() => set("element", filters.element === el ? "" : el)}>
                   <ElementIcon element={el} /> {el}
                 </Chip>
               ))}
-              <span className="mx-1 hidden h-5 w-px bg-slate-700 sm:block" />
+              <span className="mx-1 h-5 w-px shrink-0 bg-slate-700" aria-hidden="true" />
               {Object.entries(OWNERSHIP_OPTIONS).map(([k, v]) => (
                 <Chip key={k} active={filters.ownership === k} onClick={() => set("ownership", k)}>
                   {k === "favourites" && <Icon name="star" />}
@@ -251,14 +249,19 @@ export default function CollectionPage() {
                 </Chip>
               ))}
             </div>
-          </Panel>
+          </div>
 
-          <p className="flex items-center justify-between text-xs text-slate-400">
+          <p className="flex min-h-[32px] items-center justify-between gap-3 border-t border-white/[.06] pt-3 text-xs text-slate-400">
             <span>
-              {rows.length} card{rows.length === 1 ? "" : "s"} · tap a card for details, upgrades and fusion
+              <span className="tabular font-display font-semibold text-slate-100">{rows.length}</span> card{rows.length === 1 ? "" : "s"} · tap a card for
+              details, upgrades and fusion
             </span>
             {JSON.stringify(filters) !== JSON.stringify(EMPTY_COLLECTION_FILTERS) && (
-              <button type="button" className="text-amber-300 underline" onClick={() => setFilters(EMPTY_COLLECTION_FILTERS)}>
+              <button
+                type="button"
+                className="shrink-0 rounded-full px-2 py-1 text-slate-300 underline decoration-slate-600 underline-offset-2 hover:text-slate-100"
+                onClick={() => setFilters(EMPTY_COLLECTION_FILTERS)}
+              >
                 Clear filters
               </button>
             )}

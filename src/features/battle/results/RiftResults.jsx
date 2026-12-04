@@ -12,19 +12,19 @@ export default function RiftResults({ outcome, opponent, round, player, ai }) {
   if (!reward) return null;
   return (
     <div className="space-y-4 text-center">
-      <p className="text-sm text-slate-400">
+      <p className="tabular text-sm text-slate-400">
         Rift depth {reward.depth} · Round {round} · You {player.HP} HP · {opponent.name} {ai.HP} HP
       </p>
       {reward.runOver ? (
         <RunOver summary={reward.summary} />
       ) : (
-        <div className="space-y-2 rounded-xl bg-slate-950/60 p-3">
-          <p className="ec-title text-lg text-amber-300">Depth {reward.depth} cleared</p>
-          <div className="flex justify-center gap-4 text-lg font-bold">
-            <span className="text-cyan-200">
-              +{reward.shards} <Icon name="shard" />
+        <div className="space-y-2 rounded-2xl bg-slate-950 p-3">
+          <p className="ec-title text-lg text-slate-100">Depth {reward.depth} cleared</p>
+          <div className="tabular flex flex-wrap justify-center gap-x-5 gap-y-1 font-display text-base font-semibold">
+            <span className="inline-flex items-center gap-1.5 text-slate-100">
+              +{reward.shards} <Icon name="shard" className="text-cyan-400" />
             </span>
-            <span className="text-fuchsia-200">+{reward.essence} Essence</span>
+            <span className="text-fuchsia-300">+{reward.essence} Essence</span>
           </div>
           <p className="text-sm text-slate-400">You rest and recover before going deeper.</p>
         </div>

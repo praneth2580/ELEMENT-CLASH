@@ -24,10 +24,10 @@ function VolumeSlider({ label, value, disabled, onChange, sample }) {
         onChange={(e) => onChange(Number(e.target.value) / 100)}
         onPointerUp={sample}
         onKeyUp={sample}
-        className="flex-1 accent-amber-400 disabled:opacity-40"
+        className="flex-1 accent-[#f1efea] disabled:opacity-40"
         aria-label={`${label} volume`}
       />
-      <span className="w-10 text-right text-sm tabular-nums text-slate-400">{Math.round(value * 100)}%</span>
+      <span className="tabular w-10 text-right text-sm text-slate-400">{Math.round(value * 100)}%</span>
     </label>
   );
 }
@@ -36,7 +36,7 @@ function SoundSettings({ settings, updateSettings }) {
   const { muted, sfxVolume, musicVolume } = settings;
   return (
     <section className="ec-panel p-4 sm:p-5">
-      <h2 className="ec-title text-sm text-amber-200">Sound</h2>
+      <h2 className="ec-title text-sm text-slate-100">Sound</h2>
       <p className="mb-3 text-sm text-slate-400">
         {audioSupported() ? "Effects and music are made live in your browser." : "Your browser can't play the game's sound."}
       </p>
@@ -69,7 +69,7 @@ export default function Settings() {
       <div className="space-y-6">
         <section className="ec-panel p-4 sm:p-5">
           <label className="block">
-            <span className="ec-title text-sm text-amber-200">Your name</span>
+            <span className="ec-title text-sm text-slate-100">Your name</span>
             <span className="mb-3 block text-sm text-slate-400">Shown in battles and on the Journey.</span>
             <input
               value={profile.playerName}
@@ -82,7 +82,7 @@ export default function Settings() {
         </section>
 
         <section className="ec-panel p-4 sm:p-5">
-          <h2 className="ec-title text-sm text-amber-200">Opponent speed</h2>
+          <h2 className="ec-title text-sm text-slate-100">Opponent speed</h2>
           <p className="mb-3 text-sm text-slate-400">How long the AI takes to play its card.</p>
           <div className="flex flex-wrap gap-2">
             {Object.entries(AI_SPEEDS).map(([key, ms]) => (
@@ -96,7 +96,7 @@ export default function Settings() {
         <SoundSettings settings={profile.settings} updateSettings={updateSettings} />
 
         <section className="ec-panel p-4 sm:p-5">
-          <h2 className="ec-title text-sm text-amber-200">Tutorial</h2>
+          <h2 className="ec-title text-sm text-slate-100">Tutorial</h2>
           <p className="mb-3 text-sm text-slate-400">A guided practice duel against Pip that walks through aura, cards, Ascension and turns. Nothing is recorded.</p>
           <Button onClick={() => navigate("/battle", { state: { mode: "practice", tutorial: true, returnTo: "/settings" } })}>
             <Icon name="book" /> Replay the tutorial
@@ -104,7 +104,7 @@ export default function Settings() {
         </section>
 
         <section className="ec-panel p-4 sm:p-5">
-          <h2 className="ec-title text-sm text-amber-200">Install the app</h2>
+          <h2 className="ec-title text-sm text-slate-100">Install the app</h2>
           <p className="mb-3 text-sm text-slate-400">
             Play full-screen from your home screen or desktop, and offline once it has loaded. Progress stays on this device.
           </p>
@@ -127,23 +127,23 @@ export default function Settings() {
         </section>
 
         <section className="ec-panel p-4 sm:p-5">
-          <h2 className="ec-title text-sm text-amber-200">Developer tools</h2>
+          <h2 className="ec-title text-sm text-slate-100">Developer tools</h2>
           <p className="mb-3 text-sm text-slate-400">Debug views used while building the game.</p>
           <ul className="space-y-2 text-sm sm:space-y-1">
             <li>
-              <Link to="/dev" className="text-amber-300 underline">Debug battle</Link> — both hands visible, AI card scores
+              <Link to="/dev" className="text-slate-100 underline decoration-slate-500 underline-offset-2 hover:decoration-slate-100">Debug battle</Link> — both hands visible, AI card scores
             </li>
             <li>
-              <Link to="/gen" className="text-amber-300 underline">Card pool generator</Link> — regenerate cards.json
+              <Link to="/gen" className="text-slate-100 underline decoration-slate-500 underline-offset-2 hover:decoration-slate-100">Card pool generator</Link> — regenerate cards.json
             </li>
             <li>
-              <Link to="/demo" className="text-amber-300 underline">Card showcase</Link>
+              <Link to="/demo" className="text-slate-100 underline decoration-slate-500 underline-offset-2 hover:decoration-slate-100">Card showcase</Link>
             </li>
           </ul>
         </section>
 
-        <section className="ec-panel !border-rose-800/70 p-4 sm:p-5">
-          <h2 className="ec-title text-sm text-amber-200">Reset progress</h2>
+        <section className="ec-panel !border-rose-500/25 p-4 sm:p-5">
+          <h2 className="ec-title text-sm text-slate-100">Reset progress</h2>
           <p className="mb-3 text-sm text-slate-400">
             Deletes your level, collection, decks, shards and stats, and starts over with the starter set. Your match logs
             are kept. Progress is saved in this browser only.
@@ -154,8 +154,8 @@ export default function Settings() {
           {resetDone && <p className="mt-2 text-sm text-emerald-300">Progress reset.</p>}
         </section>
 
-        <section className="ec-panel !border-rose-800/70 p-4 sm:p-5">
-          <h2 className="ec-title text-sm text-amber-200">Clear all data</h2>
+        <section className="ec-panel !border-rose-500/25 p-4 sm:p-5">
+          <h2 className="ec-title text-sm text-slate-100">Clear all data</h2>
           <p className="mb-3 text-sm text-slate-400">
             Deletes everything Element Clash has saved in this browser — progress, collection, decks, custom cards,
             settings, your name and all match logs — as if you were playing for the first time.

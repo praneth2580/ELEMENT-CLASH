@@ -1,20 +1,16 @@
-import React, { useId, useMemo } from "react";
+import React, { useMemo } from "react";
 import { hashString, seededRandom } from "../cards/rendering/CardArtwork";
-import { Grade } from "../cards/rendering/sceneKit";
-import { buildScene } from "../cards/rendering/scenes";
+import { PosterField } from "../cards/rendering/poster";
 
 /**
- * A full painted landscape for a story scene, built from the same scene kit
- * as the card art: the element sets the place, the seed varies it.
+ * A story scene's backdrop: the same flat element poster as the card art —
+ * the element sets the colour and motif, the seed varies it.
  */
 export default function SceneBackdrop({ element = "Neutral", seed = "story", className = "" }) {
-  const uid = useId().replace(/:/g, "");
-  const scene = useMemo(() => buildScene(element, seededRandom(hashString(seed)), `${uid}-bd`), [element, seed, uid]);
+  const field = useMemo(() => <PosterField element={element} r={seededRandom(hashString(seed))} />, [element, seed]);
   return (
     <svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice" className={className} aria-hidden="true">
-      {scene.back}
-      {scene.front}
-      <Grade id={`${uid}-g`} pal={scene.pal} r={seededRandom(hashString(`${seed}-grade`))} />
+      {field}
     </svg>
   );
 }

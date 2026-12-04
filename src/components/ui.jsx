@@ -5,27 +5,26 @@ import { useProfile } from "../state/ProfileContext";
 import Icon from "./Icon";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 
-// Shared UI kit: metal-plate buttons, engraved panels, bottom-sheet modals.
+// Shared UI kit: flat buttons, hairline panels, bottom-sheet modals.
 // Mobile first: every control is at least a 40–44px touch target on phones.
+// One primary action per screen, in paper; everything else recedes.
 
 const VARIANTS = {
-  primary:
-    "border border-amber-200/70 bg-gradient-to-b from-amber-300 via-amber-400 to-amber-600 text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,.55),0_2px_0_#33270d,0_6px_16px_-6px_rgba(212,171,74,.6)] hover:from-amber-200 hover:to-amber-500",
-  secondary:
-    "border border-slate-600 bg-gradient-to-b from-slate-700 to-slate-800 text-slate-100 shadow-[inset_0_1px_0_rgba(255,255,255,.08),0_2px_0_#000] hover:border-amber-500/60 hover:from-slate-600",
-  danger:
-    "border border-rose-400/50 bg-gradient-to-b from-rose-600 to-rose-800 text-rose-50 shadow-[inset_0_1px_0_rgba(255,255,255,.2),0_2px_0_#000] hover:from-rose-500",
-  ghost: "border border-transparent bg-transparent text-slate-300 hover:border-slate-700 hover:bg-slate-800/60",
+  primary: "bg-slate-100 text-slate-950 hover:bg-white",
+  secondary: "bg-slate-800 text-slate-100 ring-1 ring-inset ring-white/[.06] hover:bg-slate-700",
+  danger: "bg-rose-500 text-white hover:bg-rose-400",
+  ghost: "bg-transparent text-slate-300 hover:bg-slate-800 hover:text-slate-100",
 };
 
 const SIZES = {
-  sm: "min-h-[40px] px-2.5 py-2 text-[0.74rem] tracking-[0.04em] sm:min-h-0 sm:px-3 sm:py-1.5 sm:tracking-[0.08em]",
-  md: "min-h-[44px] px-4 py-2.5 text-sm tracking-[0.08em] sm:min-h-0 sm:py-2",
-  lg: "min-h-[52px] px-6 py-3 text-base tracking-[0.1em]",
+  sm: "min-h-[40px] px-3 py-2 text-[0.8rem] sm:min-h-0 sm:py-1.5",
+  md: "min-h-[44px] px-4 py-2.5 text-sm sm:min-h-0 sm:py-2",
+  lg: "min-h-[52px] px-6 py-3 text-base",
 };
 
-function buttonClass(variant = "secondary", size = "md", className = "") {
-  return `inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-display font-bold uppercase transition active:translate-y-px disabled:cursor-not-allowed disabled:opacity-40 disabled:saturate-50 ${VARIANTS[variant]} ${SIZES[size]} ${className}`;
+/** The button look, for links and other elements that act as buttons. */
+export function buttonClass(variant = "secondary", size = "md", className = "") {
+  return `inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[0.7rem] font-semibold transition-[background-color,color,transform] duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 ${VARIANTS[variant]} ${SIZES[size]} ${className}`;
 }
 
 export function Button({ variant, size, className, type = "button", ...props }) {
@@ -36,7 +35,7 @@ export function ButtonLink({ variant, size, className, ...props }) {
   return <Link className={buttonClass(variant, size, className)} {...props} />;
 }
 
-/** Engraved panel. `gold` highlights it. */
+/** A flat panel. `gold` raises it a step (selected, featured). */
 export function Panel({ as: Tag = "section", gold = false, className = "", children, ...props }) {
   return (
     <Tag className={`ec-panel ${gold ? "ec-panel-gold" : ""} ${className}`} {...props}>
@@ -45,12 +44,12 @@ export function Panel({ as: Tag = "section", gold = false, className = "", child
   );
 }
 
-/** Small-caps section heading with an optional icon and right-hand slot. */
+/** Section heading with an optional icon and right-hand slot. */
 export function SectionTitle({ icon, children, right, className = "" }) {
   return (
     <div className={`mb-3 flex items-center justify-between gap-3 ${className}`}>
-      <h2 className="ec-title flex items-center gap-2 text-sm text-amber-200 sm:text-base">
-        {icon && <Icon name={icon} className="text-amber-400" />}
+      <h2 className="ec-title flex items-center gap-2 text-sm text-slate-100 sm:text-base">
+        {icon && <Icon name={icon} className="text-slate-400" />}
         {children}
       </h2>
       {right}
@@ -71,19 +70,19 @@ export function ShardBadge({ amount, className = "" }) {
   const { profile } = useProfile();
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded border border-cyan-700/60 bg-slate-950/80 px-2.5 py-1 font-display text-sm font-bold text-cyan-200 ${className}`}
+      className={`tabular inline-flex h-8 items-center gap-1.5 rounded-full bg-slate-800 px-3 font-display text-[0.8rem] font-semibold text-slate-100 ${className}`}
       title="Shards: earned from matches, spent on packs, crafting and upgrades"
     >
-      <Icon name="shard" className="text-cyan-300" /> {amount ?? profile.shards}
+      <Icon name="shard" className="text-cyan-400" /> {amount ?? profile.shards}
     </span>
   );
 }
 
-/** Level number on an engraved gold shield. */
+/** Level number in a brass disc. */
 export function LevelBadge({ level, className = "" }) {
   return (
     <span
-      className={`inline-flex h-8 min-w-[2rem] items-center justify-center bg-gradient-to-b from-amber-200 via-amber-400 to-amber-700 px-1.5 font-display text-sm font-black text-slate-950 shadow-[0_0_0_1px_#33270d,0_2px_6px_rgba(0,0,0,.6)] [clip-path:polygon(50%_0,100%_14%,100%_70%,50%_100%,0_70%,0_14%)] ${className}`}
+      className={`tabular inline-flex h-8 min-w-[2rem] items-center justify-center rounded-full bg-amber-400 px-1.5 font-display text-[0.8rem] font-bold text-slate-950 ${className}`}
       title={`Level ${level}`}
     >
       {level}
@@ -96,14 +95,14 @@ export function XpBar({ xp, className = "", showText = true }) {
   const p = levelProgress(xp);
   return (
     <div className={className}>
-      <div className="h-2 overflow-hidden rounded-sm border border-slate-700 bg-slate-950 shadow-[inset_0_1px_2px_rgba(0,0,0,.8)]">
+      <div className="h-1.5 overflow-hidden rounded-full bg-slate-800">
         <div
-          className="h-full bg-gradient-to-r from-amber-700 via-amber-400 to-amber-200 shadow-[0_0_8px_rgba(212,171,74,.7)] transition-all duration-700"
+          className="h-full rounded-full bg-amber-400 transition-all duration-700"
           style={{ width: `${Math.round(p.progress * 100)}%` }}
         />
       </div>
       {showText && (
-        <div className="mt-1 text-xs text-slate-400">
+        <div className="tabular mt-1 text-xs text-slate-400">
           {p.maxed ? "Max level" : `${p.xpIntoLevel} / ${p.xpForNext} XP to level ${p.level + 1}`}
         </div>
       )}
@@ -118,10 +117,10 @@ export function LockedNotice({ feature }) {
   const f = FEATURES[feature];
   return (
     <Panel gold className="mx-auto mt-6 max-w-md p-6 text-center sm:mt-10 sm:p-8">
-      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-amber-500/50 bg-slate-950 text-3xl text-amber-300">
+      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-950 text-2xl text-slate-300">
         <Icon name="lock" />
       </div>
-      <h2 className="ec-title mt-4 text-lg text-amber-100">
+      <h2 className="ec-title mt-4 text-lg text-slate-100">
         <Icon name={FEATURE_ICON[feature] ?? "lock"} /> {f.name} unlocks at level {f.level}
       </h2>
       <p className="mt-2 text-slate-400">{f.description} Win duels to earn XP and level up.</p>
@@ -142,7 +141,7 @@ export function Screen({ title, back = "/", backLabel = "Menu", actions, childre
   useDocumentTitle(typeof title === "string" ? title : null);
   return (
     <div className="min-h-[100dvh] text-slate-100">
-      <header className="sticky top-0 z-10 border-b border-amber-500/20 bg-[linear-gradient(180deg,#12151c,#0a0c11)] pt-safe-t shadow-[0_8px_20px_-10px_rgba(0,0,0,.9)]">
+      <header className="sticky top-0 z-10 border-b border-white/[.06] bg-slate-950/85 pt-safe-t backdrop-blur-md">
         <div
           className={`mx-auto flex h-14 items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4 ${
             wide ? "max-w-7xl" : "max-w-5xl"
@@ -152,14 +151,14 @@ export function Screen({ title, back = "/", backLabel = "Menu", actions, childre
             {back && (
               <Link
                 to={back}
-                className="flex h-10 shrink-0 items-center gap-1 rounded-md px-2 text-slate-300 hover:bg-slate-800 hover:text-amber-200 active:bg-slate-800"
+                className="flex h-10 shrink-0 items-center gap-1 rounded-[0.7rem] px-2 text-slate-400 hover:bg-slate-800 hover:text-slate-100 active:bg-slate-800"
                 aria-label={`← ${backLabel}`}
               >
                 <Icon name="back" size="1.2rem" />
-                <span className="hidden font-display text-xs font-bold uppercase tracking-[0.12em] sm:inline">{backLabel}</span>
+                <span className="hidden text-sm font-medium sm:inline">{backLabel}</span>
               </Link>
             )}
-            <h1 className="ec-title truncate text-sm text-amber-100 phone:text-base sm:text-lg">{title}</h1>
+            <h1 className="ec-title truncate text-[0.95rem] text-slate-100 phone:text-base sm:text-lg">{title}</h1>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {actions}
@@ -167,7 +166,6 @@ export function Screen({ title, back = "/", backLabel = "Menu", actions, childre
             <ShardBadge />
           </div>
         </div>
-        <div className="h-px bg-gradient-to-r from-transparent via-amber-500/40 to-transparent" />
       </header>
       <main
         className={`mx-auto px-3 py-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-4 sm:py-6 ${wide ? "max-w-7xl" : "max-w-5xl"}`}
@@ -191,23 +189,22 @@ export function Modal({ open, onClose, title, children, wide = false, xwide = fa
   if (!open) return null;
   return (
     <div
-      className="modal-backdrop fixed inset-0 z-30 flex items-end justify-center bg-black/80 sm:items-center sm:p-4"
+      className="modal-backdrop fixed inset-0 z-30 flex items-end justify-center bg-black/70 backdrop-blur-[2px] sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`modal-sheet ec-panel ec-panel-gold max-h-[88dvh] w-full overflow-y-auto overscroll-contain rounded-b-none px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3 text-slate-100 sm:max-h-[90vh] sm:rounded-lg sm:p-6 ${
+        className={`modal-sheet ec-panel max-h-[88dvh] w-full overflow-y-auto overscroll-contain rounded-b-none px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3 text-slate-100 sm:max-h-[90vh] sm:rounded-2xl sm:p-6 ${
           xwide ? "sm:max-w-5xl" : wide ? "sm:max-w-3xl" : "sm:max-w-md"
         }`}
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-600 sm:hidden" aria-hidden="true" />
-        <h2 id={titleId} className="ec-title mb-1 text-center text-lg text-amber-100 sm:text-xl">
+        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-700 sm:hidden" aria-hidden="true" />
+        <h2 id={titleId} className="ec-title mb-5 text-center text-lg text-slate-100 sm:text-xl">
           {title}
         </h2>
-        <div className="ec-divider mx-auto mb-5 w-2/3" />
         {children}
       </div>
     </div>
@@ -222,10 +219,8 @@ export function Chip({ active, onClick, children, title }) {
       title={title}
       onClick={onClick}
       aria-pressed={active}
-      className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded border px-3 py-1 text-[0.8rem] font-semibold transition-colors sm:min-h-0 ${
-        active
-          ? "border-amber-400/80 bg-amber-400/15 text-amber-100 shadow-[inset_0_0_8px_rgba(212,171,74,.25)]"
-          : "border-slate-700 bg-slate-950/50 text-slate-300 hover:border-slate-500"
+      className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[0.8rem] font-medium transition-colors sm:min-h-[32px] ${
+        active ? "bg-slate-100 text-slate-950" : "bg-slate-800/70 text-slate-300 hover:bg-slate-800 hover:text-slate-100"
       }`}
     >
       {children}
@@ -237,17 +232,17 @@ export function StatTile({ label, value, hint, icon }) {
   return (
     <Panel className="p-3 sm:p-4">
       <div className="ec-label flex items-center gap-1.5">
-        {icon && <Icon name={icon} className="text-amber-400" />}
+        {icon && <Icon name={icon} className="text-slate-500" />}
         {label}
       </div>
-      <div className="mt-1 font-display text-xl font-bold text-amber-50 sm:text-2xl">{value}</div>
+      <div className="tabular mt-1.5 font-display text-xl font-semibold text-slate-100 sm:text-2xl">{value}</div>
       {hint && <div className="mt-1 text-xs text-slate-500">{hint}</div>}
     </Panel>
   );
 }
 
 /** Element icon in its element colour. */
-const ELEMENT_COLOR = { Fire: "text-orange-400", Water: "text-sky-300", Earth: "text-lime-400", Air: "text-cyan-200", Neutral: "text-stone-300" };
+const ELEMENT_COLOR = { Fire: "text-fire-500", Water: "text-water-400", Earth: "text-earth-500", Air: "text-air-400", Neutral: "text-slate-300" };
 /** Decorative by default; pass `titled` when the icon stands alone without its name next to it. */
 export function ElementIcon({ element, className = "", titled = false }) {
   return (

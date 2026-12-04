@@ -1,35 +1,53 @@
 /** @type {import('tailwindcss').Config} */
 
-// Element Clash palette: dark steel ("slate"), antique gold ("amber") and
-// muted, desaturated accents. The standard Tailwind colour names are
-// re-pointed at these scales so every screen shares one dark-fantasy palette.
+// Element Clash — "four fields". A quiet graphite-and-paper interface where
+// the only saturated colours are the four elements (and brass, kept for
+// level, XP and rewards). The standard Tailwind colour names are re-pointed at
+// these scales so every screen shares one palette.
+//
+//   graphite #15171B  page        paper #F1EFEA  text, primary actions
+//   surface  #1D2025  panels      line  #33373E  hairlines
+//   fire #FF6A3D · water #3E8EFF · earth #3FB57A · air #7FD8E6 · brass #E5B84B
+
+// Neutrals: slate-950 is the page, slate-100 is paper.
 const ink = {
-  50: "#eef0f4", 100: "#dde1e8", 200: "#c3c8d2", 300: "#9ba2af", 400: "#747c8b",
-  500: "#565d6b", 600: "#3e4451", 700: "#2c313c", 800: "#1c2029", 900: "#12151c", 950: "#090b10",
+  50: "#f8f7f4", 100: "#f1efea", 200: "#dcdad5", 300: "#b8bbc1", 400: "#8e939c",
+  500: "#6b7079", 600: "#4b4f57", 700: "#33373e", 800: "#262a30", 900: "#1d2025", 950: "#15171b",
 };
+// Brass: level, XP, rewards — used sparingly.
 const gold = {
-  50: "#fbf6e6", 100: "#f5e9c4", 200: "#ecd894", 300: "#e2c46c", 400: "#d4ab4a",
-  500: "#b98e32", 600: "#94701f", 700: "#6f5317", 800: "#4d3a12", 900: "#33270d", 950: "#1d1607",
+  50: "#fcf7e8", 100: "#f8ecc8", 200: "#f1db97", 300: "#ebc96c", 400: "#e5b84b",
+  500: "#c99a2e", 600: "#a07a22", 700: "#76591a", 800: "#4f3c13", 900: "#33270d", 950: "#1d1607",
 };
+// Danger, damage, health.
 const crimson = {
-  50: "#fbeeee", 100: "#f5d6d6", 200: "#eab3b3", 300: "#dc8b8b", 400: "#c96262",
-  500: "#b04343", 600: "#902f33", 700: "#722428", 800: "#541b1f", 900: "#3b1316", 950: "#230a0c",
+  50: "#fff0f0", 100: "#ffdcdc", 200: "#ffbcbc", 300: "#ff9191", 400: "#fb6a6e",
+  500: "#ef4a52", 600: "#cf343e", 700: "#a52831", 800: "#741f26", 900: "#4a161b", 950: "#2a0c0f",
 };
-const verdigris = {
-  50: "#ecf7f1", 100: "#d4eee0", 200: "#b0dcc5", 300: "#86c3a4", 400: "#5ea884",
-  500: "#418a68", 600: "#317053", 700: "#275a43", 800: "#1d4233", 900: "#142e24", 950: "#0a1913",
+// Earth; also success.
+const verdant = {
+  50: "#ecfaf2", 100: "#d2f3e0", 200: "#a8e6c3", 300: "#74d29f", 400: "#4fc187",
+  500: "#3fb57a", 600: "#2e9161", 700: "#26704d", 800: "#1e543b", 900: "#163a2a", 950: "#0b2017",
 };
-const steel = {
-  50: "#eef6f8", 100: "#d6eaee", 200: "#b3d6de", 300: "#88bcc7", 400: "#609fad",
-  500: "#468391", 600: "#376874", 700: "#2c535d", 800: "#213d45", 900: "#172b31", 950: "#0c1a1e",
+// Air.
+const air = {
+  50: "#effbfd", 100: "#d8f4f8", 200: "#b6eaf1", 300: "#99e1eb", 400: "#7fd8e6",
+  500: "#4fbccd", 600: "#3596a6", 700: "#2c7784", 800: "#245c66", 900: "#1a4048", 950: "#0d2329",
 };
-const azure = {
-  50: "#eef4fa", 100: "#d8e5f3", 200: "#b6cfe8", 300: "#8db1d7", 400: "#6892c2",
-  500: "#4d77a8", 600: "#3c5e88", 700: "#304b6c", 800: "#243850", 900: "#192737", 950: "#0d151f",
+// Water.
+const water = {
+  50: "#eef5ff", 100: "#d9e8ff", 200: "#b7d3ff", 300: "#8bb8ff", 400: "#5f9dff",
+  500: "#3e8eff", 600: "#2a6fdb", 700: "#2457ab", 800: "#1e437f", 900: "#172f56", 950: "#0c1a31",
 };
-const amethyst = {
-  50: "#f6f0fa", 100: "#eadcf3", 200: "#d7bee7", 300: "#bd98d6", 400: "#a175c1",
-  500: "#8558a5", 600: "#6b4586", 700: "#55376a", 800: "#3e2a4e", 900: "#2b1d36", 950: "#180f1f",
+// Fire.
+const fire = {
+  50: "#fff3ee", 100: "#ffe2d6", 200: "#ffc4ad", 300: "#ff9e7d", 400: "#ff8158",
+  500: "#ff6a3d", 600: "#e04f24", 700: "#b33d1b", 800: "#7f2d16", 900: "#521e10", 950: "#2d1008",
+};
+// Violet: the Rift, Epic cards, chests.
+const violet = {
+  50: "#f5f2ff", 100: "#ebe5ff", 200: "#d7ccff", 300: "#bda9ff", 400: "#a589ff",
+  500: "#8d6bf5", 600: "#7352d6", 700: "#5a40a8", 800: "#41307a", 900: "#2b2150", 950: "#18122d",
 };
 
 module.exports = {
@@ -59,22 +77,36 @@ module.exports = {
     extend: {
       colors: {
         slate: ink,
+        stone: ink,
+        zinc: ink,
+        gray: ink,
         amber: gold,
         yellow: gold,
         rose: crimson,
         red: crimson,
-        emerald: verdigris,
-        green: verdigris,
-        cyan: steel,
-        sky: azure,
-        fuchsia: amethyst,
-        purple: amethyst,
+        emerald: verdant,
+        green: verdant,
+        lime: verdant,
+        cyan: air,
+        teal: air,
+        sky: water,
+        blue: water,
+        orange: fire,
+        fuchsia: violet,
+        purple: violet,
+        violet,
         ink,
         gold,
+        fire,
+        water,
+        earth: verdant,
+        air,
+        paper: "#f1efea",
+        graphite: "#15171b",
       },
       fontFamily: {
-        display: ["Cinzel", "Georgia", "serif"],
-        sans: ["Inter", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+        display: ["Unbounded", "Geist", "system-ui", "sans-serif"],
+        sans: ["Geist", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
       },
       spacing: {
         "safe-b": "env(safe-area-inset-bottom)",

@@ -43,7 +43,11 @@ export default function TableCards({ table, matchId, emptyText }) {
   const latest = cards[cards.length - 1];
 
   if (!cards.length) {
-    return <p className="table-engraving text-center font-display text-xs uppercase tracking-[0.25em] sm:text-sm">{emptyText}</p>;
+    return (
+      <div className="field-slot">
+        <p className="table-engraving text-center text-xs sm:text-sm">{emptyText}</p>
+      </div>
+    );
   }
   return (
     <div

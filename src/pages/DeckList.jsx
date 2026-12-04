@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Icon from "../components/Icon";
-import { Button, LockedNotice, Modal, Screen } from "../components/ui";
+import { Button, buttonClass, LockedNotice, Modal, Screen } from "../components/ui";
 import { deckSummary, validateDeck } from "../scripts/deckRules";
 import { deckSlots, isUnlocked } from "../scripts/journey";
 import { canCreateDeck } from "../scripts/progression";
@@ -48,7 +48,7 @@ export default function DeckList() {
       <p className="mb-4 text-xs text-slate-400 sm:text-sm">
         A deck has exactly 20 cards with at least 6 Attacks. You can include up to 3 copies of Common and
         Uncommon cards, 2 of Rare and Epic, and 1 of each Legendary — as long as you own them.{" "}
-        <span className={full ? "text-amber-300" : ""}>
+        <span className={full ? "text-rose-400" : ""}>
           Deck slots: {profile.decks.length}/{slots}
           {full && " — level up for more slots."}
         </span>
@@ -64,17 +64,17 @@ export default function DeckList() {
               className="ec-panel flex flex-col p-4"
             >
               <div className="flex items-start justify-between gap-2">
-                <h2 className="font-semibold">
+                <h2 className="ec-title text-slate-100">
                   {deck.name}
                   {deck.id === profile.activeDeckId && (
-                    <span className="ml-2 text-xs text-amber-300" title="Last deck you played">
+                    <span className="ml-2 text-xs text-slate-300" title="Last deck you played">
                       <Icon name="star" filled />
                     </span>
                   )}
                 </h2>
                 <span
                   className={`shrink-0 rounded-full px-2 py-0.5 text-xs ${
-                    valid ? "bg-emerald-900/70 text-emerald-200" : "bg-rose-900/70 text-rose-200"
+                    valid ? "bg-emerald-500/15 text-emerald-300" : "bg-rose-500/15 text-rose-300"
                   }`}
                 >
                   {valid ? "Ready" : "Incomplete"}
@@ -83,15 +83,15 @@ export default function DeckList() {
               <div className="mt-2">
                 <DeckElements cards={deck.cards} />
               </div>
-              <p className="mt-1 text-sm text-slate-400">
+              <p className="tabular mt-1 text-sm text-slate-400">
                 <Icon name="sword" /> {types.Attack} · <Icon name="shield" /> {types.Defend} · <Icon name="heart" /> {types.Heal} ·{" "}
                 <Icon name="aura" /> avg {avgCost.toFixed(1)}
               </p>
-              {!valid && <p className="mt-1 text-xs text-rose-300">{errors[0]}</p>}
+              {!valid && <p className="mt-1 text-xs text-rose-400">{errors[0]}</p>}
               <div className="mt-auto grid grid-cols-2 gap-2 pt-4 sm:flex sm:flex-wrap">
                 <Link
                   to={`/decks/${deck.id}`}
-                  className="inline-flex min-h-[40px] items-center justify-center rounded-xl bg-slate-700 px-3 py-2 text-sm font-semibold hover:bg-slate-600 active:scale-[0.97] sm:min-h-0 sm:py-1.5"
+                  className={buttonClass("secondary", "sm")}
                 >
                   Edit
                 </Link>
@@ -100,7 +100,7 @@ export default function DeckList() {
                 </Button>
                 <Link
                   to={`/analysis?deck=${deck.id}`}
-                  className="inline-flex min-h-[40px] items-center justify-center rounded-xl border border-slate-700 px-3 py-2 text-sm font-semibold text-slate-300 hover:border-amber-500/60 sm:min-h-0 sm:py-1.5"
+                  className={buttonClass("secondary", "sm")}
                 >
                   Analyse
                 </Link>

@@ -21,7 +21,7 @@ function PowerPips({ power }) {
   return (
     <span className="inline-flex items-center gap-1" aria-label={`Power ${power} of 5`} title={`Power ${power} of 5`}>
       {[1, 2, 3, 4, 5].map((n) => (
-        <span key={n} className={`h-2 w-4 rounded-sm ${n <= power ? (power >= 5 ? "bg-fuchsia-400" : power >= 4 ? "bg-rose-400" : "bg-amber-300") : "bg-slate-700"}`} />
+        <span key={n} className={`h-1.5 w-4 rounded-full ${n <= power ? (power >= 5 ? "bg-fuchsia-400" : power >= 4 ? "bg-rose-500" : "bg-slate-100") : "bg-slate-700"}`} />
       ))}
     </span>
   );
@@ -30,16 +30,16 @@ function PowerPips({ power }) {
 function ChoiceButtons({ choice, onChoose }) {
   return (
     <div className="space-y-2">
-      <p className="ec-title text-sm text-amber-200">{choice.prompt}</p>
+      <p className="ec-title text-sm text-slate-100">{choice.prompt}</p>
       {choice.options.map((o) => (
         <button
           key={o.id}
           type="button"
           onClick={() => onChoose(o)}
           data-sfx="choice"
-          className="block w-full rounded-md border border-amber-500/40 bg-slate-950/80 px-4 py-3 text-left transition hover:border-amber-300 hover:bg-amber-400/10"
+          className="block min-h-[44px] w-full rounded-xl bg-slate-800 px-4 py-3 text-left ring-1 ring-inset ring-white/[.06] transition-colors hover:bg-slate-700 active:scale-[0.99]"
         >
-          <span className="font-semibold text-amber-50">{o.label}</span>
+          <span className="font-semibold text-slate-100">{o.label}</span>
           {o.hint && <span className="mt-0.5 block text-xs text-slate-400">{o.hint}</span>}
         </button>
       ))}
@@ -69,13 +69,12 @@ function DuelBeat({ duel, chapter, onFight }) {
           partner={foeSpeaks ? null : foeFigure}
           element={chapter.element}
           seed={`${chapter.id}-duel-${duel.index}`}
-          tilt={-0.6}
         />
       )}
       <div className="space-y-3">
         <div>
-          <div className="ec-label !text-rose-300">{beat.power >= 5 ? "Final duel" : opponent.boss || opponent.rank === "boss" ? "Boss duel" : "Duel"}</div>
-          <h3 className="font-display text-lg font-bold text-amber-50 sm:text-xl">{opponent.name}</h3>
+          <div className="ec-label !text-rose-400">{beat.power >= 5 ? "Final duel" : opponent.boss || opponent.rank === "boss" ? "Boss duel" : "Duel"}</div>
+          <h3 className="ec-title mt-0.5 text-lg text-slate-100 sm:text-xl">{opponent.name}</h3>
           <p className="text-sm text-slate-400">
             {opponent.title} · {opponent.maxHP} HP
           </p>
@@ -85,14 +84,14 @@ function DuelBeat({ duel, chapter, onFight }) {
         </div>
         {arena && (
           <p className="text-xs text-slate-400">
-            <Icon name="field" className="text-amber-300" /> <b className="text-slate-200">{arena.name}</b> — {arena.text}
+            <Icon name="field" className="text-slate-400" /> <b className="text-slate-200">{arena.name}</b> — {arena.text}
           </p>
         )}
         <ModifierChips modifiers={opponent.modifiers} />
         {allies.length > 0 && (
           <div className="flex flex-wrap gap-1.5" aria-label="Allies">
             {allies.map((a) => (
-              <span key={a.id} className="ec-tag !border-emerald-600/60 !text-emerald-200" title={a.text}>
+              <span key={a.id} className="ec-tag !text-emerald-300" title={a.text}>
                 <Icon name="heart" /> {a.name}: {a.text}
               </span>
             ))}
@@ -127,7 +126,7 @@ function StoryTimeline({ story }) {
     <Panel className="p-4 sm:p-5">
       <SectionTitle icon="book">The timeline</SectionTitle>
       <ol className="relative grid grid-cols-5 gap-1 text-center">
-        <li aria-hidden="true" className="pointer-events-none absolute left-[10%] right-[10%] top-[22px] h-0.5 bg-gradient-to-r from-orange-400/60 via-lime-400/50 to-fuchsia-500/70" />
+        <li aria-hidden="true" className="pointer-events-none absolute left-[10%] right-[10%] top-[21px] h-px bg-slate-700" />
         {CHAPTERS.map((c, i) => {
           const done = story.completed.includes(c.id);
           const current = i === story.chapter;
@@ -135,23 +134,23 @@ function StoryTimeline({ story }) {
           return (
             <li key={c.id} className="relative flex flex-col items-center gap-1">
               <span
-                className={`grid h-11 w-11 place-items-center rounded-full border-2 bg-slate-950 text-xl ${current ? "border-amber-300 shadow-[0_0_14px_rgba(252,211,77,0.6)]" : done ? "border-emerald-400/70" : "border-slate-700 opacity-50"}`}
+                className={`grid h-11 w-11 place-items-center rounded-full text-xl ${current ? "bg-slate-800 ring-2 ring-slate-100" : done ? "bg-slate-800" : "border border-slate-700 bg-slate-900 opacity-60"}`}
               >
                 {open ? <ElementIcon element={c.element} /> : <Icon name="lock" className="text-slate-500" />}
               </span>
-              <span className="text-[10px] uppercase tracking-wider text-slate-500">
+              <span className="text-[11px] text-slate-500">
                 <span className="sm:hidden">Ch {i + 1}</span>
                 <span className="hidden sm:inline">Chapter {i + 1}</span>
               </span>
               <span className={`text-xs font-semibold leading-tight sm:text-sm ${open ? "text-slate-100" : "text-slate-600"}`}>{open ? c.title : "???"}</span>
-              {done && <Icon name="check" className="text-xs text-emerald-300" />}
+              {done && <Icon name="check" className="text-xs text-emerald-400" />}
             </li>
           );
         })}
         <li className="relative flex flex-col items-center gap-1">
           <Portrait portrait={villain.portrait} size={44} title={reached ? villain.name : "Unknown"} dim={!reached} className="h-11 w-11" />
-          <span className="text-[10px] uppercase tracking-wider text-fuchsia-300/80">The end</span>
-          <span className={`text-xs font-semibold leading-tight sm:text-sm ${reached ? "text-fuchsia-200" : "text-slate-600"}`}>{reached ? villain.shortName ?? villain.name : "???"}</span>
+          <span className="text-[11px] text-fuchsia-300">The end</span>
+          <span className={`text-xs font-semibold leading-tight sm:text-sm ${reached ? "text-fuchsia-300" : "text-slate-600"}`}>{reached ? villain.shortName ?? villain.name : "???"}</span>
         </li>
       </ol>
     </Panel>
@@ -186,7 +185,7 @@ export default function Story() {
   } else if (storyFinished(story)) {
     body = (
       <div className="space-y-2 text-center">
-        <p className="ec-title text-lg text-amber-200">The story is complete — for now.</p>
+        <p className="ec-title text-lg text-slate-100">The story is complete — for now.</p>
         <p className="text-slate-300">
           Ending reached: {story.endings.map((e) => ENDING_NAMES[e] ?? e).join(", ") || "—"}. The road goes on: rematch any rival in Duel, walk the endless
           Journey, or go down into the Rift that Nyx tore open.
@@ -229,15 +228,15 @@ export default function Story() {
       <div className="space-y-4">
         <section className="ec-panel relative overflow-hidden" aria-label="Story scene">
           <SceneBackdrop element={scenery.element} seed={scenery.id} className="absolute inset-0 h-full w-full" />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/10 via-black/30 to-black/80" />
+          <div className="pointer-events-none absolute inset-0 bg-slate-950/35" />
           <div className="relative flex min-h-[26rem] flex-col justify-between gap-6 p-4 sm:min-h-[30rem] sm:p-6">
             <div>
-              <div className="ec-label !text-amber-300 [text-shadow:0_1px_3px_#000,0_0_8px_#000]">
+              <span className="inline-flex rounded-full bg-slate-950/70 px-2.5 py-1 text-xs font-medium text-slate-100">
                 Chapter {CHAPTERS.indexOf(scenery) + 1} of {CHAPTERS.length} · {scenery.subtitle}
-              </div>
-              <h2 className="font-display text-2xl font-bold text-amber-50 drop-shadow sm:text-3xl">{scenery.title}</h2>
+              </span>
+              <h2 className="ec-title mt-2 text-2xl text-slate-100 sm:text-3xl">{scenery.title}</h2>
             </div>
-            <div className="rounded-lg border border-amber-500/30 bg-slate-950/90 p-4 sm:p-5">{body}</div>
+            <div className="rounded-2xl bg-slate-950/90 p-3 sm:p-5">{body}</div>
           </div>
         </section>
 
@@ -247,21 +246,21 @@ export default function Story() {
       <Modal open={Boolean(finished) && !reply} onClose={() => setFinished(null)} title={finished ? `${finished.title} — complete` : ""}>
         {finished && (
           <div className="space-y-4 text-center">
-            <p className="flex justify-center gap-4 text-lg font-bold">
+            <p className="tabular flex justify-center gap-4 font-display text-lg font-semibold">
               {finished.rewards?.shards ? (
-                <span className="text-cyan-200">
+                <span className="text-cyan-300">
                   +{finished.rewards.shards} <Icon name="shard" />
                 </span>
               ) : null}
               {finished.rewards?.packs ? (
-                <span className="text-fuchsia-200">
+                <span className="text-fuchsia-300">
                   <Icon name="pack" /> {finished.rewards.packs} free pack{finished.rewards.packs > 1 ? "s" : ""}
                 </span>
               ) : null}
             </p>
             {CHAPTERS[CHAPTERS.indexOf(finished) + 1] ? (
               <p className="text-sm text-slate-300">
-                The trail leads on to <b className="text-amber-200">Chapter {CHAPTERS.indexOf(finished) + 2}: {CHAPTERS[CHAPTERS.indexOf(finished) + 1].title}</b> —{" "}
+                The trail leads on to <b className="font-semibold text-slate-100">Chapter {CHAPTERS.indexOf(finished) + 2}: {CHAPTERS[CHAPTERS.indexOf(finished) + 1].title}</b> —{" "}
                 {CHAPTERS[CHAPTERS.indexOf(finished) + 1].subtitle}.
               </p>
             ) : null}

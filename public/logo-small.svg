@@ -1,15 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t">
   <title id="t">Element Clash</title>
-  <!-- The emblem for tiny sizes (favicons, 16–48px tiles): the same four-element
-       star and gold heart as logo.svg, without the diagonal rays and with fatter
-       points so it survives at 16px. -->
-  <circle cx="32" cy="32" r="31.5" fill="#0b0e15" />
-  <circle cx="32" cy="32" r="29" fill="none" stroke="#e0b04a" stroke-width="4" />
-  <g stroke="#0b0e15" stroke-width="1.2" stroke-linejoin="round">
-    <path d="M32 5 Q34.5 19 40.5 23.5 L32 32 L23.5 23.5 Q29.5 19 32 5 Z" fill="#f97316" />
-    <path d="M32 5 Q34.5 19 40.5 23.5 L32 32 L23.5 23.5 Q29.5 19 32 5 Z" fill="#a5f3fc" transform="rotate(90 32 32)" />
-    <path d="M32 5 Q34.5 19 40.5 23.5 L32 32 L23.5 23.5 Q29.5 19 32 5 Z" fill="#2f8ef0" transform="rotate(180 32 32)" />
-    <path d="M32 5 Q34.5 19 40.5 23.5 L32 32 L23.5 23.5 Q29.5 19 32 5 Z" fill="#84cc16" transform="rotate(270 32 32)" />
-  </g>
-  <circle cx="32" cy="32" r="7" fill="#f3c74f" stroke="#0b0e15" stroke-width="1.2" />
+  <!-- The emblem for favicons and other tiny sizes: the same pinwheel, filling the square. -->
+  <path d="M246 20 L246 246 A226 226 0 0 1 20 20 Z" fill="#ff6a3d" />
+  <path d="M492 246 L266 246 A226 226 0 0 1 492 20 Z" fill="#7fd8e6" />
+  <path d="M266 492 L266 266 A226 226 0 0 1 492 492 Z" fill="#3e8eff" />
+  <path d="M20 266 L246 266 A226 226 0 0 1 20 492 Z" fill="#3fb57a" />
 </svg>

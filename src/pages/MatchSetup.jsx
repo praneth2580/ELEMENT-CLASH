@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import OpponentCard from "../components/OpponentCard";
 import Portrait from "../components/Portrait";
-import { Button, Screen } from "../components/ui";
+import { Button, buttonClass, Screen } from "../components/ui";
 import { deckSummary, validateDeck } from "../scripts/deckRules";
 import { FIRST_WIN_XP } from "../scripts/journey";
 import { getOpponent, opponentsUpTo } from "../scripts/opponents";
@@ -21,7 +21,7 @@ export function DeckElements({ cards }) {
         .filter(([, n]) => n > 0)
         .sort((a, b) => b[1] - a[1])
         .map(([el, n]) => (
-          <span key={el}>
+          <span key={el} className="tabular">
             <ElementIcon element={el} titled /> {n}
           </span>
         ))}
@@ -61,9 +61,11 @@ export default function MatchSetup() {
     return (
       <Screen title="Choose your duel">
         <div className="ec-panel mx-auto max-w-lg p-6 text-center">
-          <Icon name="book" size="2rem" className="text-amber-300" />
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-800 text-slate-300">
+            <Icon name="book" size="1.5rem" />
+          </span>
           <p className="mt-2 text-slate-300">You haven't met any rivals yet. Begin the story to meet your first one — every rival you meet can be challenged here.</p>
-          <Link to="/story" className="mt-4 inline-flex items-center gap-2 rounded-md border border-amber-400/70 px-4 py-2 font-semibold text-amber-200">
+          <Link to="/story" className={buttonClass("primary", "md", "mt-4")}>
             <Icon name="book" /> Begin the story
           </Link>
         </div>
@@ -106,24 +108,20 @@ export default function MatchSetup() {
         <div className="space-y-5 sm:space-y-6">
           {/* Opponent details */}
           <section className="ec-panel ec-panel-gold relative overflow-hidden p-4 sm:p-5">
-            <div
-              className="pointer-events-none absolute inset-0 opacity-30"
-              style={{ background: `radial-gradient(circle at 15% 30%, ${opponent.portrait.bg[1]}, transparent 60%)` }}
-            />
             <div className="relative flex items-center gap-4 sm:gap-5">
               <Portrait
                 portrait={opponent.portrait}
                 size={140}
                 title={opponent.name}
-                className="h-24 w-24 drop-shadow-2xl sm:h-[140px] sm:w-[140px]"
+                className="h-24 w-24 sm:h-[140px] sm:w-[140px]"
               />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="font-display text-xl font-bold text-amber-50 sm:text-2xl">{opponent.name}</h2>
-                  {opponent.boss && <span className="ec-tag !border-rose-600 !text-rose-200">Boss</span>}
+                  <h2 className="ec-title text-xl text-slate-100 sm:text-2xl">{opponent.name}</h2>
+                  {opponent.boss && <span className="ec-tag !bg-rose-500/15 !text-rose-300">Boss</span>}
                   <span className="ec-tag">{opponent.generated ? KIND_LABELS[opponent.kind] : { human: "Human", monster: "Monster", beast: "Beast" }[opponent.kind] ?? "Rival"}</span>
                 </div>
-                <p className="text-amber-200">{opponent.title}</p>
+                <p className="text-slate-300">{opponent.title}</p>
                 {opponent.generated && (
                   <p className="text-xs text-slate-500">
                     <Icon name="map" /> {opponent.regionName} · Level {opponent.unlockLevel}
@@ -152,25 +150,25 @@ export default function MatchSetup() {
               </p>
               {opponent.modifiers?.length > 0 && (
                 <div className="mt-2">
-                  <p className="text-xs text-rose-300">Hardened by the road — tap a modifier for details:</p>
+                  <p className="text-xs text-rose-400">Hardened by the road — tap a modifier for details:</p>
                   <ModifierChips modifiers={opponent.modifiers} className="mt-1" />
                 </div>
               )}
-              <blockquote className="mt-3 rounded border-l-2 border-amber-400 bg-black/40 px-3 py-2 font-serif text-sm italic text-slate-200 sm:text-base">
+              <blockquote className="mt-3 rounded-xl bg-slate-900 px-3 py-2 text-sm italic text-slate-300 sm:text-base">
                 “{opponent.lines.intro[0]}”
               </blockquote>
             </div>
             <div className="relative mt-4 flex flex-wrap gap-2 text-xs sm:text-sm">
               <span className="ec-tag">
-                Win: <Icon name="shard" className="text-cyan-300" />
+                Win: <Icon name="shard" className="text-cyan-400" />
                 {opponent.reward.win} · {opponent.reward.xpWin} XP
               </span>
               <span className="ec-tag">
-                Loss: <Icon name="shard" className="text-cyan-300" />
+                Loss: <Icon name="shard" className="text-cyan-400" />
                 {opponent.reward.loss} · {opponent.reward.xpLoss} XP
               </span>
               {!record?.wins && (
-                <span className="ec-tag !border-amber-500/60 !text-amber-200">
+                <span className="ec-tag !bg-amber-400/15 !text-amber-300">
                   <Icon name="star" /> First win bonus: +{FIRST_WIN_XP} XP
                 </span>
               )}
@@ -180,7 +178,7 @@ export default function MatchSetup() {
                 </span>
               )}
               {opponent.maxHP && (
-                <span className="ec-tag !border-rose-700 !text-rose-200">
+                <span className="ec-tag !text-rose-300">
                   <Icon name="heart" /> {opponent.maxHP} HP
                 </span>
               )}
@@ -189,7 +187,7 @@ export default function MatchSetup() {
 
           {/* Deck choice */}
           <section>
-            <h2 className="ec-title mb-2 text-sm text-amber-200 sm:mb-3">Your deck</h2>
+            <h2 className="ec-title mb-2 text-sm text-slate-100 sm:mb-3">Your deck</h2>
             <div className="grid gap-2 sm:grid-cols-2 sm:gap-3">
               {decks.map((deck) => {
                 const selected = deck.id === deckId;
@@ -197,8 +195,8 @@ export default function MatchSetup() {
                 return (
                   <div
                     key={deck.id}
-                    className={`rounded-lg border transition-colors ${
-                      selected ? "border-amber-400/80 bg-amber-400/10 shadow-[0_0_18px_-8px_rgba(212,171,74,.8)]" : "border-slate-800 bg-slate-900/70 hover:border-slate-600"
+                    className={`rounded-2xl border transition-colors ${
+                      selected ? "border-transparent bg-slate-800 ring-2 ring-slate-100" : "border-white/[.06] bg-slate-900 hover:bg-slate-800"
                     } ${playable ? "" : "opacity-70"}`}
                   >
                     <button
@@ -209,7 +207,7 @@ export default function MatchSetup() {
                       className="w-full p-3 text-left disabled:cursor-not-allowed sm:p-4"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-display font-bold text-slate-100">{deck.name}</span>
+                        <span className="ec-title text-slate-100">{deck.name}</span>
                         <span className="text-xs text-slate-400">{deck.cards.length} cards</span>
                       </div>
                       <div className="mt-2">
@@ -217,7 +215,7 @@ export default function MatchSetup() {
                       </div>
                     </button>
                     {!playable && (
-                      <p className="-mt-1 px-3 pb-3 text-xs text-rose-300 sm:-mt-2 sm:px-4 sm:pb-4">
+                      <p className="-mt-1 px-3 pb-3 text-xs text-rose-400 sm:-mt-2 sm:px-4 sm:pb-4">
                         {deck.validation.errors[0]}{" "}
                         <Link to={`/decks/${deck.id}`} className="underline">
                           Fix it
@@ -231,7 +229,7 @@ export default function MatchSetup() {
           </section>
 
           {/* Sticks to the bottom on phones so it's always one tap away */}
-          <div className="sticky bottom-0 z-10 -mx-3 border-t border-slate-800 bg-slate-950 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 sm:-mx-4 sm:px-4 md:static md:mx-0 md:flex md:justify-end md:border-0 md:bg-transparent md:p-0">
+          <div className="sticky bottom-0 z-10 -mx-3 border-t border-white/[.06] bg-slate-950 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 sm:-mx-4 sm:px-4 md:static md:mx-0 md:flex md:justify-end md:border-0 md:bg-transparent md:p-0">
             <Button variant="primary" size="lg" className="w-full md:w-auto" disabled={!deckId} onClick={start}>
               <Icon name="swords" /> Start duel
             </Button>

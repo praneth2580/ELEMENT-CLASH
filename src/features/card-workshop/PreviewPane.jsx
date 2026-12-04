@@ -25,8 +25,8 @@ export default function PreviewPane({ card }) {
   };
 
   const tool = (active) =>
-    `flex h-9 items-center gap-1.5 rounded-md border px-2.5 text-xs font-bold uppercase tracking-wider ${
-      active ? "border-amber-400/70 bg-amber-400/15 text-amber-100" : "border-slate-700 bg-slate-950 text-slate-400 hover:text-slate-200"
+    `flex h-9 min-w-[2.25rem] items-center justify-center gap-1.5 rounded-full px-3 text-[0.8rem] font-medium transition-colors ${
+      active ? "bg-slate-100 text-slate-950" : "bg-slate-800/70 text-slate-300 hover:bg-slate-800 hover:text-slate-100"
     }`;
 
   return (
@@ -35,7 +35,7 @@ export default function PreviewPane({ card }) {
         <button type="button" className={tool(false)} onClick={() => setZoom((z) => Math.max(0.6, Math.round((z - 0.1) * 10) / 10))} aria-label="Zoom out">
           <Icon name="zoomOut" />
         </button>
-        <span className="flex h-9 min-w-[3.5rem] items-center justify-center text-xs text-slate-400">{Math.round(zoom * 100)}%</span>
+        <span className="tabular flex h-9 min-w-[3.5rem] items-center justify-center text-xs text-slate-400">{Math.round(zoom * 100)}%</span>
         <button type="button" className={tool(false)} onClick={() => setZoom((z) => Math.min(1.6, Math.round((z + 0.1) * 10) / 10))} aria-label="Zoom in">
           <Icon name="zoomIn" />
         </button>
@@ -59,14 +59,14 @@ export default function PreviewPane({ card }) {
       </div>
 
       {mobile ? (
-        <div className="rounded-[2rem] border-4 border-slate-700 bg-slate-950 p-3 shadow-2xl" style={{ width: 300 }}>
-          <div className="mb-2 text-center text-[10px] uppercase tracking-widest text-slate-500">Duel hand · phone</div>
+        <div className="rounded-[2rem] border border-white/[.1] bg-slate-950 p-3" style={{ width: 300 }}>
+          <div className="mb-2 text-center text-[11px] text-slate-500">Duel hand · phone</div>
           <div className="flex justify-center gap-1.5" style={{ "--hand-fs": "4.4px" }}>
             {[0, 1, 2].map((i) => (
               <CardView key={i} card={card} size="hand" />
             ))}
           </div>
-          <div className="mt-3 text-center text-[10px] uppercase tracking-widest text-slate-500">Collection grid</div>
+          <div className="mt-3 text-center text-[11px] text-slate-500">Collection grid</div>
           <div className="mt-1 flex justify-center">
             <CardView card={card} size="sm" />
           </div>
@@ -79,7 +79,7 @@ export default function PreviewPane({ card }) {
           onPointerLeave={reset}
         >
           <div style={{ transform: `scale(${zoom})`, transformOrigin: "center", transition: "transform 0.2s" }}>
-            <div ref={tilt} className="relative" style={{ transformStyle: "preserve-3d", transition: "transform 0.5s cubic-bezier(.2,.9,.3,1)" }}>
+            <div ref={tilt} className="relative" style={{ transformStyle: "preserve-3d", transition: "transform 0.4s cubic-bezier(0.2,0.8,0.2,1)" }}>
               <div style={{ backfaceVisibility: "hidden" }}>
                 <CardView card={card} size="md" />
               </div>

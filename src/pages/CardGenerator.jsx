@@ -27,7 +27,7 @@ const CardGenerator = () => {
   };
 
   return (
-    <Screen title="Card Pool Generator" back="/settings" backLabel="Settings" wide>
+    <Screen title="Card pool generator" back="/settings" backLabel="Settings" wide>
       <div className="mb-6 flex flex-wrap items-end gap-3">
         <label className="text-sm">
           <span className="block text-slate-400">Seed</span>
@@ -35,7 +35,7 @@ const CardGenerator = () => {
             type="number"
             value={seed}
             onChange={(e) => setSeed(Number(e.target.value) || 0)}
-            className="mt-1 w-32 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5"
+            className="ec-input mt-1 !w-32"
           />
         </label>
         <Button onClick={() => setSeed(Math.floor(Math.random() * 100000))}>Random seed</Button>
@@ -43,7 +43,7 @@ const CardGenerator = () => {
         <Button variant="primary" onClick={handleCopyJSON}>
           {copied ? "Copied!" : "Copy JSON"}
         </Button>
-        <span className="text-sm text-slate-400">{cards.length} cards</span>
+        <span className="tabular text-sm text-slate-400">{cards.length} cards</span>
       </div>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] justify-items-center gap-4">
         {cards.map((card) => (

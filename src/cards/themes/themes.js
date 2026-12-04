@@ -3,78 +3,90 @@
 // change a card's statistics. Every family layout uses the same themes.
 
 export const ELEMENT_THEMES = {
+  // accent: the element's flat colour (the card's poster). deep: its shadow
+  // tone (shapes on the poster). ink: text set on the accent. glow: the colour
+  // effects use (combat flashes, rings).
   Fire: {
     name: "Fire",
     icon: "fire",
     texture: "embers",
-    frame: "molten", // molten metallic borders
-    // metal: [shadow, mid, highlight, edge]
-    metal: ["#2a0c05", "#9c3d17", "#f2a35c", "#5a1d0a"],
-    accent: "#f39a4c",
-    glow: "#ff7a2f",
-    ink: "#fde4c8",
-    bg: ["#1d0a06", "#3a120a", "#0f0605"],
-    art: { sky: ["#1a0604", "#7a240c", "#e8682a"], halo: "#ff9a4a", accent: "#ffd08a" },
+    frame: "molten",
+    metal: ["#2d1008", "#b33d1b", "#ff9e7d", "#7f2d16"],
+    accent: "#ff6a3d",
+    deep: "#c4401c",
+    light: "#ffb08f",
+    glow: "#ff6a3d",
+    ink: "#15171b",
+    bg: ["#1d2025", "#262a30", "#15171b"],
+    art: { sky: ["#c4401c", "#ff6a3d", "#ffb08f"], halo: "#ffb08f", accent: "#ffe2d6" },
   },
   Water: {
     name: "Water",
     icon: "water",
     texture: "ripples",
-    frame: "glass", // glass-like borders
-    metal: ["#06202d", "#2f86a8", "#d6f3ff", "#0f4258"],
-    accent: "#6fd0ef",
-    glow: "#3fb8e6",
-    ink: "#dff5ff",
-    bg: ["#061822", "#0b2e40", "#040d13"],
-    art: { sky: ["#03111c", "#0b4362", "#2aa3d6"], halo: "#7fdcff", accent: "#c9f1ff" },
+    frame: "glass",
+    metal: ["#0c1a31", "#2457ab", "#8bb8ff", "#1e437f"],
+    accent: "#3e8eff",
+    deep: "#2160c9",
+    light: "#9cc3ff",
+    glow: "#3e8eff",
+    ink: "#f1efea",
+    bg: ["#1d2025", "#262a30", "#15171b"],
+    art: { sky: ["#2160c9", "#3e8eff", "#9cc3ff"], halo: "#9cc3ff", accent: "#d9e8ff" },
   },
   Earth: {
     name: "Earth",
     icon: "earth",
     texture: "stone",
-    frame: "stone", // stone with engraved metal
-    metal: ["#1d180c", "#6d5c38", "#d4c08d", "#3b311b"],
-    accent: "#b8d26a",
-    glow: "#9bc24a",
-    ink: "#efe7cf",
-    bg: ["#14130b", "#26261a", "#0b0b07"],
-    art: { sky: ["#0d1208", "#3b4a1c", "#a49a5a"], halo: "#c8e27a", accent: "#e4f0b0" },
+    frame: "stone",
+    metal: ["#0b2017", "#26704d", "#74d29f", "#1e543b"],
+    accent: "#3fb57a",
+    deep: "#25844f",
+    light: "#93dbb2",
+    glow: "#3fb57a",
+    ink: "#15171b",
+    bg: ["#1d2025", "#262a30", "#15171b"],
+    art: { sky: ["#25844f", "#3fb57a", "#93dbb2"], halo: "#93dbb2", accent: "#d2f3e0" },
   },
   Air: {
     name: "Air",
     icon: "air",
     texture: "wind",
-    frame: "silver", // silver metallic frames
-    metal: ["#222a35", "#8e9cae", "#f3f6fa", "#4b5666"],
-    accent: "#bfe6f0",
-    glow: "#a8e4f0",
-    ink: "#f1f7fb",
-    bg: ["#121822", "#1d2836", "#0a0e14"],
-    art: { sky: ["#0c1320", "#3b4b63", "#b7dbe8"], halo: "#e1f6ff", accent: "#ffffff" },
+    frame: "silver",
+    metal: ["#0d2329", "#2c7784", "#b6eaf1", "#245c66"],
+    accent: "#7fd8e6",
+    deep: "#45adbf",
+    light: "#c5eef4",
+    glow: "#7fd8e6",
+    ink: "#15171b",
+    bg: ["#1d2025", "#262a30", "#15171b"],
+    art: { sky: ["#45adbf", "#7fd8e6", "#c5eef4"], halo: "#c5eef4", accent: "#effbfd" },
   },
   Neutral: {
     name: "Neutral",
     icon: "neutral",
     texture: "steel",
-    frame: "steel", // dark steel, muted accents
-    metal: ["#101217", "#454b56", "#a3a9b4", "#262a31"],
-    accent: "#b9b3a2",
-    glow: "#c9c2ad",
-    ink: "#ecebe6",
-    bg: ["#121317", "#1c1e24", "#0a0b0d"],
-    art: { sky: ["#07070a", "#1b1a20", "#3e3a42"], halo: "#e8d9b0", accent: "#efe9d6" },
+    frame: "steel",
+    metal: ["#15171b", "#4b4f57", "#b8bbc1", "#33373e"],
+    accent: "#b8b2a7",
+    deep: "#8a8478",
+    light: "#d9d4cb",
+    glow: "#dcdad5",
+    ink: "#15171b",
+    bg: ["#1d2025", "#262a30", "#15171b"],
+    art: { sky: ["#8a8478", "#b8b2a7", "#d9d4cb"], halo: "#d9d4cb", accent: "#f1efea" },
   },
 };
 
-// Rarity finishes: frame design, border treatment, finish and whether the
-// card may animate. Collectibility lives in ../rarities/rarities.js.
+// Rarity finishes. In this design rarity is told by the card's edge and a
+// dot (gem) after its name; Collectibility lives in ../rarities/rarities.js.
 export const RARITY_FINISHES = {
-  Common: { frame: "matte", ornaments: 0, finish: "matte", animated: false, gem: "#8b93a1", label: "Simple matte frame" },
-  Uncommon: { frame: "engraved", ornaments: 0, finish: "matte", animated: false, gem: "#5ea884", label: "Engraved border accents" },
-  Rare: { frame: "metallic", ornaments: 1, finish: "metallic", animated: false, gem: "#6892c2", label: "Metallic frame, enhanced artwork" },
-  Epic: { frame: "ornate", ornaments: 2, finish: "metallic", animated: true, gem: "#a175c1", label: "Ornate borders and glowing details" },
-  Legendary: { frame: "foil", ornaments: 3, finish: "foil", animated: true, gem: "#e2c46c", label: "Animated foil and intricate frame" },
-  Mythic: { frame: "mythic", ornaments: 3, finish: "prismatic", animated: true, gem: "#e0485f", label: "Unique frame and cinematic effects" },
+  Common: { frame: "matte", ornaments: 0, finish: "matte", animated: false, gem: "#8e939c", label: "Plain edge" },
+  Uncommon: { frame: "engraved", ornaments: 0, finish: "matte", animated: false, gem: "#74d29f", label: "Plain edge, green mark" },
+  Rare: { frame: "metallic", ornaments: 1, finish: "metallic", animated: false, gem: "#5f9dff", label: "Blue edge" },
+  Epic: { frame: "ornate", ornaments: 2, finish: "metallic", animated: true, gem: "#a589ff", label: "Violet edge" },
+  Legendary: { frame: "foil", ornaments: 3, finish: "foil", animated: true, gem: "#e5b84b", label: "Brass edge" },
+  Mythic: { frame: "mythic", ornaments: 3, finish: "prismatic", animated: true, gem: "#ff8158", label: "Spectrum edge" },
 };
 
 // Optional frame styles that replace the element metal.
@@ -111,6 +123,7 @@ export function cardTheme(card) {
     "--m3": metal[2],
     "--m4": metal[3],
     "--accent": el.accent,
+    "--accent-deep": el.deep,
     "--glow": el.glow,
     "--ink": el.ink,
     "--bg1": bg[0],

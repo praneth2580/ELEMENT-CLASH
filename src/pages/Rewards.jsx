@@ -10,7 +10,7 @@ const PREVIEW = 8;
 function ChestIcon({ n, size = "1.75rem" }) {
   const tier = chestTier(n);
   return (
-    <span className="flex items-center justify-center rounded-md border bg-slate-950" style={{ borderColor: tier.color, color: tier.color, width: "2.75rem", height: "2.75rem" }}>
+    <span className="flex shrink-0 items-center justify-center rounded-xl bg-slate-800" style={{ color: tier.color, width: "2.75rem", height: "2.75rem" }}>
       <Icon name={tier.mythic ? "crown" : "pack"} size={size} />
     </span>
   );
@@ -19,20 +19,20 @@ function ChestIcon({ n, size = "1.75rem" }) {
 function Contents({ c }) {
   return (
     <span className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
-      <span className="text-cyan-200">
+      <span className="tabular text-cyan-300">
         +{c.shards} <Icon name="shard" />
       </span>
       {c.packs > 0 && (
-        <span className="text-fuchsia-200">
+        <span className="text-fuchsia-300">
           <Icon name="pack" /> {c.packs} pack{c.packs > 1 ? "s" : ""}
         </span>
       )}
       {c.title && (
-        <span className="text-amber-200">
+        <span className="text-amber-300">
           <Icon name="crown" /> “{c.title}”
         </span>
       )}
-      {c.jackpot && <span className="font-bold text-amber-300">Jackpot ×3</span>}
+      {c.jackpot && <span className="font-semibold text-amber-400">Jackpot ×3</span>}
     </span>
   );
 }
@@ -53,8 +53,8 @@ export default function Rewards() {
         <Panel gold className="p-4 sm:p-5">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
-              <div className="ec-label !text-fuchsia-300">Essence</div>
-              <div className="font-display text-3xl font-bold text-fuchsia-100">{status.essence.toLocaleString()}</div>
+              <div className="ec-label">Essence</div>
+              <div className="tabular font-display text-3xl font-semibold text-fuchsia-300">{status.essence.toLocaleString()}</div>
             </div>
             <p className="max-w-md text-sm text-slate-400">
               Every duel earns Essence — more for tougher foes, modifiers and deep Rift runs. Essence fills an endless track of chests: each costs a
@@ -69,12 +69,12 @@ export default function Rewards() {
                 <span className="text-slate-200">
                   Chest {status.next.n} · <span style={{ color: chestTier(status.next.n).color }}>{chestTier(status.next.n).name}</span>
                 </span>
-                <span className="text-slate-400">
+                <span className="tabular text-slate-400">
                   {status.next.into} / {status.next.cost}
                 </span>
               </div>
-              <div className="mt-1 h-3 overflow-hidden rounded-sm border border-slate-700 bg-slate-950" role="progressbar" aria-label="Next chest" aria-valuenow={Math.round(status.next.progress * 100)}>
-                <div className="h-full bg-gradient-to-r from-fuchsia-700 to-fuchsia-400" style={{ width: `${Math.min(100, status.next.progress * 100)}%` }} />
+              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-950" role="progressbar" aria-label="Next chest" aria-valuenow={Math.round(status.next.progress * 100)}>
+                <div className="h-full rounded-full bg-fuchsia-400 transition-all duration-500" style={{ width: `${Math.min(100, status.next.progress * 100)}%` }} />
               </div>
             </div>
           </div>
@@ -97,15 +97,15 @@ export default function Rewards() {
             {Array.from({ length: PREVIEW }, (_, i) => status.claimed + 1 + i).map((n) => {
               const tier = chestTier(n);
               return (
-                <li key={n} className={`flex items-center gap-3 rounded border px-3 py-2 ${n <= status.earned ? "border-fuchsia-500/60 bg-fuchsia-500/10" : "border-slate-800"}`}>
+                <li key={n} className={`flex items-center gap-3 rounded-xl px-3 py-2 ${n <= status.earned ? "bg-fuchsia-400/10 ring-1 ring-inset ring-fuchsia-400/30" : "bg-slate-950/40"}`}>
                   <ChestIcon n={n} size="1.25rem" />
                   <span className="w-28 shrink-0 text-sm">
-                    <b className="text-slate-100">Chest {n}</b>
+                    <b className="font-semibold text-slate-100">Chest {n}</b>
                     <br />
                     <span style={{ color: tier.color }}>{tier.name}</span>
                   </span>
                   <Contents c={chestContents(n)} />
-                  {n <= status.earned && <span className="ml-auto text-xs font-bold uppercase text-fuchsia-300">Ready</span>}
+                  {n <= status.earned && <span className="ml-auto text-xs font-semibold text-fuchsia-300">Ready</span>}
                 </li>
               );
             })}

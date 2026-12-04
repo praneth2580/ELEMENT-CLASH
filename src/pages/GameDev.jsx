@@ -4,12 +4,14 @@ import { BattleLog, ElementLegend, StatusPanel } from "../components/GameUI";
 import useGame from "../hooks/useGame";
 import { DEFAULT_STYLE, enumeratePlans } from "../scripts/Ai";
 import { canAfford } from "../scripts/rules";
+import { Button } from "../components/ui";
 import "../Card.css";
 
 /** The best turn for `me` (uids in order), scored the way the AI scores its own. */
 function bestPlan(me, them) {
   const plans = enumeratePlans(me, them, DEFAULT_STYLE);
-  return plans.reduce((best, plan) => (plan.score > best.score ? plan : best), plans[0]);
+  const best = plans.reduce((top, plan) => (plan.score > top.score ? plan : top), plans[0]);
+  return { ...best, uids: best.steps.map((step) => step.uid) };
 }
 
 /**
@@ -36,21 +38,21 @@ export default function GameDev() {
     <div className="min-h-screen bg-slate-950 text-slate-100">
       <div className="mx-auto max-w-7xl space-y-4 px-4 py-6">
         <header className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold">Element Clash · Dev</h1>
+          <h1 className="ec-title text-xl text-slate-100 sm:text-2xl">Element Clash · Dev</h1>
           <ElementLegend />
           <div className="flex items-center gap-3 text-sm">
-            <span>
+            <span className="tabular text-slate-300">
               Round {round} · Turn: <strong>{winner ? `over (${winner})` : turn}</strong>
             </span>
-            <button onClick={autoPlay} disabled={!playerTurn} className="rounded bg-sky-600 px-3 py-1 font-semibold disabled:opacity-40">
+            <Button size="sm" onClick={autoPlay} disabled={!playerTurn}>
               Auto-play my turn
-            </button>
-            <button onClick={endTurn} disabled={!playerTurn} className="rounded bg-amber-700 px-3 py-1 font-semibold disabled:opacity-40">
+            </Button>
+            <Button size="sm" variant="primary" onClick={endTurn} disabled={!playerTurn}>
               End turn
-            </button>
-            <button onClick={restart} className="rounded bg-slate-700 px-3 py-1 font-semibold">
+            </Button>
+            <Button size="sm" variant="ghost" onClick={restart}>
               Restart
-            </button>
+            </Button>
           </div>
         </header>
 
@@ -70,11 +72,11 @@ export default function GameDev() {
                     key={card.uid}
                     onClick={() => playCard(index)}
                     disabled={!playerTurn || !canAfford(card, player)}
-                    className={`card-mini relative rounded-2xl ${step >= 0 ? "ring-2 ring-sky-400" : ""} ${
+                    className={`card-mini relative rounded-2xl ${step >= 0 ? "ring-2 ring-slate-100" : ""} ${
                       playerTurn && canAfford(card, player) ? "" : "opacity-50"
                     }`}
                   >
-                    {step >= 0 && <span className="absolute -top-2 left-1 z-10 rounded-full bg-sky-600 px-1.5 text-xs">{step + 1}</span>}
+                    {step >= 0 && <span className="tabular absolute -top-2 left-1 z-10 rounded-full bg-slate-100 px-1.5 text-xs font-semibold text-slate-950">{step + 1}</span>}
                     <Card {...card} />
                   </button>
                 );

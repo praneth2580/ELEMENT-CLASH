@@ -10,7 +10,7 @@ export default function OpponentCard({ opponent, locked, defeated, selected, onC
       <div className="relative">
         <Portrait portrait={opponent.portrait} size={compact ? 56 : 80} title={opponent.name} dim={locked} />
         {defeated && (
-          <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border border-emerald-300 bg-emerald-700 text-xs text-emerald-50" title="Defeated">
+          <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-xs text-slate-950 ring-2 ring-slate-900" title="Defeated">
             <Icon name="check" />
           </span>
         )}
@@ -21,16 +21,16 @@ export default function OpponentCard({ opponent, locked, defeated, selected, onC
         )}
       </div>
       <div className="min-w-0 text-left">
-        <div className={`truncate font-display text-sm font-bold ${locked ? "text-slate-500" : "text-amber-50"}`}>{locked ? "???" : opponent.name}</div>
+        <div className={`ec-title truncate text-sm ${locked ? "text-slate-500" : "text-slate-100"}`}>{locked ? "???" : opponent.name}</div>
         <div className="truncate text-xs text-slate-400">{locked ? `Unlocks at level ${opponent.unlockLevel}` : opponent.title}</div>
         {!locked && opponent.generated && (
-          <div className="truncate text-[10px] uppercase tracking-wider text-slate-500">
+          <div className="truncate text-[11px] text-slate-500">
             Lv {opponent.unlockLevel} · {opponent.regionName.replace(/^The /, "")}
           </div>
         )}
         {!compact && (
           <div className="mt-1 flex items-center gap-2 text-xs">
-            <span className="flex text-amber-400" title={`Difficulty ${opponent.tier}/7`}>
+            <span className="flex text-slate-300" title={`Difficulty ${opponent.tier}/7`}>
               {Array.from({ length: Math.min(opponent.tier, 7) }, (_, i) => (
                 <Icon key={i} name="star" />
               ))}
@@ -40,18 +40,16 @@ export default function OpponentCard({ opponent, locked, defeated, selected, onC
                 {opponent.elements.length === 4 ? <Icon name="sparkle" /> : opponent.elements.map((e) => <ElementIcon key={e} element={e} titled />)}
               </span>
             )}
-            {opponent.boss && !locked && <span className="ec-tag !border-rose-600 !text-rose-200">Boss</span>}
+            {opponent.boss && !locked && <span className="ec-tag !bg-rose-500/15 !text-rose-300">Boss</span>}
           </div>
         )}
       </div>
     </>
   );
 
-  const classes = `flex h-full w-full items-center gap-3 rounded-lg border p-2.5 transition-all sm:p-3 ${
-    selected
-      ? "border-amber-400/80 bg-gradient-to-r from-amber-500/15 to-transparent shadow-[0_0_20px_-6px_rgba(212,171,74,.7)]"
-      : "border-slate-800 bg-slate-900/70 hover:border-slate-600"
-  } ${locked ? "cursor-not-allowed opacity-60" : "hover:-translate-y-0.5 active:scale-[0.98]"}`;
+  const classes = `flex h-full w-full items-center gap-3 rounded-2xl border p-2.5 transition-colors sm:p-3 ${
+    selected ? "border-transparent bg-slate-800 ring-2 ring-inset ring-slate-100" : "border-white/[.06] bg-slate-900 hover:bg-slate-800"
+  } ${locked ? "cursor-not-allowed opacity-60" : "active:scale-[0.98]"}`;
 
   if (!onClick) return <div className={classes}>{content}</div>;
   return (

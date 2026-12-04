@@ -25,10 +25,10 @@ export default function CompareView({ card }) {
   const budgetB = other && computeBudget(other);
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <label className="block">
         <span className="ec-label">Compare with</span>
-        <select className="ec-input mt-1" value={otherId} onChange={(e) => setOtherId(e.target.value)}>
+        <select className="ec-input mt-1 text-sm" value={otherId} onChange={(e) => setOtherId(e.target.value)}>
           <option value="">Choose a card…</option>
           {options.map((d) => (
             <option key={d.id} value={d.id}>
@@ -38,16 +38,16 @@ export default function CompareView({ card }) {
         </select>
       </label>
       {other && (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-4 sm:gap-6">
           {[
             [card, other, budgetA],
             [other, card, budgetB],
           ].map(([c, against, budget]) => (
-            <div key={c.id} className="min-w-0 space-y-3">
+            <div key={c.id} className="min-w-0 space-y-4">
               <div className="flex justify-center">
                 <CardView card={c} size="sm" />
               </div>
-              <p className="text-center text-xs text-slate-400">
+              <p className="tabular text-center text-xs text-slate-400">
                 Power {budget?.total ?? "—"} / budget {budget?.limit ?? "—"}
               </p>
               <AttributeTable card={c} compareTo={against.family === c.family ? against : undefined} />

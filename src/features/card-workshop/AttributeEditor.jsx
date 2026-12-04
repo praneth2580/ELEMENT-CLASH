@@ -2,7 +2,7 @@ import React from "react";
 import Icon from "../../components/Icon";
 import { ATTRIBUTES, ATTRIBUTE_GROUPS } from "../../cards/attributes/registry";
 import { FAMILIES } from "../../cards/types/families";
-import { Field, MultiChips, NumberField, Select, Toggle } from "./fields";
+import { Field, MultiChips, NumberField, Select, Toggle, chipClass } from "./fields";
 
 // Edits only the attributes the card's family uses. Required attributes are
 // always present; optional ones can be added and removed, so cards never
@@ -43,20 +43,20 @@ export default function AttributeEditor({ card, onChange }) {
       .filter((x) => x.keys.length);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <p className="text-xs text-slate-400">
         {fam.label} cards use these attributes. Higher values cost more of the card's balance budget (see Balance).
       </p>
       {group([...required, ...present]).map(({ g, keys }) => (
         <div key={g} className="space-y-3">
-          <div className="ec-label border-b border-slate-800 pb-1">{ATTRIBUTE_GROUPS[g]}</div>
+          <div className="ec-label border-b border-white/[.06] pb-1.5">{ATTRIBUTE_GROUPS[g]}</div>
           {keys.map((k) => (
             <div key={k} className="relative">
               <Field label={`${ATTRIBUTES[k].label}${required.includes(k) ? " *" : ""}`}>
                 <AttributeInput k={k} value={stats[k]} onChange={(v) => set(k, v)} />
               </Field>
               {!required.includes(k) && (
-                <button type="button" className="absolute right-0 top-0 text-xs text-slate-500 hover:text-rose-300" onClick={() => remove(k)} aria-label={`Remove ${ATTRIBUTES[k].label}`}>
+                <button type="button" className="absolute right-0 top-0 inline-flex items-center gap-1 text-xs text-slate-500 hover:text-rose-400" onClick={() => remove(k)} aria-label={`Remove ${ATTRIBUTES[k].label}`}>
                   <Icon name="close" /> Remove
                 </button>
               )}
@@ -69,7 +69,7 @@ export default function AttributeEditor({ card, onChange }) {
           <div className="ec-label mb-2">Add optional attribute</div>
           <div className="flex flex-wrap gap-1.5">
             {absent.map((k) => (
-              <button key={k} type="button" onClick={() => add(k)} className="ec-tag hover:border-amber-500/60 hover:text-amber-100">
+              <button key={k} type="button" onClick={() => add(k)} className={chipClass(false)}>
                 <Icon name="plus" /> {ATTRIBUTES[k].label}
               </button>
             ))}

@@ -35,9 +35,9 @@ export function generateFor(card, choices) {
   };
 }
 
-const optionClass = (active) =>
-  `flex flex-col items-center gap-1 rounded-md border px-1 py-2 text-[11px] font-bold uppercase tracking-wider transition-colors ${
-    active ? "border-amber-400/80 bg-amber-400/15 text-amber-100" : "border-slate-700 bg-slate-950 text-slate-400 hover:text-slate-200"
+const roleClass = (active) =>
+  `flex min-h-[44px] flex-col items-start gap-0.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors ${
+    active ? "bg-slate-100 text-slate-950" : "bg-slate-800/60 text-slate-300 hover:bg-slate-800 hover:text-slate-100"
   }`;
 
 export default function QuickCreate({ card, choices, onChoose, validation, onSave, onAdvanced, existing }) {
@@ -45,30 +45,30 @@ export default function QuickCreate({ card, choices, onChoose, validation, onSav
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_23rem]">
-      <Panel className="space-y-4 p-4">
-        <SectionTitle icon="sparkle">Pick a few things — we'll make the card</SectionTitle>
+      <Panel className="space-y-5 p-4 sm:p-5">
+        <SectionTitle icon="sparkle" className="!mb-0">Pick a few things — we'll make the card</SectionTitle>
         {existing && (
-          <p className="rounded border border-amber-800/60 bg-amber-950/30 px-3 py-2 text-xs text-amber-200">
-            <Icon name="warning" /> Changing a choice here replaces this design's details with a freshly generated card.
+          <p className="rounded-xl bg-slate-800/60 px-3 py-2 text-xs text-slate-300">
+            <Icon name="warning" className="text-slate-400" /> Changing a choice here replaces this design's details with a freshly generated card.
           </p>
         )}
 
         <Field label="Card type">
-          <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
+          <div className="flex flex-wrap gap-1.5">
             {FAMILY_IDS.map((f) => (
-              <button key={f} type="button" aria-pressed={choices.family === f} title={FAMILIES[f].description} onClick={() => set({ family: f })} className={optionClass(choices.family === f)}>
-                <Icon name={FAMILIES[f].icon} size="1.25rem" /> {f}
-              </button>
+              <Chip key={f} active={choices.family === f} title={FAMILIES[f].description} onClick={() => set({ family: f })}>
+                <Icon name={FAMILIES[f].icon} /> {f}
+              </Chip>
             ))}
           </div>
         </Field>
 
         <Field label="Element">
-          <div className="grid grid-cols-5 gap-1.5">
+          <div className="flex flex-wrap gap-1.5">
             {ELEMENT_IDS.map((el) => (
-              <button key={el} type="button" aria-pressed={choices.element === el} title={el} onClick={() => set({ element: el })} className={optionClass(choices.element === el)}>
-                <ElementIcon element={el} className="text-lg" /> {el}
-              </button>
+              <Chip key={el} active={choices.element === el} title={el} onClick={() => set({ element: el })}>
+                <ElementIcon element={el} /> {el}
+              </Chip>
             ))}
           </div>
         </Field>
@@ -76,9 +76,11 @@ export default function QuickCreate({ card, choices, onChoose, validation, onSav
         <Field label="Role">
           <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
             {ROLE_IDS.map((r) => (
-              <button key={r} type="button" aria-pressed={choices.role === r} onClick={() => set({ role: r })} className={optionClass(choices.role === r)}>
-                <Icon name={ROLES[r].icon} size="1.25rem" /> {ROLES[r].label}
-                <span className="text-[10px] font-normal normal-case tracking-normal text-slate-500">{ROLES[r].hint}</span>
+              <button key={r} type="button" aria-pressed={choices.role === r} onClick={() => set({ role: r })} className={roleClass(choices.role === r)}>
+                <span className="flex items-center gap-1.5">
+                  <Icon name={ROLES[r].icon} /> {ROLES[r].label}
+                </span>
+                <span className={`text-xs font-normal ${choices.role === r ? "text-slate-600" : "text-slate-500"}`}>{ROLES[r].hint}</span>
               </button>
             ))}
           </div>
@@ -96,7 +98,7 @@ export default function QuickCreate({ card, choices, onChoose, validation, onSav
 
         <Field label="Name" hint="Optional — leave empty for a generated name">
           <input
-            className="ec-input"
+            className="ec-input text-sm"
             value={choices.name}
             maxLength={40}
             placeholder={card.name}
@@ -105,7 +107,7 @@ export default function QuickCreate({ card, choices, onChoose, validation, onSav
           />
         </Field>
 
-        <div className="grid gap-2 sm:grid-cols-3">
+        <div className="grid gap-2 border-t border-white/[.06] pt-4 sm:grid-cols-3">
           <Button onClick={() => set({ seed: choices.seed + 1 })} title="Same choices, a different card">
             <Icon name="refresh" /> Reroll
           </Button>

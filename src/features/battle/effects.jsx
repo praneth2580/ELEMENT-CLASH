@@ -1,7 +1,7 @@
 // Battle-screen effects: floating damage numbers, the opponent's chatter,
-// touch detection, the tilting hand cards and victory confetti.
+// touch detection, the tilting hand cards and the victory rings.
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Icon from "../../components/Icon";
 import { lineFor } from "../../scripts/temperament";
 
@@ -168,25 +168,13 @@ export function Floaters({ items }) {
   );
 }
 
-const CONFETTI_COLORS = ["#f97316", "#38bdf8", "#84cc16", "#e2e8f0", "#facc15", "#f472b6"];
+// Victory: four thin rings, one in each element's colour, open out one after another.
+const CONFETTI_COLORS = ["#ff6a3d", "#3e8eff", "#3fb57a", "#7fd8e6"];
 export function Confetti() {
-  const pieces = useMemo(
-    () =>
-      Array.from({ length: 48 }, (_, i) => ({
-        left: Math.random() * 100,
-        delay: Math.random() * 0.8,
-        duration: 2.2 + Math.random() * 1.4,
-        color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
-      })),
-    []
-  );
   return (
     <div className="confetti" aria-hidden="true">
-      {pieces.map((p, i) => (
-        <i
-          key={i}
-          style={{ left: `${p.left}%`, background: p.color, animationDelay: `${p.delay}s`, animationDuration: `${p.duration}s` }}
-        />
+      {CONFETTI_COLORS.map((color, i) => (
+        <i key={color} style={{ "--c": color, animationDelay: `${i * 0.14}s` }} />
       ))}
     </div>
   );

@@ -1,66 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t">
   <title id="t">Element Clash</title>
-  <!-- The Element Clash emblem: a compass star whose four points are the four
-       elements (fire, air, water, earth) around a gold heart, in a gold ring.
-       Bold flat shapes so it reads at a glance and from across a room; each point
-       is split light/dark for depth. Source for every icon (npm run icons). -->
-  <defs>
-    <radialGradient id="disc" cx="50%" cy="45%" r="60%">
-      <stop offset="0" stop-color="#1b2232" />
-      <stop offset="1" stop-color="#080a10" />
-    </radialGradient>
-    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ffe9a3" />
-      <stop offset="0.5" stop-color="#e0b04a" />
-      <stop offset="1" stop-color="#b07d1c" />
-    </linearGradient>
-    <radialGradient id="heart" cx="40%" cy="35%" r="70%">
-      <stop offset="0" stop-color="#fff6d0" />
-      <stop offset="0.5" stop-color="#f3c74f" />
-      <stop offset="1" stop-color="#b8861f" />
-    </radialGradient>
-    <g id="ray">
-      <path d="M256 92 L284 226 L256 256 L228 226 Z" fill="#c8921f" stroke="#080a10" stroke-width="6" />
-      <path d="M256 92 L228 226 L256 256 Z" fill="#ffe08a" />
-    </g>
-  </defs>
-
-  <!-- Disc and gold ring -->
-  <circle cx="256" cy="256" r="250" fill="url(#disc)" />
-  <circle cx="256" cy="256" r="234" fill="none" stroke="url(#rim)" stroke-width="24" />
-
-  <!-- Gold rays on the diagonals -->
-  <g stroke-linejoin="round">
-    <use href="#ray" transform="rotate(45 256 256)" />
-    <use href="#ray" transform="rotate(135 256 256)" />
-    <use href="#ray" transform="rotate(225 256 256)" />
-    <use href="#ray" transform="rotate(315 256 256)" />
-  </g>
-
-  <!-- The four elements: one point each (light side, then shade) -->
-  <g stroke-linejoin="round">
-    <!-- Fire (top) -->
-    <g>
-      <path d="M256 40 Q274 160 310 202 L256 256 L202 202 Q238 160 256 40 Z" fill="#f2620f" stroke="#080a10" stroke-width="8" />
-      <path d="M256 40 Q238 160 202 202 L256 256 Z" fill="#ffad5c" />
-    </g>
-    <!-- Air (right) -->
-    <g transform="rotate(90 256 256)">
-      <path d="M256 40 Q274 160 310 202 L256 256 L202 202 Q238 160 256 40 Z" fill="#6fcfe3" stroke="#080a10" stroke-width="8" />
-      <path d="M256 40 Q238 160 202 202 L256 256 Z" fill="#e3fbff" />
-    </g>
-    <!-- Water (bottom) -->
-    <g transform="rotate(180 256 256)">
-      <path d="M256 40 Q274 160 310 202 L256 256 L202 202 Q238 160 256 40 Z" fill="#1d6fd1" stroke="#080a10" stroke-width="8" />
-      <path d="M256 40 Q238 160 202 202 L256 256 Z" fill="#5fc0ff" />
-    </g>
-    <!-- Earth (left) -->
-    <g transform="rotate(270 256 256)">
-      <path d="M256 40 Q274 160 310 202 L256 256 L202 202 Q238 160 256 40 Z" fill="#4f8f10" stroke="#080a10" stroke-width="8" />
-      <path d="M256 40 Q238 160 202 202 L256 256 Z" fill="#a8e04a" />
-    </g>
-  </g>
-
-  <!-- Gold heart -->
-  <circle cx="256" cy="256" r="46" fill="url(#heart)" stroke="#080a10" stroke-width="8" />
+  <!-- The Element Clash emblem: four flat quarter-discs turning around a
+       centre like a pinwheel, one per element (fire, air, water, earth).
+       Source for every icon (npm run icons). -->
+  <path d="M250 70 L250 250 A180 180 0 0 1 70 70 Z" fill="#ff6a3d" />
+  <path d="M442 250 L262 250 A180 180 0 0 1 442 70 Z" fill="#7fd8e6" />
+  <path d="M262 442 L262 262 A180 180 0 0 1 442 442 Z" fill="#3e8eff" />
+  <path d="M70 262 L250 262 A180 180 0 0 1 70 442 Z" fill="#3fb57a" />
 </svg>

@@ -85,7 +85,7 @@ function HandStack({ count, considering }) {
           </div>
         ))}
       </div>
-      <span className="absolute -bottom-1 -right-1 rounded-full bg-slate-900 px-1.5 text-[10px] font-bold text-amber-200 ring-1 ring-amber-600/60">{count}</span>
+      <span className="tabular absolute -bottom-1 -right-1 grid h-4 min-w-[1rem] place-items-center rounded-full bg-slate-100 px-1 font-display text-[9px] font-bold leading-none text-slate-950 ring-2 ring-slate-900">{count}</span>
     </div>
   );
 }
@@ -332,7 +332,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
   const canClash = state.stakesEnabled && canAct && !state.clashed.Player && state.stakes < 4;
 
   return (
-    <div className="battle-bg table-room min-h-[100dvh] text-slate-100" style={{ "--foe-glow": `${opponent.portrait.bg[1]}33` }}>
+    <div className="battle-bg table-room min-h-[100dvh] text-slate-100">
       {/* One calm column (landscape phones: board left, hand right). The battlefield
           and hand are sized from the space left over (useFitCards), so nothing scrolls. */}
       <div ref={stageRef} className="mx-auto flex h-[100dvh] max-w-3xl flex-col lg:max-w-6xl px-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-[calc(0.5rem+env(safe-area-inset-top))] short:pb-[calc(0.125rem+env(safe-area-inset-bottom))] short:pt-[calc(0.25rem+env(safe-area-inset-top))] sm:px-4 sm:pb-3 sm:pt-3 land:max-w-6xl land:pb-[calc(0.375rem+env(safe-area-inset-bottom))] land:pl-[max(0.75rem,env(safe-area-inset-left))] land:pr-[max(0.75rem,env(safe-area-inset-right))] land:pt-[calc(0.375rem+env(safe-area-inset-top))]">
@@ -344,7 +344,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                 <Icon name="menu" />
               </Button>
               <div className="min-w-0 text-center">
-                <div className="ec-title text-sm leading-tight text-amber-100">
+                <div className="ec-title tabular text-sm leading-tight text-slate-100">
                   Round {round}
                   {state.stakes > 1 && (
                     <span className="stakes-badge ml-2" title={`Stakes ×${state.stakes}: a win pays ×${state.stakes}, a loss earns ÷${state.stakes}.`}>
@@ -352,7 +352,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                     </span>
                   )}
                 </div>
-                <div className={`truncate text-xs ${playerTurn ? "text-amber-300" : "text-slate-400"}`}>{status}</div>
+                <div className={`truncate text-xs ${playerTurn ? "text-slate-200" : "text-slate-500"}`}>{status}</div>
               </div>
               <div className="flex items-center gap-1">
                 {canClash && (
@@ -374,7 +374,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
             <ArenaBadge arena={state.arena} field={state.field} round={round} />
 
             {/* The card table: the opponent's seat at the far side, yours at the near side. */}
-            <section data-drop={drag ? "table" : undefined} className={`table-felt relative m-[9px] ${drag && !aimingAtUnits ? "is-drop" : ""} flex min-h-0 flex-1 flex-col gap-2 rounded-[1.75rem] p-2 sm:p-3 land:gap-1.5 lg:grid lg:grid-cols-[minmax(17rem,22rem)_1fr] lg:grid-rows-[auto_1fr_auto] lg:gap-x-6 lg:p-5`}>
+            <section data-drop={drag ? "table" : undefined} className={`table-felt relative ${drag && !aimingAtUnits ? "is-drop" : ""} flex min-h-0 flex-1 flex-col gap-2 rounded-[1.25rem] p-2 sm:p-3 land:gap-1.5 lg:grid lg:grid-cols-[minmax(17rem,22rem)_1fr] lg:grid-rows-[auto_1fr_auto] lg:gap-x-6 lg:p-5`}>
               {/* Opponent: just who they are, their health and their hand size. */}
               <div ref={foeSeatRef} className="relative mx-auto w-full max-w-md lg:col-start-1 lg:row-start-1" data-coach="foe">
                 <Floaters items={foeFx.items} />
@@ -386,7 +386,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                     active={aiThinking}
                     avatar={
                       <div className={`relative ${aiThinking ? "anim-think" : ""}`}>
-                        <Portrait portrait={foePortrait} size={44} title={opponent.name} className="h-9 w-9 drop-shadow-xl sm:h-11 sm:w-11 land:h-8 land:w-8" />
+                        <Portrait portrait={foePortrait} size={44} title={opponent.name} className="h-9 w-9 sm:h-11 sm:w-11 land:h-8 land:w-8" />
                         {mood.icon && (
                           <span key={state.aiMood} className={`mood-badge mood-${state.aiMood}`} title={mood.label} aria-label={`${opponent.shortName} looks ${mood.label.toLowerCase()}`}>
                             <Icon name={mood.icon} />
@@ -429,7 +429,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                     emptyText={winner ? "" : state.table.side === "player" ? "Your turn — play a card" : `${opponent.shortName} is thinking…`}
                   />
                 </div>
-                <p className="line-clamp-1 w-full shrink-0 text-center text-[11px] text-emerald-50/50 sm:text-xs">{latest}</p>
+                <p className="line-clamp-1 w-full shrink-0 text-center text-[11px] text-slate-500 sm:text-xs">{latest}</p>
               </div>
 
               <div ref={youSeatRef} className="relative mx-auto w-full max-w-md lg:col-start-1 lg:row-start-3" data-coach="you">
@@ -508,7 +508,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                     <Button
                       size="sm"
                       variant={ascendMode ? "ghost" : "primary"}
-                      className={`shrink-0 ${ascendMode ? "border-slate-700" : "burst-btn"}`}
+                      className={`shrink-0 ${ascendMode ? "" : "burst-btn"}`}
                       data-coach="burst"
                       onClick={() => {
                         setSwapMode(false);
@@ -532,7 +532,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                     <Button
                       size="sm"
                       variant="ghost"
-                      className={`shrink-0 border-slate-700 ${swapMode ? "!border-amber-400 text-amber-200" : ""}`}
+                      className={`shrink-0 ${swapMode ? "!bg-slate-800 !text-slate-100 ring-1 ring-inset ring-slate-100" : ""}`}
                       onClick={() => {
                         setAscendMode(false);
                         setSwapMode((on) => !on);
@@ -550,7 +550,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                 <Button
                   size="sm"
                   variant={canPlayAny || burstReady ? "ghost" : "primary"}
-                  className={`shrink-0 border-slate-700 ${autoEnd ? "auto-end" : ""}`}
+                  className={`shrink-0 ${autoEnd ? "auto-end" : ""}`}
                   data-coach="endturn"
                   onClick={() => {
                     setSelected(null);
@@ -680,9 +680,9 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
           <div className="py-1">
             <ElementLegend />
           </div>
-          <details className="rounded-lg border border-slate-700 px-3 py-2">
-            <summary className="cursor-pointer font-display text-sm font-bold uppercase tracking-wider text-amber-200">
-              <Icon name="book" /> Rules
+          <details className="rounded-xl bg-slate-950 px-3 py-2.5 ring-1 ring-inset ring-white/[.06]">
+            <summary className="cursor-pointer text-sm font-semibold text-slate-200">
+              <Icon name="book" className="text-slate-400" /> Rules
             </summary>
             <div className="mt-2">
               <RulesSummary />

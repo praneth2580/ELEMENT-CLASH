@@ -73,8 +73,8 @@ export function AppearanceEditor({ card, onChange }) {
           <Select value={v.variant} onChange={(variant) => setVisual({ variant })} options={VISUAL_VARIANTS} labels={labels(VISUAL_VARIANTS)} aria-label="Layout variant" />
         </Field>
       </div>
-      <p className="text-xs text-slate-400">
-        <Icon name="info" /> Rarity effects: <b className="text-slate-200">{card.rarity}</b> — {RARITY_FINISHES[card.rarity]?.label}. Change rarity in
+      <p className="text-xs leading-relaxed text-slate-400">
+        <Icon name="info" className="text-slate-500" /> Rarity effects: <b className="text-slate-200">{card.rarity}</b> — {RARITY_FINISHES[card.rarity]?.label}. Change rarity in
         Identity. Appearance never changes a card's statistics.
       </p>
     </div>

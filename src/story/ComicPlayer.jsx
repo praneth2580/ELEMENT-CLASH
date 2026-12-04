@@ -23,7 +23,7 @@ const isShout = (text) => /[A-Z]{3}/.test(text) && text === text.toUpperCase();
  * One comic panel. `speaker` is who talks (speakerInfo) — null for a caption;
  * `partner` is whoever they talk to, shown smaller across the panel.
  */
-export function ComicPanel({ text, speaker = null, partner = null, art = null, element = "Neutral", seed = "panel", tilt = 0, className = "" }) {
+export function ComicPanel({ text, speaker = null, partner = null, art = null, element = "Neutral", seed = "panel", className = "" }) {
   const caption = !speaker;
   const right = speaker?.side === "right";
   // The partner stands across from the speaker (or, under a caption, in the speaker's place).
@@ -31,7 +31,6 @@ export function ComicPanel({ text, speaker = null, partner = null, art = null, e
   return (
     <figure
       className={`comic-panel relative aspect-[4/3] overflow-hidden ${className}`}
-      style={{ "--tilt": `${tilt}deg` }}
       aria-label={caption ? text : `${speaker.name}: ${text}`}
     >
       <div className="comic-pan absolute inset-0">
@@ -41,8 +40,7 @@ export function ComicPanel({ text, speaker = null, partner = null, art = null, e
           <SceneBackdrop element={element} seed={seed} className="h-full w-full" />
         )}
       </div>
-      <div className="comic-halftone pointer-events-none absolute inset-0" />
-      {!art && <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />}
+      {!art && <div className="pointer-events-none absolute inset-0 bg-slate-950/25" />}
 
       {partner && (
         <div className={`comic-figure absolute bottom-[4%] aspect-square ${speaker ? "is-partner h-[30%]" : "h-[44%]"} ${partnerRight ? "right-[4%] from-right" : "left-[4%] from-left"}`}>
@@ -144,7 +142,6 @@ export default function ComicPlayer({ lines, playerName, element = "Neutral", se
                 partner={people[index].partner}
                 element={element}
                 seed={`${seed}-${index}`}
-                tilt={index % 2 ? 0.6 : -0.6}
                 className={current ? "is-current" : "is-past hidden sm:block"}
               />
             );
@@ -155,10 +152,10 @@ export default function ComicPlayer({ lines, playerName, element = "Neutral", se
       {/* the "video" controls: one progress segment per panel */}
       <div className="flex items-center gap-1" aria-hidden="true">
         {lines.map((_, k) => (
-          <div key={k} className="comic-progress h-1 flex-1 overflow-hidden rounded-full bg-slate-700/70">
+          <div key={k} className="comic-progress h-1 flex-1 overflow-hidden rounded-full bg-slate-800">
             <div
               key={k === i ? `run-${i}` : "done"}
-              className={`h-full bg-amber-300 ${k < i || (k === i && finished) ? "w-full" : k === i ? "comic-progress-run" : "w-0"}`}
+              className={`h-full rounded-full bg-slate-100 ${k < i || (k === i && finished) ? "w-full" : k === i ? "comic-progress-run" : "w-0"}`}
               style={k === i && !finished ? { animationDuration: `${panelDuration(text, art)}ms`, animationPlayState: playing ? "running" : "paused" } : undefined}
               onAnimationEnd={k === i ? next : undefined}
             />
@@ -177,7 +174,7 @@ export default function ComicPlayer({ lines, playerName, element = "Neutral", se
             <Button size="sm" variant="ghost" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause" : "Play"} disabled={finished}>
               <Icon name={playing ? "pause" : "play"} />
             </Button>
-            <span className="ml-1 text-xs text-slate-500">
+            <span className="tabular ml-1 text-xs text-slate-500">
               {i + 1} / {lines.length}
             </span>
           </div>

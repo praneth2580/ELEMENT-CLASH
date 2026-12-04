@@ -19,7 +19,7 @@ const PERKS = [
 ];
 
 const Key = ({ icon, children }) => (
-  <b className="inline-flex items-center gap-1 whitespace-nowrap rounded border border-slate-600 bg-slate-900 px-1.5 py-0.5 text-[0.85em] text-slate-100">
+  <b className="inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-slate-700 px-1.5 py-0.5 text-[0.85em] font-semibold text-slate-100">
     {icon && <Icon name={icon} />}
     {children}
   </b>
@@ -61,7 +61,7 @@ export function InstallSteps({ mode }) {
     <ol className="space-y-2.5">
       {steps.map((step, i) => (
         <li key={i} className="flex items-start gap-3 text-sm leading-relaxed text-slate-300">
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-amber-500/60 font-display text-xs font-bold text-amber-200">
+          <span className="tabular flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 font-display text-xs font-semibold text-slate-950">
             {i + 1}
           </span>
           <span>{step}</span>
@@ -106,11 +106,11 @@ export default function InstallPrompt() {
   return (
     <Modal open onClose={() => close("later")} title="Install Element Clash">
       <div className="flex items-center gap-4">
-        <img src={`${process.env.PUBLIC_URL}/logo.svg`} alt="" className="h-16 w-16 shrink-0 drop-shadow-[0_4px_12px_rgba(0,0,0,.6)]" />
+        <img src={`${process.env.PUBLIC_URL}/logo.svg`} alt="" className="h-14 w-14 shrink-0" />
         <ul className="space-y-1.5 text-sm text-slate-300">
           {PERKS.map(([icon, text]) => (
             <li key={text} className="flex items-center gap-2">
-              <Icon name={icon} className="shrink-0 text-amber-300" /> {text}
+              <Icon name={icon} className="shrink-0 text-slate-400" /> {text}
             </li>
           ))}
         </ul>
@@ -132,7 +132,7 @@ export default function InstallPrompt() {
         </div>
       ) : (
         <>
-          <div className="mt-5 rounded-lg border border-slate-700/80 bg-slate-950/60 p-3">
+          <div className="mt-5 rounded-xl bg-slate-950/60 p-3">
             <InstallSteps mode={mode} />
           </div>
           <Button variant="primary" className="mt-4 w-full" onClick={() => close("later")}>

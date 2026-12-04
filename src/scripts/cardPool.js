@@ -32,13 +32,13 @@ export const ELEMENT_ORDER = ["Fire", "Water", "Earth", "Air"];
 export const COPY_LIMITS = { Common: 3, Uncommon: 3, Rare: 2, Epic: 2, Legendary: 1, Mythic: 1 };
 
 export const RARITY_COLORS = {
-  Common: "#9ca3af",
-  Uncommon: "#4ade80",
-  Rare: "#60a5fa",
-  Epic: "#c084fc",
-  Legendary: "#facc15",
-  Mythic: "#fb7185",
-  Ascendant: "#f0abfc", // above Mythic: a card ascended in a duel
+  Common: "#8e939c",
+  Uncommon: "#74d29f",
+  Rare: "#5f9dff",
+  Epic: "#a589ff",
+  Legendary: "#e5b84b",
+  Mythic: "#ff8158",
+  Ascendant: "#f1efea", // above Mythic: a card ascended in a duel
 };
 
 export function getCard(id) {

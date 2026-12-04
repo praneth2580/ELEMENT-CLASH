@@ -1,8 +1,9 @@
 // Combat effects over the battle screen, driven by the engine's events:
-//  - a card landing on the table sends a shockwave out in its element's colour;
-//  - a hit sends a bolt from where the blow came from (the table, or the
-//    attacking side's units) to the side that takes it, then bursts there;
-//  - big hits shake the screen, and a big hit on you flashes the edges red.
+//  - a card landing on the table sends a thin ring out in its element's colour;
+//  - a hit draws a straight stroke from where the blow came from (the table, or
+//    the attacking side's units) to the side that takes it, where a solid disc
+//    flashes and a ring opens out;
+//  - hits nudge the table, and a big hit on you flashes a thin rose frame.
 // Pure decoration: positions come from the seats on screen, and nothing here
 // changes the duel.
 
@@ -12,10 +13,9 @@ import { ELEMENT_THEMES } from "../../cards/themes/themes";
 const FLY_MS = 300;
 const BURST_MS = 650;
 const BIG_HIT = 12;
-const SPARKS = 10;
 
 let fxId = 0;
-const colorOf = (element) => ELEMENT_THEMES[element]?.glow ?? "#fbbf24";
+const colorOf = (element) => ELEMENT_THEMES[element]?.glow ?? "#b8b2a7";
 
 function centre(el, bias = 0.5) {
   const r = el?.getBoundingClientRect();
@@ -88,7 +88,7 @@ export default function CombatFx({ events, table, anchors, stage }) {
       }
       if (e.type === "unitHit") {
         const to = centre(seat(e.side), 0.15);
-        if (to) add({ kind: "burst", ...to, color: "#f87171", small: true }, BURST_MS);
+        if (to) add({ kind: "burst", ...to, color: "#ef4a52", small: true }, BURST_MS);
       }
     }
   }, [events, anchors, stage]);
@@ -100,16 +100,15 @@ export default function CombatFx({ events, table, anchors, stage }) {
         const style = { left: i.x, top: i.y, "--c": i.color };
         if (i.kind === "bolt") {
           const angle = (Math.atan2(i.dy, i.dx) * 180) / Math.PI;
-          return <div key={i.id} className={`fx-bolt ${i.big ? "is-big" : ""}`} style={{ ...style, "--dx": `${i.dx}px`, "--dy": `${i.dy}px`, "--angle": `${angle}deg` }} />;
+          const len = Math.hypot(i.dx, i.dy);
+          return <div key={i.id} className={`fx-bolt ${i.big ? "is-big" : ""}`} style={{ ...style, "--dx": `${i.dx}px`, "--dy": `${i.dy}px`, "--len": `${len}px`, "--angle": `${angle}deg` }} />;
         }
         if (i.kind === "wave") return <div key={i.id} className="fx-wave" style={style} />;
         return (
           <div key={i.id} className={`fx-burst ${i.big ? "is-big" : ""} ${i.small ? "is-small" : ""}`} style={style}>
             <i className="fx-flash" />
             <i className="fx-ring" />
-            {Array.from({ length: SPARKS }, (_, k) => (
-              <i key={k} className="fx-spark" style={{ "--a": `${(360 / SPARKS) * k + ((i.id * 17) % 30)}deg` }} />
-            ))}
+            <i className="fx-ring is-late" />
           </div>
         );
       })}

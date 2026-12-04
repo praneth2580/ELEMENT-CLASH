@@ -15,7 +15,7 @@ import {
   validateAbility,
 } from "../../cards/abilities/abilities";
 import { FAMILIES } from "../../cards/types/families";
-import { Field, NumberField, Select, Toggle } from "./fields";
+import { Field, NumberField, Select, Toggle, chipClass } from "./fields";
 
 // Builds abilities from the registries: trigger → conditions → target →
 // effects (+ modifiers) → costs. Library abilities can be added by reference
@@ -27,7 +27,7 @@ const ICON_CHOICES = ["sparkle", "damage", "burn", "poison", "freeze", "stun", "
 function ConditionRow({ condition, onChange, onRemove }) {
   const def = CONDITIONS[condition.type];
   return (
-    <div className="flex flex-wrap items-end gap-2 rounded border border-slate-800 bg-slate-950/60 p-2">
+    <div className="flex flex-wrap items-end gap-2 rounded-xl bg-slate-800/40 p-2">
       <div className="min-w-[9rem] flex-1">
         <Select
           value={condition.type}
@@ -43,7 +43,7 @@ function ConditionRow({ condition, onChange, onRemove }) {
         ) : (
           <input
             type="number"
-            className="ec-input"
+            className="ec-input tabular text-sm"
             min={def.param.min}
             max={def.param.max}
             value={condition.value}
@@ -52,7 +52,7 @@ function ConditionRow({ condition, onChange, onRemove }) {
           />
         )}
       </div>
-      <button type="button" className="h-10 px-2 text-slate-500 hover:text-rose-300" onClick={onRemove} aria-label="Remove condition">
+      <button type="button" className="flex h-10 w-10 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-800 hover:text-rose-400" onClick={onRemove} aria-label="Remove condition">
         <Icon name="trash" />
       </button>
     </div>
@@ -62,13 +62,13 @@ function ConditionRow({ condition, onChange, onRemove }) {
 function EffectRow({ effect, onChange, onRemove, canRemove }) {
   const def = EFFECTS[effect.type];
   return (
-    <div className="space-y-2 rounded border border-slate-800 bg-slate-950/60 p-2">
+    <div className="space-y-2 rounded-xl bg-slate-800/40 p-2">
       <div className="flex items-end gap-2">
         <div className="flex-1">
           <Select value={effect.type} onChange={(type) => onChange({ ...effect, type, value: EFFECTS[type].flat ? 1 : effect.value || 5 })} options={Object.keys(EFFECTS)} labels={labelsOf(EFFECTS)} aria-label="Effect" />
         </div>
         {canRemove && (
-          <button type="button" className="h-10 px-2 text-slate-500 hover:text-rose-300" onClick={onRemove} aria-label="Remove effect">
+          <button type="button" className="flex h-10 w-10 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-800 hover:text-rose-400" onClick={onRemove} aria-label="Remove effect">
             <Icon name="trash" />
           </button>
         )}
@@ -88,10 +88,10 @@ function AbilityForm({ ability, onChange, onRemove }) {
   const [showMods, setShowMods] = useState(Object.keys(ability.modifiers ?? {}).length > 0);
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <div className="grid grid-cols-[1fr_auto] gap-2">
         <Field label="Name">
-          <input className="ec-input" value={ability.name} maxLength={40} onChange={(e) => set("name", e.target.value)} aria-label="Ability name" />
+          <input className="ec-input text-sm" value={ability.name} maxLength={40} onChange={(e) => set("name", e.target.value)} aria-label="Ability name" />
         </Field>
         <Field label="Icon">
           <Select value={ability.icon ?? "sparkle"} onChange={(v) => set("icon", v)} options={ICON_CHOICES} labels={Object.fromEntries(ICON_CHOICES.map((i) => [i, i]))} aria-label="Ability icon" />
@@ -118,7 +118,7 @@ function AbilityForm({ ability, onChange, onRemove }) {
             />
           ))}
           {(ability.conditions ?? []).length < 3 && (
-            <button type="button" className="ec-tag hover:text-amber-100" onClick={() => set("conditions", [...(ability.conditions ?? []), { type: "healthBelow", value: 50 }])}>
+            <button type="button" className={chipClass(false)} onClick={() => set("conditions", [...(ability.conditions ?? []), { type: "healthBelow", value: 50 }])}>
               <Icon name="plus" /> Add condition
             </button>
           )}
@@ -138,7 +138,7 @@ function AbilityForm({ ability, onChange, onRemove }) {
             />
           ))}
           {(ability.effects ?? []).length < 4 && (
-            <button type="button" className="ec-tag hover:text-amber-100" onClick={() => set("effects", [...(ability.effects ?? []), { type: "damage", value: 5 }])}>
+            <button type="button" className={chipClass(false)} onClick={() => set("effects", [...(ability.effects ?? []), { type: "damage", value: 5 }])}>
               <Icon name="plus" /> Add effect
             </button>
           )}
@@ -148,13 +148,13 @@ function AbilityForm({ ability, onChange, onRemove }) {
       <div className="grid grid-cols-3 gap-2">
         {["auraCost", "cooldown", "duration"].map((k) => (
           <Field key={k} label={{ auraCost: "Aura cost", cooldown: "Cooldown", duration: "Duration" }[k]}>
-            <input type="number" className="ec-input" min={0} max={10} value={ability[k] ?? 0} aria-label={k} onChange={(e) => set(k, Math.min(10, Math.max(0, Math.round(Number(e.target.value) || 0))))} />
+            <input type="number" className="ec-input tabular text-sm" min={0} max={10} value={ability[k] ?? 0} aria-label={k} onChange={(e) => set(k, Math.min(10, Math.max(0, Math.round(Number(e.target.value) || 0))))} />
           </Field>
         ))}
       </div>
 
-      <button type="button" className="text-xs font-semibold text-amber-300" onClick={() => setShowMods((s) => !s)}>
-        <Icon name={showMods ? "chevronDown" : "forward"} /> Modifiers
+      <button type="button" className="inline-flex min-h-[36px] items-center gap-1.5 text-sm font-medium text-slate-300 hover:text-slate-100" onClick={() => setShowMods((s) => !s)} aria-expanded={showMods}>
+        <Icon name={showMods ? "chevronDown" : "forward"} className="text-slate-500" /> Modifiers
       </button>
       {showMods && (
         <div className="grid grid-cols-2 gap-2">
@@ -165,7 +165,7 @@ function AbilityForm({ ability, onChange, onRemove }) {
               ) : (
                 <input
                   type="number"
-                  className="ec-input"
+                  className="ec-input tabular text-sm"
                   min={m.min}
                   max={m.max}
                   step={m.step ?? 1}
@@ -185,12 +185,12 @@ function AbilityForm({ ability, onChange, onRemove }) {
         </div>
       )}
 
-      <p className="rounded border border-amber-700/40 bg-amber-950/30 px-3 py-2 text-sm text-amber-100">
-        <Icon name="scroll" /> {describeAbility({ ...ability, description: undefined })}
+      <p className="rounded-xl bg-slate-800/60 px-3 py-2 text-sm leading-relaxed text-slate-200">
+        <Icon name="scroll" className="text-slate-500" /> {describeAbility({ ...ability, description: undefined })}
       </p>
       <div className="flex items-center justify-between text-xs text-slate-400">
-        <span>Strength estimate: {scoreAbility(ability)} points</span>
-        <button type="button" className="text-rose-300 hover:text-rose-200" onClick={onRemove}>
+        <span className="tabular">Strength estimate: {scoreAbility(ability)} points</span>
+        <button type="button" className="inline-flex min-h-[36px] items-center gap-1 text-rose-300 hover:text-rose-200" onClick={onRemove}>
           <Icon name="trash" /> Remove ability
         </button>
       </div>
@@ -231,17 +231,17 @@ export default function AbilityEditor({ card, onChange }) {
         const a = resolved[i];
         const isRef = Boolean(entry.ref);
         return (
-          <div key={a?.id ?? i} className="rounded-md border border-slate-700 bg-slate-900/60">
-            <button type="button" className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left" onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}>
-              <span className="flex min-w-0 items-center gap-2 font-display text-sm font-bold text-amber-100">
-                <Icon name={a?.icon ?? "sparkle"} className="text-amber-400" />
+          <div key={a?.id ?? i} className="rounded-xl border border-white/[.08]">
+            <button type="button" className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left transition-colors hover:bg-white/[.03]" onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}>
+              <span className="flex min-w-0 items-center gap-2 text-sm font-semibold text-slate-100">
+                <Icon name={a?.icon ?? "sparkle"} className="text-slate-400" />
                 <span className="truncate">{a?.name ?? "Unknown ability"}</span>
                 {isRef && <span className="ec-tag">Library</span>}
               </span>
-              <Icon name="chevronDown" className={`transition-transform ${open === i ? "rotate-180" : ""}`} />
+              <Icon name="chevronDown" className={`shrink-0 text-slate-500 transition-transform duration-200 ${open === i ? "rotate-180" : ""}`} />
             </button>
             {open === i && (
-              <div className="border-t border-slate-800 p-3">
+              <div className="border-t border-white/[.06] p-3">
                 {isRef ? (
                   <div className="space-y-2 text-sm">
                     <p className="text-slate-300">{describeAbility(a)}</p>
@@ -276,7 +276,7 @@ export default function AbilityEditor({ card, onChange }) {
             <Icon name="plus" /> New ability
           </Button>
           <div className="flex gap-2">
-            <select className="ec-input" value={libraryPick} onChange={(e) => setLibraryPick(e.target.value)} aria-label="Ability library">
+            <select className="ec-input text-sm" value={libraryPick} onChange={(e) => setLibraryPick(e.target.value)} aria-label="Ability library">
               <option value="">From library…</option>
               {Object.values(ABILITY_LIBRARY).map((a) => (
                 <option key={a.id} value={a.id}>

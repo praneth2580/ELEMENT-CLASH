@@ -12,9 +12,9 @@ import { lineText, speechClass } from "../speech";
 import { sfx } from "../../../audio";
 
 export const RESULT_TEXT = {
-  win: { icon: "trophy", title: "Victory!", color: "text-amber-300" },
-  loss: { icon: "skull", title: "Defeat", color: "text-rose-300" },
-  draw: { icon: "shield", title: "Draw", color: "text-slate-200" },
+  win: { icon: "trophy", title: "Victory!", color: "text-amber-400" },
+  loss: { icon: "skull", title: "Defeat", color: "text-rose-400" },
+  draw: { icon: "shield", title: "Draw", color: "text-slate-300" },
 };
 
 /** A closing line (with its speaker's portrait), the result icon and the final HP. */
@@ -27,10 +27,10 @@ export function ResultHeader({ result, quote, portrait, speakerName, narration, 
           <p className={`${narration ? "speech narration" : speechClass(quote)} text-left`}>{lineText(quote)}</p>
         </div>
       )}
-      <p className={`flex justify-center text-5xl drop-shadow-[0_0_12px_currentColor] ${RESULT_TEXT[result].color}`}>
+      <p className={`mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-slate-950 text-3xl ${RESULT_TEXT[result].color}`}>
         <Icon name={RESULT_TEXT[result].icon} />
       </p>
-      <p className="text-sm text-slate-400">
+      <p className="tabular text-sm text-slate-400">
         {extra}Round {round} · You {player.HP} HP · {opponent.name} {ai.HP} HP
       </p>
     </>
@@ -63,16 +63,16 @@ export function MatchRewards({ outcome, opponent }) {
       {outcome.forfeit ? (
         <p className="text-slate-400">Forfeited — no rewards.</p>
       ) : (
-        <div className="space-y-2 rounded-xl bg-slate-950/60 p-3">
-          <div className="flex justify-center gap-4 text-lg font-bold">
-            <span className="text-cyan-200">
-              +{reward.shards} <Icon name="shard" />
+        <div className="space-y-3 rounded-2xl bg-slate-950 p-3">
+          <div className="tabular flex flex-wrap justify-center gap-x-5 gap-y-1 font-display text-base font-semibold">
+            <span className="inline-flex items-center gap-1.5 text-slate-100">
+              +{reward.shards} <Icon name="shard" className="text-cyan-400" />
             </span>
-            <span className="text-amber-200">+{reward.xp} XP</span>
-            {reward.essence > 0 && <span className="text-fuchsia-200">+{reward.essence} Essence</span>}
+            <span className="text-amber-400">+{reward.xp} XP</span>
+            {reward.essence > 0 && <span className="text-fuchsia-300">+{reward.essence} Essence</span>}
           </div>
           {reward.firstWin && (
-            <p className="text-sm text-amber-300">
+            <p className="text-sm text-amber-400">
               <Icon name="star" /> First victory over {opponent.name}!
             </p>
           )}
@@ -84,12 +84,12 @@ export function MatchRewards({ outcome, opponent }) {
       )}
 
       {leveled && (
-        <div className="level-up space-y-2 rounded-xl border border-amber-400/60 bg-amber-500/10 p-3 text-left">
-          <p className="ec-title text-center text-lg text-amber-300">
+        <div className="level-up space-y-2 rounded-2xl border border-amber-400/40 bg-amber-400/[.08] p-3 text-left">
+          <p className="ec-title text-center text-lg text-amber-400">
             <Icon name="evolve" /> Level up! Level {reward.levelAfter}
           </p>
-          <p className="text-center text-sm text-slate-300">
-            +{reward.levelUp.shards} <Icon name="shard" />
+          <p className="tabular text-center text-sm text-slate-300">
+            +{reward.levelUp.shards} <Icon name="shard" className="text-cyan-400" />
             {reward.levelUp.packs ? ` · +${reward.levelUp.packs} free pack${reward.levelUp.packs > 1 ? "s" : ""}` : ""}
           </p>
           <ul className="space-y-1">
@@ -98,7 +98,7 @@ export function MatchRewards({ outcome, opponent }) {
                 {isFoe(m) ? (
                   <Portrait portrait={getOpponent(m.opponentId).portrait} size={28} />
                 ) : (
-                  <span className="w-7 text-center text-lg text-amber-300">
+                  <span className="w-7 text-center text-lg text-amber-400">
                     <Icon name={m.icon} />
                   </span>
                 )}
@@ -113,8 +113,8 @@ export function MatchRewards({ outcome, opponent }) {
       )}
 
       {profile.stats.streak > 1 && (
-        <p className="text-sm text-amber-300">
-          <Icon name="fire" /> {profile.stats.streak}-win streak!
+        <p className="text-sm text-slate-300">
+          <Icon name="fire" className="text-fire-500" /> {profile.stats.streak}-win streak!
         </p>
       )}
     </>

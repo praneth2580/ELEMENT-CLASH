@@ -34,17 +34,17 @@ export default function CardDetailsModal({ cardId, onClose, onOpenCard }) {
 
   return (
     <Modal open onClose={onClose} title={def.name} xwide>
-      <div className="grid gap-5 lg:grid-cols-[auto_1fr]">
+      <div className="grid gap-6 lg:grid-cols-[auto_1fr] lg:gap-8">
         <div className="flex flex-col items-center gap-3 lg:sticky lg:top-0 lg:self-start">
           <CardView card={card} progress={owned ? progress : undefined} mastery={owned ? masteryLevel(progress) : 0} size="lg" />
           <div className="flex flex-wrap justify-center gap-1.5">
             <ValidationBadge state={validation.state} />
             <DuelReadyBadge card={def} />
-            <span className="ec-tag">{owned ? `${owned} owned` : "Not owned"}</span>
+            <span className="ec-tag tabular">{owned ? `${owned} owned` : "Not owned"}</span>
           </div>
           <div className="grid w-full grid-cols-2 gap-2">
             <Button size="sm" onClick={() => toggleFavourite(def.id)} aria-pressed={favourite}>
-              <Icon name="star" filled={favourite} className={favourite ? "text-amber-300" : ""} /> {favourite ? "Favourited" : "Favourite"}
+              <Icon name="star" filled={favourite} /> {favourite ? "Favourited" : "Favourite"}
             </Button>
             <Button size="sm" onClick={() => navigate(`/workshop/new?from=${encodeURIComponent(def.id)}`)} title="Open an editable copy in the Card Workshop">
               <Icon name="workshop" /> Edit a copy
@@ -53,15 +53,15 @@ export default function CardDetailsModal({ cardId, onClose, onOpenCard }) {
         </div>
 
         <div className="min-w-0">
-          <div role="tablist" className="no-scrollbar -mx-1 mb-4 flex gap-1 overflow-x-auto border-b border-slate-800 px-1">
+          <div role="tablist" className="no-scrollbar -mx-1 mb-5 flex gap-1 overflow-x-auto px-1">
             {TABS.map((t) => (
               <button
                 key={t.id}
                 role="tab"
                 aria-selected={tab === t.id}
                 onClick={() => setTab(t.id)}
-                className={`flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 font-display text-xs font-bold uppercase tracking-[0.12em] transition-colors ${
-                  tab === t.id ? "border-amber-400 text-amber-200" : "border-transparent text-slate-500 hover:text-slate-300"
+                className={`flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[0.8rem] font-medium transition-colors ${
+                  tab === t.id ? "bg-slate-100 text-slate-950" : "bg-slate-800/70 text-slate-300 hover:bg-slate-800 hover:text-slate-100"
                 }`}
               >
                 <Icon name={t.icon} /> {t.label}
@@ -70,35 +70,37 @@ export default function CardDetailsModal({ cardId, onClose, onOpenCard }) {
           </div>
 
           {tab === "overview" && (
-            <div className="space-y-5">
+            <div className="space-y-6">
               <IdentityList card={def} />
-              {def.description && def.origin !== "legacy" && <p className="font-serif italic text-slate-400">“{def.description}”</p>}
+              {def.description && def.origin !== "legacy" && (
+                <p className="border-l-2 border-slate-700 pl-3 text-sm italic leading-relaxed text-slate-400">“{def.description}”</p>
+              )}
               {(validation.errors.length > 0 || validation.warnings.length > 0) && (
-                <ul className="space-y-0.5 text-xs text-amber-200/80">
+                <ul className="space-y-1 text-xs text-slate-300">
                   {[...validation.errors, ...validation.warnings].map((m) => (
-                    <li key={m}><Icon name="warning" /> {m}</li>
+                    <li key={m}><Icon name="warning" className="text-rose-400" /> {m}</li>
                   ))}
                 </ul>
               )}
-              <div>
-                <div className="ec-label mb-2">Attributes{owned && progress.level > 1 ? ` (level ${progress.level})` : ""}</div>
+              <section className="border-t border-white/[.06] pt-5">
+                <h3 className="ec-title mb-3 text-sm text-slate-100">Attributes{owned && progress.level > 1 ? ` (level ${progress.level})` : ""}</h3>
                 <AttributeTable card={card} />
-              </div>
-              <div>
-                <div className="ec-label mb-2">Abilities</div>
+              </section>
+              <section className="border-t border-white/[.06] pt-5">
+                <h3 className="ec-title mb-3 text-sm text-slate-100">Abilities</h3>
                 <AbilityDetails card={card} />
-              </div>
-              <div>
-                <div className="ec-label mb-2">Element</div>
+              </section>
+              <section className="border-t border-white/[.06] pt-5">
+                <h3 className="ec-title mb-3 text-sm text-slate-100">Element</h3>
                 <ElementInfo element={def.element} />
-              </div>
+              </section>
               {def.meta?.fusion && (
                 <p className="text-sm text-slate-400">
-                  <Icon name="fusion" /> Fused from{" "}
+                  <Icon name="fusion" className="text-slate-500" /> Fused from{" "}
                   {def.meta.fusion.parents.map((id, i) => (
                     <React.Fragment key={id}>
                       {i > 0 && " and "}
-                      <button type="button" className="text-amber-300 underline" onClick={() => onOpenCard?.(id)}>
+                      <button type="button" className="text-slate-100 underline decoration-slate-600 underline-offset-2 hover:decoration-slate-300" onClick={() => onOpenCard?.(id)}>
                         {registry.get(id)?.name ?? id}
                       </button>
                     </React.Fragment>
