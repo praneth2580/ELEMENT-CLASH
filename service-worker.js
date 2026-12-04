@@ -9,7 +9,7 @@
  *    revalidate — instant from cache, refreshed in the background.
  * Bump VERSION to drop every old cache on the next activation.
  */
-const VERSION = "v5"; // bump to replace every cached file (e.g. after new icons)
+const VERSION = "v6"; // bump to replace every cached file (e.g. after new icons)
 const SHELL_CACHE = `ec-shell-${VERSION}`;
 const ASSET_CACHE = `ec-assets-${VERSION}`;
 const SCOPE = self.registration.scope; // e.g. https://host/ELEMENT-CLASH/
