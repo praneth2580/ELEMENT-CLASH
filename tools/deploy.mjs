@@ -20,7 +20,14 @@ const args = process.argv.slice(2);
 const force = args.includes("--force");
 const level = args.find((a) => !a.startsWith("--")) ?? "minor";
 
-const run = (cmd, cmdArgs, opts = {}) => execFileSync(cmd, cmdArgs, { cwd: ROOT, stdio: "inherit", ...opts });
+// On Windows npm and npx are .cmd scripts, which Node only starts through a
+// shell — so run those through one, quoting any argument with spaces.
+const viaShell = (cmd) => process.platform === "win32" && (cmd === "npm" || cmd === "npx");
+const quote = (a) => (/[\s"]/.test(a) ? `"${a.replace(/"/g, '\\"')}"` : a);
+const run = (cmd, cmdArgs, opts = {}) =>
+  viaShell(cmd)
+    ? execFileSync(cmd, cmdArgs.map(quote), { cwd: ROOT, stdio: "inherit", shell: true, ...opts })
+    : execFileSync(cmd, cmdArgs, { cwd: ROOT, stdio: "inherit", ...opts });
 const out = (cmd, cmdArgs) => execFileSync(cmd, cmdArgs, { cwd: ROOT, encoding: "utf8" }).trim();
 const version = () => JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).version;
 const fail = (msg) => {
