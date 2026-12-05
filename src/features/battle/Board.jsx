@@ -9,9 +9,10 @@ import { ELEMENT_THEMES } from "../../cards/themes/themes";
 import { getBaseCard } from "../../cards/core/registry";
 import CardArtwork from "../../cards/rendering/CardArtwork";
 import { ARENAS } from "../../scripts/arenas";
-import { ASCENSIONS, BLEED_FROM, BURST_ELEMENTS, BURST_MAX, burstElement } from "../../scripts/burst";
+import { ASCEND_MULT, BURST_MAX } from "../../scripts/burst";
 
 const glow = (element) => ELEMENT_THEMES[element]?.glow ?? "#b8b2a7";
+const ASCEND_GLOW = "#e879f9"; // the meter isn't tied to an element: Ascendant's own colour
 
 // ---------------------------------------------------------------- units
 
@@ -130,100 +131,34 @@ export function KitChips({ stats, foe = false }) {
 // ---------------------------------------------------------------- ascension
 
 /**
- * The Ascension meter: attuned to one element, filled by that element's
- * cards. Full, it's primed — and shows whether its seal is met (and how much
- * resonance this turn has built). `onAttune` (your own meter, on your turn):
- * tapping the element opens the attune picker.
+ * The Ascension meter: every card played fills it. Full, it's ready — press
+ * Ascend and pick a card to make Ascendant.
  */
-export function BurstMeter({ stats, noBleed = false, compact = false, onAttune = null }) {
-  const [picking, setPicking] = useState(false);
+export function BurstMeter({ stats, compact = false }) {
   const b = stats.burst ?? {};
   const charge = b.charge ?? 0;
-  const element = burstElement(b);
   const primed = charge >= BURST_MAX;
-  const sealed = primed && b.sealed;
   const ready = primed && b.ready;
-  const bleeding = !noBleed && stats.HP < stats.maxHP * BLEED_FROM && charge > 0;
-  const info = ASCENSIONS[element];
-  const echoes = b.resonance ?? 0;
-  useEffect(() => {
-    if (!onAttune) setPicking(false);
-  }, [onAttune]);
-  const status = ready ? "Ready" : sealed ? "No card" : primed ? info.seal.name : charge;
+  const status = ready ? "Ready" : primed ? "No card" : charge;
   return (
-    <div className="relative">
-      <div
-        className={`burst-meter ${primed ? "is-full" : ""} ${ready ? "is-sealed" : ""} ${bleeding ? "is-bleeding" : ""} ${compact ? "is-compact" : ""}`}
-        style={{ "--burst": glow(element) }}
-        title={`Ascension (attuned to ${element}): charged by ${element} cards. When it's full and its seal is met, a ${element} card in hand becomes Ascendant — its numbers ×2 (more with resonance) for its next play, and ${info.rider}.\nSeal — ${info.seal.name}: ${info.seal.text}\n${
-          ready ? "Ready: pick a card to ascend!" : sealed ? `Sealed — but there's no ${element} card in hand to ascend.` : primed ? `Primed. ${info.seal.hint}` : `${charge}/${BURST_MAX}`
-        }${bleeding ? "\nBleeding: below 75% HP the meter drains each turn." : ""}`}
-        role="meter"
-        aria-label={`Ascension, attuned to ${element}${primed ? (ready ? ", ready" : sealed ? ", sealed, no card to ascend" : `, primed, seal ${info.seal.name} not met`) : ""}`}
-        aria-valuemin={0}
-        aria-valuemax={BURST_MAX}
-        aria-valuenow={charge}
-      >
-        {onAttune ? (
-          <button type="button" className="burst-attune" onClick={() => setPicking((on) => !on)} aria-expanded={picking} aria-label={`Attuned to ${element}. Change attunement`}>
-            <ElementIcon element={element} />
-          </button>
-        ) : (
-          <ElementIcon element={element} />
-        )}
-        <div className="burst-track">
-          <div className="burst-fill" style={{ width: `${(charge / BURST_MAX) * 100}%` }} />
-        </div>
-        {bleeding && <Icon name="lifesteal" className="burst-bleed" />}
-        {!compact && (
-          <span className="burst-res" aria-label={`Resonance ${echoes} of 3`}>
-            {[0, 1, 2].map((i) => (
-              <i key={i} className={i < echoes ? "on" : ""} />
-            ))}
-          </span>
-        )}
-        {compact ? (
-          primed && <Icon name={sealed ? "sparkle" : "lock"} className={sealed ? "burst-seal-on" : "burst-seal-off"} />
-        ) : (
-          <span className={`burst-num ${primed && !ready ? "is-locked" : ""}`}>
-            {primed && !sealed && <Icon name="lock" />} {status}
-          </span>
-        )}
+    <div
+      className={`burst-meter ${primed ? "is-full" : ""} ${ready ? "is-sealed" : ""} ${compact ? "is-compact" : ""}`}
+      style={{ "--burst": ASCEND_GLOW }}
+      title={`Ascension: every card you play fills it. When it's full, press Ascend and pick a card — its numbers ×${ASCEND_MULT} for its next play, plus its element's bonus.
+${
+        ready ? "Ready: pick a card to ascend!" : primed ? "Full — but there's no attack, shield, heal or unit in hand to ascend." : `${charge}/${BURST_MAX}`
+      }`}
+      role="meter"
+      aria-label={`Ascension${primed ? (ready ? ", ready" : ", full, no card to ascend") : ""}`}
+      aria-valuemin={0}
+      aria-valuemax={BURST_MAX}
+      aria-valuenow={charge}
+    >
+      <Icon name="sparkle" />
+      <div className="burst-track">
+        <div className="burst-fill" style={{ width: `${(charge / BURST_MAX) * 100}%` }} />
       </div>
-      {picking && onAttune && (
-        <div className="burst-picker" role="dialog" aria-label="Attune your Ascension">
-          <p className="burst-picker-note">
-            Only cards of the attuned element charge the meter — and only they can ascend.
-            {charge > 0 ? ` Switching spills half the charge (${charge} → ${Math.floor(charge / 2)}).` : ""}
-          </p>
-          <div className="burst-picker-grid">
-            {BURST_ELEMENTS.map((el) => {
-              const a = ASCENSIONS[el];
-              return (
-                <button
-                  key={el}
-                  type="button"
-                  className={`burst-pick ${el === element ? "is-current" : ""}`}
-                  style={{ "--burst": glow(el) }}
-                  disabled={el === element}
-                  onClick={() => {
-                    setPicking(false);
-                    onAttune(el);
-                  }}
-                  title={`${el}: an Ascendant ${el} card also means ${a.rider}. Seal — ${a.seal.name}: ${a.seal.text}`}
-                >
-                  <span className="burst-pick-name">
-                    <ElementIcon element={el} /> {el}
-                  </span>
-                  <span className="burst-pick-seal">
-                    <Icon name="lock" /> {a.seal.text}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
+      {compact ? primed && <Icon name="sparkle" className="burst-seal-on" /> : <span className="burst-num">{status}</span>}
     </div>
   );
 }

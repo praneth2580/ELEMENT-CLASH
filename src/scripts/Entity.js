@@ -1,5 +1,5 @@
 import { shuffle } from "../functions";
-import { bleedFor, canAscend, emptyBurst, mainElement, resonance, resonanceBonus, revertAscended, sealMet } from "./burst";
+import { canAscend, emptyBurst, revertAscended } from "./burst";
 import { getCard } from "./cardPool";
 import { buildThemedDeck } from "./deckRules";
 import { AURA_PER_TURN, HAND_SIZE, MAX_AURA, MAX_HP, MAX_SHIELD, SHIELD_RETAIN, createContext, fireRelics, rulesFor, sumEffects } from "./rules";
@@ -48,7 +48,7 @@ export default class Entity {
     this.handSize = handSize;
     // `cards`: the deck as card ids or card objects. Defaults to a random deck.
     this.deck = shuffle((cards ?? buildThemedDeck()).map(instantiate));
-    this.burst = emptyBurst(mainElement(this.deck)); // attuned to what the deck holds most of
+    this.burst = emptyBurst();
     this.hand = [];
     this.discard = [];
     if (this.traits.startShield) this.addShield(this.traits.startShield);
@@ -111,8 +111,8 @@ export default class Entity {
   /**
    * Start of this entity's turn: shield wears off (unless fortified or kept by
    * the battlefield or gear), thorns expire, aura recharges (+energize,
-   * −root), burns tick, gear and relics act, the burst bleeds if hurt.
-   * Returns { aura, dot, fortified, regen, bleed, gear } for the battle log.
+   * −root), burns tick, gear and relics act.
+   * Returns { aura, dot, fortified, regen, gearShield, relicLines } for the battle log.
    */
   startTurn() {
     const rules = rulesFor(this);
@@ -139,14 +139,11 @@ export default class Entity {
     if (gear?.turns && !gear.uses) gear.left -= 1; // it comes off at the end of its last turn
     const relicLines = [];
     fireRelics(this, "turnStart", relicLines);
-    // A hurt side can't hold its burst for long.
-    const bleed = rules.noBleed ? 0 : Math.min(this.burst.charge, bleedFor(this.HP, this.maxHP));
-    if (bleed) this.burst = { ...this.burst, charge: this.burst.charge - bleed };
     this.turnPlays = [];
     this.turnTypes = [];
     this.swapped = false;
     this.rally = 0;
-    return { aura: this.aura - before, dot, fortified, regen, bleed, gearShield, relicLines };
+    return { aura: this.aura - before, dot, fortified, regen, gearShield, relicLines };
   }
 
   /** End of this entity's turn: relics act, then draw back up to the hand size (and any extra draws). */
@@ -306,7 +303,7 @@ export default class Entity {
       swapped: this.swapped,
       effects: this.effects.map((e) => ({ ...e })),
       turnTypes: [...this.turnTypes],
-      burst: { ...this.burst, sealed: sealMet(this), ready: canAscend(this), resonance: resonance(this), bonus: resonanceBonus(this) },
+      burst: { ...this.burst, ready: canAscend(this) },
       units: this.units.map((u) => ({ ...u })),
       equipment: this.equipment && { ...this.equipment },
       relics: this.relics.map((r) => ({ ...r })),

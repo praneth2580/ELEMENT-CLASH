@@ -13,7 +13,7 @@ import { FEATURES, FIRST_WIN_XP } from "../scripts/journey";
 import { SCALING_START_LEVEL } from "../scripts/encounters";
 import { BOONS, BOON_IDS, MODIFIERS, MODIFIER_IDS } from "../scripts/traits";
 import { ARENAS, ARENA_IDS } from "../scripts/arenas";
-import { ASCENSIONS, BLEED_FROM } from "../scripts/burst";
+import { ASCENSIONS, ASCEND_MULT } from "../scripts/burst";
 import { KEYWORDS, KEYWORD_IDS } from "../scripts/keywords";
 import {
   ADVANTAGE_MULTIPLIER,
@@ -162,35 +162,26 @@ export default function HowToPlay() {
         <Section icon="sparkle" title="Ascension">
           <p>
             The meter under your health builds toward an <b>Ascension</b>: one of your cards evolves into an <b className="text-fuchsia-300">Ascendant</b> —
-            a rarity above Mythic — for its next play. It's something you plan for:
+            a rarity above Mythic — for its next play.
           </p>
           <ol className="list-decimal space-y-1 pl-5 marker:font-display marker:text-amber-400">
             <li>
-              <b>Attune.</b> Your meter is attuned to one element — at first, the one your deck holds most of. Only cards of that element charge it
-              (a 3-aura card three times as much as a 1-aura card); in your hand they wear a small glowing dot. Tap the meter's icon to re-attune
-              during your turn, but half the charge spills out.
+              <b>Fill.</b> Every card you play fills the meter — a 3-aura card three times as much as a 1-aura card.
             </li>
             <li>
-              <b>Seal.</b> A full meter is only <i>primed</i>. It can ascend a card once its element's <b>seal</b> is met — set it up first.
-            </li>
-            <li>
-              <b>Ascend.</b> Press <b>Ascend</b> and pick a card of the attuned element in your hand (an attack, shield, heal or unit). Until you play
-              it, it's Ascendant: its numbers multiplied at the same aura cost — the lower its rarity, the higher it climbs (a Common ×2, an
-              Uncommon ×1.9, a Rare ×1.8, an Epic ×1.7, a Legendary ×1.6, a Mythic ×1.5) — plus its element's bonus when it's played. Every card of
-              that element you played earlier the same turn adds +0.15× (<i>resonance</i>, up to three). Once played, it goes back to normal.
+              <b>Ascend.</b> When it's full, press <b>Ascend</b> (or A) and pick a card in your hand (an attack, shield, heal or unit). Until you
+              play it, it's Ascendant: its numbers ×{ASCEND_MULT} at the same aura cost, plus its element's bonus when it's played. Once played, it
+              goes back to normal.
             </li>
           </ol>
           <ul className="grid gap-2 sm:grid-cols-2">
             {Object.entries(ASCENSIONS).map(([element, a]) => (
               <Tile key={element} icon={a.icon} name={element}>
-                When played, {a.rider}. <b className="font-black text-white">Seal — {a.seal.name}:</b> {a.seal.text}
+                <b className="font-black text-white">{a.name}:</b> when played, {a.rider}.
               </Tile>
             ))}
           </ul>
-          <p>
-            Holding a charge is a risk: below {Math.round(BLEED_FROM * 100)}% HP your meter <b>bleeds</b> a little at the start of each of your
-            turns — the lower your HP, the faster. Your opponent has a meter too, and you'll see when they ascend a card.
-          </p>
+          <p>Neutral cards can ascend too, but get no bonus. Your opponent has a meter as well, and you'll see when they ascend a card.</p>
         </Section>
 
         <Section icon="character" title="Units, gear, relics, fields and traps">

@@ -444,6 +444,47 @@ code {
   animation-timing-function: linear;
   animation-fill-mode: forwards;
 }
+/* Full-screen cinema: one panel fills the screen; the words grow with it and
+   keep clear of the corner label (top) and the controls (bottom). */
+.comic-panel.is-fill {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  animation-name: cinema-in;
+}
+.comic-vignette {
+  background: radial-gradient(ellipse at center, transparent 45%, rgba(4, 10, 30, 0.55) 100%);
+}
+.comic-cinema .comic-bubble,
+.comic-cinema .comic-caption {
+  max-width: min(44rem, 76%);
+  font-size: clamp(1rem, 0.55rem + 1.3vw, 1.55rem);
+  padding: 0.7rem 1.1rem;
+}
+.comic-cinema .comic-bubble,
+.comic-cinema .comic-caption:not(.is-low) {
+  top: calc(env(safe-area-inset-top) + 4.25rem);
+}
+.comic-cinema .comic-bubble.is-right { left: auto; }
+.comic-cinema .comic-caption.is-low { bottom: calc(env(safe-area-inset-bottom) + 8.5rem); }
+.comic-cinema .comic-name { font-size: 0.6em; }
+.comic-cinema .comic-figure { bottom: calc(env(safe-area-inset-bottom) + 7.5rem); max-height: min(46vh, 40vw); }
+.comic-cinema .comic-figure.is-partner { max-height: min(32vh, 28vw); }
+.comic-cinema-bar {
+  background: linear-gradient(to top, rgba(4, 10, 30, 0.92) 55%, transparent);
+}
+.cinema-title {
+  background: rgba(4, 10, 30, 0.55);
+  animation: cinema-title 2.6s ease-in-out forwards;
+}
+@keyframes cinema-in {
+  from { opacity: 0; }
+}
+@keyframes cinema-title {
+  0% { opacity: 0; }
+  15%, 70% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
 @keyframes comic-in {
   from { opacity: 0; transform: scale(0.92); }
 }
@@ -479,6 +520,7 @@ code {
   .comic-bubble {
     animation: none;
   }
+  .cinema-title { animation-duration: 0.01s; animation-delay: 2s; }
 }
 
 /* ---- Home screen ---------------------------------------------------------- */

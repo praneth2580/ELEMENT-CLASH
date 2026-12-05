@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Icon from "../components/Icon";
-import { CardBack } from "../components/Card";
+import { DeckStack } from "../cosmetics/DeckLook";
+import { deckBack, deckCover, sanitizeDeckLook } from "../cosmetics/cosmetics";
 import { Button, buttonClass, LockedNotice, Modal, Screen } from "../components/ui";
 import { deckSummary, validateDeck } from "../scripts/deckRules";
 import { deckSlots, isUnlocked } from "../scripts/journey";
@@ -11,7 +12,7 @@ import { DeckElements } from "./MatchSetup";
 import Tip from "../components/Tip";
 
 export default function DeckList() {
-  const { profile, level, createDeck, deleteDeck } = useProfile();
+  const { profile, level, createDeck, deleteDeck, saveDeck } = useProfile();
   const navigate = useNavigate();
   const [toDelete, setToDelete] = useState(null);
   const canBuild = isUnlocked("deckBuilder", level);
@@ -29,8 +30,9 @@ export default function DeckList() {
     );
   }
 
-  function newDeck(name, cards) {
+  function newDeck(name, cards, look = {}) {
     const deck = createDeck(name, cards);
+    if (look.back || look.cover) saveDeck({ ...deck, ...look });
     navigate(`/decks/${deck.id}`);
   }
 
@@ -44,7 +46,7 @@ export default function DeckList() {
       }
     >
       <Tip id="decks" title="Building a deck" className="mb-4">
-        Mix cheap and pricey cards, and add a few units or traps: your Ascension meter is charged only by cards of the element it's attuned to (and only they can ascend), so a deck that leans on one element ascends more often. Not sure where to start? Open a deck and use auto-fill.
+        Mix cheap and pricey cards, and add a few units or traps: every card you play charges your Ascension meter, and an Ascendant card gets its element's bonus, so pick the elements whose bonus suits your plan. Not sure where to start? Open a deck and use auto-fill.
       </Tip>
       <p className="ec-panel mb-4 px-4 py-3 text-xs text-slate-200 sm:text-sm">
         A deck has exactly 20 cards with at least 6 Attacks. You can include up to 3 copies of Common and
@@ -62,11 +64,10 @@ export default function DeckList() {
           return (
             <article key={deck.id} className={`ec-panel flex flex-col p-4 ${deck.id === profile.activeDeckId ? "ec-panel-gold" : ""}`}>
               <div className="flex items-start gap-3">
-                {/* the deck itself: two backs, one fanned behind the other */}
-                <div className="relative h-[108px] w-[84px] shrink-0" aria-hidden="true">
-                  <CardBack size="xs" className="!absolute left-2 top-0 rotate-[8deg]" />
-                  <CardBack size="xs" className="!absolute left-0 top-0 -rotate-3" />
-                </div>
+                {/* the deck itself: its box, with its card back peeking out */}
+                <Link to={`/decks/${deck.id}`} title={`${deckCover(deck).name} cover, ${deckBack(deck).name} back`} className="shrink-0">
+                  <DeckStack deck={deck} width={72} />
+                </Link>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
                     <span
@@ -107,7 +108,7 @@ export default function DeckList() {
                 <Link to={`/decks/${deck.id}`} className={buttonClass("primary", "sm")}>
                   Edit
                 </Link>
-                <Button size="sm" disabled={full} onClick={() => newDeck(`${deck.name} copy`.slice(0, 40), [...deck.cards])}>
+                <Button size="sm" disabled={full} onClick={() => newDeck(`${deck.name} copy`.slice(0, 40), [...deck.cards], sanitizeDeckLook(deck))}>
                   Duplicate
                 </Button>
                 <Link to={`/analysis?deck=${deck.id}`} className={buttonClass("success", "sm")}>

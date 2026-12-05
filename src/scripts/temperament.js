@@ -13,7 +13,7 @@ export const TEMPERAMENTS = {
     think: [450, 900], // ms at normal speed, at the start of its turn
     consider: [350, 650], // holding a card up before playing it
     hesitate: 0.35, // chance to pick up one card, then change its mind
-    burst: "asap", // unleashes the moment the burst is primed and sealed
+    burst: "asap", // ascends the moment the meter is full
     boldness: 0.55, // takes and raises the stakes
     tilt: 0.8, // how much its mood moves its play
   },

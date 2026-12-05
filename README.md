@@ -15,9 +15,10 @@ Welcome to **Element Clash**, a fast-paced 2D elemental card battler where you s
 - **Illustrated cards**: animated SVG art per element (flames, waves, mountains, wind) with sword / shield / heart emblems, rarity frames and gems, holographic shine on Epic and Legendary cards
 - **Animated battles**: a card-table layout (felt, wooden rim, your hand fanned out, the opponent's hand as a face-down pile), cards you drag from your hand onto the table (or onto an enemy unit), units on the board that strike and fall, a full-table flash when a card ascends, 3D tilt on hover, floating damage numbers, hit shakes, round banners, speech bubbles, confetti and level-up celebrations
 - **Deck builder**, **collection** with packs and crafting, **stats** per rival
+- **Card backs and deck covers**: each deck picks its own back and cover from twelve designs: Classic, one per kingdom (Emberforged, Tidebound, Root Covenant and Skyborne for the story chapters, Iron Concord at level 5), feats (Riftwalker for Rift depth 10, Thunderstreak for 5 wins in a row, Gemkeeper for 80 different cards, Champion at level 15), and the legends' own (beat Nyx or the Elemental Sovereign). Rivals deal from their kingdom's backs; Nyx, the Sovereign and Rift foes from theirs. Designs live in [`src/cosmetics`](src/cosmetics)
 - **130 cards** across four elements and five rarities: Attack, Shield and Heal cards plus board cards — Units, Spells, Equipment, Relics, Fields and Traps
 - **Battlefields**: every journey and Rift duel is fought on one of ten battlefields with its own rule
-- **Ascension**: build a meter with one element, meet its seal, and evolve a card into an Ascendant (above Mythic) for one big play
+- **Ascension**: every card you play fills a meter; when it's full, evolve a card into an Ascendant (above Mythic) for one big play
 - **Elemental advantage**: Fire > Air > Earth > Water > Fire
 - **Sound and music, made live in the browser**: every effect (card plays per element, hits, shields, ascensions, traps, chests, level-ups) and the ambient music are synthesised with the Web Audio API — no audio files. The music changes with the screen and, in battle, with the opponent's element. Volume and mute are in Settings.
 - **Tutorial**: a new player's first duel is coached step by step (aura, playing cards, Ascension, ending the turn, rounds and fatigue). Replay it any time as a practice duel from How to Play or Settings; a few one-time tips explain the other screens.
@@ -97,24 +98,21 @@ Every Attack, Shield and Heal card also has a **special** that triggers whenever
 | Blood Moon | Attacks deal 25% more, healing is halved |
 | Rift Scar | Fatigue starts in round 4 |
 | Wellspring | Ascension meters charge twice as fast |
-| Moonlit Shrine | Healing restores 50% more, and meters never bleed |
+| Moonlit Shrine | Healing restores 50% more |
 
-**Ascension.** The meter under your health builds toward evolving one of your cards into an **Ascendant** — a rarity above Mythic — for its next play. It's something you plan for:
+**Ascension.** One rule: *playing cards fills your meter; when it's full, press Ascend and pick a card — its numbers double for its next play, plus its element's bonus.*
 
-1. **Attune.** Your meter is attuned to one element — at first, the one your deck holds most of. Only cards of that element charge it (18 per aura, so a 3-cost card fills it three times as fast as a 1-cost one); in your hand they wear a small glowing dot. Tap the meter's icon to re-attune during your turn, but half the charge spills out.
-2. **Seal.** A full meter is only *primed*. It can ascend a card once its element's seal is met — so you set the turn up first.
-3. **Ascend.** Press **Ascend** (or A) and pick a card of the attuned element in your hand — an attack, shield, heal or unit. Until it's played it's Ascendant: its numbers multiplied (units: attack and health), same aura cost, plus its element's bonus. The lower its rarity, the higher it climbs — Common ×2, Uncommon ×1.9, Rare ×1.8, Epic ×1.7, Legendary ×1.6, Mythic ×1.5 — so a starter deck's Commons ascend as proudly as a rival's Legendaries. Each card of that element played earlier the same turn adds +0.15× (*resonance*, up to three). Once played it goes to the discard pile as its old self.
+- **Fill.** Every card you play charges the meter by its aura cost (6 per aura, so a 3-cost card fills it three times as fast as a 1-cost one). That's about one or two Ascensions a duel.
+- **Ascend.** When it's full, press **Ascend** (or A) and pick any attack, shield, heal or unit in your hand. Until it's played it's Ascendant: its numbers ×2 (units: attack and health), same aura cost, plus its element's bonus. Neutral cards ascend too, with no bonus. Once played it goes to the discard pile as its old self.
 
-| Element | Bonus when an Ascendant card is played | Seal |
-|---|---|---|
-| 🔥 | The foe burns for 4 a turn for 3 turns | **Breach** — the foe has no shield |
-| 💧 | Restore 8 HP and cleanse | **Flow** — you played a Shield or Heal card this turn |
-| 🌿 | Gain 10 shield | **Bedrock** — you have 10+ shield |
-| 🌪️ | Draw a card and gain 1 aura | **Gust** — you played 2+ cards this turn |
+| Element | Bonus when an Ascendant card is played |
+|---|---|
+| 🔥 Blaze | The foe burns for 4 a turn for 3 turns |
+| 💧 Tide | Restore 8 HP and cleanse |
+| 🌿 Stone | Gain 10 shield |
+| 🌪️ Gale | Draw a card and gain 1 aura |
 
-Rivals play by the same rules: they set up their seals, pick the card whose Ascendant form helps most, and their temperament decides whether they ascend at once, wait for resonance, or hold it for the kill. You see the flash (and the card's name) when they ascend.
-
-Holding a charge while hurt is risky: below 75% HP the meter **bleeds** at the start of each of your turns, faster the lower you are.
+Rivals play by the same rules: they pick the card whose Ascendant form helps most, and their temperament decides whether they ascend at once, wait until they can play it, or hold it for the kill. You see the flash (and the card's name) when they ascend.
 
 **Clash.** In journey duels each side may call Clash once, doubling the stakes (×2, or ×4 if both do). A win pays shards and XP times the stakes; a loss earns that much less. Rivals clash when they like their chances. Forfeits always count at ×1.
 
@@ -211,7 +209,7 @@ src/
   scripts/                # game logic — plain JS, no React
     rules.js              # constants, elemental advantage, board cards, traps, resolveCard()
     arenas.js             # the ten battlefields and their rules
-    burst.js              # Ascension: attunement, seals, resonance, bleed, Ascendant cards
+    burst.js              # Ascension: the meter, Ascendant cards, element bonuses
     temperament.js        # how each rival plays at the table: pacing, moods, lines
     keywords.js           # card keywords (Pierce, Thorns, …)
     Entity.js             # HP, shield, aura, effects, deck/hand/discard

@@ -15,7 +15,7 @@
 //   Trap                            lies hidden until its condition is met
 
 import { NO_RULES, combineRules } from "./arenas";
-import { applyRider, chargeFor, feedsBurst, BURST_MAX } from "./burst";
+import { applyRider, chargeFor, BURST_MAX } from "./burst";
 
 export const MAX_HP = 100;
 // Aura: +AURA_PER_TURN at the start of your turn. Unspent aura carries over,
@@ -518,9 +518,9 @@ export function fireRelics(entity, trigger, lines) {
 
 // ---------------------------------------------------------------- burst
 
-/** Spending `cost` aura on a card of the attuned element charges the burst (other elements don't). */
+/** Spending `cost` aura on any card charges the burst. */
 export function chargeBurst(entity, card, cost) {
-  if (!entity.burst || !feedsBurst(entity.burst, card)) return;
+  if (!entity.burst) return;
   const rules = rulesFor(entity);
   let charge = chargeFor(cost) * (rules.burstRate ?? 1);
   const prism = (entity.relics ?? []).find((r) => r.trigger === "cardPlayed" && r.burstBoost);

@@ -21,6 +21,7 @@ import { ElementIcon } from "../components/ui";
 import { RARITY_FINISHES } from "../cards/themes/themes";
 import { useProfile } from "../state/ProfileContext";
 import { GlossBar } from "../features/card-collection/kit";
+import { DeckLookPanel } from "../cosmetics/DeckLook";
 import "../Card.css";
 
 const TYPE_ICONS = {
@@ -161,6 +162,8 @@ function DeckEditor({ deck }) {
                 className="ec-input mt-1 text-sm"
               />
             </label>
+
+            <DeckLookPanel profile={profile} deck={deck} onChange={update} />
 
             {/* Deck stats: card types as quiet tiles, elements as one segmented bar */}
             <div className="space-y-3">

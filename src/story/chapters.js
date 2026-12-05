@@ -42,7 +42,7 @@ const CH1_FIRE = {
         ["narrator", "A thousand years later: the Academy of the Four Winds."],
         ["sel", "{name}. Your trial is today. Listen once."],
         ["sel", "Aura wakes a card. Spend it, play, draw again.", "loop"],
-        ["sel", "Charge one element, meet its seal — and a card ascends.", "ascend"],
+        ["sel", "Play enough cards and the meter fills — then a card ascends.", "ascend"],
         ["pip", "Hi! I'm your trial! Sorry in advance!"],
       ],
     },

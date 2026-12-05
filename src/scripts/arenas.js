@@ -16,7 +16,6 @@
 //   turnAura / maxAura        extra aura each turn / a higher aura cap
 //   fatigueStart              the round fatigue starts
 //   burstRate                 multiplier on Ascension meter charge
-//   noBleed                   the burst never bleeds
 //   burnOpponent              (Field cards) the player's opponent takes this at the start of each of their turns
 
 import { seededRandom } from "./cardFactory";
@@ -89,8 +88,8 @@ export const ARENAS = {
     name: "Moonlit Shrine",
     element: "Air",
     icon: "heart",
-    text: "Healing restores 50% more, and Ascension meters never bleed.",
-    rule: { healPct: 50, noBleed: true },
+    text: "Healing restores 50% more.",
+    rule: { healPct: 50 },
   },
 };
 

@@ -14,7 +14,7 @@ function playSteps(g, steps) {
     const i = g.player.hand.findIndex((c) => c.uid === uid);
     if (i >= 0 && g.playerPlay(i, { target })) plays++;
     if (g.winner) break;
-    if (canAscend(g.player, g.ai)) {
+    if (canAscend(g.player)) {
       g.playerAscend(chooseAscension(g.player, g.ai));
       return { plays, burst: true };
     }
@@ -22,9 +22,9 @@ function playSteps(g, steps) {
   return { plays, burst: false };
 }
 
-/** Bots ascend their best card as soon as the meter is primed and sealed. */
+/** Bots ascend their best card as soon as the meter is full. */
 function burstIfReady(g) {
-  if (!g.winner && canAscend(g.player, g.ai)) g.playerAscend(chooseAscension(g.player, g.ai));
+  if (!g.winner && canAscend(g.player)) g.playerAscend(chooseAscension(g.player, g.ai));
 }
 
 /** Plays a turn: the plan `plan(g)` returns, ascending whenever it can (and planning again after). */

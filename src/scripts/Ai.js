@@ -1,4 +1,4 @@
-import { ASCENSIONS, ascendPower, ascendables, ascendedVersion, burstElement, canAscend, feedsBurst, isPrimed, resonance, sealMet } from "./burst";
+import { ascendables, ascendedVersion, canAscend, isPrimed } from "./burst";
 import Entity, { cloneContext } from "./Entity";
 import { AURA_PER_TURN, canAfford, cardCost, guards, previewAttackDamage, resolveCard } from "./rules";
 import { moodNoise, moodStyle, temperamentOf } from "./temperament";
@@ -60,9 +60,8 @@ export function evaluatePosition(me, them, style = DEFAULT_STYLE) {
   const myHpWeight = (me.HP < me.maxHP * 0.35 ? 1.5 : 1) * s.safety;
   const theirHpWeight = (them.HP < them.maxHP * 0.35 ? 1.3 : 1) * s.damage;
   const charge = me.burst?.charge ?? 0;
-  // A primed burst is worth more once its seal is met (and more again with resonance),
-  // so the AI plans turns that open the seal: breaking shields, building one, …
-  const primed = isPrimed(me.burst) ? (sealMet(me, them) ? 10 + 3 * resonance(me) : 4) : 0;
+  // A full meter is a big play waiting to happen.
+  const primed = isPrimed(me.burst) ? 10 : 0;
 
   return (
     myHpWeight * me.HP -
@@ -145,7 +144,7 @@ export function chooseAscension(me, them, style = DEFAULT_STYLE) {
     if (canAfford(card, me)) {
       const [self, foe] = simulate(me, them);
       const index = self.hand.findIndex((c) => c.uid === card.uid);
-      const ascended = ascendedVersion(card, ascendPower(me, card));
+      const ascended = ascendedVersion(card);
       self.hand[index] = ascended;
       resolveCard(self.takeCard(index), self, foe, { target: chooseTarget(ascended, self, foe) });
       score = evaluatePosition(self, foe, style);
@@ -207,22 +206,22 @@ export default class AI extends Entity {
   }
 
   /**
-   * Whether to ascend a card now (primed, sealed, a card of its element in
-   * hand), by temperament. Patient ones first play the attuned cards they can,
-   * for resonance; proud and cold ones wait until it decides the duel.
+   * Whether to ascend a card now (full meter, a card to ascend), by
+   * temperament. Patient ones wait until they can play the Ascendant card
+   * this turn; proud and cold ones wait until it decides the duel.
    */
   shouldAscend(opponent) {
-    if (!canAscend(this, opponent)) return false;
-    const hurt = this.HP < this.maxHP * 0.75; // the meter is bleeding
+    if (!canAscend(this)) return false;
+    const hurt = this.HP < this.maxHP * 0.5;
     const foeLow = opponent.HP < opponent.maxHP * 0.35;
     const stuck = !this.hand.some((c) => canAfford(c, this));
-    const moreResonance =
-      resonance(this) < 3 && this.hand.filter((c) => feedsBurst(this.burst, c) && canAfford(c, this)).length > 1; // keep one to ascend
     switch (this.temperament.burst) {
       case "asap":
         return true;
-      case "patient":
-        return hurt || foeLow || stuck || !moreResonance;
+      case "patient": {
+        const card = this.hand.find((c) => c.uid === this.pickAscension(opponent));
+        return hurt || foeLow || stuck || Boolean(card && canAfford(card, this));
+      }
       case "finisher": {
         if (this.HP < this.maxHP * 0.5 || stuck) return true;
         const uid = this.pickAscension(opponent);
@@ -230,7 +229,7 @@ export default class AI extends Entity {
         if (!card || !canAfford(card, this)) return false;
         const [self, foe] = simulate(this, opponent);
         const index = self.hand.findIndex((c) => c.uid === uid);
-        const ascended = ascendedVersion(card, ascendPower(this, card));
+        const ascended = ascendedVersion(card);
         self.hand[index] = ascended;
         resolveCard(self.takeCard(index), self, foe, { target: chooseTarget(ascended, self, foe) });
         return foe.isDefeated() || foe.HP < foe.maxHP * 0.25;
@@ -243,15 +242,14 @@ export default class AI extends Entity {
   }
 
   /**
-   * Its turn is about to end with a sealed meter. A seal that comes from this
-   * turn's plays (Flow, Gust) is lost by waiting, so it ascends now (the card
-   * stays Ascendant in hand); a lasting one a finisher may keep — unless the
-   * meter is bleeding.
+   * Its turn is about to end with a full meter: most ascend now (the card
+   * stays Ascendant in hand for next turn); a finisher keeps holding it
+   * unless it's in trouble.
    */
-  ascendBeforeEnd(opponent) {
-    if (!canAscend(this, opponent)) return false;
+  ascendBeforeEnd() {
+    if (!canAscend(this)) return false;
     if (this.temperament.burst !== "finisher") return true;
-    return Boolean(ASCENSIONS[burstElement(this.burst)].seal.turnLocked) || this.HP < this.maxHP * 0.75;
+    return this.HP < this.maxHP * 0.5;
   }
 
   /** A card to swap away when nothing in hand is playable: the priciest one. */

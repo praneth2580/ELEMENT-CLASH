@@ -15,19 +15,19 @@ import { buildOpponentDeck } from "../scripts/opponents";
 import { AI_SPEEDS } from "../scripts/progression";
 import { ARENAS } from "../scripts/arenas";
 import ArenaBackdrop from "../features/battle/ArenaBackdrop";
-import { ASCENSIONS, burstElement, feedsBurst, isAscendable, isPrimed, liftFor } from "../scripts/burst";
+import { ASCEND_MULT, isAscendable, isPrimed, riderFor } from "../scripts/burst";
 import { HAND_SIZE, canAfford, elementMultiplier, guards, mainValue, matchupLabel, previewAttackDamage } from "../scripts/rules";
 import { MOODS } from "../scripts/temperament";
 import { useProfile } from "../state/ProfileContext";
 import { cardTooltip } from "../features/battle/cardInfo";
 import { ArenaBadge, BurstFx, BurstMeter, UnitRow } from "../features/battle/Board";
-import { ELEMENT_THEMES } from "../cards/themes/themes";
 import { Confetti, Floaters, TiltCard, useChatter, useFloaters, useTouchFirst } from "../features/battle/effects";
 import useDragPlay from "../features/battle/useDragPlay";
 import CombatantBar from "../features/battle/CombatantBar";
 import TableCards, { tableWidth } from "../features/battle/TableCards";
 import CombatFx from "../features/battle/CombatFx";
 import { resolveBattle } from "../features/battle/modes";
+import { backForOpponent, deckBack } from "../cosmetics/cosmetics";
 import { RESULT_TEXT } from "../features/battle/results/shared";
 import { lineText, speechClass } from "../features/battle/speech";
 import useMatchRecording from "../features/battle/useMatchRecording";
@@ -70,19 +70,19 @@ const fanPad = (n) => fanDrop((n - 1) / 2) + 3;
 // With nothing left to play, the turn ends on its own after a moment.
 const AUTO_END_SECONDS = 3;
 
-/** The opponent's face-down hand as a small stack with a count; the card they're holding up rises. */
-function HandStack({ count, considering }) {
+/** A face-down pile with a count: the opponent's hand (the card they're holding up rises) or your draw pile. */
+function HandStack({ count, considering, design, label = `${count} cards in hand` }) {
   return (
-    <div className="relative mr-1 shrink-0" aria-label={`${count} cards in hand`} title={`${count} cards in hand`}>
+    <div className="relative mr-1 shrink-0" aria-label={label} title={label}>
       {considering && (
         <div className="foe-lift absolute z-10" style={{ left: 2, top: 0 }} aria-hidden="true">
-          <CardBack size="back" />
+          <CardBack size="back" design={design} />
         </div>
       )}
       <div className="relative" style={{ width: "calc(var(--back-fs) * 20 + 8px)", height: "calc(var(--back-fs) * 30 + 4px)" }}>
         {Array.from({ length: Math.min(count, 3) }, (_, i) => (
           <div key={i} className="absolute" style={{ left: i * 4, top: (2 - i) * 2 }}>
-            <CardBack size="back" />
+            <CardBack size="back" design={design} />
           </div>
         ))}
       </div>
@@ -91,7 +91,7 @@ function HandStack({ count, considering }) {
   );
 }
 
-function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
+function BattleView({ modeId, mode, deck, opponent, context, tutorial: coached }) {
   const navigate = useNavigate();
   const { profile, registry } = useProfile();
   const title = profile.track?.activeTitle;
@@ -102,8 +102,10 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
   const touch = useTouchFirst();
   const [selected, setSelected] = useState(null); // touch: index of the card being inspected
   const tutorial = useTutorial(coached);
+  // Rivals deal from their kingdom's backs; Nyx, the Sovereign and the Rift bring their own.
+  const foeBack = backForOpponent(opponent, { rift: modeId === "rift" });
 
-  const { state, playCard, ascend, attune, swap, mulligan, clash, endTurn, restart, forfeit } = useGame({
+  const { state, playCard, ascend, swap, mulligan, clash, endTurn, restart, forfeit } = useGame({
     engineConfig: {
       // Upgraded cards (levels, upgrades, evolution) go in as card objects;
       // the engine plays them exactly like the originals.
@@ -135,14 +137,9 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
   const aiThinking = turn === "ai" && !winner && !paused;
   const latest = stripEmoji(log[log.length - 1]?.text ?? "");
   const canPlayAny = player.hand.some((c) => canAfford(c, player));
-  // Ascension: the meter is primed when full, sealed when its seal is met, ready when there's a card to ascend too.
-  const burstElementNow = burstElement(player.burst);
+  // Ascension: ready when the meter is full and there's a card to ascend.
   const burstPrimed = isPrimed(player.burst);
   const burstReady = Boolean(player.burst.ready);
-  const sealedNoCard = burstPrimed && player.burst.sealed && !burstReady;
-  const ascendInfo = ASCENSIONS[burstElementNow];
-  const ascendBonus = player.burst.bonus ?? 0; // resonance: +0.15× per attuned card played this turn
-  const multFor = (card) => liftFor(card) + ascendBonus;
   useEffect(() => {
     if (!canAct || !burstReady) setAscendMode(false);
   }, [canAct, burstReady]);
@@ -225,7 +222,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
 
   function doAscend(index) {
     const card = player.hand[index];
-    if (!card || !isAscendable(player.burst, card)) return;
+    if (!isAscendable(card)) return;
     setSelected(null);
     setAscendMode(false);
     ascend(card.uid);
@@ -376,7 +373,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
             <ArenaBadge arena={state.arena} field={state.field} round={round} />
 
             {/* The card table: the opponent's seat at the far side, yours at the near side. */}
-            <section data-drop={drag ? "table" : undefined} className={`table-felt relative ${drag && !aimingAtUnits ? "is-drop" : ""} flex min-h-0 flex-1 flex-col gap-2 rounded-[1.25rem] p-2 sm:p-3 land:gap-1 land:p-1.5 lg:grid lg:grid-cols-[minmax(17rem,22rem)_1fr] lg:grid-rows-[auto_1fr_auto] lg:gap-x-6 lg:p-5`}>
+            <section data-drop={drag ? "table" : undefined} className={`table-felt relative ${drag && !aimingAtUnits ? "is-drop" : ""} flex min-h-0 flex-1 flex-col gap-2 rounded-[1.25rem] p-2 sm:p-3 land:gap-1 land:p-1.5 lg:grid lg:grid-cols-[minmax(19rem,25rem)_1fr] lg:grid-rows-[auto_1fr_auto] lg:gap-x-6 lg:p-5`}>
               {/* Opponent: just who they are, their health and their hand size. */}
               <div ref={foeSeatRef} className="relative mx-auto w-full max-w-md lg:col-start-1 lg:row-start-1" data-coach="foe">
                 <Floaters items={foeFx.items} />
@@ -396,8 +393,8 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                         )}
                       </div>
                     }
-                    aside={<HandStack count={ai.hand.length} considering={aiThinking && state.aiIntent?.kind === "card"} />}
-                    burst={<BurstMeter stats={ai} noBleed={state.rules.noBleed} compact />}
+                    aside={<HandStack count={ai.hand.length} design={foeBack} considering={aiThinking && state.aiIntent?.kind === "card"} />}
+                    burst={<BurstMeter stats={ai} compact />}
                   >
                     <ModifierChips modifiers={opponent.modifiers} iconsOnly />
                   </CombatantBar>
@@ -444,7 +441,8 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                     title={title ? `${profile.playerName} · ${title}` : profile.playerName}
                     active={playerTurn}
                     avatar={<Portrait portrait={PLAYER_PORTRAIT} size={40} title="You" className="h-9 w-9 sm:h-10 sm:w-10 land:h-8 land:w-8" />}
-                    burst={<BurstMeter stats={player} noBleed={state.rules.noBleed} onAttune={canAct ? attune : null} />}
+                    burst={<BurstMeter stats={player} />}
+                    aside={<HandStack count={player.deckCount ?? 0} design={deckBack(deck).id} label={`${player.deckCount ?? 0} cards left in your deck`} />}
                   />
                 </div>
               </div>
@@ -489,17 +487,15 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                   <p className="min-w-0 flex-1 truncate text-left">
                     {canAct
                       ? ascendMode
-                        ? `Pick a ${burstElementNow} card to make Ascendant — the lower its rarity, the higher it climbs.`
+                        ? `Pick a card to make Ascendant: its numbers ×${ASCEND_MULT}, plus its element's bonus.`
                         : swapMode
                         ? "Pick a card to swap for a new one."
                         : autoEnd
                         ? `Nothing to play — ending your turn in ${autoEnd}…`
                         : !canPlayAny && !burstReady
                         ? "Out of aura — end your turn."
-                        : sealedNoCard
-                        ? `Ascension is sealed — you need a ${burstElementNow} card in hand.`
                         : burstPrimed && !burstReady
-                        ? `Ascension is primed. ${ascendInfo.seal.hint}`
+                        ? "Ascension is full — you need an attack, shield, heal or unit in hand."
                         : touch
                         ? "Tap a card to read it, or drag it onto the table."
                         : ""
@@ -518,15 +514,13 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                         setAscendMode((on) => !on);
                       }}
                       aria-pressed={ascendMode}
-                      title={`Ascend (A): a ${burstElementNow} card in your hand becomes Ascendant for its next play — its numbers multiplied (a Common ×2 … a Mythic ×1.5${
-                        ascendBonus ? `, +${+ascendBonus.toFixed(2)} from resonance` : ""
-                      }), same aura cost, and ${ascendInfo.rider}.${ascendBonus ? "" : " Play more cards of its element first for resonance (+0.15× each)."}`}
+                      title={`Ascend (A): a card in your hand becomes Ascendant for its next play — its numbers ×${ASCEND_MULT} at the same aura cost, plus its element's bonus.`}
                     >
                       {ascendMode ? (
                         "Cancel"
                       ) : (
                         <>
-                          <Icon name="sparkle" /> Ascend{ascendBonus > 0 && <span className="ml-1 opacity-80">+{+ascendBonus.toFixed(2)}×</span>}
+                          <Icon name="sparkle" /> Ascend
                         </>
                       )}
                     </Button>
@@ -582,7 +576,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                 const marked = choosingHand && mulliganPicks.has(index);
                 const isSelected = (touch && selected === index) || marked;
                 const affordable = canAfford(card, player);
-                const ascendable = ascendMode && isAscendable(player.burst, card);
+                const ascendable = ascendMode && isAscendable(card);
                 const isDragged = drag?.index === index;
                 const shown = isAttack ? previewAttackDamage(card, player, ai) : card.board ? undefined : mainValue(card, player);
                 const guard = guards(ai)[0];
@@ -606,7 +600,7 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                             : swapMode
                             ? `Swap ${card.name}`
                             : ascendMode
-                            ? `Ascend ${card.name}${ascendable ? ` (×${+multFor(card).toFixed(2)})` : ""}`
+                            ? `Ascend ${card.name}${ascendable ? ` (×${ASCEND_MULT}${riderFor(card) ? `, then ${riderFor(card)}` : ""})` : ""}`
                             : `Play ${card.name} (${index + 1})${affordable ? "" : ", not enough aura"}`
                         }
                         aria-pressed={touch || choosingHand ? isSelected : undefined}
@@ -626,11 +620,8 @@ function BattleView({ mode, deck, opponent, context, tutorial: coached }) {
                         </TiltCard>
                         {ascendable && (
                           <span className="ascend-mult" aria-hidden="true">
-                            ×{+multFor(card).toFixed(2)}
+                            ×{ASCEND_MULT}
                           </span>
-                        )}
-                        {feedsBurst(player.burst, card) && !choosingHand && (
-                          <span className="burst-feed" style={{ "--burst": ELEMENT_THEMES[card.element]?.glow }} title="Charges your Ascension" aria-hidden="true" />
                         )}
                         {marked && (
                           <span className="mulligan-mark" aria-hidden="true">

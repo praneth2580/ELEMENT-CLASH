@@ -34,7 +34,7 @@ export const TUTORIAL_STEPS = [
     id: "burst",
     target: "you",
     title: "Charge your Ascension",
-    text: "The meter under your health is attuned to one element (tap its icon to change it). Only cards of that element charge it — they wear a small glowing dot. When it's full and its seal is met (Fire needs the foe's shield broken, Earth needs 10 shield, and so on), press Ascend and pick a card of that element: it becomes Ascendant, a rarity above Mythic, with far bigger numbers for its next play (the lower its rarity, the higher it climbs). Careful: below 75% HP the meter bleeds a little each turn.",
+    text: "The meter under your health fills with every card you play — pricier cards fill it more. When it's full, press Ascend and pick a card: it becomes Ascendant, a rarity above Mythic, with its numbers doubled for its next play, plus a bonus from its element.",
   },
   {
     id: "end",

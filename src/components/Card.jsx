@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import { fromLegacy } from "../cards/core/legacy";
 import { getBaseCard } from "../cards/core/registry";
 import CardView from "../cards/rendering/CardView";
+import { BackArt } from "../cosmetics/art";
 import "../Card.css";
 
 // Duel-card adapter. The battle screen, deck builder and older pages pass
@@ -79,44 +80,12 @@ const Card = ({
   );
 };
 
-/** The back of a card (AI hand, deck piles): navy with a heavy outline, a
- *  diamond lattice, and the four-element pinwheel on a bright hexagon. */
-export function CardBack({ size = "xs", className = "" }) {
+/** The back of a card (AI hand, deck piles). `design` is a card-back id from
+ *  src/cosmetics (Classic, a kingdom, a feat, Nyx or the Sovereign). */
+export function CardBack({ size = "xs", design = "classic", className = "" }) {
   return (
     <div className={`card card-back size-${size} ${className}`} aria-hidden="true">
-      <svg viewBox="0 0 100 150" className="card-back-svg">
-        <defs>
-          <pattern id="ec-back-lattice" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="12" height="12" fill="#15306a" />
-            <rect width="6" height="6" fill="#1a3876" />
-          </pattern>
-        </defs>
-        {/* heavy outline, navy body, inner bevel */}
-        <rect x="0" y="0" width="100" height="150" rx="9" fill="#0b1b45" />
-        <rect x="4" y="4" width="92" height="142" rx="6" fill="url(#ec-back-lattice)" />
-        <rect x="4" y="4" width="92" height="142" rx="6" fill="none" stroke="#fff" strokeOpacity="0.12" strokeWidth="2" />
-        <rect x="9" y="9" width="82" height="132" rx="4" fill="none" stroke="#0b1b45" strokeWidth="2.5" />
-        {/* the emblem: a bright blue hexagon with a lip, holding the pinwheel */}
-        <g transform="translate(50 75)">
-          <polygon points="0,-31 27,-15.5 27,15.5 0,31 -27,15.5 -27,-15.5" fill="#0b1b45" stroke="#0b1b45" strokeWidth="6" strokeLinejoin="round" />
-          <polygon points="0,-27 23.4,-13.5 23.4,13.5 0,27 -23.4,13.5 -23.4,-13.5" fill="#0b58c2" />
-          <polygon points="0,-27 23.4,-13.5 23.4,10 0,23.5 -23.4,10 -23.4,-13.5" fill="#1f86ff" />
-          <path d="M-23.4,-13.5 L0,-27 L23.4,-13.5 L19.5,-11.2 L0,-22.5 L-19.5,-11.2 Z" fill="#fff" fillOpacity="0.3" />
-          <g transform="translate(0 -1.5) scale(0.068) translate(-256 -256)" stroke="#0b1b45" strokeWidth="26" strokeLinejoin="round">
-            <path d="M250 70 L250 250 A180 180 0 0 1 70 70 Z" fill="#ff6a1a" />
-            <path d="M442 250 L262 250 A180 180 0 0 1 442 70 Z" fill="#3dd8f5" />
-            <path d="M262 442 L262 262 A180 180 0 0 1 442 442 Z" fill="#fac602" />
-            <path d="M70 262 L250 262 A180 180 0 0 1 70 442 Z" fill="#53ce17" />
-          </g>
-        </g>
-        {/* corner pips */}
-        <g fill="#fac602" stroke="#0b1b45" strokeWidth="1.6">
-          <circle cx="16" cy="16" r="3.2" />
-          <circle cx="84" cy="16" r="3.2" />
-          <circle cx="16" cy="134" r="3.2" />
-          <circle cx="84" cy="134" r="3.2" />
-        </g>
-      </svg>
+      <BackArt design={design} className="card-back-svg" />
     </div>
   );
 }

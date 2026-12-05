@@ -201,10 +201,25 @@ export default function Story() {
   // The backdrop shows the chapter just finished while its reward / reply is up.
   const scenery = reply?.chapter ?? chapter ?? CHAPTERS[CHAPTERS.length - 1];
   const beatKey = `${story.chapter}-${at?.index}`;
+  // Scenes play full screen; this names the chapter in their corner.
+  const chapterLabel = (c) => `Chapter ${CHAPTERS.indexOf(c) + 1} · ${c.title}`;
+  const leave = () => navigate("/");
 
   let body;
   if (reply) {
-    body = <ComicPlayer key="reply" lines={reply.lines} playerName={playerName} element={reply.chapter.element} seed={`${reply.chapter.id}-reply`} onDone={() => setReply(null)} />;
+    body = (
+      <ComicPlayer
+        key="reply"
+        fullscreen
+        label={chapterLabel(reply.chapter)}
+        onExit={leave}
+        lines={reply.lines}
+        playerName={playerName}
+        element={reply.chapter.element}
+        seed={`${reply.chapter.id}-reply`}
+        onDone={() => setReply(null)}
+      />
+    );
   } else if (storyFinished(story)) {
     body = (
       <div className="space-y-2 text-center">
@@ -218,11 +233,18 @@ export default function Story() {
         </Button>
       </div>
     );
+  } else if (beat?.type === "scene" && finished) {
+    // The chapter-complete rewards are up; the next scene waits for them to close.
+    body = <p className="text-center font-extrabold text-slate-200">{chapterLabel(chapter)} is about to begin…</p>;
   } else if (beat?.type === "scene") {
     const lines = sceneLines(beat.lines, story.flags, playerName);
     body = (
       <ComicPlayer
         key={beatKey}
+        fullscreen
+        label={chapterLabel(chapter)}
+        intro={at.index === 0 ? { kicker: `Chapter ${story.chapter + 1}`, title: chapter.title } : null}
+        onExit={leave}
         lines={lines}
         playerName={playerName}
         element={chapter.element}

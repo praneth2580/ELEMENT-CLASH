@@ -229,11 +229,9 @@ export function RulesSummary() {
         they spring, and a <b>Field</b> card changes the battlefield's rules for a few rounds.
       </li>
       <li>
-        <b>Ascension:</b> your meter is attuned to one element (tap its icon to change it; half the charge spills). Only that
-        element's cards charge it. Full, it's primed — once its seal is met (Fire: the foe has no shield; Water: you played a
-        Shield or Heal card this turn; Earth: you have 10+ shield; Air: you played 2+ cards this turn), press Ascend and pick a
-        card of that element: it becomes Ascendant (above Mythic) for its next play — numbers ×2 for a Common down to ×1.5 for
-        a Mythic, same cost, plus its element's bonus. Each attuned card played first that turn adds +0.15×. Below 75% HP the meter bleeds a little every turn.
+        <b>Ascension:</b> every card you play fills your meter (pricier cards fill it more). When it's full, press Ascend and
+        pick a card: it becomes Ascendant (above Mythic) for its next play — its numbers ×2 at the same cost, plus its
+        element's bonus (Fire burns, Water heals, Earth shields, Air draws a card and gives aura).
       </li>
       <li>
         The element of the last card someone played is their <b>stance</b>. Attacking a stance your

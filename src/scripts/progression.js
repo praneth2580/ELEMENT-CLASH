@@ -13,6 +13,7 @@ import { STAGES, emptyProgress } from "../cards/progression/cardProgression";
 import { emptyRift, sanitizeRift } from "./rift";
 import { addEssence, emptyTrack, essenceForMatch, sanitizeTrack } from "./rewards";
 import { emptyStory, sanitizeStory } from "./story";
+import { sanitizeDeckLook } from "../cosmetics/cosmetics";
 
 // Version 3 adds per-card progression, custom (workshop / fusion) cards,
 // favourites and fusion history. Versions 1 and 2 load without loss.
@@ -200,6 +201,7 @@ export function sanitizeProfile(raw) {
           id: deck.id,
           name: String(deck.name || "Untitled deck").slice(0, 40),
           cards: deck.cards.filter((id) => getCard(id)),
+          ...sanitizeDeckLook(deck),
         }))
         .slice(0, MAX_DECKS)
     : fresh.decks;

@@ -12,6 +12,7 @@ import Icon from "../components/Icon";
 import { ElementIcon } from "../components/ui";
 import { ModifierChips } from "../components/GameUI";
 import { useProfile } from "../state/ProfileContext";
+import { DeckCover } from "../cosmetics/DeckLook";
 
 const PILL = "inline-flex items-center rounded-full border-2 border-outline px-2.5 py-px font-display text-xs uppercase tracking-wide text-white";
 const REWARD = "inline-flex items-center gap-1 rounded-full border-[3px] border-outline bg-slate-950 px-2.5 py-1 font-extrabold text-white";
@@ -211,8 +212,10 @@ export default function MatchSetup() {
                       disabled={!playable}
                       onClick={() => setDeckId(deck.id)}
                       aria-pressed={selected}
-                      className="w-full p-3 text-left disabled:cursor-not-allowed sm:p-4"
+                      className="flex w-full items-center gap-3 p-3 text-left disabled:cursor-not-allowed sm:p-4"
                     >
+                      <DeckCover deck={deck} width={44} />
+                      <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
                         <span className="ec-title text-lg">{deck.name}</span>
                         <span className="flex items-center gap-1.5">
@@ -226,6 +229,7 @@ export default function MatchSetup() {
                       </div>
                       <div className="mt-2">
                         <DeckElements cards={deck.cards} />
+                      </div>
                       </div>
                     </button>
                     {!playable && (
