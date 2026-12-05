@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t">
-  <title id="t">Element Clash</title>
-  <!-- The Element Clash emblem: a chunky navy hexagon badge with a dark
+  <title id="t">Elementide</title>
+  <!-- The Elementide emblem: a chunky navy hexagon badge with a dark
        outline, holding a pinwheel of four quarter-discs, one per element
        (fire, air, water, earth). Source for every icon (npm run icons). -->
   <polygon points="256.0,30.0 451.7,143.0 451.7,369.0 256.0,482.0 60.3,369.0 60.3,143.0" fill="#0b1b45" stroke="#0b1b45" stroke-width="40" stroke-linejoin="round" />

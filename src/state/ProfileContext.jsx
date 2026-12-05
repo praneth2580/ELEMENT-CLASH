@@ -7,6 +7,8 @@ import * as story from "../scripts/story";
 import { sanitizeCard } from "../cards/core/migrate";
 import { withCustom } from "../cards/core/registry";
 
+// The keys keep the game's original name ("element-clash/…") on purpose: the
+// game is now Elementide, but renaming them would lose every player's progress.
 const STORAGE_KEY = "element-clash/profile";
 // Everything the game saves in the browser lives under this prefix
 // (profile, match logs, …), so "clear all data" can find it all.

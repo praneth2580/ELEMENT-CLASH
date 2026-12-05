@@ -1,8 +1,11 @@
-/* Element Clash service worker — makes the game installable and playable offline.
+/* Elementide service worker — makes the game installable and playable offline.
  *
  * Strategies:
- *  - Page loads (navigations): network first, falling back to the cached app
- *    shell when offline. New deploys are picked up on the next visit.
+ *  - Page loads (navigations): network first, falling back to the cached copy
+ *    of that page when offline. There are two pages: the game (play/) and the
+ *    marketing landing page at the root, which installed apps never show — if
+ *    nothing is cached for a page, the game is served.
+ *    New deploys are picked up on the next visit.
  *  - Hashed build files (/static/…): cache first — their names change on
  *    every build, so a cached copy is never stale.
  *  - The manifest and icons: network first (revalidated past the HTTP
@@ -22,7 +25,10 @@ const VERSION = "dev"; // replaced with "v<package version>" in build/service-wo
 const SHELL_CACHE = `ec-shell-${VERSION}`;
 const ASSET_CACHE = `ec-assets-${VERSION}`;
 const SCOPE = self.registration.scope; // e.g. https://host/ELEMENT-CLASH/
-const SHELL = ["./", "index.html", "manifest.json", "favicon.ico", "logo.svg", "logo-small.svg", "logos/android/android-launchericon-192-192.png"].map((p) => new URL(p, SCOPE).href);
+// The game lives at play/ (its page is the CRA build's index.html, moved there
+// by tools/build-site.mjs); the root is the landing page.
+const GAME_PAGE = new URL("play/", SCOPE).href;
+const SHELL = ["play/", "./", "manifest.json", "favicon.ico", "logo.svg", "logo-small.svg", "logos/android/android-launchericon-192-192.png"].map((p) => new URL(p, SCOPE).href);
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -50,14 +56,24 @@ self.addEventListener("activate", (event) => {
 
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 
+/** The cache key for a page: its folder (play/index.html → play/, the root → ./), without query or hash. */
+function pageKey(url) {
+  const u = new URL(url);
+  u.search = "";
+  u.hash = "";
+  u.pathname = u.pathname.replace(/index\.html$/, "");
+  return u.href;
+}
+
 async function networkFirst(request) {
   const cache = await caches.open(SHELL_CACHE);
+  const key = pageKey(request.url);
   try {
     const response = await fetch(request);
-    if (response.ok) cache.put(new URL("index.html", SCOPE).href, response.clone());
+    if (response.ok && !response.redirected) cache.put(key, response.clone());
     return response;
   } catch {
-    return (await cache.match(new URL("index.html", SCOPE).href)) || (await cache.match(new URL("./", SCOPE).href)) || Response.error();
+    return (await cache.match(key)) || (await cache.match(GAME_PAGE)) || Response.error();
   }
 }
 

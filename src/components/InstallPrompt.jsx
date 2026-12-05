@@ -36,7 +36,7 @@ export function InstallSteps({ mode }) {
         Scroll down and tap <Key icon="addSquare">Add to Home Screen</Key>.
       </>,
       <>
-        Tap <Key>Add</Key>. Element Clash is now on your home screen.
+        Tap <Key>Add</Key>. Elementide is now on your home screen.
       </>,
     ],
     "mac-safari": [
@@ -44,7 +44,7 @@ export function InstallSteps({ mode }) {
         In the menu bar, choose <Key>File</Key> → <Key>Add to Dock</Key>.
       </>,
       <>
-        Click <Key>Add</Key>. Element Clash opens from the Dock and Launchpad.
+        Click <Key>Add</Key>. Elementide opens from the Dock and Launchpad.
       </>,
     ],
     menu: [
@@ -104,7 +104,7 @@ export default function InstallPrompt() {
   };
 
   return (
-    <Modal open onClose={() => close("later")} title="Install Element Clash">
+    <Modal open onClose={() => close("later")} title="Install Elementide">
       <div className="flex items-center gap-4">
         <img src={`${process.env.PUBLIC_URL}/logo.svg`} alt="" className="reward-pop h-16 w-16 shrink-0 drop-shadow-[0_3px_0_#0b1b45]" />
         <ul className="space-y-1.5 text-sm font-extrabold text-slate-100">

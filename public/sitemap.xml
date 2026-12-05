@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The game is one page (its screens live after the # in the address, which
-     search engines don't index separately), so the sitemap lists just that page. -->
+<!-- Rewritten at build time by tools/build-site.mjs (with today's date). It lists
+     only the landing page: the game at play/ is noindex, and its screens live
+     after the # in the address, which search engines don't index separately. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://praneth2580.github.io/ELEMENT-CLASH/</loc>

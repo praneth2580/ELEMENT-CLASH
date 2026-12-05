@@ -1,4 +1,4 @@
-// Core rules of Element Clash. Everything here is plain JS with no React,
+// Core rules of Elementide. Everything here is plain JS with no React,
 // so it can be unit-tested and reused by the AI to simulate moves.
 //
 // A turn: you get AURA_PER_TURN aura, then play as many cards as you can pay

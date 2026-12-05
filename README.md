@@ -1,12 +1,14 @@
-<p align="center"><img src="public/logo.svg" alt="Element Clash emblem" width="160" /></p>
+<p align="center"><img src="public/logo.svg" alt="Elementide emblem" width="160" /></p>
 
-# 🌪️ Element Clash - A Turn-Based Card Battle Game
+# 🌪️ Elementide - A Turn-Based Card Battle Game
 
-Welcome to **Element Clash**, a fast-paced 2D elemental card battler where you strategically duel your opponent using the forces of **Fire**, **Water**, **Earth**, and **Air**! 💥
+Welcome to **Elementide**, a fast-paced 2D elemental card battler where you strategically duel your opponent using the forces of **Fire**, **Water**, **Earth**, and **Air**! 💥
 
 ## 🎮 Demo
 
-🔗 **Play now:** [https://praneth2580.github.io/ELEMENT-CLASH](https://praneth2580.github.io/ELEMENT-CLASH)
+🔗 **Website:** [praneth2580.github.io/ELEMENT-CLASH](https://praneth2580.github.io/ELEMENT-CLASH/) · **Play now:** [praneth2580.github.io/ELEMENT-CLASH/play](https://praneth2580.github.io/ELEMENT-CLASH/play/)
+
+*Elementide was called Element Clash until December 2026. The repository and the address keep the old name for now, and so do the browser storage keys (`element-clash/…`), so nobody's progress is lost.*
 
 ## 🃏 Game Features
 
@@ -268,9 +270,12 @@ Card illustrations are flat posters drawn in SVG ([`src/cards/rendering/`](src/c
 
 - **Emblem**: [`public/logo.svg`](public/logo.svg) (four flat quarter-discs — fire, air, water and earth — turning like a pinwheel; it reads at any size) and a pared-down [`public/logo-small.svg`](public/logo-small.svg) for favicons and other tiny sizes.
 - **Icons**: `npm run icons` ([`tools/icons/build-icons.mjs`](tools/icons/build-icons.mjs), uses headless Chrome) renders every icon listed in `public/logos/icons.json` (Android, iOS, Windows tiles and splash screens), the maskable icons, `logo.png`, `favicon.ico` and the 1200×630 link preview `og-image.png`. `npm run icons -- og` rebuilds just the preview. After changing icons, bump `VERSION` in `public/service-worker.js` so installed copies pick them up.
-- **Search & link previews**: `public/index.html` has the page title and description, a canonical URL, Open Graph and Twitter Card tags, and `VideoGame` structured data. Until the game loads, the page shows the emblem and a short description (also what crawlers that don't run JavaScript see). `public/robots.txt` points to `public/sitemap.xml`.
-- **Site address**: `REACT_APP_SITE_URL` in [`.env`](.env) feeds the canonical and preview URLs. If the game moves to its own domain, change it there and in `robots.txt` / `sitemap.xml`.
-- Each screen sets the browser tab's title (e.g. "Collection · Element Clash").
+- **The website and the game are two pages.** The production build ([`tools/build-site.mjs`](tools/build-site.mjs), run after `npm run build`) lays them out as:
+  - **`/`, the landing page** ([`public/landing.html`](public/landing.html)): a static marketing page in plain HTML and CSS, built for search. It has the title and description, a canonical URL, Open Graph and Twitter Card tags, `WebSite` + `VideoGame` + `FAQPage` structured data, a feature tour, the rivals, screenshots, how to play and an FAQ. It is never shown in the game: installed apps (standalone display) and old `#/…` game links are sent straight to `play/` before anything is drawn, and returning players see "Continue" instead of "Play". While developing, it's at `/ELEMENT-CLASH/landing.html`.
+  - **`/play/`, the game** (CRA's `index.html`, marked `noindex` so searches lead to the landing page). Installed apps start here (`start_url` in the manifest), and unknown addresses are redirected here by `public/404.html`.
+  - The service worker caches each page on its own, so both work offline. The sitemap lists the landing page, dated at build time.
+- **Site address**: `REACT_APP_SITE_URL` in [`.env`](.env) fills in the landing page's canonical and preview URLs (`%SITE_URL%`) and the sitemap. If the game moves to its own domain, change it there, in `robots.txt`, and in the `/ELEMENT-CLASH` base path in `public/404.html`.
+- Each screen sets the browser tab's title (e.g. "Collection · Elementide").
 - **Installing**: [`src/pwa.js`](src/pwa.js) works out how this browser installs apps — the browser's own dialog (Chrome, Edge, Samsung Internet), Share → Add to Home Screen (iPhone/iPad), File → Add to Dock (Safari on Mac) or the menu (Firefox on Android) — and the home screen's button says the right thing ("Install the app", "Add to Home Screen"…). [`InstallPrompt`](src/components/InstallPrompt.jsx) suggests installing on its own once a player has finished two duels, on the home screen only; "Not now" waits 3, 7, then 21 days, and it stops after the fourth or "Don't ask again". Nothing shows once the app is installed.
 
 ## 🧑‍💻 Built With

@@ -1,10 +1,10 @@
-ELEMENT CLASH — Complete Card System Redesign & Implementation
+ELEMENTIDE — Complete Card System Redesign & Implementation
 
 
 Project Objective
 
 
-Redesign and implement a comprehensive, modular, dynamic collectible card system for ELEMENT CLASH.
+Redesign and implement a comprehensive, modular, dynamic collectible card system for ELEMENTIDE.
 
 
 The game should combine the visual appeal of premium fantasy trading card games with the flexibility of RPG character building and card customisation.
@@ -1083,7 +1083,7 @@ Check for console errors.
 FINAL EXPECTED RESULT
 
 
-A complete, modular ELEMENT CLASH card ecosystem featuring:
+A complete, modular ELEMENTIDE card ecosystem featuring:
 
 
 1. Six dynamic card families.

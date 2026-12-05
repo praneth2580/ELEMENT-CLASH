@@ -38,7 +38,7 @@ export default function GameDev() {
     <div className="min-h-screen text-slate-100">
       <div className="mx-auto max-w-7xl space-y-4 px-4 py-6">
         <header className="ec-panel flex flex-wrap items-center justify-between gap-3 p-3 sm:p-4">
-          <h1 className="ec-title text-xl sm:text-2xl">Element Clash · Dev</h1>
+          <h1 className="ec-title text-xl sm:text-2xl">Elementide · Dev</h1>
           <ElementLegend />
           <div className="flex items-center gap-3 text-sm">
             <span className="tabular font-extrabold text-slate-200">

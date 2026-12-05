@@ -87,7 +87,7 @@ function Wordmark() {
   return (
     <h1 className="ec-title flex items-center justify-center gap-2.5 text-2xl leading-none sm:text-3xl">
       <img src={`${process.env.PUBLIC_URL}/logo.svg`} alt="" width="40" height="40" className="h-9 w-9 drop-shadow-[0_3px_0_#0b1b45] sm:h-10 sm:w-10" />
-      <span>Element Clash</span>
+      <span>Elementide</span>
     </h1>
   );
 }

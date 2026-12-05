@@ -43,7 +43,7 @@ const aura = () => Number(screen.getByText(/your turn · \d+ aura/i).textContent
 
 test("story: begin from the main menu, read the opening, fight Pip; a loss lets you try again", () => {
   renderApp("/", { ...createProfile(), playerName: "Ash" });
-  expect(screen.getByRole("heading", { name: /element clash/i })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: /elementide/i })).toBeInTheDocument();
   fireEvent.click(screen.getByRole("link", { name: /begin the story/i }));
   expect(screen.getByRole("heading", { name: /^sparks$/i })).toBeInTheDocument();
 

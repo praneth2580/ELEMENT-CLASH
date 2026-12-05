@@ -1,4 +1,4 @@
-// Sound for Element Clash — all synthesised in the browser (see engine.js).
+// Sound for Elementide — all synthesised in the browser (see engine.js).
 //
 //   sfx("chest")                 a sound effect (sfx.js lists them all)
 //   setMusic("battle", "Fire")   the background music's piece (music.js)

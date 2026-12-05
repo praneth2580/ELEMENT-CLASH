@@ -88,13 +88,15 @@ function framing(src, w, h) {
 // ---- the social preview ----------------------------------------------------------
 
 const OG = `
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800&display=block" rel="stylesheet">
-<div style="position:relative;width:1200px;height:630px;overflow:hidden;font-family:Nunito,system-ui,sans-serif;font-weight:700;color:#fff;background:linear-gradient(180deg,#2b84f3 0%,#1f6fe0 45%,#1450c4 100%)">
-  <img src="${LOGO}" style="position:absolute;left:80px;top:125px;width:380px;height:380px">
-  <div style="position:absolute;left:530px;top:140px;right:72px">
-    <div style="font:400 104px/1 'Lilita One',system-ui,sans-serif;letter-spacing:0.01em;text-shadow:0 7px 0 #0b1b45,5px 5px 0 #0b1b45,-5px 5px 0 #0b1b45,5px -4px 0 #0b1b45,-5px -4px 0 #0b1b45,0 12px 0 #0b1b45">Element<br>Clash</div>
-    <div style="margin-top:40px;font:800 28px/1.45 Nunito,sans-serif;color:#eaf2ff">A card duel of the four elements. Chain fire, water, earth and air into combos.</div>
-    <div style="display:inline-block;margin-top:26px;padding:10px 26px;border:4px solid #0b1b45;border-radius:18px;background:#fac602;box-shadow:inset 0 -7px 0 #d48a00,0 5px 0 #0b1b45;font:400 30px 'Lilita One',sans-serif;letter-spacing:0.03em;text-shadow:0 3px 0 #0b1b45,2px 2px 0 #0b1b45,-2px 2px 0 #0b1b45,2px -2px 0 #0b1b45,-2px -2px 0 #0b1b45">PLAY FREE IN YOUR BROWSER</div>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@800;900&display=block" rel="stylesheet">
+<div style="position:relative;width:1200px;height:630px;overflow:hidden;box-sizing:border-box;display:flex;align-items:center;gap:70px;padding:0 90px;font-family:Nunito,system-ui,sans-serif;background:linear-gradient(180deg,#2b84f3 0%,#1f6fe0 45%,#1450c4 100%)">
+  <div style="position:absolute;inset:0;background:radial-gradient(circle at 15% 20%,rgba(255,255,255,.08) 0 120px,transparent 121px),radial-gradient(circle at 88% 85%,rgba(255,255,255,.06) 0 160px,transparent 161px)"></div>
+  <img src="${LOGO}" style="position:relative;flex:none;width:340px;height:340px;filter:drop-shadow(0 10px 0 rgba(11,27,69,.55))">
+  <div style="position:relative">
+    <span style="display:inline-block;padding:6px 18px;border:4px solid #0b1b45;border-radius:999px;background:#0e2356;color:#fac602;font-weight:900;font-size:22px;letter-spacing:.08em;text-transform:uppercase">Free elemental card battler</span>
+    <div style="margin-top:18px;font:400 132px/0.95 'Lilita One',sans-serif;color:#fff;text-shadow:0 6px 0 #0b1b45,4px 4px 0 #0b1b45,-4px 4px 0 #0b1b45,4px -4px 0 #0b1b45,-4px -4px 0 #0b1b45,0 10px 0 #0b1b45">Elementide</div>
+    <div style="margin-top:26px;max-width:620px;color:#d8e6ff;font-weight:800;font-size:31px;line-height:1.35">Duel with fire, water, earth and air. A story, voiced rivals and an endless Rift.</div>
+    <div style="display:inline-block;margin-top:30px;padding:16px 30px;border:4px solid #0b1b45;border-radius:18px;background:#fac602;box-shadow:inset 0 -7px 0 #d48a00,inset 0 4px 0 rgba(255,255,255,.45),0 7px 0 #0b1b45;font:400 32px/1 'Lilita One',sans-serif;color:#fff;text-shadow:0 3px 0 #0b1b45;letter-spacing:.03em;text-transform:uppercase">Play free in your browser</div>
   </div>
 </div>`;
 
@@ -158,7 +160,7 @@ async function main() {
   writeFileSync(join(PUBLIC, "favicon.ico"), ico(favicons.map((f) => ({ size: f.size, data: readFileSync(f.file) }))));
   rmSync(tmp, { recursive: true, force: true });
   const version = stampIconUrls();
-  console.log(`Stamped icon URLs in manifest.json and index.html with ?v=${version}.`);
+  console.log(`Stamped icon URLs in manifest.json, index.html and landing.html with ?v=${version}.`);
   console.log(`Built ${icons.length} icons, 2 maskable icons, logo.png, favicon.ico and og-image.png with ${chrome}.`);
 }
 
@@ -182,6 +184,13 @@ function stampIconUrls() {
     `$1="$2$3?v=${version}"`
   );
   writeFileSync(htmlPath, html);
+  // The landing page (public/landing.html) links the same icons, by relative URL.
+  const landingPath = join(PUBLIC, "landing.html");
+  const landing = readFileSync(landingPath, "utf8").replace(
+    /(href|src)="((?:logos\/[^"?]+|logo(?:-small)?\.(?:svg|png)|favicon\.ico))(?:\?v=[0-9a-f]+)?"/g,
+    `$1="$2?v=${version}"`
+  );
+  writeFileSync(landingPath, landing);
   return version;
 }
 

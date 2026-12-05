@@ -244,7 +244,7 @@ export default function Settings() {
             </p>
           ) : app.mode === "prompt" ? (
             <Button variant="primary" className="w-full sm:w-auto" onClick={app.install}>
-              <Icon name="download" /> Install Element Clash
+              <Icon name="download" /> Install Elementide
             </Button>
           ) : app.mode ? (
             <InstallSteps mode={app.mode} />
@@ -310,7 +310,7 @@ export default function Settings() {
           icon="trash"
           color="#ef3b4a"
           title="Clear all data"
-          text="Deletes everything Element Clash has saved in this browser — progress, collection, decks, custom cards, settings, your name and all match logs — as if you were playing for the first time."
+          text="Deletes everything Elementide has saved in this browser — progress, collection, decks, custom cards, settings, your name and all match logs — as if you were playing for the first time."
         >
           <Button variant="danger" className="w-full sm:w-auto" onClick={() => setConfirmClear(true)}>
             <Icon name="trash" /> Clear all data

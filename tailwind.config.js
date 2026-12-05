@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 
-// Element Clash — casual arcade look. A saturated blue field, deep navy
+// Elementide — casual arcade look. A saturated blue field, deep navy
 // panels with heavy outlines, chunky 3D buttons, and bright signal colours.
 // The standard Tailwind colour names are re-pointed at these scales so every
 // screen shares one palette.

@@ -1,5 +1,5 @@
 {
-  "name": "element-clash",
+  "name": "elementide",
   "version": "1.0.0",
   "private": true,
   "homepage": "https://praneth2580.github.io/ELEMENT-CLASH",
@@ -19,7 +19,7 @@
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
-    "postbuild": "node tools/stamp-build.mjs",
+    "postbuild": "node tools/stamp-build.mjs && node tools/build-site.mjs",
     "deploy": "node tools/deploy.mjs",
     "deploy:major": "node tools/deploy.mjs major",
     "deploy:minor": "node tools/deploy.mjs minor",

@@ -1,9 +1,9 @@
 import { useEffect } from "react";
 
-export const SITE_TITLE = "Element Clash";
+export const SITE_TITLE = "Elementide";
 
 /**
- * Sets the browser tab's title for a screen ("Collection · Element Clash"),
+ * Sets the browser tab's title for a screen ("Collection · Elementide"),
  * and puts the plain game title back when the screen closes.
  */
 export default function useDocumentTitle(title) {
