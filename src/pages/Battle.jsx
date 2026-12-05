@@ -105,7 +105,10 @@ function BattleView({ modeId, mode, deck, opponent, context, tutorial: coached }
   // Rivals deal from their kingdom's backs; Nyx, the Sovereign and the Rift bring their own.
   const foeBack = backForOpponent(opponent, { rift: modeId === "rift" });
 
+  // Names this duel, so a page refresh resumes it (and nothing else does).
+  const persistKey = [modeId, deck.id, opponent.id ?? opponent.name, context?.seed, context?.depth, context?.chapter?.id, context?.index].map((v) => v ?? "").join("|");
   const { state, playCard, ascend, swap, mulligan, clash, endTurn, restart, forfeit } = useGame({
+    persistKey,
     engineConfig: {
       // Upgraded cards (levels, upgrades, evolution) go in as card objects;
       // the engine plays them exactly like the originals.
@@ -187,7 +190,7 @@ function BattleView({ modeId, mode, deck, opponent, context, tutorial: coached }
     return () => clearTimeout(t);
   }, [turnNow, winner, opponent.shortName, opponent.name]);
 
-  const { outcome, setOutcome, finishMatch, finishTurn } = useMatchRecording({ state, mode, opponent, deck, endTurn });
+  const { outcome, setOutcome, finishMatch, finishTurn } = useMatchRecording({ state, mode, opponent, deck, endTurn, persistKey });
 
   function handleForfeit({ leave = false } = {}) {
     const snapshot = forfeit();

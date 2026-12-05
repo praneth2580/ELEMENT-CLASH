@@ -1,4 +1,5 @@
 import Player from "./Player";
+import { reserveUids } from "./Entity";
 import AI from "./Ai";
 import { ARENAS } from "./arenas";
 import { ascendCard, canAscend, isAscendable } from "./burst";
@@ -8,6 +9,11 @@ import { moodFor, temperamentOf } from "./temperament";
 import { modifierTraits } from "./traits";
 
 const MAX_LOG_ENTRIES = 80;
+// Bump when the snapshot's shape changes: older saved duels are then ignored.
+export const SNAPSHOT_VERSION = 1;
+// Engine fields a snapshot leaves out: rebuilt from the config (functions,
+// opponent data) or saved separately (the two sides and their shared context).
+const NOT_SNAPSHOTTED = new Set(["player", "ai", "ctx", "opponent", "playerDeck", "createAiDeck"]);
 const MAX_EVENTS = 40;
 export const MAX_STAKES = 4;
 
@@ -434,6 +440,39 @@ export default class GameEngine {
     this.addLog("system", `🏳️ ${this.player.label} forfeits.`);
     this.checkWinner();
     return true;
+  }
+
+  // ---- saving and resuming (a duel survives a page refresh: see savedMatch.js) ----
+
+  /** The whole match as plain JSON data. */
+  toSnapshot() {
+    const engine = {};
+    for (const [k, v] of Object.entries(this)) if (!NOT_SNAPSHOTTED.has(k)) engine[k] = v;
+    const side = ({ foe, ctx, ...rest }) => rest; // the pairing and the shared context are rebuilt on restore
+    return JSON.parse(JSON.stringify({ version: SNAPSHOT_VERSION, engine, ctx: { ...this.ctx, events: [] }, player: side(this.player), ai: side(this.ai) }));
+  }
+
+  /**
+   * Rebuilds a match from toSnapshot() data. `config` is the one the match
+   * was started with (decks, opponent) — needed for rematches. Returns null if
+   * the snapshot is missing or from another version.
+   */
+  static fromSnapshot(snapshot, config = {}) {
+    if (!snapshot || snapshot.version !== SNAPSHOT_VERSION || !snapshot.engine || !snapshot.player || !snapshot.ai) return null;
+    const engine = Object.create(GameEngine.prototype);
+    engine.playerDeck = config.playerDeck;
+    engine.createAiDeck = config.createAiDeck;
+    engine.opponent = typeof config.opponent === "string" ? getOpponent(config.opponent) : config.opponent ?? getOpponent("pip");
+    Object.assign(engine, snapshot.engine);
+    engine.ctx = { ...snapshot.ctx, events: [] };
+    engine.player = Object.assign(Object.create(Player.prototype), snapshot.player, { ctx: engine.ctx });
+    engine.ai = Object.assign(Object.create(AI.prototype), snapshot.ai, { ctx: engine.ctx });
+    engine.player.foe = engine.ai;
+    engine.ai.foe = engine.player;
+    // Cards copied from now on (draws don't copy, but a rematch does) must not reuse a uid in play.
+    const uids = [...JSON.stringify(snapshot).matchAll(/"uid":(d+)/g)].map((m) => Number(m[1]));
+    reserveUids(Math.max(0, ...uids));
+    return engine;
   }
 
   getState() {

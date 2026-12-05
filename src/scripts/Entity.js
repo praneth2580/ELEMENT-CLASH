@@ -7,6 +7,11 @@ import { mergeTraits } from "./traits";
 
 let nextUid = 1;
 
+/** After restoring a saved duel: new copies get uids above every uid already in play. */
+export function reserveUids(maxUid) {
+  nextUid = Math.max(nextUid, (maxUid ?? 0) + 1);
+}
+
 /**
  * Copies a card (given as an object or a card id) and gives the copy a unique
  * uid, so duplicates in a deck stay distinct.

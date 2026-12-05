@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import GameEngine from "../scripts/GameEngine";
+import { clearSavedMatch, loadSavedMatch, saveMatchPart } from "../scripts/savedMatch";
 import { moodPace, within } from "../scripts/temperament";
 
 // The AI's rhythm between steps, by what it just did (ms at normal speed).
@@ -14,9 +15,16 @@ const NORMAL_SPEED = 1100; // AI_SPEEDS.normal
  * engineConfig: passed to `new GameEngine()` once (decks, opponent, battlefield).
  * aiDelay: the speed setting (AI_SPEEDS): how long the AI takes, scaled.
  * paused: while true, the AI waits.
+ * persistKey: names this duel; while it runs it's saved under this key, so a
+ *   page refresh resumes it (savedMatch.js). Leaving the screen, or the duel
+ *   ending, forgets it.
  */
-export default function useGame({ engineConfig, aiDelay = NORMAL_SPEED, paused = false } = {}) {
-  const [engine] = useState(() => new GameEngine(engineConfig));
+export default function useGame({ engineConfig, aiDelay = NORMAL_SPEED, paused = false, persistKey = null } = {}) {
+  const [engine] = useState(() => {
+    const saved = persistKey ? loadSavedMatch(persistKey) : null;
+    const resumed = saved?.engine ? GameEngine.fromSnapshot(saved.engine, engineConfig) : null;
+    return resumed && !resumed.winner ? resumed : new GameEngine(engineConfig);
+  });
   const [state, setState] = useState(() => engine.getState());
   // What the AI waits for before its next step ("think" at the start of its turn).
   const [aiWait, setAiWait] = useState("think");
@@ -56,6 +64,17 @@ export default function useGame({ engineConfig, aiDelay = NORMAL_SPEED, paused =
     setState(next);
     return next;
   }, [engine]);
+
+  // Keep the duel in progress after every change; a finished one is forgotten
+  // (its result is recorded once — resuming it would record it again).
+  useEffect(() => {
+    if (!persistKey) return;
+    if (state.winner) clearSavedMatch(persistKey);
+    else saveMatchPart(persistKey, "engine", engine.toSnapshot());
+  }, [persistKey, state, engine]);
+  // Leaving the battle screen ends the duel for good. A refresh or a closed tab
+  // never gets here, so those keep it.
+  useEffect(() => () => persistKey && clearSavedMatch(persistKey), [persistKey]);
 
   // On the AI's turn it takes one small step at a time — think, pick a card
   // up, play it — pausing between steps like a person would. How long depends

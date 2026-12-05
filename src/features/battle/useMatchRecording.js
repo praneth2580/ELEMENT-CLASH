@@ -4,19 +4,33 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { buildMatchLog, saveLog, snapshot as timelinePoint } from "../../scripts/matchLogs";
+import { loadSavedMatch, saveMatchPart } from "../../scripts/savedMatch";
 import { useProfile } from "../../state/ProfileContext";
 
-export default function useMatchRecording({ state, mode, opponent, deck, endTurn }) {
+/**
+ * persistKey: the duel's save key (see useGame). The recording so far — cards
+ * played, skipped turns, the HP timeline — is saved with the duel, so a
+ * resumed duel still records everything from its first turn.
+ */
+export default function useMatchRecording({ state, mode, opponent, deck, endTurn, persistKey = null }) {
   const actions = useProfile();
   const { recordCardUsage, profile } = actions;
   const { matchId, lastPlayed } = state;
   const [outcome, setOutcome] = useState(null); // { result, reward, forfeit, xpBefore, logId }
+  // A resumed duel: what was recorded before the refresh.
+  const [resumed] = useState(() => {
+    const saved = persistKey ? loadSavedMatch(persistKey)?.recording : null;
+    return saved && saved.matchId === matchId ? saved : null;
+  });
 
   // Cards the player has played this match (for card XP and mastery).
-  const played = useRef({ matchId, ids: [], skips: 0 });
+  const played = useRef({ matchId, ids: resumed?.played ?? [], skips: resumed?.skips ?? 0 });
+  // The last play already counted, by identity (a resumed duel's last play was counted before the refresh).
+  const counted = useRef(lastPlayed.Player);
   useEffect(() => {
     if (played.current.matchId !== matchId) played.current = { matchId, ids: [], skips: 0 };
-    if (lastPlayed.Player) played.current.ids.push(lastPlayed.Player.id);
+    if (lastPlayed.Player && lastPlayed.Player !== counted.current) played.current.ids.push(lastPlayed.Player.id);
+    counted.current = lastPlayed.Player;
   }, [lastPlayed.Player, matchId]);
 
   // Ending a turn without playing anything counts as a skip in the match log.
@@ -27,7 +41,7 @@ export default function useMatchRecording({ state, mode, opponent, deck, endTurn
   }, [endTurn, matchId, turnPlays]);
 
   // Timeline for the match log: both sides' HP, shield and aura after every action.
-  const timeline = useRef({ matchId, points: [] });
+  const timeline = useRef({ matchId, points: resumed?.timeline ?? [] });
   useEffect(() => {
     if (timeline.current.matchId !== state.matchId) timeline.current = { matchId: state.matchId, points: [] };
     const point = timelinePoint(state);
@@ -68,6 +82,12 @@ export default function useMatchRecording({ state, mode, opponent, deck, endTurn
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [mode, opponent, deck, profile.xp, recordCardUsage]
   );
+
+  // Saved with the duel while it runs (after the effects above have updated it).
+  useEffect(() => {
+    if (!persistKey || state.winner || played.current.matchId !== state.matchId) return;
+    saveMatchPart(persistKey, "recording", { matchId: state.matchId, played: played.current.ids, skips: played.current.skips, timeline: timeline.current.points });
+  }, [persistKey, state]);
 
   useEffect(() => {
     finishMatch(state);
