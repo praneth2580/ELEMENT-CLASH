@@ -21,7 +21,7 @@
  * VERSION is stamped from package.json at build time (tools/stamp-build.mjs),
  * so every deploy gets fresh caches and the old ones are dropped.
  */
-const VERSION = "v1.2.0"; // replaced with "v<package version>" in build/service-worker.js
+const VERSION = "v1.3.0"; // replaced with "v<package version>" in build/service-worker.js
 const SHELL_CACHE = `ec-shell-${VERSION}`;
 const ASSET_CACHE = `ec-assets-${VERSION}`;
 const SCOPE = self.registration.scope; // e.g. https://host/ELEMENT-CLASH/
