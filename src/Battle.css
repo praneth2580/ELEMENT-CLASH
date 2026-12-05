@@ -451,6 +451,7 @@
   animation-duration: 1s;
 }
 .turn-banner.is-long > div {
+  animation-name: banner-long;
   animation-duration: 2.6s;
 }
 .turn-banner-sub {
@@ -469,12 +470,22 @@
 @media (min-width: 640px) {
   .turn-banner-sub { font-size: 0.95rem; }
 }
+/* The ribbon pops open and shut vertically; it never moves sideways, so its
+   text is centred from the first frame. banner-long (the opening banner)
+   keeps the same pop timing over its longer hold. */
 @keyframes banner {
-  0% { opacity: 0; transform: translateX(-40%) scaleY(0.3); }
-  12% { opacity: 1; transform: translateX(3%) scaleY(1.12); }
+  0% { opacity: 0; transform: scaleY(0.2); }
+  12% { opacity: 1; transform: scaleY(1.12); }
   20% { transform: none; }
   84% { opacity: 1; transform: none; }
-  100% { opacity: 0; transform: translateX(40%) scaleY(0.6); }
+  100% { opacity: 0; transform: scaleY(0.3); }
+}
+@keyframes banner-long {
+  0% { opacity: 0; transform: scaleY(0.2); }
+  5% { opacity: 1; transform: scaleY(1.12); }
+  8.5% { transform: none; }
+  93% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: scaleY(0.3); }
 }
 @keyframes banner-bar {
   from { transform: scale(0); }
