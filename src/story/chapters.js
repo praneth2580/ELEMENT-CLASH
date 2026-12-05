@@ -6,8 +6,9 @@
 // keep lines short — one breath, one bubble.
 //
 // A chapter is a list of beats, played in order:
-//   { type: "scene", lines: [[speaker, text, art?], …], choice?, reward? }
-//   { type: "duel", foe, arena, power, intro, win, loss, allies?, modifiers?, maxHP?, title? }
+//   { type: "scene", place, lines: [[speaker, text, art?], …], choice?, reward? }
+//   { type: "duel", place, foe, arena, power, intro, win, loss, allies?, modifiers?, maxHP?, title? }
+// `place`: where it happens, drawn as the panels' comic background (story/comic/places.jsx).
 // Any beat may have `when: { flag: value }` — it is skipped unless every flag
 // matches (flags are set by choices). A single line can be conditional too:
 // { when, line: [speaker, text] }. "{name}" in a line is the player's name.
@@ -35,6 +36,7 @@ const CH1_FIRE = {
   beats: [
     {
       type: "scene",
+      place: "academy",
       lines: [
         ["narrator", "In the first days, four winds tore the world apart.", "winds"],
         ["narrator", "Fire ate air. Air wore stone. Stone drank water. Water drowned fire.", "circle"],
@@ -48,6 +50,7 @@ const CH1_FIRE = {
     },
     {
       type: "duel",
+      place: "academy",
       foe: { opponent: "pip" },
       arena: "nexus",
       power: 1,
@@ -58,6 +61,7 @@ const CH1_FIRE = {
     },
     {
       type: "scene",
+      place: "academy-night",
       lines: [
         ["narrator", "That night, the light on the mountain went out.", "lightout"],
         ["sel", "The Sovereign is failing. Ignis will know why."],
@@ -67,6 +71,7 @@ const CH1_FIRE = {
     },
     {
       type: "duel",
+      place: "road",
       foe: { generate: { level: 1, salt: 2, rank: "foe", regionId: "borderlands" }, name: "Rook the Toll-Taker", shortName: "Rook", title: "Bandit of the Crossroads" },
       arena: "grove",
       power: 1,
@@ -77,6 +82,7 @@ const CH1_FIRE = {
     },
     {
       type: "scene",
+      place: "caldera",
       lines: [
         ["narrator", "The Ember Court: a caldera ringed with black glass."],
         ["ignis", "Pip. You brought a guest — and not a fire."],
@@ -85,6 +91,7 @@ const CH1_FIRE = {
     },
     {
       type: "duel",
+      place: "caldera",
       foe: { opponent: "ignis" },
       arena: "caldera",
       power: 2,
@@ -95,6 +102,7 @@ const CH1_FIRE = {
     },
     {
       type: "scene",
+      place: "caldera",
       lines: [
         ["ignis", "Something is eating my vents from below."],
         ["pip", "Eating… fire?"],
@@ -103,6 +111,7 @@ const CH1_FIRE = {
     },
     {
       type: "duel",
+      place: "caldera",
       foe: { generate: { level: 5, salt: 0, rank: "boss", modifierCount: 0, regionId: "ashen-wastes" }, title: `${VOID_TITLE} drake` },
       arena: "caldera",
       power: 2,
@@ -113,6 +122,7 @@ const CH1_FIRE = {
     },
     {
       type: "scene",
+      place: "caldera",
       lines: [
         ["narrator", "A shard of nothing. It hums with cold.", "shard"],
         ["ignis", "Void. Only one mage works the void: Nyx."],
@@ -132,6 +142,7 @@ const CH2_WATER = {
   beats: [
     {
       type: "scene",
+      place: "coast",
       lines: [
         ["narrator", "The Drowned Coast. The tide hasn't turned in three days."],
         ["mara", "You're bleeding and haven't noticed. Sit."],
@@ -140,6 +151,7 @@ const CH2_WATER = {
     },
     {
       type: "duel",
+      place: "coast",
       foe: { opponent: "mara" },
       arena: "shrine",
       power: 2,
@@ -150,6 +162,7 @@ const CH2_WATER = {
     },
     {
       type: "scene",
+      place: "coast",
       lines: [
         ["mara", "A drowned bell rings under the bay. Each ring, the sea dies a little."],
         ["mara", "Wreckers guard the shore. Someone pays them well."],
@@ -157,6 +170,7 @@ const CH2_WATER = {
     },
     {
       type: "duel",
+      place: "coast",
       foe: { generate: { level: 2, salt: 5, rank: "foe", regionId: "drowned-coast" }, title: "Paid wrecker" },
       arena: "wellspring",
       power: 2,
@@ -167,6 +181,7 @@ const CH2_WATER = {
     },
     {
       type: "scene",
+      place: "bay",
       lines: [
         ["narrator", "The bell rises from the bay. It is not a bell.", "bell"],
         ["pip", "It's got the black threads too!"],
@@ -174,6 +189,7 @@ const CH2_WATER = {
     },
     {
       type: "duel",
+      place: "bay",
       foe: { generate: { level: 4, salt: 3, rank: "boss", modifierCount: 0, regionId: "drowned-coast" }, title: `${VOID_TITLE} serpent` },
       arena: "grotto",
       power: 3,
@@ -184,6 +200,7 @@ const CH2_WATER = {
     },
     {
       type: "scene",
+      place: "bay",
       lines: [
         ["narrator", "Inside the bell: notes. About you. Your deck. How you fight."],
         ["mara", "Signed with an N. She has been studying you."],
@@ -226,6 +243,7 @@ const CH3_EARTH = {
   beats: [
     {
       type: "scene",
+      place: "pass",
       lines: [
         ["narrator", "The High Pass. The rocks are falling — upwards."],
         ["brakk", "PASS IS SHUT."],
@@ -235,6 +253,7 @@ const CH3_EARTH = {
     },
     {
       type: "duel",
+      place: "pass",
       foe: { opponent: "brakk" },
       arena: "stonehold",
       power: 3,
@@ -245,6 +264,7 @@ const CH3_EARTH = {
     },
     {
       type: "scene",
+      place: "pass",
       lines: [
         ["brakk", "Mountain is angry. Roots under it are rotting."],
         ["brakk", "Thornwood creeps up the pass. Black threads in it."],
@@ -252,6 +272,7 @@ const CH3_EARTH = {
     },
     {
       type: "duel",
+      place: "pass",
       foe: { generate: { level: 4, salt: 12, rank: "elite", regionId: "thornwood" }, title: `${VOID_TITLE} bear` },
       arena: "grove",
       power: 3,
@@ -262,6 +283,7 @@ const CH3_EARTH = {
     },
     {
       type: "scene",
+      place: "hollow",
       lines: [
         ["narrator", "Under the roots: the Hollow. Cold. Quiet. Waiting."],
         ["nyx", "Ah. The one from my notes."],
@@ -272,6 +294,7 @@ const CH3_EARTH = {
     },
     {
       type: "duel",
+      place: "hollow",
       foe: { opponent: "nyx" },
       arena: "scar",
       power: 4,
@@ -282,6 +305,7 @@ const CH3_EARTH = {
     },
     {
       type: "scene",
+      place: "pass",
       lines: [
         ["narrator", "Nyx steps into a shadow — and is gone."],
         ["brakk", "SHE FLIES UP. ON THE STORM. TO THE CROWN."],
@@ -301,6 +325,7 @@ const CH4_AIR = {
   beats: [
     {
       type: "scene",
+      place: "skyship",
       lines: [
         ["narrator", "The top of the pass. An airship — and a thief on its rope."],
         ["zephyra", "Lovely notes. Nyx pays well for these."],
@@ -309,6 +334,7 @@ const CH4_AIR = {
     },
     {
       type: "duel",
+      place: "skyship",
       foe: { opponent: "zephyra" },
       arena: "galespire",
       power: 3,
@@ -319,6 +345,7 @@ const CH4_AIR = {
     },
     {
       type: "scene",
+      place: "skyship",
       lines: [
         ["zephyra", "Nyx paid me in void-gold. It's going cold in my pocket."],
         ["zephyra", "Let me go, and I'll fly you up the storm."],
@@ -347,6 +374,7 @@ const CH4_AIR = {
     },
     {
       type: "duel",
+      place: "skyship",
       when: { zephyra: "spared" },
       foe: { generate: { level: 5, salt: 11, rank: "foe", regionId: "stormspire" }, title: `${VOID_TITLE} drake` },
       arena: "galespire",
@@ -358,6 +386,7 @@ const CH4_AIR = {
     },
     {
       type: "duel",
+      place: "summit-storm",
       when: { zephyra: "captured" },
       foe: { generate: { level: 6, salt: 0, rank: "elite", regionId: "stormspire" }, title: `${VOID_TITLE} drake` },
       arena: "bloodmoon",
@@ -369,6 +398,7 @@ const CH4_AIR = {
     },
     {
       type: "scene",
+      place: "summit",
       lines: [
         ["narrator", "The summit. Wind from four ways at once."],
         ["narrator", "The Sovereign — cracked through with void, like ice."],
@@ -378,6 +408,7 @@ const CH4_AIR = {
     },
     {
       type: "duel",
+      place: "summit",
       foe: { opponent: "sovereign" },
       arena: "nexus",
       power: 4,
@@ -389,6 +420,7 @@ const CH4_AIR = {
     },
     {
       type: "scene",
+      place: "summit",
       lines: [
         ["nyx", "Thank you. You weakened it beautifully.", "crown"],
         ["nyx", "Four elements, one tired god. I will unmake them all."],
@@ -400,6 +432,7 @@ const CH4_AIR = {
     },
     {
       type: "duel",
+      place: "summit",
       foe: { opponent: "nyx" },
       arena: "scar",
       power: 5,
@@ -412,6 +445,7 @@ const CH4_AIR = {
     },
     {
       type: "scene",
+      place: "summit",
       lines: [
         ["narrator", "The crown rolls to your feet. Warm. Waiting."],
         ["sovereign", "Return it. I will hold the balance."],
@@ -429,6 +463,7 @@ const CH4_AIR = {
     },
     {
       type: "scene",
+      place: "summit-gold",
       when: { ending: "balance" },
       reward: { title: "Keeper of Balance" },
       lines: [
@@ -438,6 +473,7 @@ const CH4_AIR = {
     },
     {
       type: "scene",
+      place: "summit",
       when: { ending: "crowned" },
       reward: { title: "Crown of the Four Winds" },
       lines: [
@@ -447,6 +483,7 @@ const CH4_AIR = {
     },
     {
       type: "scene",
+      place: "summit-storm",
       when: { ending: "free" },
       reward: { title: "Breaker of Crowns" },
       lines: [
@@ -456,6 +493,7 @@ const CH4_AIR = {
     },
     {
       type: "scene",
+      place: "summit",
       lines: [
         ["narrator", "Where Nyx fell, the summit is torn open: a Rift.", "rift"],
         ["sel", "Things climb out of it. Someone must go down."],

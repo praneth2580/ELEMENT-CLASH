@@ -17,6 +17,7 @@ import Settings from "./pages/Settings";
 import GameDev from "./pages/GameDev";
 import CardGenerator from "./pages/CardGenerator";
 import CardsDemo from "./pages/CardsDemo";
+import ComicLab from "./pages/ComicLab";
 import WorkshopPage from "./features/card-workshop/WorkshopPage";
 import LogViewer from "./pages/LogViewer";
 import CardAnalysis from "./pages/CardAnalysis";
@@ -64,6 +65,7 @@ export function AppRoutes() {
         <Route path="/dev" element={<GameDev />} />
         <Route path="/gen" element={<CardGenerator />} />
         <Route path="/demo" element={<CardsDemo />} />
+        <Route path="/comic" element={<ComicLab />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>

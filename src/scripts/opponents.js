@@ -28,7 +28,7 @@ export const OPPONENTS = [
     ai: { randomChance: 0.4, noise: 8 },
     deck: { rarities: ["Common"] },
     reward: { win: 30, draw: 15, loss: 10, xpWin: 60, xpLoss: 20 },
-    portrait: { bg: ["#2a0c05", "#e8682a"], kind: "human", skin: "#e8c4a0", hair: "#a5451f", head: "messy", outfit: "robe", outfitColor: "#6a2a10", age: "young", mouth: "grin", freckles: true, accent: "#ff9a4a" },
+    portrait: { art: "pip", bg: ["#2a0c05", "#e8682a"], kind: "human", skin: "#e8c4a0", hair: "#a5451f", head: "messy", outfit: "robe", outfitColor: "#6a2a10", age: "young", mouth: "grin", freckles: true, accent: "#ff9a4a" },
     lines: {
       intro: ["Oh! A real duel! Okay, okay — fire is hot, fire is good. Let's go!", "I practised this one in the mirror!"],
       dealtBig: ["Did… did that actually work?!", "Ha! Take THAT! …Sorry. Are you okay?"],
@@ -54,7 +54,7 @@ export const OPPONENTS = [
     ai: { randomChance: 0.12, noise: 3, style: { safety: 1.3, protection: 1.0, damage: 0.9 } },
     deck: { rarities: ["Common", "Uncommon"], composition: { Attack: 8, Defend: 6, Heal: 6 } },
     reward: { win: 40, draw: 20, loss: 12, xpWin: 80, xpLoss: 25 },
-    portrait: { bg: ["#03111c", "#2aa3d6"], kind: "human", skin: "#b98260", hair: "#e8e2d4", head: "hood", outfit: "robe", outfitColor: "#0c3a48", age: "old", mouth: "calm", accent: "#7fdcff" },
+    portrait: { art: "mara", bg: ["#03111c", "#2aa3d6"], kind: "human", skin: "#b98260", hair: "#e8e2d4", head: "hood", outfit: "robe", outfitColor: "#0c3a48", age: "old", mouth: "calm", accent: "#7fdcff" },
     lines: {
       intro: ["The tide is patient. So am I.", "Breathe. Then strike — if you must."],
       dealtBig: ["Even still water can drown.", "The current turns."],
@@ -80,7 +80,7 @@ export const OPPONENTS = [
     ai: { randomChance: 0.08, noise: 2, style: { damage: 1.35, safety: 0.75, protection: 0.3 } },
     deck: { rarities: ["Common", "Uncommon"], composition: { Attack: 14, Defend: 3, Heal: 3 } },
     reward: { win: 50, draw: 25, loss: 15, xpWin: 100, xpLoss: 30 },
-    portrait: { bg: ["#1d180c", "#9a8a4a"], kind: "monster", species: "troll", skin: "#7a7f6a", accent: "#ffb347" },
+    portrait: { art: "brakk", bg: ["#1d180c", "#9a8a4a"], kind: "monster", species: "troll", skin: "#7a7f6a", accent: "#ffb347" },
     lines: {
       intro: ["BRAKK SMASH. Then Brakk talk. Mostly smash.", "Stand still. This hurts less."],
       dealtBig: ["HA! FELT THAT, DID YOU?", "Rocks don't miss!"],
@@ -106,7 +106,7 @@ export const OPPONENTS = [
     ai: { randomChance: 0.04, noise: 1.2, style: { dot: 1.4, buff: 0.8, aura: 0.25, protection: 0.7 } },
     deck: { rarities: ["Common", "Uncommon", "Rare"] },
     reward: { win: 60, draw: 30, loss: 18, xpWin: 120, xpLoss: 35 },
-    portrait: { bg: ["#0c1320", "#b7dbe8"], kind: "human", skin: "#d9a77f", hair: "#1b1410", head: "bandana", mask: true, outfit: "leather", scar: true, mouth: "smirk", accent: "#a8e4f0" },
+    portrait: { art: "zephyra", bg: ["#0c1320", "#b7dbe8"], kind: "human", skin: "#d9a77f", hair: "#1b1410", head: "bandana", mask: true, outfit: "leather", scar: true, mouth: "smirk", accent: "#a8e4f0" },
     lines: {
       intro: ["Ooh, a new playmate! Try to keep up~", "Did you feel that breeze? That was me, sizing you up."],
       dealtBig: ["Whoosh! Didn't see that coming, did you?", "Oops~ Was that your HP?"],
@@ -136,7 +136,7 @@ export const OPPONENTS = [
       rarityWeights: { Common: 0.5, Uncommon: 1.5, Rare: 4, Epic: 6 },
     },
     reward: { win: 80, draw: 40, loss: 20, xpWin: 150, xpLoss: 40 },
-    portrait: { bg: ["#2a0805", "#ff5a1f"], kind: "beast", species: "drake", skin: "#5a1a0e", accent: "#ff7a2f", crowned: true },
+    portrait: { art: "ignis", bg: ["#2a0805", "#ff5a1f"], kind: "beast", species: "drake", skin: "#5a1a0e", accent: "#ff7a2f", crowned: true },
     lines: {
       intro: ["Pip speaks of you. Let us see if the praise is earned.", "Kneel to the flame — or burn standing."],
       dealtBig: ["Embers become infernos.", "Feel the heat of the Court."],
@@ -167,7 +167,7 @@ export const OPPONENTS = [
       rarityWeights: { Common: 1, Uncommon: 2, Rare: 4, Epic: 6, Legendary: 8 },
     },
     reward: { win: 100, draw: 50, loss: 25, xpWin: 180, xpLoss: 45 },
-    portrait: { bg: ["#0b0716", "#7c3aed"], kind: "monster", species: "lich", skin: "#c9c2ad", accent: "#c084fc" },
+    portrait: { art: "nyx", bg: ["#0b0716", "#7c3aed"], kind: "monster", species: "lich", skin: "#c9c2ad", accent: "#c084fc" },
     lines: {
       intro: ["I have already seen your deck. I have already seen your defeat.", "Elements are tools. You are merely holding them wrong."],
       dealtBig: ["Predictable.", "As calculated."],
@@ -199,7 +199,7 @@ export const OPPONENTS = [
       rarityWeights: { Common: 1, Uncommon: 2, Rare: 3, Epic: 4, Legendary: 5 },
     },
     reward: { win: 200, draw: 80, loss: 30, xpWin: 300, xpLoss: 60 },
-    portrait: { bg: ["#0c0d12", "#e2c46c"], kind: "monster", species: "sovereign", skin: "#3a3a40", accent: "#fde68a" },
+    portrait: { art: "sovereign", bg: ["#0c0d12", "#e2c46c"], kind: "monster", species: "sovereign", skin: "#3a3a40", accent: "#fde68a" },
     lines: {
       intro: ["Fire. Water. Earth. Air. I am all of them. What are you?", "Another challenger climbs the mountain. Another falls."],
       dealtBig: ["The elements answer to me.", "Kneel."],

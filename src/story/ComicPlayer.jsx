@@ -6,6 +6,9 @@ import { prefetchLines, say, sfx, stopVoice, useVoiceSpeaking } from "../audio";
 import LegendArt from "./LegendArt";
 import SceneBackdrop from "./SceneBackdrop";
 import { speakerInfo } from "./speakers";
+import { CAST, CastFigure, hasComicArt } from "./comic/cast";
+import { moodFor } from "./comic/ink";
+import { PlaceArt, hasPlace } from "./comic/places";
 
 // Story scenes as motion comics: every line is a panel, and the scene plays
 // itself like a short video — each panel holds for as long as its line takes
@@ -23,24 +26,71 @@ export const panelDuration = (text = "", art = null) => Math.min(6500, Math.max(
 
 const isShout = (text) => /[A-Z]{3}/.test(text) && text === text.toUpperCase();
 
+/** Manga focus lines: thin ink wedges rushing in from the edges toward (cx, cy) — for shouts. */
+function FocusLines({ cx = 50, cy = 40 }) {
+  const wedges = [];
+  for (let i = 0; i < 48; i++) {
+    const a = (i / 48) * Math.PI * 2 + (i % 3) * 0.02;
+    const inner = 38 + (i % 4) * 6;
+    const spread = 0.012 + (i % 5) * 0.004;
+    const p = (r, d) => `${cx + Math.cos(a + d) * r},${cy + Math.sin(a + d) * r * 0.62}`;
+    wedges.push(<path key={i} d={`M${p(inner, 0)} L${p(160, -spread)} L${p(160, spread)} Z`} />);
+  }
+  return (
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="comic-focus pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
+      <g fill="#17111f" opacity="0.55">{wedges}</g>
+    </svg>
+  );
+}
+
+/** How a line is framed: a close-up for shouts and every few lines, otherwise a medium shot. */
+const shotFor = (text, index) => (isShout(text) ? "close" : index % 4 === 2 ? "close" : "medium");
+
+/** A character in the scene: their inked bust standing in it (or their portrait, for those without comic art). */
+function Figure({ who, text, role, right, shot, art }) {
+  if (who?.id && hasComicArt(who.id)) {
+    const mood = role === "speaker" ? moodFor(text, CAST[who.id].usual) : CAST[who.id].usual;
+    const size = role === "partner" ? "is-partner" : shot === "close" ? "is-close" : art ? "is-small" : "";
+    return (
+      <div className={`comic-figure is-cast absolute ${size} ${right ? "right-[2%] from-right" : "left-[2%] from-left"}`}>
+        <CastFigure id={who.id} mood={mood} className="h-full w-full" title={who.name} />
+      </div>
+    );
+  }
+  if (!who?.portrait) return null;
+  return (
+    <div className={`comic-figure absolute bottom-[4%] aspect-square ${role === "partner" ? "is-partner h-[30%]" : art ? "h-[30%]" : "h-[44%]"} ${right ? "right-[4%] from-right" : "left-[4%] from-left"}`}>
+      <Portrait portrait={who.portrait} size={120} title={who.name} className="h-full w-full" />
+    </div>
+  );
+}
+
 /**
  * One comic panel. `speaker` is who talks (speakerInfo) — null for a caption;
  * `partner` is whoever they talk to, shown smaller across the panel.
- * `fill`: fill the parent (full-screen cinema) instead of a 4:3 frame — the
- * scene's backdrop fills the screen and any illustration sits on it, whole.
+ * `place`: where the scene is (comic/places.jsx) — the panel becomes a drawn
+ * scene with the characters standing in it; without one, the old backdrop.
+ * `art`: a lore illustration, set into the scene as an inset panel.
+ * `fill`: fill the parent (full-screen cinema) instead of a 4:3 frame.
+ * `index`: the line's number in its scene (varies the camera).
  */
-export function ComicPanel({ text, speaker = null, partner = null, art = null, element = "Neutral", seed = "panel", fill = false, className = "" }) {
+export function ComicPanel({ text, speaker = null, partner = null, art = null, element = "Neutral", seed = "panel", fill = false, place = null, index = 0, className = "" }) {
   const caption = !speaker;
   const right = speaker?.side === "right";
   // The partner stands across from the speaker (or, under a caption, in the speaker's place).
   const partnerRight = speaker ? !right : partner?.side === "right";
+  const drawn = Boolean(place && hasPlace(place));
+  const shot = shotFor(text, index);
+  const shout = !caption && isShout(text);
   return (
     <figure
-      className={`comic-panel relative overflow-hidden ${fill ? "is-fill h-full w-full" : "aspect-[4/3]"} ${className}`}
+      className={`comic-panel relative overflow-hidden ${fill ? "is-fill h-full w-full" : "aspect-[4/3]"} ${drawn ? "is-drawn" : ""} ${className}`}
       aria-label={caption ? text : `${speaker.name}: ${text}`}
     >
-      <div className="comic-pan absolute inset-0">
-        {fill ? (
+      <div className={`comic-pan absolute inset-0 ${drawn && shot === "close" && !caption ? "is-close" : ""}`}>
+        {drawn ? (
+          <PlaceArt place={place} className="absolute inset-0 h-full w-full" />
+        ) : fill ? (
           <>
             <SceneBackdrop element={element} seed={seed} className="absolute inset-0 h-full w-full" />
             {art && <LegendArt scene={art} className="absolute inset-0 h-full w-full" />}
@@ -51,23 +101,21 @@ export function ComicPanel({ text, speaker = null, partner = null, art = null, e
           <SceneBackdrop element={element} seed={seed} className="h-full w-full" />
         )}
       </div>
-      {(!art || fill) && <div className={`pointer-events-none absolute inset-0 ${fill ? "comic-vignette" : "bg-slate-950/25"}`} />}
+      {drawn && art && (
+        <div className="comic-inset absolute">
+          <LegendArt scene={art} className="block h-full w-full" />
+        </div>
+      )}
+      {(!art || fill || drawn) && <div className={`pointer-events-none absolute inset-0 ${fill || drawn ? "comic-vignette" : "bg-slate-950/25"}`} />}
+      {shout && drawn && <FocusLines cx={right ? 74 : 26} cy={44} />}
 
-      {partner && (
-        <div className={`comic-figure absolute bottom-[4%] aspect-square ${speaker ? "is-partner h-[30%]" : "h-[44%]"} ${partnerRight ? "right-[4%] from-right" : "left-[4%] from-left"}`}>
-          <Portrait portrait={partner.portrait} size={120} title={partner.name} className="h-full w-full" />
-        </div>
-      )}
-      {speaker?.portrait && (
-        <div className={`comic-figure absolute bottom-[4%] aspect-square ${art ? "h-[30%]" : "h-[44%]"} ${right ? "right-[4%] from-right" : "left-[4%] from-left"}`}>
-          <Portrait portrait={speaker.portrait} size={120} title={speaker.name} className="h-full w-full" />
-        </div>
-      )}
+      {partner && <Figure who={partner} text={text} role="partner" right={partnerRight} shot={shot} art={art} />}
+      {speaker && <Figure who={speaker} text={text} role="speaker" right={right} shot={shot} art={art} />}
 
       {caption ? (
         <figcaption className={`comic-caption absolute left-[4%] right-[16%] ${art ? "is-low bottom-[5%]" : "top-[5%]"}`}>{text}</figcaption>
       ) : (
-        <figcaption className={`comic-bubble absolute top-[6%] ${right ? "right-[5%] left-[12%] is-right" : "left-[5%] right-[12%]"} ${isShout(text) ? "is-shout" : ""}`}>
+        <figcaption className={`comic-bubble absolute top-[6%] ${right ? "right-[5%] left-[12%] is-right" : "left-[5%] right-[12%]"} ${shout ? "is-shout" : ""}`}>
           <span className="comic-name">{speaker.name}</span>
           {text}
         </figcaption>
@@ -96,7 +144,7 @@ function cast(lines, playerName) {
  * over the first panel, for a chapter's opening scene; `onExit` adds a way out
  * (and Esc).
  */
-export default function ComicPlayer({ lines, playerName, element = "Neutral", seed = "story", onDone, end, fullscreen = false, label = null, intro = null, onExit = null }) {
+export default function ComicPlayer({ lines, playerName, element = "Neutral", seed = "story", onDone, end, fullscreen = false, label = null, intro = null, onExit = null, place = null }) {
   const [i, setI] = useState(0);
   const [playing, setPlaying] = useState(true);
   const last = i >= lines.length - 1;
@@ -228,6 +276,8 @@ export default function ComicPlayer({ lines, playerName, element = "Neutral", se
             partner={people[i].partner}
             element={element}
             seed={`${seed}-${i}`}
+            place={place}
+            index={i}
             className="is-current"
           />
         </button>
@@ -283,6 +333,8 @@ export default function ComicPlayer({ lines, playerName, element = "Neutral", se
                 partner={people[index].partner}
                 element={element}
                 seed={`${seed}-${index}`}
+                place={place}
+                index={index}
                 className={current ? "is-current" : "is-past hidden sm:block"}
               />
             );

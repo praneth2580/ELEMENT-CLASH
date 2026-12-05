@@ -1,4 +1,6 @@
 import React from "react";
+import { CastDrawing, hasComicArt } from "../story/comic/cast";
+import { InkDefs, useInkIds } from "../story/comic/ink";
 
 // Flat geometric avatars, in the same poster style as the card art: a disc of
 // the character's colour, a figure built from a few solid shapes, no shading,
@@ -28,6 +30,7 @@ function mix(a, b, amount) {
 const shade = (c, n = 0.25) => mix(c, GRAPHITE, n);
 
 export const PLAYER_PORTRAIT = {
+  art: "player",
   bg: ["#0e2356", "#fac602"],
   kind: "human",
   skin: "#d9a77f",
@@ -307,6 +310,17 @@ const BEASTS = {
   ),
 };
 
+/** The main cast's portraits: their inked comic head, in the same tile. */
+function ComicHead({ id }) {
+  const ids = useInkIds();
+  return (
+    <svg x="0" y="0" width="120" height="120" viewBox="45 22 210 210" overflow="hidden">
+      <InkDefs ids={ids} />
+      <CastDrawing id={id} ids={ids} />
+    </svg>
+  );
+}
+
 export default function Portrait({ portrait, size = 96, className = "", title, dim = false }) {
   const p = { accent: "#fac602", skin: "#d9a77f", hair: "#3b2416", bg: ["#0e2356", "#86a8e3"], kind: "human", ...portrait };
   const Subject = p.kind === "monster" ? MONSTERS[p.species] ?? MONSTERS.ghoul : p.kind === "beast" ? BEASTS[p.species] ?? BEASTS.wolf : Human;
@@ -333,7 +347,7 @@ export default function Portrait({ portrait, size = 96, className = "", title, d
       <g clipPath={`url(#${clip})`}>
         <rect width="120" height="120" fill={tile} />
         <circle cx="60" cy="52" r="44" fill={mix(p.bg[1], "#ffffff", 0.3)} opacity="0.55" />
-        <Subject p={p} />
+        {p.art && hasComicArt(p.art) ? <ComicHead id={p.art} /> : <Subject p={p} />}
         <rect x="3" y="3" width="114" height="114" rx="26" fill="none" stroke="#ffffff" strokeOpacity="0.28" strokeWidth="10" transform="translate(0 4)" />
       </g>
       <rect x="3" y="3" width="114" height="114" rx="26" fill="none" stroke="#0b1b45" strokeWidth="6" />

@@ -7,10 +7,9 @@ import { Button, ElementIcon, Modal, Panel, Screen, SectionTitle } from "../comp
 import SceneBackdrop from "../story/SceneBackdrop";
 import ComicPlayer, { ComicPanel } from "../story/ComicPlayer";
 import { speakerInfo } from "../story/speakers";
-import { CHAPTERS, VILLAIN } from "../story/chapters";
+import { CHAPTERS } from "../story/chapters";
 import { ARENAS } from "../scripts/arenas";
-import { getOpponent } from "../scripts/opponents";
-import { allyBoons, currentBeat, currentDuel, sceneLines, storyFinished } from "../scripts/story";
+import { allyBoons, currentBeat, currentDuel, sceneLines, storyDuels, storyFinished } from "../scripts/story";
 import { isDeckPlayable } from "../scripts/progression";
 import { useProfile } from "../state/ProfileContext";
 
@@ -63,7 +62,7 @@ function DuelBeat({ duel, chapter, onFight }) {
   const [deckId, setDeckId] = useState(playable.some((d) => d.id === profile.activeDeckId) ? profile.activeDeckId : playable[0]?.id);
   const [speakerId, text] = sceneLines([beat.intro], profile.story.flags, profile.playerName)[0] ?? [];
   const arena = ARENAS[duel.arena];
-  const foeFigure = { name: opponent.shortName ?? opponent.name, portrait: opponent.portrait, side: "left" };
+  const foeFigure = { id: opponent.id, name: opponent.shortName ?? opponent.name, portrait: opponent.portrait, side: "left" };
   const speaker = speakerId && speakerId !== "narrator" ? speakerInfo(speakerId, profile.playerName) : null;
   const foeSpeaks = speakerId === opponent.id;
 
@@ -75,6 +74,7 @@ function DuelBeat({ duel, chapter, onFight }) {
           speaker={speaker}
           partner={foeSpeaks ? null : foeFigure}
           element={chapter.element}
+          place={beat.place}
           seed={`${chapter.id}-duel-${duel.index}`}
         />
       )}
@@ -128,53 +128,90 @@ function DuelBeat({ duel, chapter, onFight }) {
   );
 }
 
-/** The four chapters as one timeline, running into the villain at the end. */
-function StoryTimeline({ story }) {
-  const villain = getOpponent(VILLAIN);
-  const finished = storyFinished(story);
-  const reached = story.met.includes(VILLAIN) || finished;
+/** One duel on the timeline: the foe's portrait (or a locked "?"), their name, how hard it is, and where you are. */
+function DuelNode({ duel }) {
+  const { status, opponent, power } = duel;
+  const known = Boolean(opponent);
+  const label = known ? opponent.shortName ?? opponent.name : "???";
+  return (
+    <li className="flex w-[4.75rem] shrink-0 flex-col items-center gap-1 text-center" aria-label={`${label}: ${status === "done" ? "won" : status === "next" ? "next duel" : "not reached yet"}`}>
+      <span className={`relative rounded-[1.1rem] ${status === "next" ? "shadow-[0_0_0_3px_#fac602,0_0_18px_rgba(250,198,2,.55)]" : ""}`}>
+        {known ? (
+          <Portrait portrait={opponent.portrait} size={56} title={label} />
+        ) : (
+          <span className="grid h-14 w-14 place-items-center rounded-[1.1rem] border-[3px] border-outline bg-muted-500 shadow-[inset_0_-4px_0_#2a2c4d]">
+            <Icon name="lock" className="text-slate-300" />
+          </span>
+        )}
+        {status === "done" && (
+          <span className="absolute -bottom-1 -right-1 grid h-6 w-6 place-items-center rounded-full border-[3px] border-outline bg-emerald-500 text-white">
+            <Icon name="check" strokeWidth={4} className="text-xs" />
+          </span>
+        )}
+        {duel.final && known && <Icon name="crown" className="absolute -top-3 left-1/2 -translate-x-1/2 text-amber-400 drop-shadow-[0_1px_0_#0b1b45]" />}
+      </span>
+      <span className={`w-full truncate text-[11px] font-black leading-tight ${known ? "text-white" : "text-slate-400"}`}>{label}</span>
+      {status === "next" ? (
+        <span className="rounded-full bg-amber-400 px-1.5 text-[10px] font-black uppercase text-slate-950">Next</span>
+      ) : (
+        <span className="flex gap-0.5" aria-hidden="true">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <span key={n} className={`h-1.5 w-2 rounded-full ${n <= power && status !== "locked" ? (power >= 5 ? "bg-violet-500" : power >= 4 ? "bg-rose-500" : "bg-amber-400") : "bg-slate-700"}`} />
+          ))}
+        </span>
+      )}
+    </li>
+  );
+}
+
+/** The story as a timeline: each chapter, and every duel in it — won, next, or still to come. */
+export function StoryTimeline({ story }) {
+  const chapters = storyDuels(story);
   return (
     <Panel className="p-4 sm:p-5">
       <SectionTitle icon="book">The timeline</SectionTitle>
-      <ol className="relative grid grid-cols-5 gap-1 text-center">
-        <li aria-hidden="true" className="pointer-events-none absolute left-[10%] right-[10%] top-[18px] h-2.5 rounded-full border-2 border-outline bg-slate-950" />
-        {CHAPTERS.map((c, i) => {
-          const done = story.completed.includes(c.id);
-          const current = i === story.chapter;
-          const open = done || current;
+      <ol className="relative space-y-3">
+        {/* the line running down through the chapters */}
+        <li aria-hidden="true" className="pointer-events-none absolute bottom-6 left-[22px] top-6 w-2.5 rounded-full border-2 border-outline bg-slate-950" />
+        {chapters.map(({ chapter, number, status, duels }) => {
+          const open = status !== "locked";
           return (
-            <li key={c.id} className="relative flex flex-col items-center gap-1">
+            <li key={chapter.id} className="relative flex gap-3">
               <span
-                className={`grid h-11 w-11 place-items-center rounded-full border-[3px] border-outline text-xl ${
-                  current
+                className={`relative z-[1] grid h-11 w-11 shrink-0 place-items-center rounded-full border-[3px] border-outline text-xl ${
+                  status === "current"
                     ? "bg-amber-400 shadow-[inset_0_-4px_0_#d48a00,inset_0_3px_0_rgba(255,255,255,.4),0_0_0_3px_#fff]"
-                    : done
+                    : status === "done"
                     ? "bg-[#1f86ff] shadow-[inset_0_-4px_0_#0b58c2,inset_0_3px_0_rgba(255,255,255,.35)]"
                     : "bg-muted-500 shadow-[inset_0_-4px_0_#2a2c4d]"
                 }`}
               >
                 {open ? (
                   <span className="grid h-7 w-7 place-items-center rounded-full bg-slate-950">
-                    <ElementIcon element={c.element} />
+                    <ElementIcon element={chapter.element} />
                   </span>
                 ) : (
                   <Icon name="lock" className="text-slate-300" />
                 )}
               </span>
-              <span className="text-[11px] font-black uppercase tracking-wide text-amber-400">
-                <span className="sm:hidden">Ch {i + 1}</span>
-                <span className="hidden sm:inline">Chapter {i + 1}</span>
-              </span>
-              <span className={`text-xs font-black leading-tight sm:text-sm ${open ? "text-white" : "text-slate-400"}`}>{open ? c.title : "???"}</span>
-              {done && <Icon name="check" strokeWidth={3.5} className="text-sm text-emerald-400 drop-shadow-[0_1px_0_#0b1b45]" />}
+              <div className="min-w-0 flex-1 rounded-[1rem] border-[3px] border-outline bg-slate-900/80 p-2.5 shadow-[inset_0_-3px_0_rgba(0,0,0,.25)]">
+                <div className="mb-2 flex items-baseline gap-2">
+                  <span className="text-[11px] font-black uppercase tracking-wide text-amber-400">Chapter {number + 1}</span>
+                  <span className={`truncate text-sm font-black ${open ? "text-white" : "text-slate-400"}`}>{open ? chapter.title : "???"}</span>
+                  {status === "done" && <Icon name="check" strokeWidth={3.5} className="text-sm text-emerald-400" />}
+                  <span className="ml-auto shrink-0 text-[11px] font-extrabold text-slate-400">
+                    {duels.filter((d) => d.status === "done").length}/{duels.length} duels
+                  </span>
+                </div>
+                <ol className="flex gap-1.5 overflow-x-auto pb-1">
+                  {duels.map((d) => (
+                    <DuelNode key={d.index} duel={d} />
+                  ))}
+                </ol>
+              </div>
             </li>
           );
         })}
-        <li className="relative flex flex-col items-center gap-1">
-          <Portrait portrait={villain.portrait} size={44} title={reached ? villain.name : "Unknown"} dim={!reached} className="h-11 w-11" />
-          <span className="text-[11px] font-black uppercase tracking-wide text-fuchsia-300">The end</span>
-          <span className={`text-xs font-black leading-tight sm:text-sm ${reached ? "text-fuchsia-300" : "text-slate-400"}`}>{reached ? villain.shortName ?? villain.name : "???"}</span>
-        </li>
       </ol>
     </Panel>
   );
@@ -216,6 +253,7 @@ export default function Story() {
         lines={reply.lines}
         playerName={playerName}
         element={reply.chapter.element}
+        place={reply.place}
         seed={`${reply.chapter.id}-reply`}
         onDone={() => setReply(null)}
       />
@@ -248,6 +286,7 @@ export default function Story() {
         lines={lines}
         playerName={playerName}
         element={chapter.element}
+        place={beat.place}
         seed={beatKey}
         onDone={() => !beat.choice && advanceStory()}
         end={
@@ -256,7 +295,7 @@ export default function Story() {
               choice={beat.choice}
               onChoose={(o) => {
                 const lines = sceneLines(o.reply ?? [], { ...story.flags, ...o.set }, playerName);
-                if (lines.length) setReply({ lines, chapter });
+                if (lines.length) setReply({ lines, chapter, place: beat.place });
                 chooseStory(o.id);
               }}
             />
