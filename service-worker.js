@@ -21,7 +21,7 @@
  * VERSION is stamped from package.json at build time (tools/stamp-build.mjs),
  * so every deploy gets fresh caches and the old ones are dropped.
  */
-const VERSION = "v1.1.0"; // replaced with "v<package version>" in build/service-worker.js
+const VERSION = "v1.2.0"; // replaced with "v<package version>" in build/service-worker.js
 const SHELL_CACHE = `ec-shell-${VERSION}`;
 const ASSET_CACHE = `ec-assets-${VERSION}`;
 const SCOPE = self.registration.scope; // e.g. https://host/ELEMENT-CLASH/
@@ -122,6 +122,8 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
 
   if (url.pathname.endsWith("/version.json")) return; // straight to the network
+  // Music streams in with range requests, which a cached copy can't answer: the browser's own cache handles it.
+  if (url.pathname.includes("/music/")) return;
 
   if (request.mode === "navigate" && url.href.startsWith(SCOPE)) {
     event.respondWith(networkFirst(request));
