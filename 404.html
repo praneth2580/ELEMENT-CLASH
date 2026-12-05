@@ -1,17 +1,19 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="utf-8">
-    <title>Redirecting...</title>
+    <meta name="robots" content="noindex">
+    <title>Elementide</title>
     <script>
-      // Get the current URL path after your basename ("/ELEMENT-CLASH")
-      const path = window.location.pathname.replace('/ELEMENT-CLASH', '');
-      
-      // Redirect to index.html but preserve the path in the hash
-      window.location.replace('/ELEMENT-CLASH/#' + path + window.location.search);
+      // GitHub Pages serves this for any address it doesn't know. The game's
+      // screens live after the # (HashRouter), so turn the unknown path into a
+      // screen in the game at /play/: /ELEMENT-CLASH/collection → /ELEMENT-CLASH/play/#/collection.
+      var base = "/ELEMENT-CLASH";
+      var path = window.location.pathname.replace(base, "").replace(/^\/play/, "");
+      window.location.replace(base + "/play/#" + (path || "/") + window.location.search);
     </script>
   </head>
   <body>
-    <h1>Redirecting...</h1>
+    <p>Taking you to <a href="/ELEMENT-CLASH/play/">Elementide</a>…</p>
   </body>
 </html>

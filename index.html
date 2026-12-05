@@ -1,16 +1,999 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/><title>Element Clash — a free fantasy card battler of the four elements</title><meta name="description" content="Element Clash is a free fantasy card game you play in your browser. Chain fire, water, earth and air into combos, follow the story, duel rivals and see how deep you can go in the endless Rift."/><link rel="canonical" href="https://praneth2580.github.io/ELEMENT-CLASH/"/><meta name="robots" content="index, follow"/><link rel="icon" href="/ELEMENT-CLASH/favicon.ico?v=1e5b060b" sizes="48x48"/><link rel="icon" href="/ELEMENT-CLASH/logo-small.svg?v=1e5b060b" type="image/svg+xml"/><link rel="apple-touch-icon" href="/ELEMENT-CLASH/logos/ios/180.png?v=1e5b060b"/><link rel="manifest" href="/ELEMENT-CLASH/manifest.json"/><meta name="theme-color" content="#1f6fe0"/><meta name="application-name" content="Element Clash"/><meta name="mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/><meta name="apple-mobile-web-app-title" content="Element Clash"/><meta property="og:type" content="website"/><meta property="og:site_name" content="Element Clash"/><meta property="og:title" content="Element Clash — a card duel of the four elements"/><meta property="og:description" content="Chain fire, water, earth and air into combos. A story campaign, rival duels and an endless Rift. Free, in your browser."/><meta property="og:url" content="https://praneth2580.github.io/ELEMENT-CLASH/"/><meta property="og:image" content="https://praneth2580.github.io/ELEMENT-CLASH/og-image.png"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:alt" content="The Element Clash emblem: a compass star with points of fire, air, water and earth around a gold heart"/><meta property="og:locale" content="en_GB"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Element Clash — a card duel of the four elements"/><meta name="twitter:description" content="Chain fire, water, earth and air into combos. A story campaign, rival duels and an endless Rift. Free, in your browser."/><meta name="twitter:image" content="https://praneth2580.github.io/ELEMENT-CLASH/og-image.png"/><meta name="twitter:image:alt" content="The Element Clash emblem: a compass star with points of fire, air, water and earth around a gold heart"/><script type="application/ld+json">{
+<!DOCTYPE html>
+<!--
+  The marketing landing page. In production builds tools/build-site.mjs makes
+  this the site root (index.html) and moves the game to play/; https://praneth2580.github.io/ELEMENT-CLASH is
+  filled in from REACT_APP_SITE_URL. While developing, it's at /landing.html.
+
+  It is never shown inside the game: installed apps (standalone display) and
+  old game links (#/…) are sent straight on to play/ by the first script below,
+  before anything is drawn. Plain HTML and CSS — no framework — so it loads
+  fast and search engines read all of it.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <script>
+      (function () {
+        var mm = function (q) {
+          return window.matchMedia && window.matchMedia(q).matches;
+        };
+        var installed = mm("(display-mode: standalone)") || mm("(display-mode: fullscreen)") || mm("(display-mode: minimal-ui)") || mm("(display-mode: window-controls-overlay)") || window.navigator.standalone === true;
+        if (installed || /^#\//.test(window.location.hash)) window.location.replace("play/" + window.location.hash);
+      })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Elementide — Free Elemental Card Battler in Your Browser</title>
+    <meta
+      name="description"
+      content="Elementide is a free card game of fire, water, earth and air. Build a deck, follow the story, duel voiced rivals and climb the endless Rift. No download."
+    />
+    <link rel="canonical" href="https://praneth2580.github.io/ELEMENT-CLASH/" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#1f6fe0" />
+    <meta name="keywords" content="elemental card game, free card battler, browser card game, deck building game, fantasy card game, four elements, roguelike card game, offline card game" />
+
+    <link rel="icon" href="favicon.ico?v=1e5b060b" sizes="48x48" />
+    <link rel="icon" href="logo-small.svg?v=1e5b060b" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="logos/ios/180.png?v=1e5b060b" />
+    <link rel="manifest" href="manifest.json" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Elementide" />
+    <meta property="og:title" content="Elementide — free elemental card battler" />
+    <meta property="og:description" content="Chain fire, water, earth and air into combos. A story campaign, voiced rivals and an endless Rift. Free, in your browser." />
+    <meta property="og:url" content="https://praneth2580.github.io/ELEMENT-CLASH/" />
+    <meta property="og:image" content="https://praneth2580.github.io/ELEMENT-CLASH/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Elementide: a card duel of the four elements — play free in your browser" />
+    <meta property="og:locale" content="en_GB" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Elementide — free elemental card battler" />
+    <meta name="twitter:description" content="Chain fire, water, earth and air into combos. A story campaign, voiced rivals and an endless Rift. Free, in your browser." />
+    <meta name="twitter:image" content="https://praneth2580.github.io/ELEMENT-CLASH/og-image.png" />
+    <meta name="twitter:image:alt" content="Elementide: a card duel of the four elements — play free in your browser" />
+
+    <script type="application/ld+json">
+      {
         "@context": "https://schema.org",
-        "@type": "VideoGame",
-        "name": "Element Clash",
-        "url": "https://praneth2580.github.io/ELEMENT-CLASH/",
-        "image": "https://praneth2580.github.io/ELEMENT-CLASH/og-image.png",
-        "description": "A free fantasy card battler played in the browser. Build decks of fire, water, earth and air cards, chain elements into combos, follow a story campaign, duel rivals and climb the endless Rift.",
-        "genre": ["Card game", "Deck-building", "Strategy", "Fantasy"],
-        "gamePlatform": ["Web browser", "Android", "iOS", "Windows", "macOS", "Linux"],
-        "applicationCategory": "GameApplication",
-        "operatingSystem": "Any (web browser)",
-        "playMode": "SinglePlayer",
-        "inLanguage": "en",
-        "isAccessibleForFree": true,
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
-      }</script><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/><link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet"/><style>body,html{margin:0;background:#1f6fe0}.boot{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.75rem;padding:2rem 1.25rem;box-sizing:border-box;text-align:center;color:#d8e6ff;font-family:Nunito,system-ui,sans-serif;font-weight:700;background:linear-gradient(180deg,#2b84f3 0,#1f6fe0 40%,#1450c4 100%)}.boot img{width:5.5rem;height:5.5rem}.boot h1{margin:.5rem 0 0;font:400 2.4rem/1.1 "Lilita One",system-ui,sans-serif;letter-spacing:.01em;color:#fff;text-shadow:0 3px 0 #0b1b45,2px 2px 0 #0b1b45,-2px 2px 0 #0b1b45,2px -2px 0 #0b1b45,-2px -2px 0 #0b1b45,0 5px 0 #0b1b45}.boot p{margin:0;max-width:30rem;font-size:.95rem;line-height:1.5}.boot ul{margin:.25rem 0 0;padding:0;list-style:none;font-size:.85rem;line-height:1.6;color:#aec8f5}.boot .loading{position:relative;width:10rem;height:1rem;margin-top:1rem;overflow:hidden;border-radius:1rem;border:3px solid #0b1b45;background:#0e2356;font-size:0}.boot .loading::after{content:"";position:absolute;inset:0;width:40%;border-radius:1rem;background:#fac602;box-shadow:inset 0 -3px 0 #d48a00,inset 0 2px 0 rgba(255,255,255,.5);animation:boot-load 1.1s ease-in-out infinite}@keyframes boot-load{from{transform:translateX(-100%)}to{transform:translateX(250%)}}@media (prefers-reduced-motion:reduce){.boot .loading::after{animation:none}}</style><script defer="defer" src="/ELEMENT-CLASH/static/js/main.870cbf1d.js"></script><link href="/ELEMENT-CLASH/static/css/main.0a21885b.css" rel="stylesheet"></head><body><div id="root"><main class="boot"><img src="/ELEMENT-CLASH/logo.svg?v=1e5b060b" alt="Element Clash emblem" width="120" height="120"/><h1>Element Clash</h1><p>A free fantasy card battler of the four elements. Chain fire, water, earth and air into combos and outplay your rivals.</p><ul><li>A story campaign with choices and endings</li><li>Duels against rivals, monsters and beasts</li><li>The Rift: endless runs with boons and bosses</li><li>130 cards to collect, upgrade and fuse</li></ul><noscript><p>Element Clash needs JavaScript to play — please turn it on.</p></noscript><div class="loading" aria-live="polite">Loading…</div></main></div></body></html>
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://praneth2580.github.io/ELEMENT-CLASH/#website",
+            "name": "Elementide",
+            "url": "https://praneth2580.github.io/ELEMENT-CLASH/",
+            "inLanguage": "en"
+          },
+          {
+            "@type": "VideoGame",
+            "@id": "https://praneth2580.github.io/ELEMENT-CLASH/#game",
+            "name": "Elementide",
+            "url": "https://praneth2580.github.io/ELEMENT-CLASH/",
+            "image": "https://praneth2580.github.io/ELEMENT-CLASH/og-image.png",
+            "screenshot": ["https://praneth2580.github.io/ELEMENT-CLASH/screenshots/desktop-menu.png", "https://praneth2580.github.io/ELEMENT-CLASH/screenshots/mobile-duel.png", "https://praneth2580.github.io/ELEMENT-CLASH/screenshots/desktop-journey.png"],
+            "description": "A free fantasy card battler played in the browser. Build decks of fire, water, earth and air cards, follow a story campaign with choices and endings, duel rivals with their own personalities and voices, and climb the endless Rift.",
+            "genre": ["Card game", "Deck-building", "Strategy", "Roguelike", "Fantasy"],
+            "gamePlatform": ["Web browser", "Android", "iOS", "Windows", "macOS", "Linux"],
+            "applicationCategory": "GameApplication",
+            "operatingSystem": "Any (web browser)",
+            "playMode": "SinglePlayer",
+            "numberOfPlayers": { "@type": "QuantitativeValue", "value": 1 },
+            "inLanguage": "en",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD", "availability": "https://schema.org/InStock" },
+            "potentialAction": { "@type": "PlayAction", "target": "https://praneth2580.github.io/ELEMENT-CLASH/play/" }
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://praneth2580.github.io/ELEMENT-CLASH/#faq",
+            "mainEntity": [
+              { "@type": "Question", "name": "Is Elementide free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Elementide is completely free to play, with no ads and nothing to buy. Every card is earned by playing." } },
+              { "@type": "Question", "name": "Do I need to download anything?", "acceptedAnswer": { "@type": "Answer", "text": "No. Elementide runs in your web browser on phones, tablets and computers. You can also install it as an app from the browser to play full-screen from your home screen or desktop." } },
+              { "@type": "Question", "name": "Does Elementide work offline?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Once it has loaded, Elementide keeps working without an internet connection, especially when installed as an app." } },
+              { "@type": "Question", "name": "Do I need an account to save my progress?", "acceptedAnswer": { "@type": "Answer", "text": "No account is needed. Your progress, collection and decks are saved in your browser on your device." } },
+              { "@type": "Question", "name": "Is there multiplayer?", "acceptedAnswer": { "@type": "Answer", "text": "Elementide is a single-player game: you duel AI rivals with their own personalities, play the story campaign and take on the endless Rift." } },
+              { "@type": "Question", "name": "How do the elements work?", "acceptedAnswer": { "@type": "Answer", "text": "Each element beats another: Fire beats Air, Air beats Earth, Earth beats Water and Water beats Fire. Attacks of the stronger element hit harder, so the right card at the right time wins duels." } }
+            ]
+          }
+        ]
+      }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="preload" as="image" href="screenshots/desktop-menu.png" fetchpriority="high" />
+
+    <style>
+      :root {
+        --field: #1f6fe0;
+        --field-hi: #2b84f3;
+        --field-lo: #1450c4;
+        --navy: #0b1b45;
+        --panel: #15306a;
+        --panel-hi: #1e3d7d;
+        --well: #0e2356;
+        --text: #f4f8ff;
+        --mute: #aec8f5;
+        --gold: #fac602;
+        --gold-lip: #d48a00;
+        --fire: #ff6a1a;
+        --water: #1e88ff;
+        --earth: #53ce17;
+        --air: #3dd8f5;
+        --violet: #8b5cf6;
+        --radius: 1.25rem;
+        --gutter: 16px;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--field) linear-gradient(180deg, var(--field-hi) 0, var(--field) 600px, var(--field-lo) 100%);
+        color: var(--text);
+        font: 700 1rem/1.6 Nunito, system-ui, -apple-system, "Segoe UI", sans-serif;
+        overflow-x: hidden;
+      }
+      img {
+        max-width: 100%;
+        height: auto;
+        display: block;
+      }
+      a {
+        color: inherit;
+      }
+      .wrap {
+        width: 100%;
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 var(--gutter);
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: "Lilita One", system-ui, sans-serif;
+        font-weight: 400;
+        line-height: 1.1;
+        letter-spacing: 0.01em;
+        margin: 0;
+      }
+      .ink {
+        color: #fff;
+        text-shadow: 0 3px 0 var(--navy), 2px 2px 0 var(--navy), -2px 2px 0 var(--navy), 2px -2px 0 var(--navy), -2px -2px 0 var(--navy), 0 5px 0 var(--navy);
+      }
+      p {
+        margin: 0;
+      }
+      .skip {
+        position: absolute;
+        left: -999px;
+        top: 8px;
+        z-index: 10;
+        background: var(--gold);
+        color: var(--navy);
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: 3px solid var(--navy);
+      }
+      .skip:focus {
+        left: 8px;
+      }
+      :focus-visible {
+        outline: 3px solid var(--gold);
+        outline-offset: 3px;
+      }
+
+      /* buttons: chunky, outlined, with a lip */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 52px;
+        padding: 0.7rem 1.5rem;
+        border: 3px solid var(--navy);
+        border-radius: 1rem;
+        font: 400 1.15rem/1 "Lilita One", system-ui, sans-serif;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        text-decoration: none;
+        color: #fff;
+        text-shadow: 0 2px 0 var(--navy);
+        transition: transform 0.12s ease, box-shadow 0.12s ease;
+        white-space: nowrap;
+      }
+      .btn:active {
+        transform: translateY(3px);
+      }
+      .btn-gold {
+        background: var(--gold);
+        box-shadow: inset 0 -5px 0 var(--gold-lip), inset 0 3px 0 rgba(255, 255, 255, 0.45), 0 5px 0 var(--navy);
+      }
+      .btn-gold:active {
+        box-shadow: inset 0 -3px 0 var(--gold-lip), 0 2px 0 var(--navy);
+      }
+      .btn-blue {
+        background: var(--water);
+        box-shadow: inset 0 -5px 0 #0b58c2, inset 0 3px 0 rgba(255, 255, 255, 0.3), 0 5px 0 var(--navy);
+      }
+      .btn-sm {
+        min-height: 42px;
+        padding: 0.45rem 1rem;
+        font-size: 0.95rem;
+      }
+
+      .panel {
+        background: var(--panel);
+        border: 3px solid var(--navy);
+        border-radius: var(--radius);
+        box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.09), inset 0 -4px 0 rgba(0, 0, 0, 0.18), 0 5px 0 rgba(11, 27, 69, 0.55);
+      }
+
+      /* header */
+      .top {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: rgba(21, 48, 106, 0.92);
+        backdrop-filter: blur(8px);
+        border-bottom: 3px solid var(--navy);
+      }
+      .top .wrap {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-height: 64px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-decoration: none;
+        font: 400 1.45rem/1 "Lilita One", system-ui, sans-serif;
+      }
+      .brand img {
+        width: 36px;
+        height: 36px;
+      }
+      .top nav {
+        display: none;
+        margin-left: auto;
+        gap: 1.25rem;
+      }
+      .top nav a {
+        text-decoration: none;
+        color: var(--mute);
+        font-weight: 800;
+      }
+      .top nav a:hover {
+        color: #fff;
+      }
+      .top .btn {
+        margin-left: auto;
+      }
+      @media (min-width: 860px) {
+        .top nav {
+          display: flex;
+        }
+        .top .btn {
+          margin-left: 0.5rem;
+        }
+      }
+
+      /* hero */
+      .hero {
+        padding: 2.5rem 0 3rem;
+      }
+      .hero .wrap {
+        display: grid;
+        gap: 2.25rem;
+        align-items: center;
+      }
+      .eyebrow {
+        display: inline-block;
+        padding: 0.2rem 0.8rem;
+        border: 3px solid var(--navy);
+        border-radius: 999px;
+        background: var(--well);
+        color: var(--gold);
+        font-weight: 900;
+        font-size: 0.8rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .hero h1 {
+        margin-top: 0.9rem;
+        font-size: clamp(3rem, 11vw, 5.25rem);
+      }
+      .hero .lede {
+        margin-top: 0.75rem;
+        font-size: clamp(1.1rem, 3.2vw, 1.35rem);
+        color: #d8e6ff;
+        max-width: 34rem;
+      }
+      .hero .cta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.9rem;
+        margin-top: 1.6rem;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin: 1.4rem 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      .chips li {
+        padding: 0.25rem 0.8rem;
+        border: 3px solid var(--navy);
+        border-radius: 999px;
+        background: rgba(14, 35, 86, 0.7);
+        font-size: 0.85rem;
+        font-weight: 800;
+        color: var(--mute);
+      }
+      .shots {
+        position: relative;
+        padding-bottom: 8%;
+      }
+      .shots .desk {
+        border: 4px solid var(--navy);
+        border-radius: 1rem;
+        box-shadow: 0 8px 0 rgba(11, 27, 69, 0.55);
+        width: 88%;
+      }
+      .shots .phone {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: 30%;
+        border: 4px solid var(--navy);
+        border-radius: 1.2rem;
+        box-shadow: 0 8px 0 rgba(11, 27, 69, 0.55);
+        transform: rotate(4deg);
+      }
+      @media (min-width: 900px) {
+        .hero {
+          padding: 4rem 0 4.5rem;
+        }
+        .hero .wrap {
+          grid-template-columns: 1fr 1.1fr;
+        }
+      }
+
+      /* sections */
+      section {
+        padding: 3.25rem 0;
+      }
+      .section-head {
+        text-align: center;
+        max-width: 42rem;
+        margin: 0 auto 2rem;
+      }
+      .section-head h2 {
+        font-size: clamp(2rem, 6vw, 2.75rem);
+      }
+      .section-head p {
+        margin-top: 0.75rem;
+        color: #d8e6ff;
+      }
+      .band {
+        background: rgba(11, 27, 69, 0.28);
+        border-top: 3px solid rgba(11, 27, 69, 0.45);
+        border-bottom: 3px solid rgba(11, 27, 69, 0.45);
+      }
+
+      .about {
+        display: grid;
+        gap: 1.5rem;
+        align-items: center;
+      }
+      .about .copy p + p {
+        margin-top: 0.9rem;
+      }
+      .about .copy p {
+        color: #d8e6ff;
+      }
+      .about strong {
+        color: #fff;
+      }
+      @media (min-width: 860px) {
+        .about {
+          grid-template-columns: 1.2fr 1fr;
+          gap: 3rem;
+        }
+      }
+
+      /* the element cycle */
+      .cycle {
+        padding: 1.5rem;
+        text-align: center;
+      }
+      .cycle svg {
+        width: 100%;
+        max-width: 320px;
+        margin: 0 auto;
+        display: block;
+      }
+      .cycle p {
+        margin-top: 0.75rem;
+        color: var(--mute);
+        font-size: 0.9rem;
+      }
+
+      .grid {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: 1fr;
+      }
+      @media (min-width: 620px) {
+        .grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (min-width: 980px) {
+        .grid.three {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .grid.four {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+      .feature {
+        padding: 1.25rem;
+      }
+      .feature .icon {
+        display: grid;
+        place-items: center;
+        width: 52px;
+        height: 52px;
+        border: 3px solid var(--navy);
+        border-radius: 0.9rem;
+        font-size: 1.6rem;
+        box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.22), inset 0 3px 0 rgba(255, 255, 255, 0.35);
+      }
+      .feature h3 {
+        margin-top: 0.85rem;
+        font-size: 1.35rem;
+      }
+      .feature p {
+        margin-top: 0.4rem;
+        color: #d8e6ff;
+        font-size: 0.95rem;
+      }
+
+      /* rivals */
+      .rival {
+        display: flex;
+        gap: 0.9rem;
+        align-items: flex-start;
+        padding: 1rem;
+      }
+      .rival .seal {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 54px;
+        height: 54px;
+        border: 3px solid var(--navy);
+        border-radius: 50%;
+        font: 400 1.5rem/1 "Lilita One", system-ui, sans-serif;
+        color: #fff;
+        text-shadow: 0 2px 0 var(--navy);
+        box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.25), inset 0 3px 0 rgba(255, 255, 255, 0.35);
+      }
+      .rival h3 {
+        font-size: 1.2rem;
+      }
+      .rival .title {
+        color: var(--gold);
+        font-size: 0.85rem;
+        font-weight: 900;
+      }
+      .rival p {
+        margin-top: 0.3rem;
+        font-size: 0.9rem;
+        color: #d8e6ff;
+      }
+
+      /* screenshots */
+      .gallery {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: repeat(2, 1fr);
+        align-items: start;
+      }
+      .gallery figure {
+        margin: 0;
+      }
+      .gallery img {
+        border: 4px solid var(--navy);
+        border-radius: 1rem;
+        box-shadow: 0 6px 0 rgba(11, 27, 69, 0.55);
+      }
+      .gallery figcaption {
+        margin-top: 0.6rem;
+        text-align: center;
+        font-size: 0.9rem;
+        color: var(--mute);
+      }
+      .gallery .wide {
+        grid-column: 1 / -1;
+      }
+      @media (min-width: 900px) {
+        .gallery {
+          grid-template-columns: 1fr 1fr 2.4fr;
+        }
+        .gallery .wide {
+          grid-column: auto;
+        }
+      }
+
+      /* steps */
+      .steps {
+        counter-reset: step;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .steps li {
+        position: relative;
+        padding: 1.25rem 1.25rem 1.25rem 4.5rem;
+      }
+      .steps li::before {
+        counter-increment: step;
+        content: counter(step);
+        position: absolute;
+        left: 1.1rem;
+        top: 1.1rem;
+        display: grid;
+        place-items: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        border: 3px solid var(--navy);
+        border-radius: 50%;
+        background: var(--gold);
+        box-shadow: inset 0 -3px 0 var(--gold-lip);
+        font: 400 1.3rem/1 "Lilita One", system-ui, sans-serif;
+        color: #fff;
+        text-shadow: 0 2px 0 var(--navy);
+      }
+      .steps h3 {
+        font-size: 1.25rem;
+      }
+      .steps p {
+        margin-top: 0.3rem;
+        color: #d8e6ff;
+        font-size: 0.95rem;
+      }
+
+      /* FAQ */
+      .faq {
+        max-width: 760px;
+        margin: 0 auto;
+        display: grid;
+        gap: 0.75rem;
+      }
+      .faq details {
+        padding: 0;
+      }
+      .faq summary {
+        cursor: pointer;
+        list-style: none;
+        padding: 1rem 3rem 1rem 1.25rem;
+        position: relative;
+        font: 400 1.15rem/1.3 "Lilita One", system-ui, sans-serif;
+      }
+      .faq summary::-webkit-details-marker {
+        display: none;
+      }
+      .faq summary::after {
+        content: "+";
+        position: absolute;
+        right: 1.1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 1.6rem;
+        color: var(--gold);
+      }
+      .faq details[open] summary::after {
+        content: "–";
+      }
+      .faq details p {
+        padding: 0 1.25rem 1.1rem;
+        color: #d8e6ff;
+      }
+
+      /* final call */
+      .final {
+        text-align: center;
+        padding: 2.5rem 1.25rem;
+      }
+      .final h2 {
+        font-size: clamp(2rem, 6vw, 2.75rem);
+      }
+      .final p {
+        margin: 0.75rem auto 1.5rem;
+        max-width: 34rem;
+        color: #d8e6ff;
+      }
+
+      footer {
+        padding: 2rem 0 calc(2rem + env(safe-area-inset-bottom));
+        color: var(--mute);
+        font-size: 0.9rem;
+        text-align: center;
+      }
+      footer nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.5rem 1.25rem;
+        margin-bottom: 0.75rem;
+      }
+      footer a {
+        color: #d8e6ff;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        .btn {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="top">
+      <div class="wrap">
+        <a class="brand ink" href="./" aria-label="Elementide home">
+          <img src="logo-small.svg?v=1e5b060b" alt="" width="36" height="36" />
+          Elementide
+        </a>
+        <nav aria-label="Sections">
+          <a href="#features">Features</a>
+          <a href="#rivals">Rivals</a>
+          <a href="#how-to-play">How to play</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <a class="btn btn-gold btn-sm js-play" href="play/">Play free</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- hero -->
+      <div class="hero">
+        <div class="wrap">
+          <div>
+            <span class="eyebrow">Free elemental card battler</span>
+            <h1 class="ink">Elementide</h1>
+            <p class="lede">
+              Duel with the four elements. Build a deck of fire, water, earth and air, follow a story with choices and endings, outwit rivals with their own voices,
+              and see how deep you can go in the endless Rift.
+            </p>
+            <div class="cta">
+              <a class="btn btn-gold js-play" href="play/">Play free now</a>
+              <a class="btn btn-blue" href="#features">See what's inside</a>
+            </div>
+            <ul class="chips" aria-label="At a glance">
+              <li>100% free</li>
+              <li>No download</li>
+              <li>Phone, tablet &amp; desktop</li>
+              <li>Works offline</li>
+              <li>No account needed</li>
+            </ul>
+          </div>
+          <div class="shots">
+            <img
+              class="desk"
+              src="screenshots/desktop-menu.png"
+              width="1600"
+              height="900"
+              alt="The Elementide home screen: the story chapter, Duel, the Rift, rewards and your deck"
+              fetchpriority="high"
+            />
+            <img class="phone" src="screenshots/mobile-duel.png" width="780" height="1688" alt="A duel at the card table on a phone" loading="lazy" />
+          </div>
+        </div>
+      </div>
+
+      <!-- what it is -->
+      <section class="band" aria-labelledby="about-title">
+        <div class="wrap about">
+          <div class="copy">
+            <h2 id="about-title" class="ink" style="font-size: clamp(2rem, 6vw, 2.75rem); margin-bottom: 1rem">A card duel of the four elements</h2>
+            <p>
+              <strong>Elementide is a free fantasy card game you play in your browser.</strong> Each turn you gain aura, play cards that cost aura, and try to bring
+              your opponent's health to zero before they do the same to you.
+            </p>
+            <p>
+              Every card belongs to an element, and every element beats another: <strong>Fire burns Air, Air wears down Earth, Earth soaks up Water and Water
+              drowns Fire</strong>. Chain them, set traps, send out units, lay down battlefields and, when your Ascension meter fills, turn one card into an
+              Ascendant for a game-changing play.
+            </p>
+            <p>It's quick to learn — the first duel coaches you step by step — and deep enough to keep you building decks for weeks.</p>
+          </div>
+          <div class="panel cycle">
+            <svg viewBox="0 0 240 240" role="img" aria-labelledby="cycle-title">
+              <title id="cycle-title">The element cycle: Fire beats Air, Air beats Earth, Earth beats Water, Water beats Fire</title>
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M0,0 L10,5 L0,10 Z" fill="#fac602" />
+                </marker>
+              </defs>
+              <g fill="none" stroke="#fac602" stroke-width="5" stroke-linecap="round" marker-end="url(#arrow)">
+                <path d="M150,52 Q188,62 192,96" />
+                <path d="M190,150 Q182,186 150,190" />
+                <path d="M92,190 Q56,182 50,148" />
+                <path d="M50,92 Q58,56 92,50" />
+              </g>
+              <g font-family="Lilita One, system-ui, sans-serif" font-size="17" text-anchor="middle" fill="#fff" stroke="#0b1b45" stroke-width="4" paint-order="stroke">
+                <circle cx="120" cy="40" r="30" fill="#ff6a1a" stroke="#0b1b45" stroke-width="4" />
+                <text x="120" y="46">Fire</text>
+                <circle cx="200" cy="120" r="30" fill="#3dd8f5" stroke="#0b1b45" stroke-width="4" />
+                <text x="200" y="126">Air</text>
+                <circle cx="120" cy="200" r="30" fill="#53ce17" stroke="#0b1b45" stroke-width="4" />
+                <text x="120" y="206">Earth</text>
+                <circle cx="40" cy="120" r="30" fill="#1e88ff" stroke="#0b1b45" stroke-width="4" />
+                <text x="40" y="126">Water</text>
+              </g>
+            </svg>
+            <p>Attacks of the stronger element hit harder.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- features -->
+      <section id="features" aria-labelledby="features-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="features-title" class="ink">Everything in the box</h2>
+            <p>One free game, no paywalls: every card, mode and cosmetic is earned by playing.</p>
+          </div>
+          <div class="grid three">
+            <article class="panel feature">
+              <div class="icon" style="background: var(--water)" aria-hidden="true">📖</div>
+              <h3 class="ink">A story with choices</h3>
+              <p>Four chapters across the Ember Court, the Drowned Coast, the High Pass and the Summit, told as motion comics. Your choices change who fights beside you — and how it ends.</p>
+            </article>
+            <article class="panel feature">
+              <div class="icon" style="background: var(--fire)" aria-hidden="true">⚔️</div>
+              <h3 class="ink">Rivals with personalities</h3>
+              <p>Seven hand-made rivals, each with a play style, a temperament and moods that change how they play — and what they say, out loud, in their own voice.</p>
+            </article>
+            <article class="panel feature">
+              <div class="icon" style="background: var(--violet)" aria-hidden="true">🌀</div>
+              <h3 class="ink">The endless Rift</h3>
+              <p>A roguelike run of duels with no bottom: pick boons between fights, carry your wounds forward, and face an elite every five depths and a boss every ten.</p>
+            </article>
+            <article class="panel feature">
+              <div class="icon" style="background: var(--earth)" aria-hidden="true">🃏</div>
+              <h3 class="ink">130 cards to collect</h3>
+              <p>Attacks, shields and heals, plus units, spells, equipment, relics, battlefields and traps across five rarities. Open packs, craft the cards you want, upgrade and fuse them.</p>
+            </article>
+            <article class="panel feature">
+              <div class="icon" style="background: var(--gold)" aria-hidden="true">✨</div>
+              <h3 class="ink">Ascension</h3>
+              <p>Every card you play charges your meter. When it's full, evolve a card in your hand into an Ascendant — above Mythic — for one big, element-powered play.</p>
+            </article>
+            <article class="panel feature">
+              <div class="icon" style="background: var(--air)" aria-hidden="true">🗺️</div>
+              <h3 class="ink">A journey that never ends</h3>
+              <p>Level up through the story's rivals, then out onto the endless road of monsters, beasts and rogues across region after region, with rewards all the way.</p>
+            </article>
+            <article class="panel feature">
+              <div class="icon" style="background: #ef3b4a" aria-hidden="true">🎙️</div>
+              <h3 class="ink">Voices, music &amp; sound</h3>
+              <p>Every character speaks their lines. The music is played live and swells as the duel gets close, with boss themes for the legends. All made right in your browser.</p>
+            </article>
+            <article class="panel feature">
+              <div class="icon" style="background: #c0267f" aria-hidden="true">🎴</div>
+              <h3 class="ink">Make it yours</h3>
+              <p>Build decks with the deck builder, design your own cards in the workshop, and dress each deck in card backs and covers won from the kingdoms, feats and legends.</p>
+            </article>
+            <article class="panel feature">
+              <div class="icon" style="background: #40436c" aria-hidden="true">📱</div>
+              <h3 class="ink">Play anywhere</h3>
+              <p>Phones, tablets and computers, in any modern browser. Install it as an app for full-screen play from your home screen — it keeps working offline.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- rivals -->
+      <section id="rivals" class="band" aria-labelledby="rivals-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="rivals-title" class="ink">Meet your rivals</h2>
+            <p>Each one plays differently. Learn their habits, read their moods, and find the deck that beats them.</p>
+          </div>
+          <div class="grid three">
+            <article class="panel rival">
+              <span class="seal" style="background: var(--fire)" aria-hidden="true">P</span>
+              <div>
+                <h3 class="ink">Pip Emberwick</h3>
+                <div class="title">The Eager Apprentice</div>
+                <p>A first-year pyromancer, all enthusiasm and half-remembered lessons. Plays fast, talks faster, misplays often.</p>
+              </div>
+            </article>
+            <article class="panel rival">
+              <span class="seal" style="background: var(--water)" aria-hidden="true">M</span>
+              <div>
+                <h3 class="ink">Mara Tidecaller</h3>
+                <div class="title">Keeper of the Still Waters</div>
+                <p>A calm healer who wins by still standing. Shields, heals and patience — she waits you out.</p>
+              </div>
+            </article>
+            <article class="panel rival">
+              <span class="seal" style="background: var(--earth)" aria-hidden="true">B</span>
+              <div>
+                <h3 class="ink">Brakk Stonefist</h3>
+                <div class="title">The Unmovable</div>
+                <p>A hill troll with a fourteen-attack deck and no interest in defending. He hits first, then hits again.</p>
+              </div>
+            </article>
+            <article class="panel rival">
+              <span class="seal" style="background: var(--air)" aria-hidden="true">Z</span>
+              <div>
+                <h3 class="ink">Zephyra Galewhisper</h3>
+                <div class="title">The Laughing Wind</div>
+                <p>A sky-thief who fights dirty with debuffs and damage over time — and feints before every play.</p>
+              </div>
+            </article>
+            <article class="panel rival">
+              <span class="seal" style="background: #e8441a" aria-hidden="true">I</span>
+              <div>
+                <h3 class="ink">Ignis</h3>
+                <div class="title">The Ember Lord</div>
+                <p>An ancient drake and master of the Ember Court. Proud, relentless, and quick to anger when you land a blow.</p>
+              </div>
+            </article>
+            <article class="panel rival">
+              <span class="seal" style="background: #7c3aed" aria-hidden="true">N</span>
+              <div>
+                <h3 class="ink">Nyx</h3>
+                <div class="title">The Void Archmage</div>
+                <p>She reads your deck before the duel and brings exactly what beats it. Cold, calculating, almost flawless.</p>
+              </div>
+            </article>
+          </div>
+          <p style="text-align: center; margin-top: 1.5rem; color: #d8e6ff">
+            And at the top of the mountain, <strong style="color: #fff">the Elemental Sovereign</strong>: 110 health, a legendary deck and all four elements at once.
+          </p>
+        </div>
+      </section>
+
+      <!-- screenshots -->
+      <section aria-labelledby="shots-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="shots-title" class="ink">See it in action</h2>
+          </div>
+          <div class="gallery">
+            <figure>
+              <img src="screenshots/mobile-duel.png" width="780" height="1688" alt="A duel: your hand fanned out below, the opponent's units and hand above" loading="lazy" />
+              <figcaption>A duel at the card table</figcaption>
+            </figure>
+            <figure>
+              <img src="screenshots/mobile-collection.png" width="780" height="1688" alt="The card collection with filters and illustrated cards" loading="lazy" />
+              <figcaption>Your collection</figcaption>
+            </figure>
+            <figure class="wide">
+              <img src="screenshots/desktop-journey.png" width="1600" height="900" alt="The journey timeline: levels, rivals and the rewards each one unlocks" loading="lazy" />
+              <figcaption>The journey: levels, rivals and rewards</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- how to play -->
+      <section id="how-to-play" class="band" aria-labelledby="how-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="how-title" class="ink">How to play</h2>
+            <p>Your first duel teaches you as you go. Here's the gist.</p>
+          </div>
+          <ol class="steps grid three">
+            <li class="panel">
+              <h3 class="ink">Gain aura, play cards</h3>
+              <p>You get 3 aura each turn (unspent aura carries over). Every card costs 1–5. Play as many as you can pay for, in any order.</p>
+            </li>
+            <li class="panel">
+              <h3 class="ink">Use the elements</h3>
+              <p>Hit an element with the one that beats it for extra damage. Mix in shields, heals, units and traps to control the table.</p>
+            </li>
+            <li class="panel">
+              <h3 class="ink">Ascend and finish</h3>
+              <p>Fill your Ascension meter, make one card Ascendant, and bring your rival's health to zero to win the duel.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section id="faq" aria-labelledby="faq-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="faq-title" class="ink">Questions</h2>
+          </div>
+          <div class="faq">
+            <details class="panel">
+              <summary>Is Elementide free?</summary>
+              <p>Yes — completely, with no ads and nothing to buy. Every card, mode and cosmetic is earned by playing.</p>
+            </details>
+            <details class="panel">
+              <summary>Do I need to download anything?</summary>
+              <p>No. It runs in your web browser on phones, tablets and computers. You can also install it as an app from your browser to play full-screen from your home screen or desktop.</p>
+            </details>
+            <details class="panel">
+              <summary>Does it work offline?</summary>
+              <p>Yes. Once it has loaded, Elementide keeps working without an internet connection — especially when installed as an app.</p>
+            </details>
+            <details class="panel">
+              <summary>Do I need an account to save my progress?</summary>
+              <p>No account needed. Your progress, collection and decks are saved in your browser on your device.</p>
+            </details>
+            <details class="panel">
+              <summary>Is there multiplayer?</summary>
+              <p>Elementide is single-player: duel AI rivals with their own personalities, play the story campaign and take on the endless Rift.</p>
+            </details>
+            <details class="panel">
+              <summary>How do the elements work?</summary>
+              <p>Each element beats another: Fire beats Air, Air beats Earth, Earth beats Water and Water beats Fire. Attacks of the stronger element hit harder, so the right card at the right time wins duels.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- final call -->
+      <section aria-labelledby="final-title" style="padding-top: 0">
+        <div class="wrap">
+          <div class="panel final">
+            <h2 id="final-title" class="ink">Your first duel is waiting</h2>
+            <p>Pip has been practising in the mirror. It takes one tap to start — no download, no sign-up.</p>
+            <a class="btn btn-gold js-play" href="play/">Play Elementide free</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <nav aria-label="Footer">
+          <a href="play/">Play</a>
+          <a href="#features">Features</a>
+          <a href="#rivals">Rivals</a>
+          <a href="#faq">FAQ</a>
+          <a href="https://github.com/praneth2580/ELEMENT-CLASH" rel="noopener">Source on GitHub</a>
+        </nav>
+        <p>Elementide — a free elemental card battler. Made with care, played in your browser.</p>
+      </div>
+    </footer>
+
+    <script>
+      // Players who already have a save get "Continue" instead of "Play".
+      try {
+        if (window.localStorage.getItem("element-clash/profile")) {
+          document.querySelectorAll(".js-play").forEach(function (a) {
+            a.textContent = a.classList.contains("btn-sm") ? "Continue" : "Continue your journey";
+          });
+        }
+      } catch (e) {
+        /* storage blocked: keep "Play" */
+      }
+    </script>
+  </body>
+</html>
