@@ -57,8 +57,9 @@ export const defaultSettings = () => ({
   sfxVolume: 0.7,
   musicVolume: 0.35,
   voiceVolume: 0.8,
-  voiceMode: "spoken", // "spoken" (browser speech) | "babble" (character voices) | "off"
+  voiceMode: "spoken", // "spoken" (recorded voices) | "babble" (character voices) | "off"
   muted: false,
+  haptics: true, // vibration on phones that allow it
   tutorialDone: false,
   tipsSeen: [],
 });
@@ -75,6 +76,7 @@ function sanitizeSettings(raw = {}, stats) {
     voiceVolume: volume(raw.voiceVolume, d.voiceVolume),
     voiceMode: ["spoken", "babble", "off"].includes(raw.voiceMode) ? raw.voiceMode : d.voiceMode,
     muted: raw.muted === true,
+    haptics: raw.haptics !== false,
     // Saves from before the tutorial existed: anyone who has played already knows the ropes.
     tutorialDone: typeof raw.tutorialDone === "boolean" ? raw.tutorialDone : stats.played > 0,
     tipsSeen: Array.isArray(raw.tipsSeen) ? [...new Set(raw.tipsSeen.filter((t) => typeof t === "string"))].slice(0, 100) : [],

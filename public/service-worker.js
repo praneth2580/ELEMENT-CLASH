@@ -122,6 +122,8 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
 
   if (url.pathname.endsWith("/version.json")) return; // straight to the network
+  // Music streams in with range requests, which a cached copy can't answer: the browser's own cache handles it.
+  if (url.pathname.includes("/music/")) return;
 
   if (request.mode === "navigate" && url.href.startsWith(SCOPE)) {
     event.respondWith(networkFirst(request));

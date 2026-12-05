@@ -4,6 +4,7 @@
 // Play one with sfx(name, options); unknown names and muted sound are ignored.
 
 import { getCore, hz, noise, sfxAudible, tone } from "./engine";
+import { haptic } from "./haptics";
 
 // Notes as MIDI numbers.
 const C5 = 72;
@@ -323,8 +324,9 @@ const RECIPES = {
 
 export const SFX_NAMES = Object.keys(RECIPES);
 
-/** Plays a sound effect. `delay` (seconds) schedules it slightly later. */
+/** Plays a sound effect (and its vibration, see haptics.js). `delay` (seconds) schedules it slightly later. */
 export function sfx(name, { delay = 0, ...options } = {}) {
+  haptic(name, { delay, ...options }); // felt even with the sound muted
   const recipe = RECIPES[name];
   if (!recipe || !sfxAudible()) return;
   const c = getCore();

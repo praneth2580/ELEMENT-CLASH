@@ -22,11 +22,12 @@ Welcome to **Elementide**, a fast-paced 2D elemental card battler where you stra
 - **Battlefields**: every journey and Rift duel is fought on one of ten battlefields with its own rule
 - **Ascension**: every card you play fills a meter; when it's full, evolve a card into an Ascendant (above Mythic) for one big play
 - **Elemental advantage**: Fire > Air > Earth > Water > Fire
-- **Sound, music and voices, made live in the browser** (no audio files):
+- **Sound, music and voices**:
   - **Effects** are layered synths through a shared reverb, echo and compressor: card plays per element, hits that scale with damage, shields, units arriving, striking and falling, gear, relics, fields, traps set and sprung, ascensions, raised stakes (a gong), cards dealt, a heartbeat when you're nearly out, pack reveals that grow with rarity, chests and level-ups.
-  - **Music** is a generative band (chords, bass, drums, arpeggios and a wandering lead) with a piece per screen. Battles take the opponent's element, Nyx and the Sovereign have boss themes, and the band plays harder as the duel gets close.
-  - **Voiceovers**: every character speaks their lines in battle and in the story, in a voice cast to their personality (Pip bright and breathless, Brakk a slow gravel growl, Nyx cold and echoing, the Sovereign vast and deep), and their mood changes the delivery as much as their temperament allows. *Spoken* uses the device's speech voices with an effects bed under each character; *Character* voices are synthesised with effects (growl, ring modulation, sub-octave, whisper, echo). Beasts growl, hiss and roar instead. The music dips under every line.
-  - Effects, music and voice volumes, voice style and a preview of every character's voice are in Settings. The code is in [`src/audio`](src/audio).
+  - **Music** is real recordings (six CC0 tracks from OpenGameArt, credited in [`public/music/CREDITS.md`](public/music/CREDITS.md)), streamed and remixed live: a track per screen, battles recoloured by the opponent's element, Nyx and the Sovereign get remixes of their own (tracks slowed like tape and layered), and the mix opens up as the duel gets close. Tracks loop with a crossfade.
+  - **Voiceovers**: every character speaks their lines in battle and in the story, in a voice cast to their personality (Pip bright and breathless, Brakk a slow gravel growl, Nyx cold and echoing, the Sovereign vast and deep), and their mood changes the delivery as much as their temperament allows. *Spoken* plays every line as recorded in the character's own voice: each was rendered once with a neural text-to-speech model, cast by personality (a blend of voices, a speed and a pitch), and ships as a small MP3 — see [`tools/voice`](tools/voice). Golems are machines and keep a synthesised, grinding voice; *Character* voices are synthesised for everyone, with effects. Beasts growl, hiss and roar instead. The music dips under every line.
+  - **Haptics** on phones that allow web vibration (Android): a tap for every card, a thump when you're hit that grows with the damage, a heartbeat when you're nearly out, and buzzes for Ascension, wins and rare cards. What happens to the opponent is felt lightly or not at all. It works with the sound muted ([`src/audio/haptics.js`](src/audio/haptics.js)).
+  - Effects, music and voice volumes, voice style, vibration on/off and a preview of every character's voice are in Settings. The code is in [`src/audio`](src/audio).
 - **Tutorial**: a new player's first duel is coached step by step (aura, playing cards, Ascension, ending the turn, rounds and fatigue). Replay it any time as a practice duel from How to Play or Settings; a few one-time tips explain the other screens.
 - Pause menu, forfeit, rematch, keyboard shortcuts (1–5 to play, A to ascend a card, E to end your turn, Esc for the menu)
 - Progress is saved in your browser (localStorage)
@@ -232,8 +233,8 @@ src/
     journey.js            # XP curve, levels, unlocks and level rewards
     progression.js        # profile, XP, packs, crafting, rewards, stats
   story/                  # chapters.js (the script), speakers.js, SceneBackdrop.jsx
-  audio/                  # synthesised sound: engine (Web Audio graph), sfx recipes, generative
-                          # music, AudioDirector (settings, button clicks, music per screen), useBattleSounds
+  audio/                  # sound: engine (Web Audio graph), sfx recipes, music (streamed tracks, live remixes),
+                          # voice (recorded lines + synthesised fallback), AudioDirector, useBattleSounds
   features/battle/        # the duel screen's parts: modes.js (journey / rift / story / practice —
                           # setup, recording, results), useMatchRecording, results/, effects,
                           # TableCards (the table), Board (units, gear chips, Ascension meter and flash, battlefield badge),

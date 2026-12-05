@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { useProfile } from "../state/ProfileContext";
 import { configureSound, unlock } from "./engine";
+import { configureHaptics } from "./haptics";
 import { refreshMusic, setMusic } from "./music";
 import { sfx } from "./sfx";
 
@@ -27,13 +28,17 @@ function onTap(event) {
 
 export default function AudioDirector() {
   const { profile } = useProfile();
-  const { sfxVolume, musicVolume, voiceVolume, voiceMode, muted } = profile.settings;
+  const { sfxVolume, musicVolume, voiceVolume, voiceMode, muted, haptics } = profile.settings;
   const { pathname } = useLocation();
 
   useEffect(() => {
     configureSound({ sfxVolume, musicVolume, voiceVolume, voiceMode, muted });
     refreshMusic();
   }, [sfxVolume, musicVolume, voiceVolume, voiceMode, muted]);
+
+  useEffect(() => {
+    configureHaptics({ haptics });
+  }, [haptics]);
 
   useEffect(() => {
     window.addEventListener("pointerdown", onTap, true);

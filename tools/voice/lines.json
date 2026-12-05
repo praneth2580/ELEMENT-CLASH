@@ -1,0 +1,1941 @@
+[
+ {
+  "key": "narrator|In the first days, four winds tore the world apart.",
+  "voice": "narrator",
+  "text": "In the first days, four winds tore the world apart.",
+  "record": "In the first days, four winds tore the world apart.",
+  "template": false
+ },
+ {
+  "key": "narrator|Fire ate air. Air wore stone. Stone drank water. Water drowned fire.",
+  "voice": "narrator",
+  "text": "Fire ate air. Air wore stone. Stone drank water. Water drowned fire.",
+  "record": "Fire ate air. Air wore stone. Stone drank water. Water drowned fire.",
+  "template": false
+ },
+ {
+  "key": "narrator|Then the Sovereign rose — and pressed them all into cards.",
+  "voice": "narrator",
+  "text": "Then the Sovereign rose — and pressed them all into cards.",
+  "record": "Then the Sovereign rose — and pressed them all into cards.",
+  "template": false
+ },
+ {
+  "key": "narrator|A thousand years later: the Academy of the Four Winds.",
+  "voice": "narrator",
+  "text": "A thousand years later: the Academy of the Four Winds.",
+  "record": "A thousand years later: the Academy of the Four Winds.",
+  "template": false
+ },
+ {
+  "key": "sel|{name}. Your trial is today. Listen once.",
+  "voice": "sel",
+  "text": "{name}. Your trial is today. Listen once.",
+  "record": "Your trial is today. Listen once.",
+  "template": true
+ },
+ {
+  "key": "sel|Aura wakes a card. Spend it, play, draw again.",
+  "voice": "sel",
+  "text": "Aura wakes a card. Spend it, play, draw again.",
+  "record": "Aura wakes a card. Spend it, play, draw again.",
+  "template": false
+ },
+ {
+  "key": "sel|Play enough cards and the meter fills — then a card ascends.",
+  "voice": "sel",
+  "text": "Play enough cards and the meter fills — then a card ascends.",
+  "record": "Play enough cards and the meter fills — then a card ascends.",
+  "template": false
+ },
+ {
+  "key": "pip|Hi! I'm your trial! Sorry in advance!",
+  "voice": "pip",
+  "text": "Hi! I'm your trial! Sorry in advance!",
+  "record": "Hi! I'm your trial! Sorry in advance!",
+  "template": false
+ },
+ {
+  "key": "pip|I practised this one in the mirror!",
+  "voice": "pip",
+  "text": "I practised this one in the mirror!",
+  "record": "I practised this one in the mirror!",
+  "template": false
+ },
+ {
+  "key": "pip|You read the rules! Nobody reads the rules!",
+  "voice": "pip",
+  "text": "You read the rules! Nobody reads the rules!",
+  "record": "You read the rules! Nobody reads the rules!",
+  "template": false
+ },
+ {
+  "key": "pip|I won?! …Go again. You should go again.",
+  "voice": "pip",
+  "text": "I won?! …Go again. You should go again.",
+  "record": "I won?! …Go again. You should go again.",
+  "template": false
+ },
+ {
+  "key": "narrator|That night, the light on the mountain went out.",
+  "voice": "narrator",
+  "text": "That night, the light on the mountain went out.",
+  "record": "That night, the light on the mountain went out.",
+  "template": false
+ },
+ {
+  "key": "sel|The Sovereign is failing. Ignis will know why.",
+  "voice": "sel",
+  "text": "The Sovereign is failing. Ignis will know why.",
+  "record": "The Sovereign is failing. Ignis will know why.",
+  "template": false
+ },
+ {
+  "key": "sel|Carry this letter to the Ember Court.",
+  "voice": "sel",
+  "text": "Carry this letter to the Ember Court.",
+  "record": "Carry this letter to the Ember Court.",
+  "template": false
+ },
+ {
+  "key": "pip|Ignis is my teacher! I know the way. Mostly.",
+  "voice": "pip",
+  "text": "Ignis is my teacher! I know the way. Mostly.",
+  "record": "Ignis is my teacher! I know the way. Mostly.",
+  "template": false
+ },
+ {
+  "key": "narrator|A rope snaps across the road. \"Toll's everything you carry.\"",
+  "voice": "narrator",
+  "text": "A rope snaps across the road. \"Toll's everything you carry.\"",
+  "record": "A rope snaps across the road. \"Toll's everything you carry.\"",
+  "template": false
+ },
+ {
+  "key": "narrator|Rook backs off. \"Keep your letter. For now.\"",
+  "voice": "narrator",
+  "text": "Rook backs off. \"Keep your letter. For now.\"",
+  "record": "Rook backs off. \"Keep your letter. For now.\"",
+  "template": false
+ },
+ {
+  "key": "narrator|Rook laughs. \"Come back with more worth taking.\"",
+  "voice": "narrator",
+  "text": "Rook laughs. \"Come back with more worth taking.\"",
+  "record": "Rook laughs. \"Come back with more worth taking.\"",
+  "template": false
+ },
+ {
+  "key": "narrator|The Ember Court: a caldera ringed with black glass.",
+  "voice": "narrator",
+  "text": "The Ember Court: a caldera ringed with black glass.",
+  "record": "The Ember Court: a caldera ringed with black glass.",
+  "template": false
+ },
+ {
+  "key": "ignis|Pip. You brought a guest — and not a fire.",
+  "voice": "ignis",
+  "text": "Pip. You brought a guest — and not a fire.",
+  "record": "Pip. You brought a guest — and not a fire.",
+  "template": false
+ },
+ {
+  "key": "ignis|A letter from the Archivist? Show me your fire first.",
+  "voice": "ignis",
+  "text": "A letter from the Archivist? Show me your fire first.",
+  "record": "A letter from the Archivist? Show me your fire first.",
+  "template": false
+ },
+ {
+  "key": "ignis|Gently. I'd hate to scorch the messenger.",
+  "voice": "ignis",
+  "text": "Gently. I'd hate to scorch the messenger.",
+  "record": "Gently. I'd hate to scorch the messenger.",
+  "template": false
+ },
+ {
+  "key": "ignis|Not bad. Not bad at all.",
+  "voice": "ignis",
+  "text": "Not bad. Not bad at all.",
+  "record": "Not bad. Not bad at all.",
+  "template": false
+ },
+ {
+  "key": "ignis|Again. Fire is patient.",
+  "voice": "ignis",
+  "text": "Again. Fire is patient.",
+  "record": "Again. Fire is patient.",
+  "template": false
+ },
+ {
+  "key": "ignis|Something is eating my vents from below.",
+  "voice": "ignis",
+  "text": "Something is eating my vents from below.",
+  "record": "Something is eating my vents from below.",
+  "template": false
+ },
+ {
+  "key": "pip|Eating… fire?",
+  "voice": "pip",
+  "text": "Eating… fire?",
+  "record": "Eating… fire?",
+  "template": false
+ },
+ {
+  "key": "narrator|The caldera cracks. Something climbs out, threaded with black.",
+  "voice": "narrator",
+  "text": "The caldera cracks. Something climbs out, threaded with black.",
+  "record": "The caldera cracks. Something climbs out, threaded with black.",
+  "template": false
+ },
+ {
+  "key": "narrator|Its eyes are cold. Fire should never be cold.",
+  "voice": "narrator",
+  "text": "Its eyes are cold. Fire should never be cold.",
+  "record": "Its eyes are cold. Fire should never be cold.",
+  "template": false
+ },
+ {
+  "key": "narrator|It falls. Something black drops from its jaws.",
+  "voice": "narrator",
+  "text": "It falls. Something black drops from its jaws.",
+  "record": "It falls. Something black drops from its jaws.",
+  "template": false
+ },
+ {
+  "key": "narrator|It drags itself back into the vents.",
+  "voice": "narrator",
+  "text": "It drags itself back into the vents.",
+  "record": "It drags itself back into the vents.",
+  "template": false
+ },
+ {
+  "key": "narrator|A shard of nothing. It hums with cold.",
+  "voice": "narrator",
+  "text": "A shard of nothing. It hums with cold.",
+  "record": "A shard of nothing. It hums with cold.",
+  "template": false
+ },
+ {
+  "key": "ignis|Void. Only one mage works the void: Nyx.",
+  "voice": "ignis",
+  "text": "Void. Only one mage works the void: Nyx.",
+  "record": "Void. Only one mage works the void: Nyx.",
+  "template": false
+ },
+ {
+  "key": "ignis|And this shard is crusted with sea salt.",
+  "voice": "ignis",
+  "text": "And this shard is crusted with sea salt.",
+  "record": "And this shard is crusted with sea salt.",
+  "template": false
+ },
+ {
+  "key": "pip|The coast! Mara's shrines are on the coast!",
+  "voice": "pip",
+  "text": "The coast! Mara's shrines are on the coast!",
+  "record": "The coast! Mara's shrines are on the coast!",
+  "template": false
+ },
+ {
+  "key": "narrator|The Drowned Coast. The tide hasn't turned in three days.",
+  "voice": "narrator",
+  "text": "The Drowned Coast. The tide hasn't turned in three days.",
+  "record": "The Drowned Coast. The tide hasn't turned in three days.",
+  "template": false
+ },
+ {
+  "key": "mara|You're bleeding and haven't noticed. Sit.",
+  "voice": "mara",
+  "text": "You're bleeding and haven't noticed. Sit.",
+  "record": "You're bleeding and haven't noticed. Sit.",
+  "template": false
+ },
+ {
+  "key": "mara|A void shard? Show me you're steady enough to carry it.",
+  "voice": "mara",
+  "text": "A void shard? Show me you're steady enough to carry it.",
+  "record": "A void shard? Show me you're steady enough to carry it.",
+  "template": false
+ },
+ {
+  "key": "mara|Breathe. Then strike.",
+  "voice": "mara",
+  "text": "Breathe. Then strike.",
+  "record": "Breathe. Then strike.",
+  "template": false
+ },
+ {
+  "key": "mara|Steady hands. The sea bows to you.",
+  "voice": "mara",
+  "text": "Steady hands. The sea bows to you.",
+  "record": "Steady hands. The sea bows to you.",
+  "template": false
+ },
+ {
+  "key": "mara|Rest. The tide will wait.",
+  "voice": "mara",
+  "text": "Rest. The tide will wait.",
+  "record": "Rest. The tide will wait.",
+  "template": false
+ },
+ {
+  "key": "mara|A drowned bell rings under the bay. Each ring, the sea dies a little.",
+  "voice": "mara",
+  "text": "A drowned bell rings under the bay. Each ring, the sea dies a little.",
+  "record": "A drowned bell rings under the bay. Each ring, the sea dies a little.",
+  "template": false
+ },
+ {
+  "key": "mara|Wreckers guard the shore. Someone pays them well.",
+  "voice": "mara",
+  "text": "Wreckers guard the shore. Someone pays them well.",
+  "record": "Wreckers guard the shore. Someone pays them well.",
+  "template": false
+ },
+ {
+  "key": "narrator|\"Nobody reaches the bell. Orders.\"",
+  "voice": "narrator",
+  "text": "\"Nobody reaches the bell. Orders.\"",
+  "record": "\"Nobody reaches the bell. Orders.\"",
+  "template": false
+ },
+ {
+  "key": "narrator|The wrecker runs: \"She'll find you anyway!\"",
+  "voice": "narrator",
+  "text": "The wrecker runs: \"She'll find you anyway!\"",
+  "record": "The wrecker runs: \"She'll find you anyway!\"",
+  "template": false
+ },
+ {
+  "key": "narrator|The surf throws you back up the beach.",
+  "voice": "narrator",
+  "text": "The surf throws you back up the beach.",
+  "record": "The surf throws you back up the beach.",
+  "template": false
+ },
+ {
+  "key": "narrator|The bell rises from the bay. It is not a bell.",
+  "voice": "narrator",
+  "text": "The bell rises from the bay. It is not a bell.",
+  "record": "The bell rises from the bay. It is not a bell.",
+  "template": false
+ },
+ {
+  "key": "pip|It's got the black threads too!",
+  "voice": "pip",
+  "text": "It's got the black threads too!",
+  "record": "It's got the black threads too!",
+  "template": false
+ },
+ {
+  "key": "narrator|The sea goes silent.",
+  "voice": "narrator",
+  "text": "The sea goes silent.",
+  "record": "The sea goes silent.",
+  "template": false
+ },
+ {
+  "key": "narrator|It sinks. At last, the tide turns.",
+  "voice": "narrator",
+  "text": "It sinks. At last, the tide turns.",
+  "record": "It sinks. At last, the tide turns.",
+  "template": false
+ },
+ {
+  "key": "narrator|The tide drags you off. The bell keeps ringing.",
+  "voice": "narrator",
+  "text": "The tide drags you off. The bell keeps ringing.",
+  "record": "The tide drags you off. The bell keeps ringing.",
+  "template": false
+ },
+ {
+  "key": "narrator|Inside the bell: notes. About you. Your deck. How you fight.",
+  "voice": "narrator",
+  "text": "Inside the bell: notes. About you. Your deck. How you fight.",
+  "record": "Inside the bell: notes. About you. Your deck. How you fight.",
+  "template": false
+ },
+ {
+  "key": "mara|Signed with an N. She has been studying you.",
+  "voice": "mara",
+  "text": "Signed with an N. She has been studying you.",
+  "record": "Signed with an N. She has been studying you.",
+  "template": false
+ },
+ {
+  "key": "pip|There's a map at the end — the High Pass!",
+  "voice": "pip",
+  "text": "There's a map at the end — the High Pass!",
+  "record": "There's a map at the end — the High Pass!",
+  "template": false
+ },
+ {
+  "key": "ignis|The road to the summit. She's climbing to the crown.",
+  "voice": "ignis",
+  "text": "The road to the summit. She's climbing to the crown.",
+  "record": "The road to the summit. She's climbing to the crown.",
+  "template": false
+ },
+ {
+  "key": "mara|Then someone must stand beside you at the top.",
+  "voice": "mara",
+  "text": "Then someone must stand beside you at the top.",
+  "record": "Then someone must stand beside you at the top.",
+  "template": false
+ },
+ {
+  "key": "mara|Then the tide goes with you, {name}.",
+  "voice": "mara",
+  "text": "Then the tide goes with you, {name}.",
+  "record": "Then the tide goes with you.",
+  "template": true
+ },
+ {
+  "key": "ignis|Then I will burn beside you.",
+  "voice": "ignis",
+  "text": "Then I will burn beside you.",
+  "record": "Then I will burn beside you.",
+  "template": false
+ },
+ {
+  "key": "narrator|The High Pass. The rocks are falling — upwards.",
+  "voice": "narrator",
+  "text": "The High Pass. The rocks are falling — upwards.",
+  "record": "The High Pass. The rocks are falling — upwards.",
+  "template": false
+ },
+ {
+  "key": "brakk|PASS IS SHUT.",
+  "voice": "brakk",
+  "text": "PASS IS SHUT.",
+  "record": "PASS IS SHUT.",
+  "template": false
+ },
+ {
+  "key": "pip|Is there a toll? We're good at tolls now.",
+  "voice": "pip",
+  "text": "Is there a toll? We're good at tolls now.",
+  "record": "Is there a toll? We're good at tolls now.",
+  "template": false
+ },
+ {
+  "key": "brakk|TOLL IS FIGHT. BRAKK ALWAYS WINS.",
+  "voice": "brakk",
+  "text": "TOLL IS FIGHT. BRAKK ALWAYS WINS.",
+  "record": "TOLL IS FIGHT. BRAKK ALWAYS WINS.",
+  "template": false
+ },
+ {
+  "key": "brakk|BRAKK SMASH. THEN SMASH AGAIN.",
+  "voice": "brakk",
+  "text": "BRAKK SMASH. THEN SMASH AGAIN.",
+  "record": "BRAKK SMASH. THEN SMASH AGAIN.",
+  "template": false
+ },
+ {
+  "key": "brakk|…BRAKK MOVES.",
+  "voice": "brakk",
+  "text": "…BRAKK MOVES.",
+  "record": "…BRAKK MOVES.",
+  "template": false
+ },
+ {
+  "key": "brakk|GO HOME. COME BACK BIGGER.",
+  "voice": "brakk",
+  "text": "GO HOME. COME BACK BIGGER.",
+  "record": "GO HOME. COME BACK BIGGER.",
+  "template": false
+ },
+ {
+  "key": "brakk|Mountain is angry. Roots under it are rotting.",
+  "voice": "brakk",
+  "text": "Mountain is angry. Roots under it are rotting.",
+  "record": "Mountain is angry. Roots under it are rotting.",
+  "template": false
+ },
+ {
+  "key": "brakk|Thornwood creeps up the pass. Black threads in it.",
+  "voice": "brakk",
+  "text": "Thornwood creeps up the pass. Black threads in it.",
+  "record": "Thornwood creeps up the pass. Black threads in it.",
+  "template": false
+ },
+ {
+  "key": "narrator|The trees lean in to listen.",
+  "voice": "narrator",
+  "text": "The trees lean in to listen.",
+  "record": "The trees lean in to listen.",
+  "template": false
+ },
+ {
+  "key": "narrator|The roots go still. A path opens into the dark.",
+  "voice": "narrator",
+  "text": "The roots go still. A path opens into the dark.",
+  "record": "The roots go still. A path opens into the dark.",
+  "template": false
+ },
+ {
+  "key": "narrator|Thorns push you back down the pass.",
+  "voice": "narrator",
+  "text": "Thorns push you back down the pass.",
+  "record": "Thorns push you back down the pass.",
+  "template": false
+ },
+ {
+  "key": "narrator|Under the roots: the Hollow. Cold. Quiet. Waiting.",
+  "voice": "narrator",
+  "text": "Under the roots: the Hollow. Cold. Quiet. Waiting.",
+  "record": "Under the roots: the Hollow. Cold. Quiet. Waiting.",
+  "template": false
+ },
+ {
+  "key": "nyx|Ah. The one from my notes.",
+  "voice": "nyx",
+  "text": "Ah. The one from my notes.",
+  "record": "Ah. The one from my notes.",
+  "template": false
+ },
+ {
+  "key": "nyx|I read your deck before you left the Academy.",
+  "voice": "nyx",
+  "text": "I read your deck before you left the Academy.",
+  "record": "I read your deck before you left the Academy.",
+  "template": false
+ },
+ {
+  "key": "pip|That's cheating!",
+  "voice": "pip",
+  "text": "That's cheating!",
+  "record": "That's cheating!",
+  "template": false
+ },
+ {
+  "key": "nyx|That is preparation.",
+  "voice": "nyx",
+  "text": "That is preparation.",
+  "record": "That is preparation.",
+  "template": false
+ },
+ {
+  "key": "nyx|Your deck has no secrets from me.",
+  "voice": "nyx",
+  "text": "Your deck has no secrets from me.",
+  "record": "Your deck has no secrets from me.",
+  "template": false
+ },
+ {
+  "key": "nyx|An error in my notes. It will not recur.",
+  "voice": "nyx",
+  "text": "An error in my notes. It will not recur.",
+  "record": "An error in my notes. It will not recur.",
+  "template": false
+ },
+ {
+  "key": "nyx|Predictable.",
+  "voice": "nyx",
+  "text": "Predictable.",
+  "record": "Predictable.",
+  "template": false
+ },
+ {
+  "key": "narrator|Nyx steps into a shadow — and is gone.",
+  "voice": "narrator",
+  "text": "Nyx steps into a shadow — and is gone.",
+  "record": "Nyx steps into a shadow — and is gone.",
+  "template": false
+ },
+ {
+  "key": "brakk|SHE FLIES UP. ON THE STORM. TO THE CROWN.",
+  "voice": "brakk",
+  "text": "SHE FLIES UP. ON THE STORM. TO THE CROWN.",
+  "record": "SHE FLIES UP. ON THE STORM. TO THE CROWN.",
+  "template": false
+ },
+ {
+  "key": "brakk|Go. Brakk holds the pass. Nobody follows you.",
+  "voice": "brakk",
+  "text": "Go. Brakk holds the pass. Nobody follows you.",
+  "record": "Go. Brakk holds the pass. Nobody follows you.",
+  "template": false
+ },
+ {
+  "key": "pip|That's troll for 'I love you'.",
+  "voice": "pip",
+  "text": "That's troll for 'I love you'.",
+  "record": "That's troll for 'I love you'.",
+  "template": false
+ },
+ {
+  "key": "narrator|The top of the pass. An airship — and a thief on its rope.",
+  "voice": "narrator",
+  "text": "The top of the pass. An airship — and a thief on its rope.",
+  "record": "The top of the pass. An airship — and a thief on its rope.",
+  "template": false
+ },
+ {
+  "key": "zephyra|Lovely notes. Nyx pays well for these.",
+  "voice": "zephyra",
+  "text": "Lovely notes. Nyx pays well for these.",
+  "record": "Lovely notes. Nyx pays well for these.",
+  "template": false
+ },
+ {
+  "key": "zephyra|Beat me and they're yours. Lose, and I sell them.",
+  "voice": "zephyra",
+  "text": "Beat me and they're yours. Lose, and I sell them.",
+  "record": "Beat me and they're yours. Lose, and I sell them.",
+  "template": false
+ },
+ {
+  "key": "zephyra|Catch me if you can!",
+  "voice": "zephyra",
+  "text": "Catch me if you can!",
+  "record": "Catch me if you can!",
+  "template": false
+ },
+ {
+  "key": "zephyra|Fair's fair. Mostly.",
+  "voice": "zephyra",
+  "text": "Fair's fair. Mostly.",
+  "record": "Fair's fair. Mostly.",
+  "template": false
+ },
+ {
+  "key": "zephyra|Better luck next gust!",
+  "voice": "zephyra",
+  "text": "Better luck next gust!",
+  "record": "Better luck next gust!",
+  "template": false
+ },
+ {
+  "key": "zephyra|Nyx paid me in void-gold. It's going cold in my pocket.",
+  "voice": "zephyra",
+  "text": "Nyx paid me in void-gold. It's going cold in my pocket.",
+  "record": "Nyx paid me in void-gold. It's going cold in my pocket.",
+  "template": false
+ },
+ {
+  "key": "zephyra|Let me go, and I'll fly you up the storm.",
+  "voice": "zephyra",
+  "text": "Let me go, and I'll fly you up the storm.",
+  "record": "Let me go, and I'll fly you up the storm.",
+  "template": false
+ },
+ {
+  "key": "zephyra|Smart. Hold on to something.",
+  "voice": "zephyra",
+  "text": "Smart. Hold on to something.",
+  "record": "Smart. Hold on to something.",
+  "template": false
+ },
+ {
+  "key": "zephyra|Ugh. Don't say I didn't warn you.",
+  "voice": "zephyra",
+  "text": "Ugh. Don't say I didn't warn you.",
+  "record": "Ugh. Don't say I didn't warn you.",
+  "template": false
+ },
+ {
+  "key": "zephyra|One of hers, on the deck! Knock it off!",
+  "voice": "zephyra",
+  "text": "One of hers, on the deck! Knock it off!",
+  "record": "One of hers, on the deck! Knock it off!",
+  "template": false
+ },
+ {
+  "key": "narrator|It tumbles into the clouds. The airship climbs on.",
+  "voice": "narrator",
+  "text": "It tumbles into the clouds. The airship climbs on.",
+  "record": "It tumbles into the clouds. The airship climbs on.",
+  "template": false
+ },
+ {
+  "key": "zephyra|Hold on — we'll swing round for another go!",
+  "voice": "zephyra",
+  "text": "Hold on — we'll swing round for another go!",
+  "record": "Hold on — we'll swing round for another go!",
+  "template": false
+ },
+ {
+  "key": "narrator|Halfway up the storm, something with black threads blocks the ledge.",
+  "voice": "narrator",
+  "text": "Halfway up the storm, something with black threads blocks the ledge.",
+  "record": "Halfway up the storm, something with black threads blocks the ledge.",
+  "template": false
+ },
+ {
+  "key": "narrator|It falls. The summit is close.",
+  "voice": "narrator",
+  "text": "It falls. The summit is close.",
+  "record": "It falls. The summit is close.",
+  "template": false
+ },
+ {
+  "key": "narrator|The storm forces you back down the ledge.",
+  "voice": "narrator",
+  "text": "The storm forces you back down the ledge.",
+  "record": "The storm forces you back down the ledge.",
+  "template": false
+ },
+ {
+  "key": "narrator|The summit. Wind from four ways at once.",
+  "voice": "narrator",
+  "text": "The summit. Wind from four ways at once.",
+  "record": "The summit. Wind from four ways at once.",
+  "template": false
+ },
+ {
+  "key": "narrator|The Sovereign — cracked through with void, like ice.",
+  "voice": "narrator",
+  "text": "The Sovereign — cracked through with void, like ice.",
+  "record": "The Sovereign — cracked through with void, like ice.",
+  "template": false
+ },
+ {
+  "key": "sovereign|SHE IS IN ME. THE FOUR… TURN…",
+  "voice": "sovereign",
+  "text": "SHE IS IN ME. THE FOUR… TURN…",
+  "record": "SHE IS IN ME. THE FOUR… TURN…",
+  "template": false
+ },
+ {
+  "key": "pip|It's fighting her! Break her hold on it!",
+  "voice": "pip",
+  "text": "It's fighting her! Break her hold on it!",
+  "record": "It's fighting her! Break her hold on it!",
+  "template": false
+ },
+ {
+  "key": "sovereign|THE CROWN… MUST NOT… FALL.",
+  "voice": "sovereign",
+  "text": "THE CROWN… MUST NOT… FALL.",
+  "record": "THE CROWN… MUST NOT… FALL.",
+  "template": false
+ },
+ {
+  "key": "sovereign|Free… but she has the crown.",
+  "voice": "sovereign",
+  "text": "Free… but she has the crown.",
+  "record": "Free… but she has the crown.",
+  "template": false
+ },
+ {
+  "key": "sovereign|KNEEL.",
+  "voice": "sovereign",
+  "text": "KNEEL.",
+  "record": "KNEEL.",
+  "template": false
+ },
+ {
+  "key": "nyx|Thank you. You weakened it beautifully.",
+  "voice": "nyx",
+  "text": "Thank you. You weakened it beautifully.",
+  "record": "Thank you. You weakened it beautifully.",
+  "template": false
+ },
+ {
+  "key": "nyx|Four elements, one tired god. I will unmake them all.",
+  "voice": "nyx",
+  "text": "Four elements, one tired god. I will unmake them all.",
+  "record": "Four elements, one tired god. I will unmake them all.",
+  "template": false
+ },
+ {
+  "key": "mara|Not while the tide turns. We're with you.",
+  "voice": "mara",
+  "text": "Not while the tide turns. We're with you.",
+  "record": "Not while the tide turns. We're with you.",
+  "template": false
+ },
+ {
+  "key": "ignis|Strike, {name}. I burn beside you.",
+  "voice": "ignis",
+  "text": "Strike, {name}. I burn beside you.",
+  "record": "Strike. I burn beside you.",
+  "template": true
+ },
+ {
+  "key": "zephyra|Need a distraction? I brought the airship.",
+  "voice": "zephyra",
+  "text": "Need a distraction? I brought the airship.",
+  "record": "Need a distraction? I brought the airship.",
+  "template": false
+ },
+ {
+  "key": "brakk|BRAKK CLIMBED. PASS CAN WAIT.",
+  "voice": "brakk",
+  "text": "BRAKK CLIMBED. PASS CAN WAIT.",
+  "record": "BRAKK CLIMBED. PASS CAN WAIT.",
+  "template": false
+ },
+ {
+  "key": "nyx|Come. Let's see which of us the elements prefer.",
+  "voice": "nyx",
+  "text": "Come. Let's see which of us the elements prefer.",
+  "record": "Come. Let's see which of us the elements prefer.",
+  "template": false
+ },
+ {
+  "key": "nyx|The void… was meant to be… silence…",
+  "voice": "nyx",
+  "text": "The void… was meant to be… silence…",
+  "record": "The void… was meant to be… silence…",
+  "template": false
+ },
+ {
+  "key": "nyx|The elements have chosen. Kneel with them.",
+  "voice": "nyx",
+  "text": "The elements have chosen. Kneel with them.",
+  "record": "The elements have chosen. Kneel with them.",
+  "template": false
+ },
+ {
+  "key": "narrator|The crown rolls to your feet. Warm. Waiting.",
+  "voice": "narrator",
+  "text": "The crown rolls to your feet. Warm. Waiting.",
+  "record": "The crown rolls to your feet. Warm. Waiting.",
+  "template": false
+ },
+ {
+  "key": "sovereign|Return it. I will hold the balance.",
+  "voice": "sovereign",
+  "text": "Return it. I will hold the balance.",
+  "record": "Return it. I will hold the balance.",
+  "template": false
+ },
+ {
+  "key": "pip|Or wear it! You beat everyone!",
+  "voice": "pip",
+  "text": "Or wear it! You beat everyone!",
+  "record": "Or wear it! You beat everyone!",
+  "template": false
+ },
+ {
+  "key": "narrator|The light returns to the mountain, steady and gold.",
+  "voice": "narrator",
+  "text": "The light returns to the mountain, steady and gold.",
+  "record": "The light returns to the mountain, steady and gold.",
+  "template": false
+ },
+ {
+  "key": "sovereign|A thousand years more. I'll try to deserve them.",
+  "voice": "sovereign",
+  "text": "A thousand years more. I'll try to deserve them.",
+  "record": "A thousand years more. I'll try to deserve them.",
+  "template": false
+ },
+ {
+  "key": "narrator|The crown fits. The four winds bow — all at once.",
+  "voice": "narrator",
+  "text": "The crown fits. The four winds bow — all at once.",
+  "record": "The crown fits. The four winds bow — all at once.",
+  "template": false
+ },
+ {
+  "key": "pip|Do I call you Your Majesty now? I'm calling you Your Majesty.",
+  "voice": "pip",
+  "text": "Do I call you Your Majesty now? I'm calling you Your Majesty.",
+  "record": "Do I call you Your Majesty now? I'm calling you Your Majesty.",
+  "template": false
+ },
+ {
+  "key": "narrator|The crown breaks like the first thunder. The elements run wild.",
+  "voice": "narrator",
+  "text": "The crown breaks like the first thunder. The elements run wild.",
+  "record": "The crown breaks like the first thunder. The elements run wild.",
+  "template": false
+ },
+ {
+  "key": "sovereign|No one holds them now. Not even me.",
+  "voice": "sovereign",
+  "text": "No one holds them now. Not even me.",
+  "record": "No one holds them now. Not even me.",
+  "template": false
+ },
+ {
+  "key": "narrator|Where Nyx fell, the summit is torn open: a Rift.",
+  "voice": "narrator",
+  "text": "Where Nyx fell, the summit is torn open: a Rift.",
+  "record": "Where Nyx fell, the summit is torn open: a Rift.",
+  "template": false
+ },
+ {
+  "key": "sel|Things climb out of it. Someone must go down.",
+  "voice": "sel",
+  "text": "Things climb out of it. Someone must go down.",
+  "record": "Things climb out of it. Someone must go down.",
+  "template": false
+ },
+ {
+  "key": "pip|And every rival wants a rematch. The road goes on!",
+  "voice": "pip",
+  "text": "And every rival wants a rematch. The road goes on!",
+  "record": "And every rival wants a rematch. The road goes on!",
+  "template": false
+ },
+ {
+  "key": "pip|Oh! A real duel! Okay, okay — fire is hot, fire is good. Let's go!",
+  "voice": "pip",
+  "text": "Oh! A real duel! Okay, okay — fire is hot, fire is good. Let's go!",
+  "record": "Oh! A real duel! Okay, okay — fire is hot, fire is good. Let's go!",
+  "template": false
+ },
+ {
+  "key": "pip|Did… did that actually work?!",
+  "voice": "pip",
+  "text": "Did… did that actually work?!",
+  "record": "Did… did that actually work?!",
+  "template": false
+ },
+ {
+  "key": "pip|Ha! Take THAT! …Sorry. Are you okay?",
+  "voice": "pip",
+  "text": "Ha! Take THAT! …Sorry. Are you okay?",
+  "record": "Ha! Take THAT! …Sorry. Are you okay?",
+  "template": false
+ },
+ {
+  "key": "pip|Ow ow ow! That's in no book I've read!",
+  "voice": "pip",
+  "text": "Ow ow ow! That's in no book I've read!",
+  "record": "Ow ow ow! That's in no book I've read!",
+  "template": false
+ },
+ {
+  "key": "pip|Hey! I wasn't ready!",
+  "voice": "pip",
+  "text": "Hey! I wasn't ready!",
+  "record": "Hey! I wasn't ready!",
+  "template": false
+ },
+ {
+  "key": "pip|Is it too late to forfeit? Kidding! …Mostly.",
+  "voice": "pip",
+  "text": "Is it too late to forfeit? Kidding! …Mostly.",
+  "record": "Is it too late to forfeit? Kidding! …Mostly.",
+  "template": false
+ },
+ {
+  "key": "pip|Okay, new plan. New plan!",
+  "voice": "pip",
+  "text": "Okay, new plan. New plan!",
+  "record": "Okay, new plan. New plan!",
+  "template": false
+ },
+ {
+  "key": "pip|I WON? Wait till the Academy hears about this!",
+  "voice": "pip",
+  "text": "I WON? Wait till the Academy hears about this!",
+  "record": "I WON? Wait till the Academy hears about this!",
+  "template": false
+ },
+ {
+  "key": "pip|Good game! Can I see your deck? For… research.",
+  "voice": "pip",
+  "text": "Good game! Can I see your deck? For… research.",
+  "record": "Good game! Can I see your deck? For… research.",
+  "template": false
+ },
+ {
+  "key": "mara|The tide is patient. So am I.",
+  "voice": "mara",
+  "text": "The tide is patient. So am I.",
+  "record": "The tide is patient. So am I.",
+  "template": false
+ },
+ {
+  "key": "mara|Breathe. Then strike — if you must.",
+  "voice": "mara",
+  "text": "Breathe. Then strike — if you must.",
+  "record": "Breathe. Then strike — if you must.",
+  "template": false
+ },
+ {
+  "key": "mara|Even still water can drown.",
+  "voice": "mara",
+  "text": "Even still water can drown.",
+  "record": "Even still water can drown.",
+  "template": false
+ },
+ {
+  "key": "mara|The current turns.",
+  "voice": "mara",
+  "text": "The current turns.",
+  "record": "The current turns.",
+  "template": false
+ },
+ {
+  "key": "mara|A wave breaks. The sea remains.",
+  "voice": "mara",
+  "text": "A wave breaks. The sea remains.",
+  "record": "A wave breaks. The sea remains.",
+  "template": false
+ },
+ {
+  "key": "mara|Hm. You hit harder than you look.",
+  "voice": "mara",
+  "text": "Hm. You hit harder than you look.",
+  "record": "Hm. You hit harder than you look.",
+  "template": false
+ },
+ {
+  "key": "mara|The tide goes out… but it always returns.",
+  "voice": "mara",
+  "text": "The tide goes out… but it always returns.",
+  "record": "The tide goes out… but it always returns.",
+  "template": false
+ },
+ {
+  "key": "mara|Not yet.",
+  "voice": "mara",
+  "text": "Not yet.",
+  "record": "Not yet.",
+  "template": false
+ },
+ {
+  "key": "mara|You fought well. Rest, and return stronger.",
+  "voice": "mara",
+  "text": "You fought well. Rest, and return stronger.",
+  "record": "You fought well. Rest, and return stronger.",
+  "template": false
+ },
+ {
+  "key": "mara|The sea bows to you today. Well played.",
+  "voice": "mara",
+  "text": "The sea bows to you today. Well played.",
+  "record": "The sea bows to you today. Well played.",
+  "template": false
+ },
+ {
+  "key": "brakk|BRAKK SMASH. Then Brakk talk. Mostly smash.",
+  "voice": "brakk",
+  "text": "BRAKK SMASH. Then Brakk talk. Mostly smash.",
+  "record": "BRAKK SMASH. Then Brakk talk. Mostly smash.",
+  "template": false
+ },
+ {
+  "key": "brakk|Stand still. This hurts less.",
+  "voice": "brakk",
+  "text": "Stand still. This hurts less.",
+  "record": "Stand still. This hurts less.",
+  "template": false
+ },
+ {
+  "key": "brakk|HA! FELT THAT, DID YOU?",
+  "voice": "brakk",
+  "text": "HA! FELT THAT, DID YOU?",
+  "record": "HA! FELT THAT, DID YOU?",
+  "template": false
+ },
+ {
+  "key": "brakk|Rocks don't miss!",
+  "voice": "brakk",
+  "text": "Rocks don't miss!",
+  "record": "Rocks don't miss!",
+  "template": false
+ },
+ {
+  "key": "brakk|Grr. Good hit. Brakk hits back harder.",
+  "voice": "brakk",
+  "text": "Grr. Good hit. Brakk hits back harder.",
+  "record": "Grr. Good hit. Brakk hits back harder.",
+  "template": false
+ },
+ {
+  "key": "brakk|That tickled. Mostly.",
+  "voice": "brakk",
+  "text": "That tickled. Mostly.",
+  "record": "That tickled. Mostly.",
+  "template": false
+ },
+ {
+  "key": "brakk|Brakk… is not… done!",
+  "voice": "brakk",
+  "text": "Brakk… is not… done!",
+  "record": "Brakk… is not… done!",
+  "template": false
+ },
+ {
+  "key": "brakk|Mountains crumble slow.",
+  "voice": "brakk",
+  "text": "Mountains crumble slow.",
+  "record": "Mountains crumble slow.",
+  "template": false
+ },
+ {
+  "key": "brakk|BRAKK WINS! Come back when you're made of stone.",
+  "voice": "brakk",
+  "text": "BRAKK WINS! Come back when you're made of stone.",
+  "record": "BRAKK WINS! Come back when you're made of stone.",
+  "template": false
+ },
+ {
+  "key": "brakk|Hmph. You're tougher than granite. Respect.",
+  "voice": "brakk",
+  "text": "Hmph. You're tougher than granite. Respect.",
+  "record": "Hmph. You're tougher than granite. Respect.",
+  "template": false
+ },
+ {
+  "key": "zephyra|Ooh, a new playmate! Try to keep up~",
+  "voice": "zephyra",
+  "text": "Ooh, a new playmate! Try to keep up~",
+  "record": "Ooh, a new playmate! Try to keep up~",
+  "template": false
+ },
+ {
+  "key": "zephyra|Did you feel that breeze? That was me, sizing you up.",
+  "voice": "zephyra",
+  "text": "Did you feel that breeze? That was me, sizing you up.",
+  "record": "Did you feel that breeze? That was me, sizing you up.",
+  "template": false
+ },
+ {
+  "key": "zephyra|Whoosh! Didn't see that coming, did you?",
+  "voice": "zephyra",
+  "text": "Whoosh! Didn't see that coming, did you?",
+  "record": "Whoosh! Didn't see that coming, did you?",
+  "template": false
+ },
+ {
+  "key": "zephyra|Oops~ Was that your HP?",
+  "voice": "zephyra",
+  "text": "Oops~ Was that your HP?",
+  "record": "Oops~ Was that your HP?",
+  "template": false
+ },
+ {
+  "key": "zephyra|Rude! I was enjoying myself!",
+  "voice": "zephyra",
+  "text": "Rude! I was enjoying myself!",
+  "record": "Rude! I was enjoying myself!",
+  "template": false
+ },
+ {
+  "key": "zephyra|Okay, that one stung.",
+  "voice": "zephyra",
+  "text": "Okay, that one stung.",
+  "record": "Okay, that one stung.",
+  "template": false
+ },
+ {
+  "key": "zephyra|The wind's changing… for one of us.",
+  "voice": "zephyra",
+  "text": "The wind's changing… for one of us.",
+  "record": "The wind's changing… for one of us.",
+  "template": false
+ },
+ {
+  "key": "zephyra|Fine, fine, I'll stop playing around.",
+  "voice": "zephyra",
+  "text": "Fine, fine, I'll stop playing around.",
+  "record": "Fine, fine, I'll stop playing around.",
+  "template": false
+ },
+ {
+  "key": "zephyra|Blown away! Better luck next gust~",
+  "voice": "zephyra",
+  "text": "Blown away! Better luck next gust~",
+  "record": "Blown away! Better luck next gust~",
+  "template": false
+ },
+ {
+  "key": "zephyra|Ha! You caught the wind. I like you.",
+  "voice": "zephyra",
+  "text": "Ha! You caught the wind. I like you.",
+  "record": "Ha! You caught the wind. I like you.",
+  "template": false
+ },
+ {
+  "key": "ignis|Pip speaks of you. Let us see if the praise is earned.",
+  "voice": "ignis",
+  "text": "Pip speaks of you. Let us see if the praise is earned.",
+  "record": "Pip speaks of you. Let us see if the praise is earned.",
+  "template": false
+ },
+ {
+  "key": "ignis|Kneel to the flame — or burn standing.",
+  "voice": "ignis",
+  "text": "Kneel to the flame — or burn standing.",
+  "record": "Kneel to the flame — or burn standing.",
+  "template": false
+ },
+ {
+  "key": "ignis|Embers become infernos.",
+  "voice": "ignis",
+  "text": "Embers become infernos.",
+  "record": "Embers become infernos.",
+  "template": false
+ },
+ {
+  "key": "ignis|Feel the heat of the Court.",
+  "voice": "ignis",
+  "text": "Feel the heat of the Court.",
+  "record": "Feel the heat of the Court.",
+  "template": false
+ },
+ {
+  "key": "ignis|Interesting. Few have struck me so.",
+  "voice": "ignis",
+  "text": "Interesting. Few have struck me so.",
+  "record": "Interesting. Few have struck me so.",
+  "template": false
+ },
+ {
+  "key": "ignis|You fan the flames. Unwise.",
+  "voice": "ignis",
+  "text": "You fan the flames. Unwise.",
+  "record": "You fan the flames. Unwise.",
+  "template": false
+ },
+ {
+  "key": "ignis|A fire is most dangerous when it's dying.",
+  "voice": "ignis",
+  "text": "A fire is most dangerous when it's dying.",
+  "record": "A fire is most dangerous when it's dying.",
+  "template": false
+ },
+ {
+  "key": "ignis|You will not extinguish me.",
+  "voice": "ignis",
+  "text": "You will not extinguish me.",
+  "record": "You will not extinguish me.",
+  "template": false
+ },
+ {
+  "key": "ignis|Ash and ember. Train harder.",
+  "voice": "ignis",
+  "text": "Ash and ember. Train harder.",
+  "record": "Ash and ember. Train harder.",
+  "template": false
+ },
+ {
+  "key": "ignis|…Well fought. The Court will remember your name.",
+  "voice": "ignis",
+  "text": "…Well fought. The Court will remember your name.",
+  "record": "…Well fought. The Court will remember your name.",
+  "template": false
+ },
+ {
+  "key": "nyx|I have already seen your deck. I have already seen your defeat.",
+  "voice": "nyx",
+  "text": "I have already seen your deck. I have already seen your defeat.",
+  "record": "I have already seen your deck. I have already seen your defeat.",
+  "template": false
+ },
+ {
+  "key": "nyx|Elements are tools. You are merely holding them wrong.",
+  "voice": "nyx",
+  "text": "Elements are tools. You are merely holding them wrong.",
+  "record": "Elements are tools. You are merely holding them wrong.",
+  "template": false
+ },
+ {
+  "key": "nyx|As calculated.",
+  "voice": "nyx",
+  "text": "As calculated.",
+  "record": "As calculated.",
+  "template": false
+ },
+ {
+  "key": "nyx|An anomaly. Noted.",
+  "voice": "nyx",
+  "text": "An anomaly. Noted.",
+  "record": "An anomaly. Noted.",
+  "template": false
+ },
+ {
+  "key": "nyx|Hm. A variable I did not weigh.",
+  "voice": "nyx",
+  "text": "Hm. A variable I did not weigh.",
+  "record": "Hm. A variable I did not weigh.",
+  "template": false
+ },
+ {
+  "key": "nyx|Recalculating.",
+  "voice": "nyx",
+  "text": "Recalculating.",
+  "record": "Recalculating.",
+  "template": false
+ },
+ {
+  "key": "nyx|This outcome was… improbable.",
+  "voice": "nyx",
+  "text": "This outcome was… improbable.",
+  "record": "This outcome was… improbable.",
+  "template": false
+ },
+ {
+  "key": "nyx|The void is patient. It always wins.",
+  "voice": "nyx",
+  "text": "The void is patient. It always wins.",
+  "record": "The void is patient. It always wins.",
+  "template": false
+ },
+ {
+  "key": "nyx|You broke the pattern. Fascinating.",
+  "voice": "nyx",
+  "text": "You broke the pattern. Fascinating.",
+  "record": "You broke the pattern. Fascinating.",
+  "template": false
+ },
+ {
+  "key": "sovereign|Fire. Water. Earth. Air. I am all of them. What are you?",
+  "voice": "sovereign",
+  "text": "Fire. Water. Earth. Air. I am all of them. What are you?",
+  "record": "Fire. Water. Earth. Air. I am all of them. What are you?",
+  "template": false
+ },
+ {
+  "key": "sovereign|Another challenger climbs the mountain. Another falls.",
+  "voice": "sovereign",
+  "text": "Another challenger climbs the mountain. Another falls.",
+  "record": "Another challenger climbs the mountain. Another falls.",
+  "template": false
+ },
+ {
+  "key": "sovereign|The elements answer to me.",
+  "voice": "sovereign",
+  "text": "The elements answer to me.",
+  "record": "The elements answer to me.",
+  "template": false
+ },
+ {
+  "key": "sovereign|Kneel.",
+  "voice": "sovereign",
+  "text": "Kneel.",
+  "record": "Kneel.",
+  "template": false
+ },
+ {
+  "key": "sovereign|…You draw blood. It has been an age.",
+  "voice": "sovereign",
+  "text": "…You draw blood. It has been an age.",
+  "record": "…You draw blood. It has been an age.",
+  "template": false
+ },
+ {
+  "key": "sovereign|Impressive. Futile, but impressive.",
+  "voice": "sovereign",
+  "text": "Impressive. Futile, but impressive.",
+  "record": "Impressive. Futile, but impressive.",
+  "template": false
+ },
+ {
+  "key": "sovereign|Impossible…",
+  "voice": "sovereign",
+  "text": "Impossible…",
+  "record": "Impossible…",
+  "template": false
+ },
+ {
+  "key": "sovereign|The four winds still blow!",
+  "voice": "sovereign",
+  "text": "The four winds still blow!",
+  "record": "The four winds still blow!",
+  "template": false
+ },
+ {
+  "key": "sovereign|The crown remains. Rise again, little spark.",
+  "voice": "sovereign",
+  "text": "The crown remains. Rise again, little spark.",
+  "record": "The crown remains. Rise again, little spark.",
+  "template": false
+ },
+ {
+  "key": "sovereign|At last… a worthy heir. The crown is yours.",
+  "voice": "sovereign",
+  "text": "At last… a worthy heir. The crown is yours.",
+  "record": "At last… a worthy heir. The crown is yours.",
+  "template": false
+ },
+ {
+  "key": "narrator|Long ago, the four elements ran wild — until the Sovereign pressed them into cards.",
+  "voice": "narrator",
+  "text": "Long ago, the four elements ran wild — until the Sovereign pressed them into cards.",
+  "record": "Long ago, the four elements ran wild — until the Sovereign pressed them into cards.",
+  "template": false
+ },
+ {
+  "key": "player|Shuffle up. Let's duel!",
+  "voice": "player",
+  "text": "Shuffle up. Let's duel!",
+  "record": "Shuffle up. Let's duel!",
+  "template": false
+ },
+ {
+  "key": "sel|Every card remembers the hand that played it. Mind what yours remembers.",
+  "voice": "sel",
+  "text": "Every card remembers the hand that played it. Mind what yours remembers.",
+  "record": "Every card remembers the hand that played it. Mind what yours remembers.",
+  "template": false
+ },
+ {
+  "key": "species:bandit|Purse, pack and cards. Or we do this the long way.",
+  "voice": "species:bandit",
+  "text": "Purse, pack and cards. Or we do this the long way.",
+  "record": "Purse, pack and cards. Or we do this the long way.",
+  "template": false
+ },
+ {
+  "key": "species:bandit|Nice deck. Shame to bleed on it.",
+  "voice": "species:bandit",
+  "text": "Nice deck. Shame to bleed on it.",
+  "record": "Nice deck. Shame to bleed on it.",
+  "template": false
+ },
+ {
+  "key": "species:bandit|That's the toll.",
+  "voice": "species:bandit",
+  "text": "That's the toll.",
+  "record": "That's the toll.",
+  "template": false
+ },
+ {
+  "key": "species:bandit|Should've paid.",
+  "voice": "species:bandit",
+  "text": "Should've paid.",
+  "record": "Should've paid.",
+  "template": false
+ },
+ {
+  "key": "species:bandit|Ugh — lucky.",
+  "voice": "species:bandit",
+  "text": "Ugh — lucky.",
+  "record": "Ugh — lucky.",
+  "template": false
+ },
+ {
+  "key": "species:bandit|You'll pay for that.",
+  "voice": "species:bandit",
+  "text": "You'll pay for that.",
+  "record": "You'll pay for that.",
+  "template": false
+ },
+ {
+  "key": "species:bandit|Hold— hold on, we can talk about this.",
+  "voice": "species:bandit",
+  "text": "Hold— hold on, we can talk about this.",
+  "record": "Hold— hold on, we can talk about this.",
+  "template": false
+ },
+ {
+  "key": "species:bandit|Not like this…",
+  "voice": "species:bandit",
+  "text": "Not like this…",
+  "record": "Not like this…",
+  "template": false
+ },
+ {
+  "key": "species:bandit|Pleasure doing business.",
+  "voice": "species:bandit",
+  "text": "Pleasure doing business.",
+  "record": "Pleasure doing business.",
+  "template": false
+ },
+ {
+  "key": "species:bandit|Fine! Take the road. Take it!",
+  "voice": "species:bandit",
+  "text": "Fine! Take the road. Take it!",
+  "record": "Fine! Take the road. Take it!",
+  "template": false
+ },
+ {
+  "key": "species:cultist|The Pyre hungers. You will do.",
+  "voice": "species:cultist",
+  "text": "The Pyre hungers. You will do.",
+  "record": "The Pyre hungers. You will do.",
+  "template": false
+ },
+ {
+  "key": "species:cultist|Kneel to the ash, or become it.",
+  "voice": "species:cultist",
+  "text": "Kneel to the ash, or become it.",
+  "record": "Kneel to the ash, or become it.",
+  "template": false
+ },
+ {
+  "key": "species:cultist|Burn and be purified!",
+  "voice": "species:cultist",
+  "text": "Burn and be purified!",
+  "record": "Burn and be purified!",
+  "template": false
+ },
+ {
+  "key": "species:cultist|The flame accepts you.",
+  "voice": "species:cultist",
+  "text": "The flame accepts you.",
+  "record": "The flame accepts you.",
+  "template": false
+ },
+ {
+  "key": "species:cultist|Pain is a prayer.",
+  "voice": "species:cultist",
+  "text": "Pain is a prayer.",
+  "record": "Pain is a prayer.",
+  "template": false
+ },
+ {
+  "key": "species:cultist|The Pyre gives me strength…",
+  "voice": "species:cultist",
+  "text": "The Pyre gives me strength…",
+  "record": "The Pyre gives me strength…",
+  "template": false
+ },
+ {
+  "key": "species:cultist|The ash… calls me home…",
+  "voice": "species:cultist",
+  "text": "The ash… calls me home…",
+  "record": "The ash… calls me home…",
+  "template": false
+ },
+ {
+  "key": "species:cultist|Not yet — the rite is unfinished!",
+  "voice": "species:cultist",
+  "text": "Not yet — the rite is unfinished!",
+  "record": "Not yet — the rite is unfinished!",
+  "template": false
+ },
+ {
+  "key": "species:cultist|Another offering.",
+  "voice": "species:cultist",
+  "text": "Another offering.",
+  "record": "Another offering.",
+  "template": false
+ },
+ {
+  "key": "species:cultist|The flame… will remember you.",
+  "voice": "species:cultist",
+  "text": "The flame… will remember you.",
+  "record": "The flame… will remember you.",
+  "template": false
+ },
+ {
+  "key": "species:deserter|I've left one war already. Don't start another.",
+  "voice": "species:deserter",
+  "text": "I've left one war already. Don't start another.",
+  "record": "I've left one war already. Don't start another.",
+  "template": false
+ },
+ {
+  "key": "species:deserter|Walk away. I'm asking once.",
+  "voice": "species:deserter",
+  "text": "Walk away. I'm asking once.",
+  "record": "Walk away. I'm asking once.",
+  "template": false
+ },
+ {
+  "key": "species:deserter|Old habits.",
+  "voice": "species:deserter",
+  "text": "Old habits.",
+  "record": "Old habits.",
+  "template": false
+ },
+ {
+  "key": "species:deserter|Still remember how.",
+  "voice": "species:deserter",
+  "text": "Still remember how.",
+  "record": "Still remember how.",
+  "template": false
+ },
+ {
+  "key": "species:deserter|Hah. Like the old days.",
+  "voice": "species:deserter",
+  "text": "Hah. Like the old days.",
+  "record": "Hah. Like the old days.",
+  "template": false
+ },
+ {
+  "key": "species:deserter|You fight like a sergeant I hated.",
+  "voice": "species:deserter",
+  "text": "You fight like a sergeant I hated.",
+  "record": "You fight like a sergeant I hated.",
+  "template": false
+ },
+ {
+  "key": "species:deserter|Should've stayed in the trenches.",
+  "voice": "species:deserter",
+  "text": "Should've stayed in the trenches.",
+  "record": "Should've stayed in the trenches.",
+  "template": false
+ },
+ {
+  "key": "species:deserter|Not dying in a ditch. Not today.",
+  "voice": "species:deserter",
+  "text": "Not dying in a ditch. Not today.",
+  "record": "Not dying in a ditch. Not today.",
+  "template": false
+ },
+ {
+  "key": "species:deserter|Go home, soldier.",
+  "voice": "species:deserter",
+  "text": "Go home, soldier.",
+  "record": "Go home, soldier.",
+  "template": false
+ },
+ {
+  "key": "species:deserter|Fair fight. More than I got from my captain.",
+  "voice": "species:deserter",
+  "text": "Fair fight. More than I got from my captain.",
+  "record": "Fair fight. More than I got from my captain.",
+  "template": false
+ },
+ {
+  "key": "species:witchhunter|Element-wielder. By writ, you will be tested.",
+  "voice": "species:witchhunter",
+  "text": "Element-wielder. By writ, you will be tested.",
+  "record": "Element-wielder. By writ, you will be tested.",
+  "template": false
+ },
+ {
+  "key": "species:witchhunter|Your kind always runs. You won't.",
+  "voice": "species:witchhunter",
+  "text": "Your kind always runs. You won't.",
+  "record": "Your kind always runs. You won't.",
+  "template": false
+ },
+ {
+  "key": "species:witchhunter|Judgement.",
+  "voice": "species:witchhunter",
+  "text": "Judgement.",
+  "record": "Judgement.",
+  "template": false
+ },
+ {
+  "key": "species:witchhunter|The writ is served.",
+  "voice": "species:witchhunter",
+  "text": "The writ is served.",
+  "record": "The writ is served.",
+  "template": false
+ },
+ {
+  "key": "species:witchhunter|Witchcraft!",
+  "voice": "species:witchhunter",
+  "text": "Witchcraft!",
+  "record": "Witchcraft!",
+  "template": false
+ },
+ {
+  "key": "species:witchhunter|Silver take you!",
+  "voice": "species:witchhunter",
+  "text": "Silver take you!",
+  "record": "Silver take you!",
+  "template": false
+ },
+ {
+  "key": "species:witchhunter|The order… will send others.",
+  "voice": "species:witchhunter",
+  "text": "The order… will send others.",
+  "record": "The order… will send others.",
+  "template": false
+ },
+ {
+  "key": "species:witchhunter|I've burned stronger than you.",
+  "voice": "species:witchhunter",
+  "text": "I've burned stronger than you.",
+  "record": "I've burned stronger than you.",
+  "template": false
+ },
+ {
+  "key": "species:witchhunter|Confession accepted.",
+  "voice": "species:witchhunter",
+  "text": "Confession accepted.",
+  "record": "Confession accepted.",
+  "template": false
+ },
+ {
+  "key": "species:witchhunter|Perhaps… the writ was wrong.",
+  "voice": "species:witchhunter",
+  "text": "Perhaps… the writ was wrong.",
+  "record": "Perhaps… the writ was wrong.",
+  "template": false
+ },
+ {
+  "key": "species:sellsword|Nothing personal. Someone paid for this.",
+  "voice": "species:sellsword",
+  "text": "Nothing personal. Someone paid for this.",
+  "record": "Nothing personal. Someone paid for this.",
+  "template": false
+ },
+ {
+  "key": "species:sellsword|My contract says you lose today.",
+  "voice": "species:sellsword",
+  "text": "My contract says you lose today.",
+  "record": "My contract says you lose today.",
+  "template": false
+ },
+ {
+  "key": "species:sellsword|Earning my wage.",
+  "voice": "species:sellsword",
+  "text": "Earning my wage.",
+  "record": "Earning my wage.",
+  "template": false
+ },
+ {
+  "key": "species:sellsword|That's the bonus.",
+  "voice": "species:sellsword",
+  "text": "That's the bonus.",
+  "record": "That's the bonus.",
+  "template": false
+ },
+ {
+  "key": "species:sellsword|They didn't pay me enough for this.",
+  "voice": "species:sellsword",
+  "text": "They didn't pay me enough for this.",
+  "record": "They didn't pay me enough for this.",
+  "template": false
+ },
+ {
+  "key": "species:sellsword|Hazard pay. Noted.",
+  "voice": "species:sellsword",
+  "text": "Hazard pay. Noted.",
+  "record": "Hazard pay. Noted.",
+  "template": false
+ },
+ {
+  "key": "species:sellsword|New terms: I live, you live?",
+  "voice": "species:sellsword",
+  "text": "New terms: I live, you live?",
+  "record": "New terms: I live, you live?",
+  "template": false
+ },
+ {
+  "key": "species:sellsword|Contract's looking void.",
+  "voice": "species:sellsword",
+  "text": "Contract's looking void.",
+  "record": "Contract's looking void.",
+  "template": false
+ },
+ {
+  "key": "species:sellsword|Paid in full.",
+  "voice": "species:sellsword",
+  "text": "Paid in full.",
+  "record": "Paid in full.",
+  "template": false
+ },
+ {
+  "key": "species:sellsword|Keep the coin. I'm retiring.",
+  "voice": "species:sellsword",
+  "text": "Keep the coin. I'm retiring.",
+  "record": "Keep the coin. I'm retiring.",
+  "template": false
+ },
+ {
+  "key": "species:troll|Small thing. Crunchy thing.",
+  "voice": "species:troll",
+  "text": "Small thing. Crunchy thing.",
+  "record": "Small thing. Crunchy thing.",
+  "template": false
+ },
+ {
+  "key": "species:troll|Troll bridge. You pay. With bones.",
+  "voice": "species:troll",
+  "text": "Troll bridge. You pay. With bones.",
+  "record": "Troll bridge. You pay. With bones.",
+  "template": false
+ },
+ {
+  "key": "species:troll|SMASH good!",
+  "voice": "species:troll",
+  "text": "SMASH good!",
+  "record": "SMASH good!",
+  "template": false
+ },
+ {
+  "key": "species:troll|Hrrr. Bones break nice.",
+  "voice": "species:troll",
+  "text": "Hrrr. Bones break nice.",
+  "record": "Hrrr. Bones break nice.",
+  "template": false
+ },
+ {
+  "key": "species:troll|Grrr! Sting!",
+  "voice": "species:troll",
+  "text": "Grrr! Sting!",
+  "record": "Grrr! Sting!",
+  "template": false
+ },
+ {
+  "key": "species:troll|Hurt troll. Bad idea.",
+  "voice": "species:troll",
+  "text": "Hurt troll. Bad idea.",
+  "record": "Hurt troll. Bad idea.",
+  "template": false
+ },
+ {
+  "key": "species:troll|Troll… heal… soon…",
+  "voice": "species:troll",
+  "text": "Troll… heal… soon…",
+  "record": "Troll… heal… soon…",
+  "template": false
+ },
+ {
+  "key": "species:troll|Not… done…",
+  "voice": "species:troll",
+  "text": "Not… done…",
+  "record": "Not… done…",
+  "template": false
+ },
+ {
+  "key": "species:troll|Supper.",
+  "voice": "species:troll",
+  "text": "Supper.",
+  "record": "Supper.",
+  "template": false
+ },
+ {
+  "key": "species:troll|Troll… sleep now…",
+  "voice": "species:troll",
+  "text": "Troll… sleep now…",
+  "record": "Troll… sleep now…",
+  "template": false
+ },
+ {
+  "key": "species:ghoul|Fresh… so fresh…",
+  "voice": "species:ghoul",
+  "text": "Fresh… so fresh…",
+  "record": "Fresh… so fresh…",
+  "template": false
+ },
+ {
+  "key": "species:ghoul|Taste… taste…",
+  "voice": "species:ghoul",
+  "text": "Taste… taste…",
+  "record": "Taste… taste…",
+  "template": false
+ },
+ {
+  "key": "species:ghoul|Hurts… hungry…",
+  "voice": "species:ghoul",
+  "text": "Hurts… hungry…",
+  "record": "Hurts… hungry…",
+  "template": false
+ },
+ {
+  "key": "species:wraith|You can hear me… can't you…",
+  "voice": "species:wraith",
+  "text": "You can hear me… can't you…",
+  "record": "You can hear me… can't you…",
+  "template": false
+ },
+ {
+  "key": "species:wraith|Stay. Stay with me. Forever.",
+  "voice": "species:wraith",
+  "text": "Stay. Stay with me. Forever.",
+  "record": "Stay. Stay with me. Forever.",
+  "template": false
+ },
+ {
+  "key": "species:wraith|Cold… so cold… like you will be.",
+  "voice": "species:wraith",
+  "text": "Cold… so cold… like you will be.",
+  "record": "Cold… so cold… like you will be.",
+  "template": false
+ },
+ {
+  "key": "species:wraith|Join us.",
+  "voice": "species:wraith",
+  "text": "Join us.",
+  "record": "Join us.",
+  "template": false
+ },
+ {
+  "key": "species:wraith|You cannot hurt what is already dead…",
+  "voice": "species:wraith",
+  "text": "You cannot hurt what is already dead…",
+  "record": "You cannot hurt what is already dead…",
+  "template": false
+ },
+ {
+  "key": "species:wraith|Not again… not the dark again…",
+  "voice": "species:wraith",
+  "text": "Not again… not the dark again…",
+  "record": "Not again… not the dark again…",
+  "template": false
+ },
+ {
+  "key": "species:wraith|Now you understand.",
+  "voice": "species:wraith",
+  "text": "Now you understand.",
+  "record": "Now you understand.",
+  "template": false
+ },
+ {
+  "key": "species:wraith|Free… at last…",
+  "voice": "species:wraith",
+  "text": "Free… at last…",
+  "record": "Free… at last…",
+  "template": false
+ },
+ {
+  "key": "species:lich|I have outlived kingdoms. I will outlive you.",
+  "voice": "species:lich",
+  "text": "I have outlived kingdoms. I will outlive you.",
+  "record": "I have outlived kingdoms. I will outlive you.",
+  "template": false
+ },
+ {
+  "key": "species:lich|Another mind to add to my library.",
+  "voice": "species:lich",
+  "text": "Another mind to add to my library.",
+  "record": "Another mind to add to my library.",
+  "template": false
+ },
+ {
+  "key": "species:lich|Mortality is such a fragile thing.",
+  "voice": "species:lich",
+  "text": "Mortality is such a fragile thing.",
+  "record": "Mortality is such a fragile thing.",
+  "template": false
+ },
+ {
+  "key": "species:lich|Did you think death was the worst I could do?",
+  "voice": "species:lich",
+  "text": "Did you think death was the worst I could do?",
+  "record": "Did you think death was the worst I could do?",
+  "template": false
+ },
+ {
+  "key": "species:lich|You scratch the vessel. The soul endures.",
+  "voice": "species:lich",
+  "text": "You scratch the vessel. The soul endures.",
+  "record": "You scratch the vessel. The soul endures.",
+  "template": false
+ },
+ {
+  "key": "species:lich|Interesting. Do it again.",
+  "voice": "species:lich",
+  "text": "Interesting. Do it again.",
+  "record": "Interesting. Do it again.",
+  "template": false
+ },
+ {
+  "key": "species:lich|My phylactery… you would not dare…",
+  "voice": "species:lich",
+  "text": "My phylactery… you would not dare…",
+  "record": "My phylactery… you would not dare…",
+  "template": false
+ },
+ {
+  "key": "species:lich|This form… is only one of many.",
+  "voice": "species:lich",
+  "text": "This form… is only one of many.",
+  "record": "This form… is only one of many.",
+  "template": false
+ },
+ {
+  "key": "species:lich|Another century, another fool.",
+  "voice": "species:lich",
+  "text": "Another century, another fool.",
+  "record": "Another century, another fool.",
+  "template": false
+ },
+ {
+  "key": "species:lich|I will return. I always return.",
+  "voice": "species:lich",
+  "text": "I will return. I always return.",
+  "record": "I will return. I always return.",
+  "template": false
+ }
+]

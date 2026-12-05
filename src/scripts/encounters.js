@@ -203,7 +203,7 @@ const NAME_PARTS = {
 };
 const DESCRIPTIVE = { troll: "the Bridge-Keeper", ghoul: "the Cellar Thing", wraith: "the Drowned Bride", spider: "the Lurker", serpent: "the Grey Leviathan", bear: "the Thornwood Mother" };
 
-const LINES = {
+export const LINES = {
   human: {
     bandit: {
       intro: ["Purse, pack and cards. Or we do this the long way.", "Nice deck. Shame to bleed on it."],

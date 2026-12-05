@@ -35,9 +35,9 @@ function sideSounds(before, after, delay, foe) {
   const dHP = after.HP - before.HP;
   const dShield = after.shield - before.shield;
   if (dHP < 0) sfx("hit", { amount: -dHP, delay, foe });
-  else if (dShield < 0 && after.shield === 0) sfx("shieldBreak", { delay });
-  if (dShield > 0) sfx("shield", { delay });
-  if (dHP > 0) sfx("heal", { delay });
+  else if (dShield < 0 && after.shield === 0) sfx("shieldBreak", { delay, foe });
+  if (dShield > 0) sfx("shield", { delay, foe });
+  if (dHP > 0) sfx("heal", { delay, foe });
 }
 
 /** How tense the duel is, 0–1: how close either side is to falling. */

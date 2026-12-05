@@ -1,19 +1,23 @@
 // Voiceovers. say(speaker, text) speaks a line in the speaker's voice:
 //
-//   "spoken" mode — the browser's speech voices, cast per character, with the
-//                   character's aura (an effects bed) under it.
+//   "spoken" mode — the line as recorded in the character's own voice (see
+//                   recorded.js; every story, rival and road-foe line has one).
+//                   A line with no recording falls back to the browser's
+//                   speech voices, cast per character.
 //   "babble" mode — a synthesised character voice with effects on it. Also the
 //                   fallback when the browser has no English speech voices.
 //   "off"         — silence.
 //
 // Beasts never talk: their narrated lines ("*growls*") become noises in any
-// mode. One line plays at a time — a new line cuts the last one off — and the
+// mode. Machines (golems) always use the synthesised voice: they're the only
+// ones meant to sound mechanical. One line plays at a time — a new line cuts the last one off — and the
 // music ducks under it. Screens can wait for a line with useVoiceSpeaking().
 
 import { useSyncExternalStore } from "react";
-import { duck, onSettings, soundSettings, voiceAudible } from "../engine";
+import { duck, getCore, onSettings, soundSettings, voiceAudible } from "../engine";
 import { aura, babble, creature } from "./babble";
-import { VOICE_PROFILES, VOICE_SAMPLES, deliveryFor, isBeast, voiceProfileFor } from "./profiles";
+import { VOICE_PROFILES, VOICE_SAMPLES, deliveryFor, isBeast, isMachine, voiceKeyFor, voiceProfileFor } from "./profiles";
+import { findClip, playClip, prefetchClips } from "./recorded";
 import { englishVoices, estimateMs, hush, onVoicesChanged, speakLine, ttsSupported } from "./speech";
 import { getOpponent } from "../../scripts/opponents";
 
@@ -80,8 +84,35 @@ export function say(speaker, text, { mood = "focused" } = {}) {
   const profile = voiceProfileFor(speaker);
   const delivery = deliveryFor(text, mood, profile.swing);
   const { voiceMode, voiceVolume } = soundSettings();
+  const machine = isMachine(speaker);
 
-  if (voiceMode === "spoken" && spokenAvailable()) {
+  // The recorded line, in the character's own voice.
+  const clip = !machine && voiceMode === "spoken" && getCore() ? findClip(voiceKeyFor(speaker), text) : null;
+  if (clip) {
+    let release = null;
+    const handle = playClip(clip, {
+      rate: recordedRate(speaker, delivery),
+      volume: delivery.volume,
+      // A natural room around the voice (a hall for the Sovereign, a shrine for Mara), no effects on it.
+      reverb: (profile.fx?.reverb ?? 0.15) * 0.6,
+      echo: (profile.fx?.echo ?? 0) * 0.3,
+      onStart: () => {
+        if (mine()) release = duck(0.35);
+      },
+      onEnd: () => {
+        release?.();
+        release = null;
+        end();
+      },
+    });
+    if (handle) {
+      current = { id, key, at, cancel: handle.cancel };
+      setSpeaking(true);
+      return id;
+    }
+  }
+
+  if (!machine && voiceMode === "spoken" && spokenAvailable()) {
     let release = null;
     let stopAura = null;
     const cleanup = () => {
@@ -136,6 +167,26 @@ export function say(speaker, text, { mood = "focused" } = {}) {
   };
   setSpeaking(true);
   return id;
+}
+
+/**
+ * Playback speed for a recorded line: the mood nudges it (a nervous Pip a
+ * little quicker, a confident Ignis a little slower), and road foes of one
+ * species each sound slightly different.
+ */
+function recordedRate(speaker, delivery) {
+  const mood = Math.min(1.08, Math.max(0.94, 1 + (delivery.rate - 1) * 0.4 + delivery.pitch * 0.15));
+  const id = typeof speaker === "object" && speaker && !VOICE_PROFILES[speaker.id] ? String(speaker.id ?? speaker.name ?? "") : "";
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
+  const foe = id ? 1 + ((Math.abs(h) % 7) - 3) * 0.012 : 1; // ±3.6%
+  return mood * foe;
+}
+
+/** Starts loading the recordings of lines about to be said ([[speaker, text], …]). */
+export function prefetchLines(lines) {
+  if (soundSettings().voiceMode !== "spoken") return;
+  prefetchClips(lines.map(([speaker, text]) => (speaker && text ? findClip(voiceKeyFor(speaker), text) : null)));
 }
 
 // Muting (or turning voices off) stops the line in progress.

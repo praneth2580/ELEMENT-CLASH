@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import Icon from "../components/Icon";
 import Portrait from "../components/Portrait";
 import { Button } from "../components/ui";
-import { say, sfx, stopVoice, useVoiceSpeaking } from "../audio";
+import { prefetchLines, say, sfx, stopVoice, useVoiceSpeaking } from "../audio";
 import LegendArt from "./LegendArt";
 import SceneBackdrop from "./SceneBackdrop";
 import { speakerInfo } from "./speakers";
@@ -110,6 +110,8 @@ export default function ComicPlayer({ lines, playerName, element = "Neutral", se
   const [speaker, spoken] = lines[i] ?? [];
   useEffect(() => {
     if (spoken) say(speaker, spoken);
+    prefetchLines(lines.slice(i + 1, i + 3)); // the next panels' recordings, so they start without a gap
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [i, speaker, spoken]);
   useEffect(() => () => stopVoice(), []);
 

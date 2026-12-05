@@ -8,7 +8,7 @@ import useInstallPrompt from "../hooks/useInstallPrompt";
 import { InstallSteps } from "../components/InstallPrompt";
 import { isStandalone } from "../pwa";
 import useAppUpdate from "../hooks/useAppUpdate";
-import { VOICE_CAST, audioSupported, previewVoice, sfx, useSpokenAvailable, useVoiceSpeaking, voiceSample } from "../audio";
+import { VOICE_CAST, audioSupported, haptic, hapticsSupported, previewVoice, sfx, useVoiceSpeaking, voiceSample } from "../audio";
 import Portrait from "../components/Portrait";
 import { speakerInfo } from "../story/speakers";
 
@@ -137,13 +137,12 @@ function VoiceCast({ disabled }) {
 
 function SoundSettings({ settings, updateSettings }) {
   const { muted, sfxVolume, musicVolume, voiceVolume, voiceMode } = settings;
-  const spoken = useSpokenAvailable();
   return (
     <Section
       icon="sound"
       color="#1fc4e8"
       title="Sound"
-      text={audioSupported() ? "Effects, music and voices are made live in your browser." : "Your browser can't play the game's sound."}
+      text={audioSupported() ? "Sound effects, music, character voices and vibration." : "Your browser can't play the game's sound."}
     >
       <div className="space-y-3">
         <Segmented
@@ -161,16 +160,14 @@ function SoundSettings({ settings, updateSettings }) {
 
       <h3 className="ec-title mb-1 mt-5 text-base">Voices</h3>
       <p className="mb-2 text-sm text-slate-300">
-        Every character speaks their lines in battle and in the story, in a voice that suits them, and it changes with their mood.{" "}
-        {spoken
-          ? "Spoken uses your device's speech voices; Character voices are made by the game, with effects."
-          : "Your browser has no English speech voices, so characters use the game's own character voices."}
+        Every character speaks their lines in battle and in the story, in a voice cast to suit them. Spoken plays their recorded voices (only
+        golems sound like machines); Character voices are made by the game, with effects.
       </p>
       <Segmented
-        value={voiceMode === "spoken" && !spoken ? "babble" : voiceMode}
+        value={voiceMode}
         onChange={(m) => updateSettings({ voiceMode: m })}
         options={[
-          ...(spoken ? [{ value: "spoken", label: "Spoken" }] : []),
+          { value: "spoken", label: "Spoken" },
           { value: "babble", label: "Character" },
           { value: "off", label: "Off" },
         ]}
@@ -178,6 +175,26 @@ function SoundSettings({ settings, updateSettings }) {
       <div className="mt-3">
         <VoiceCast disabled={muted || voiceMode === "off"} />
       </div>
+
+      <h3 className="ec-title mb-1 mt-5 text-base">Vibration</h3>
+      <p className="mb-2 text-sm text-slate-300">
+        {hapticsSupported()
+          ? "Feel the game: a tap for every card, a thump when you're hit (harder the more it hurts), your heartbeat when you're nearly out, and a buzz for wins and rare cards. Works even with the sound muted."
+          : "Your device can't vibrate for a web page (iPhones, iPads and computers don't allow it), so there's nothing to set here."}
+      </p>
+      {hapticsSupported() && (
+        <Segmented
+          value={settings.haptics !== false}
+          onChange={(on) => {
+            updateSettings({ haptics: on });
+            if (on) setTimeout(() => haptic("combo"), 50); // a taste of it
+          }}
+          options={[
+            { value: true, label: "On" },
+            { value: false, label: "Off" },
+          ]}
+        />
+      )}
     </Section>
   );
 }

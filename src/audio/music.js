@@ -1,90 +1,60 @@
-// Generative music: a small band that plays live, never looping exactly.
-// Each piece is a key, a chord progression and a tempo; on top of it:
+// The background music: real recordings (public/music, all CC0 from
+// OpenGameArt — see public/music/CREDITS.md), streamed and mixed live.
 //
-//   pad    — the chords, held under everything (a choir for the Sovereign)
-//   bass   — the chord root in a rhythm per piece
-//   drums  — kick, snare and hats in battle, timpani for the boss
-//   arp    — the chord broken into a ripple (calm screens, water)
-//   lead   — a melody that wanders the scale, leaning on chord tones
-//
-// Each place in the game has a piece; a battle takes its colour from the
-// opponent's element, and Nyx and the Sovereign have themes of their own.
-// setMusicIntensity(0–1) lets the duel push the band harder as it gets close:
-// more hats, more melody, a brighter filter, drum fills. Switching pieces crossfades.
+// Each place in the game has a mix of one or more tracks. A track can be
+// played as-is or "remixed" on the fly: slowed like tape (lower and darker),
+// filtered, or layered over another. A battle takes its colour from the
+// opponent's element, Nyx and the Sovereign have remixes of their own, and
+// setMusicIntensity(0–1) opens the mix up as a duel gets close — brighter and
+// louder, and for Nyx the battle drums rise out of the dark. Tracks loop with
+// a crossfade, and switching places crossfades too.
 
-import { hz, musicAudible, noise, onReady, tone } from "./engine";
-import { bell, choir } from "./sfx";
+import { musicAudible, onReady } from "./engine";
 
-const SCALES = {
-  dorian: [0, 2, 3, 5, 7, 9, 10],
-  aeolian: [0, 2, 3, 5, 7, 8, 10],
-  phrygian: [0, 1, 3, 5, 7, 8, 10],
-  lydian: [0, 2, 4, 6, 7, 9, 11],
-  mixolydian: [0, 2, 4, 5, 7, 9, 10],
-  harmonic: [0, 2, 3, 5, 7, 8, 11],
-  locrian: [0, 1, 3, 5, 6, 8, 10],
-};
+const BASE = `${process.env.PUBLIC_URL ?? ""}/music/`;
+const LOOP_FADE = 4; // seconds of crossfade where a track wraps round
+const SWITCH_FADE = 2.5; // seconds to fade a place's music in or out
 
-// 8 steps (eighth notes) per bar. Patterns are the steps that play.
-// progression: scale degrees (0 = the tonic) of each chord; bars: bars per chord.
-const PIECES = {
-  menu: {
-    root: 50, scale: SCALES.dorian, bpm: 84, progression: [0, 6, 3, 0], bars: 2,
-    pad: { wave: "triangle", gain: 0.032, cutoff: 1100 },
-    bass: { steps: [0, 5], gain: 0.07 },
-    arp: { gain: 0.022, every: 1 },
-    lead: { voice: "bell", density: 0.28, gain: 0.03 },
-  },
-  story: {
-    root: 45, scale: SCALES.aeolian, bpm: 70, progression: [0, 5, 2, 6], bars: 2,
-    pad: { wave: "triangle", gain: 0.036, cutoff: 900 },
-    bass: { steps: [0], gain: 0.07 },
-    arp: { gain: 0.026, every: 1, voice: "harp" },
-    lead: { voice: "flute", density: 0.3, gain: 0.035 },
-  },
-  rift: {
-    root: 44, scale: SCALES.locrian, bpm: 64, progression: [0, 1, 0, 4], bars: 2,
-    pad: { wave: "sine", gain: 0.04, cutoff: 700, cluster: true },
-    bass: { steps: [0], gain: 0.08 },
-    lead: { voice: "bell", density: 0.22, gain: 0.03, echo: 0.5 },
-    drums: { kick: [0], snare: [], hat: [], gain: 0.6 },
-  },
-  battle: {
-    root: 48, scale: SCALES.aeolian, bpm: 112, progression: [0, 5, 6, 4], bars: 1,
-    pad: { wave: "sawtooth", gain: 0.024, cutoff: 650 },
-    bass: { steps: [0, 3, 4, 6], gain: 0.085 },
-    drums: { kick: [0, 3, 4], snare: [2, 6], hat: [1, 3, 5, 7], gain: 1 },
-    lead: { voice: "pluck", density: 0.38, gain: 0.04 },
-  },
+// layers: [{ src, rate (1 = as recorded; lower is slower and deeper), level, heat (level added at full intensity) }]
+// heat: the mix opens up with intensity · reverb: how much hall it gets
+const MIXES = {
+  menu: { layers: [{ src: "tavern.mp3", level: 0.9 }], reverb: 0.1 },
+  story: { layers: [{ src: "bards-tale.mp3", level: 0.9 }], reverb: 0.15 },
+  // The Rift: the forest theme slowed into something deeper and stranger.
+  rift: { layers: [{ src: "dark-forest.mp3", rate: 0.92, level: 0.95 }], reverb: 0.3 },
+  battle: { layers: [{ src: "battle.mp3", level: 0.85 }], heat: true, reverb: 0.12 },
+  // Nyx: the cold drone, with the battle theme slowed and buried in it — rising as the duel tightens.
   nyx: {
-    root: 47, scale: SCALES.locrian, bpm: 96, progression: [0, 1, 5, 4], bars: 2,
-    pad: { wave: "sine", gain: 0.04, cutoff: 900, cluster: true },
-    bass: { steps: [0, 6], gain: 0.08 },
-    drums: { kick: [0], snare: [4], hat: [0, 1, 2, 3, 4, 5, 6, 7], tick: true, gain: 0.8 },
-    lead: { voice: "bell", density: 0.45, gain: 0.035, echo: 0.45 },
+    layers: [
+      { src: "cold-silence.mp3", level: 0.9 },
+      { src: "battle.mp3", rate: 0.9, level: 0.15, heat: 0.5 },
+    ],
+    heat: true,
+    reverb: 0.3,
   },
+  // The Sovereign: the orchestral theme slowed into something vast, over the drone.
   sovereign: {
-    root: 48, scale: SCALES.harmonic, bpm: 80, progression: [0, 5, 3, 4], bars: 2,
-    pad: { choir: true, gain: 0.026, cutoff: 1400 },
-    bass: { steps: [0, 4], gain: 0.09 },
-    drums: { timpani: [0, 6], snare: [4], hat: [], gain: 1 },
-    brass: true,
-    lead: { voice: "brass", density: 0.25, gain: 0.035 },
+    layers: [
+      { src: "orchestral-theme.mp3", rate: 0.84, level: 0.95 },
+      { src: "cold-silence.mp3", rate: 0.8, level: 0.3 },
+    ],
+    heat: true,
+    reverb: 0.35,
   },
 };
 
-// A battle against one element bends the battle piece.
-const BATTLE_COLOURS = {
-  Fire: { root: 50, scale: SCALES.phrygian, bpm: 120, drums: { kick: [0, 2, 3, 4, 6], snare: [2, 6], hat: [1, 3, 5, 7], gain: 1 } },
-  Water: { root: 52, scale: SCALES.lydian, bpm: 104, pad: { wave: "triangle", gain: 0.03, cutoff: 900 }, arp: { gain: 0.024, every: 1, voice: "harp" }, drums: { kick: [0, 5], snare: [4], hat: [2, 6], gain: 0.7 } },
-  Earth: { root: 45, scale: SCALES.aeolian, bpm: 100, drums: { kick: [0, 1, 4], snare: [4], hat: [2, 6], toms: true, gain: 1.1 } },
-  Air: { root: 55, scale: SCALES.mixolydian, bpm: 124, pad: { wave: "triangle", gain: 0.026, cutoff: 1000 }, drums: { kick: [0, 4], snare: [2, 6], hat: [0, 1, 2, 3, 4, 5, 6, 7], gain: 0.8 }, lead: { voice: "flute", density: 0.42, gain: 0.04 } },
+// A battle against one element recolours the battle mix: a touch faster and
+// brighter for Fire, softer for Water, slower and heavier for Earth, airier for Air.
+const ELEMENT_COLOUR = {
+  Fire: { rate: 1.04, eq: { type: "highshelf", freq: 3000, gain: 3 } },
+  Water: { rate: 0.97, eq: { type: "lowpass", freq: 6500, gain: 0 }, reverb: 0.25 },
+  Earth: { rate: 0.95, eq: { type: "lowshelf", freq: 220, gain: 4 } },
+  Air: { rate: 1.02, eq: { type: "highshelf", freq: 6000, gain: 2.5 }, reverb: 0.22 },
 };
 
-/** The boss themes, by opponent id. */
-const BOSS_PIECES = { nyx: "nyx", sovereign: "sovereign" };
+const BOSS_MIXES = { nyx: "nyx", sovereign: "sovereign" };
 
-export const MUSIC_MOODS = Object.keys(PIECES).filter((k) => !Object.values(BOSS_PIECES).includes(k));
+export const MUSIC_MOODS = Object.keys(MIXES).filter((k) => !Object.values(BOSS_MIXES).includes(k));
 
 let wanted = null; // { mood, element, boss }
 let playing = null; // { key, stop }
@@ -93,18 +63,14 @@ let intensity = 0;
 
 const keyOf = (w) => (w ? `${w.mood}:${w.element ?? ""}:${w.boss ?? ""}` : null);
 
-/**
- * Sets the music for the current screen: a mood ("menu", "story", "rift",
- * "battle"), the opponent's element for a battle, and an opponent id that may
- * have a theme of its own. `null` fades the music out.
- */
+/** Sets the music for a place ("menu", "story", "rift", "battle"); battles take the opponent's element and boss. */
 export function setMusic(mood, element = null, boss = null) {
-  wanted = PIECES[mood] ? { mood, element, boss: BOSS_PIECES[boss] ?? null } : null;
+  wanted = MIXES[mood] ? { mood, element, boss: BOSS_MIXES[boss] ?? null } : null;
   if (mood !== "battle") intensity = 0;
   refreshMusic();
 }
 
-/** How hard the band plays, 0 (calm) to 1 (everything on the line). */
+/** How hard the music pushes, 0 (calm) to 1 (everything on the line). */
 export function setMusicIntensity(level) {
   intensity = Math.max(0, Math.min(1, level));
 }
@@ -124,166 +90,142 @@ export function refreshMusic() {
     const nowKey = wanted && musicAudible() ? keyOf(wanted) : null;
     if (!nowKey || playing?.key === nowKey) return;
     playing?.stop();
-    playing = { key: nowKey, stop: startPiece(core, pieceFor(wanted)) };
+    playing = { key: nowKey, stop: startMix(core, mixFor(wanted)) };
   });
 }
 
-function pieceFor(w) {
-  if (w.boss) return PIECES[w.boss];
-  if (w.mood === "battle" && BATTLE_COLOURS[w.element]) {
-    const colour = BATTLE_COLOURS[w.element];
-    return { ...PIECES.battle, ...colour };
-  }
-  return PIECES[w.mood];
+function mixFor(w) {
+  if (w.boss) return MIXES[w.boss];
+  const mix = MIXES[w.mood];
+  const colour = w.mood === "battle" ? ELEMENT_COLOUR[w.element] : null;
+  if (!colour) return mix;
+  return { ...mix, eq: colour.eq, reverb: colour.reverb ?? mix.reverb, layers: mix.layers.map((l) => ({ ...l, rate: (l.rate ?? 1) * colour.rate })) };
 }
 
-// ---- the band --------------------------------------------------------------------------
+const ramp = (param, value, seconds, ctx) => {
+  param.cancelScheduledValues(ctx.currentTime);
+  param.setTargetAtTime(value, ctx.currentTime, Math.max(0.01, seconds / 3));
+};
 
-function kick(c, o, at, gain) {
-  tone(c, o, { at, freq: 120, to: 42, decay: 0.28, gain: 0.32 * gain });
-  noise(c, o, { at, decay: 0.012, gain: 0.05 * gain, filter: { type: "highpass", freq: 3000 } });
-}
-function snare(c, o, at, gain) {
-  noise(c, o, { at, decay: 0.16, gain: 0.12 * gain, wet: 0.2, filter: { type: "bandpass", freq: 1900, q: 0.8 } });
-  tone(c, o, { at, type: "triangle", freq: 210, to: 160, decay: 0.08, gain: 0.08 * gain });
-}
-function hat(c, o, at, gain, open = false) {
-  noise(c, o, { at, decay: open ? 0.14 : 0.035, gain: 0.04 * gain, filter: { type: "highpass", freq: 7500 } });
-}
-function tick(c, o, at, gain) {
-  noise(c, o, { at, decay: 0.01, gain: 0.05 * gain, filter: { type: "bandpass", freq: 4200, q: 9 } });
-}
-function tom(c, o, at, gain, freq) {
-  tone(c, o, { at, freq, to: freq * 0.6, decay: 0.25, gain: 0.18 * gain, wet: 0.2 });
-}
-function timpani(c, o, at, gain, freq) {
-  tone(c, o, { at, freq, to: freq * 0.92, decay: 1.1, gain: 0.28 * gain, wet: 0.5 });
-  noise(c, o, { at, decay: 0.08, gain: 0.06 * gain, filter: { type: "lowpass", freq: 500 } });
-}
-
-function leadNote(c, o, voice, at, note, gain, step, echo = 0) {
-  const freq = hz(note);
-  switch (voice) {
-    case "bell":
-      bell(c, o, { at, freq, decay: step * 5, gain: gain * 0.9, wet: 0.5, echo, ratio: 3.5, index: 1.6 });
-      break;
-    case "flute":
-      tone(c, o, { at, type: "sine", freq, attack: 0.08, sustain: step * 1.2, decay: step * 1.6, gain, wet: 0.5, echo, vibrato: { rate: 5, depth: 14 } });
-      noise(c, o, { at, attack: 0.05, decay: 0.12, gain: gain * 0.15, filter: { type: "bandpass", freq: freq * 2, q: 4 } });
-      break;
-    case "brass":
-      [-5, 5].forEach((d) => tone(c, o, { at, type: "sawtooth", freq, detune: d, attack: 0.05, sustain: step, decay: step * 1.5, gain: gain / 2, wet: 0.4, filter: { type: "lowpass", freq: 700, to: 2000, q: 1 } }));
-      break;
-    case "harp":
-      tone(c, o, { at, type: "triangle", freq, decay: step * 3, gain, wet: 0.5, echo });
-      tone(c, o, { at, type: "sine", freq: freq * 2, decay: step * 1.5, gain: gain * 0.3, wet: 0.5 });
-      break;
-    case "pluck":
-    default:
-      tone(c, o, { at, type: "triangle", freq, decay: step * 2.2, gain, wet: 0.4, echo });
-      tone(c, o, { at, type: "square", freq, decay: step * 0.6, gain: gain * 0.25, filter: { type: "lowpass", freq: 2200, to: 600 } });
-  }
+/** A streamed copy of a track, routed into `out` through its own fader. Slowed tracks drop in pitch, like tape. */
+function deck(core, out, src, rate) {
+  const el = new Audio();
+  el.preload = "auto";
+  el.src = BASE + src;
+  const setRate = () => {
+    el.preservesPitch = false;
+    el.mozPreservesPitch = false;
+    el.webkitPreservesPitch = false;
+    el.playbackRate = rate;
+  };
+  setRate();
+  el.addEventListener("loadedmetadata", setRate);
+  el.addEventListener("play", setRate);
+  const node = core.ctx.createMediaElementSource(el);
+  const fader = core.ctx.createGain();
+  fader.gain.value = 0;
+  node.connect(fader).connect(out);
+  return { el, fader, node };
 }
 
-function startPiece(core, piece) {
+/**
+ * One looping layer: two decks taking turns, crossfading where the track
+ * wraps round. Returns { setLevel(level, seconds), stop(seconds) }.
+ */
+function loopLayer(core, out, { src, rate = 1 }) {
   const { ctx } = core;
-  const bus = ctx.createGain();
-  bus.gain.setValueAtTime(0.0001, ctx.currentTime);
-  bus.gain.exponentialRampToValueAtTime(1, ctx.currentTime + 2.5);
-  bus.connect(core.music);
-  const send = ctx.createGain();
-  send.gain.value = 0.45;
-  bus.connect(send).connect(core.reverb);
-  // The piece's own reverb and echo sends, so they fade out with it.
-  const rev = ctx.createGain();
-  rev.connect(core.reverb);
-  const ech = ctx.createGain();
-  ech.connect(core.echo);
-  const c = { ...core, reverb: rev, echo: ech };
+  const decks = [deck(core, out, src, rate), deck(core, out, src, rate)];
+  let active = 0;
+  let level = 0;
+  let stopped = false;
 
-  const step = 60 / piece.bpm / 2; // an eighth note, in seconds
-  const scale = piece.scale;
-  const deg = (d) => piece.root + scale[((d % scale.length) + scale.length) % scale.length] + 12 * Math.floor(d / scale.length);
-  const chordAt = (bar) => piece.progression[Math.floor(bar / piece.bars) % piece.progression.length];
-  const chordTones = (d) => [deg(d), deg(d + 2), deg(d + 4)];
+  const play = (d) => d.el.play().catch(() => {});
+  play(decks[0]);
 
-  let next = ctx.currentTime + 0.6;
-  let s = 0; // step counter
-  let melody = scale.length + 2; // a degree in the middle octave
+  // Near the end of the active deck, bring the other one in from the top.
   const timer = setInterval(() => {
-    while (next < ctx.currentTime + 0.4) {
-      const at = Math.max(0, next - ctx.currentTime);
-      const inBar = s % 8;
-      const bar = Math.floor(s / 8);
-      const chord = chordAt(bar);
-      const tones = chordTones(chord);
-      const heat = intensity;
+    const d = decks[active];
+    if (stopped || !d.el.duration || !Number.isFinite(d.el.duration)) return;
+    const left = (d.el.duration - d.el.currentTime) / rate;
+    if (left > LOOP_FADE) return;
+    const nextDeck = decks[1 - active];
+    nextDeck.el.currentTime = 0;
+    play(nextDeck);
+    ramp(nextDeck.fader.gain, level, LOOP_FADE, ctx);
+    ramp(d.fader.gain, 0, LOOP_FADE, ctx);
+    const old = d;
+    setTimeout(() => !stopped && old.el.pause(), LOOP_FADE * 1000 + 300);
+    active = 1 - active;
+  }, 250);
 
-      // the pad: a new chord when the chord changes
-      if (inBar === 0 && bar % piece.bars === 0) {
-        const length = step * 8 * piece.bars;
-        const p = piece.pad;
-        if (p.choir) tones.forEach((n) => choir(c, bus, { at, note: n, gain: p.gain, attack: 0.5, sustain: length - 0.6, decay: 1 }));
-        else {
-          const notes = p.cluster ? [tones[0], tones[0] + 1, tones[2]] : tones;
-          notes.forEach((n) =>
-            [-8, 8].forEach((cents) =>
-              tone(c, bus, { at, type: p.wave, freq: hz(n), detune: cents, attack: length * 0.3, sustain: length * 0.5, decay: length * 0.45, gain: p.gain, filter: { type: "lowpass", freq: p.cutoff * (1 + heat * 0.8), q: 0.7 } })
-            )
-          );
-        }
-        if (piece.brass) tones.forEach((n) => leadNote(c, bus, "brass", at, n, 0.03, step));
-      }
+  return {
+    setLevel(next, seconds = 0.6) {
+      level = next;
+      ramp(decks[active].fader.gain, level, seconds, ctx);
+    },
+    stop(seconds = SWITCH_FADE) {
+      stopped = true;
+      clearInterval(timer);
+      decks.forEach((d) => ramp(d.fader.gain, 0, seconds, ctx));
+      setTimeout(() => {
+        decks.forEach((d) => {
+          d.el.pause();
+          d.el.removeAttribute("src");
+          d.el.load(); // let go of the stream
+          d.node.disconnect();
+          d.fader.disconnect();
+        });
+      }, seconds * 1000 + 500);
+    },
+  };
+}
 
-      // the bass
-      if (piece.bass.steps.includes(inBar)) {
-        const root = tones[0] - 24;
-        const n = inBar === 6 && piece.bass.steps.length > 2 ? root + 7 : root;
-        tone(c, bus, { at, type: "sawtooth", freq: hz(n), decay: step * 1.6, gain: piece.bass.gain * 0.5, filter: { type: "lowpass", freq: 260 + heat * 200, to: 120 } });
-        tone(c, bus, { at, type: "sine", freq: hz(n), decay: step * 1.8, gain: piece.bass.gain });
-      }
+function startMix(core, mix) {
+  const { ctx } = core;
+  // layers -> [element EQ] -> heat filter -> mix fader -> music bus (+ a little hall)
+  const fader = ctx.createGain();
+  fader.gain.value = 1;
+  fader.connect(core.music);
+  const send = ctx.createGain();
+  send.gain.value = mix.reverb ?? 0.12;
+  fader.connect(send).connect(core.reverb);
 
-      // the drums
-      const d = piece.drums;
-      if (d) {
-        const g = d.gain;
-        if (d.kick?.includes(inBar) || (heat > 0.7 && inBar === 7 && bar % 2 === 1)) kick(c, bus, at, g);
-        if (d.snare?.includes(inBar)) snare(c, bus, at, g * (0.8 + heat * 0.3));
-        const hats = heat > 0.45 ? [0, 1, 2, 3, 4, 5, 6, 7] : d.hat ?? [];
-        if (hats.includes(inBar)) (d.tick ? tick : hat)(c, bus, at, g * (inBar % 2 ? 0.7 : 1), !d.tick && inBar === 7 && heat > 0.6);
-        if (d.timpani?.includes(inBar)) timpani(c, bus, at, g, hz(tones[0] - 24));
-        // a fill into every fourth bar when it's heating up (or always, with toms)
-        if (bar % 4 === 3 && inBar >= 5 && (d.toms || heat > 0.55)) tom(c, bus, at, g, [180, 140, 105][inBar - 5]);
-      }
+  const heatFilter = ctx.createBiquadFilter();
+  heatFilter.type = "lowpass";
+  heatFilter.frequency.value = mix.heat ? 5000 : 20000;
+  heatFilter.Q.value = 0.5;
+  heatFilter.connect(fader);
 
-      // the arp
-      if (piece.arp && inBar % piece.arp.every === 0) {
-        const order = [0, 1, 2, 1, 2, 0, 1, 2];
-        leadNote(c, bus, piece.arp.voice ?? "pluck", at, tones[order[inBar]] + 12, piece.arp.gain, step);
-      }
+  let input = heatFilter;
+  let eq = null;
+  if (mix.eq) {
+    eq = ctx.createBiquadFilter();
+    eq.type = mix.eq.type;
+    eq.frequency.value = mix.eq.freq;
+    eq.gain.value = mix.eq.gain;
+    eq.connect(heatFilter);
+    input = eq;
+  }
 
-      // the lead: a walk over the scale; strong beats lean to chord tones
-      const lead = piece.lead;
-      if (lead && Math.random() < lead.density * (0.7 + heat * 0.6) && (inBar % 2 === 0 || Math.random() < 0.35 + heat * 0.3)) {
-        melody = Math.max(scale.length, Math.min(scale.length * 3 - 1, melody + [-2, -1, -1, 0, 1, 1, 2][Math.floor(Math.random() * 7)]));
-        let note = deg(melody);
-        if (inBar % 4 === 0) {
-          const nearest = [...tones, ...tones.map((t) => t + 12), ...tones.map((t) => t + 24)].reduce((a, b) => (Math.abs(b - note) < Math.abs(a - note) ? b : a));
-          note = nearest;
-        }
-        leadNote(c, bus, lead.voice, at, note, lead.gain, step, lead.echo ?? 0);
-      }
+  const layers = mix.layers.map((spec) => ({ spec, layer: loopLayer(core, input, spec) }));
+  const levelFor = (spec, heat) => (spec.level ?? 1) + (spec.heat ?? 0) * heat;
+  layers.forEach(({ spec, layer }) => layer.setLevel(levelFor(spec, intensity), SWITCH_FADE));
 
-      next += step;
-      s += 1;
-    }
-  }, 100);
+  // Follow the duel's intensity: the filter opens, the mix lifts, buried layers rise.
+  let lastHeat = intensity;
+  const heatTimer = mix.heat
+    ? setInterval(() => {
+        if (Math.abs(intensity - lastHeat) < 0.02) return;
+        lastHeat = intensity;
+        ramp(heatFilter.frequency, 5000 + intensity * 15000, 1.5, ctx);
+        ramp(fader.gain, 0.85 + intensity * 0.15, 1.5, ctx);
+        layers.forEach(({ spec, layer }) => spec.heat && layer.setLevel(levelFor(spec, intensity), 2));
+      }, 400)
+    : null;
 
   return function stop() {
-    clearInterval(timer);
-    const t = ctx.currentTime;
-    bus.gain.cancelScheduledValues(t);
-    [bus.gain, rev.gain, ech.gain].forEach((g) => g.setTargetAtTime(0.0001, t, 0.5));
-    setTimeout(() => [bus, rev, ech].forEach((n) => n.disconnect()), 4000);
+    clearInterval(heatTimer);
+    layers.forEach(({ layer }) => layer.stop(SWITCH_FADE));
+    setTimeout(() => [fader, send, heatFilter, eq].forEach((n) => n?.disconnect()), SWITCH_FADE * 1000 + 800);
   };
 }

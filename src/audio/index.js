@@ -10,7 +10,8 @@
 
 export { DEFAULT_SOUND, VOICE_MODES, audioSupported, configureSound, unlock } from "./engine";
 export { sfx, SFX_NAMES } from "./sfx";
+export { haptic, hapticsSupported } from "./haptics";
 export { setMusic, setMusicIntensity, refreshMusic, MUSIC_MOODS } from "./music";
-export { say, stopVoice, useVoiceSpeaking, useSpokenAvailable, previewVoice, voiceSample, VOICE_CAST, spokenAvailable } from "./voice";
+export { say, stopVoice, useVoiceSpeaking, useSpokenAvailable, previewVoice, voiceSample, VOICE_CAST, spokenAvailable, prefetchLines } from "./voice";
 export { default as AudioDirector, useMusic } from "./AudioDirector";
 export { default as useBattleSounds } from "./useBattleSounds";

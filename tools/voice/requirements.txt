@@ -1,0 +1,8 @@
+# The voice recorder's Python packages, pinned to the versions the shipped clips were recorded with.
+# Installed by setup.ps1 / setup.sh into tools/voice/.venv (git-ignored).
+kokoro-onnx==0.6.1
+soundfile==0.14.0
+onnxruntime==1.32.0
+numpy==2.5.5
+phonemizer==3.6.0
+espeakng-loader==0.2.4

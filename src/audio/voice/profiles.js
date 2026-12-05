@@ -182,6 +182,24 @@ export function voiceProfileFor(speaker) {
   };
 }
 
+/** Species that are machines (constructs): they keep a synthesised, grinding voice instead of a recorded one. */
+export const MACHINE_SPECIES = new Set(["golem"]);
+export const isMachine = (speaker) => typeof speaker === "object" && MACHINE_SPECIES.has(speaker?.species);
+
+/**
+ * Which recorded voice a speaker uses (see public/voice/manifest.json): named
+ * characters by id, generated foes by species. The recording tool
+ * (tools/voice) files every line under the same key.
+ */
+export function voiceKeyFor(speaker) {
+  const id = typeof speaker === "string" ? speaker : speaker?.id;
+  if (id && VOICE_PROFILES[id]) return id;
+  const o = typeof speaker === "object" && speaker ? speaker : {};
+  if (o.species) return `species:${o.species}`;
+  if (o.kind) return `kind:${o.kind}`;
+  return id ?? "player";
+}
+
 /** True for speakers that make noises instead of talking (beasts). */
 export const isBeast = (speaker) => typeof speaker === "object" && speaker?.kind === "beast" && !VOICE_PROFILES[speaker.id];
 
