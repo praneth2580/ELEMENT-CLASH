@@ -170,6 +170,41 @@ export function beginStory(profile) {
   return { ...profile, story: meetUpcoming(profile.story ?? emptyStory()) };
 }
 
+/**
+ * Every chapter's duels, for the story timeline:
+ * [{ chapter, number, status, duels: [{ index, opponent, power, final, status }] }].
+ *
+ * A chapter is "done", "current" or "locked". A duel is "done" (won), "next"
+ * (the next one to fight), "ahead" (later in the current chapter) or "locked"
+ * (a chapter not reached). Branching duels appear once the choice behind them
+ * is made. Opponents are only given for duels already reached — "ahead" and
+ * "locked" ones stay a mystery.
+ */
+export function storyDuels(story) {
+  const at = currentBeat(story);
+  let nextFound = false;
+  return CHAPTERS.map((chapter, number) => {
+    const status = story.completed.includes(chapter.id) || number < story.chapter ? "done" : number === story.chapter ? "current" : "locked";
+    const duels = chapter.beats
+      .map((beat, index) => ({ beat, index }))
+      .filter(({ beat }) => beat.type === "duel" && flagsMatch(beat.when, story.flags))
+      .map(({ beat, index }) => {
+        let s = "locked";
+        if (status === "done") s = "done";
+        else if (status === "current") {
+          if (index < at.index) s = "done";
+          else if (!nextFound) {
+            s = "next";
+            nextFound = true;
+          } else s = "ahead";
+        }
+        const known = s === "done" || s === "next";
+        return { index, power: beat.power ?? 1, final: (beat.power ?? 1) >= 5, status: s, opponent: known ? storyFoe(beat, chapter.id, index) : null };
+      });
+    return { chapter, number, status, duels };
+  });
+}
+
 /** Story progress, for menus: { chapterNo, total, title, subtitle, finished }. */
 export function storyProgress(story) {
   const chapter = currentChapter(story);

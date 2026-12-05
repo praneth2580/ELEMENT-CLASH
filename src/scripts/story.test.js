@@ -168,3 +168,36 @@ describe("rivals and saves", () => {
     expect(sanitizeStory(current)).toMatchObject({ chapter: 2, beat: 1, completed: ["fire", "water"], flags: { ally: "mara" } });
   });
 });
+
+describe("the story timeline's duels", () => {
+  const { storyDuels, emptyStory } = require("./story");
+  const duelIndexes = (c) => CHAPTERS[c].beats.map((b, i) => (b.type === "duel" && !b.when ? i : -1)).filter((i) => i >= 0);
+
+  test("a new story: the first duel is next (and named), the rest of the chapter is a mystery, later chapters locked", () => {
+    const t = storyDuels(emptyStory());
+    expect(t[0].status).toBe("current");
+    expect(t[0].duels[0]).toMatchObject({ status: "next" });
+    expect(t[0].duels[0].opponent.name).toBeTruthy();
+    expect(t[0].duels.slice(1).every((d) => d.status === "ahead" && d.opponent === null)).toBe(true);
+    expect(t.slice(1).every((c) => c.status === "locked" && c.duels.every((d) => d.status === "locked" && d.opponent === null))).toBe(true);
+  });
+
+  test("partway through a chapter: duels already fought are done, the next one is next", () => {
+    const [first, second] = duelIndexes(0);
+    const t = storyDuels({ ...emptyStory(), beat: first + 1 });
+    expect(t[0].duels[0].status).toBe("done");
+    expect(t[0].duels[1]).toMatchObject({ index: second, status: "next" });
+  });
+
+  test("finished chapters show every duel done, with its opponent; exactly one duel is ever next", () => {
+    const t = storyDuels({ ...emptyStory(), chapter: 2, completed: [CHAPTERS[0].id, CHAPTERS[1].id] });
+    expect(t[0].duels.every((d) => d.status === "done" && d.opponent)).toBe(true);
+    expect(t[1].duels.every((d) => d.status === "done")).toBe(true);
+    expect(t.flatMap((c) => c.duels).filter((d) => d.status === "next")).toHaveLength(1);
+  });
+
+  test("a branching duel only appears once the choice behind it is made", () => {
+    const count = (flags) => storyDuels({ ...emptyStory(), flags }).flatMap((c) => c.duels).length;
+    expect(count({ zephyra: "spared" })).toBeGreaterThan(count({}));
+  });
+});
