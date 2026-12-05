@@ -4,6 +4,7 @@ import { FEATURES, levelProgress } from "../scripts/journey";
 import { useProfile } from "../state/ProfileContext";
 import Icon from "./Icon";
 import useDocumentTitle from "../hooks/useDocumentTitle";
+import { sfx } from "../audio/sfx";
 
 // Shared UI kit: chunky 3D buttons (see .ec-btn in index.css), outlined
 // navy panels, bottom-sheet modals. Mobile first: every control is at least a
@@ -185,6 +186,13 @@ export function Screen({ title, back = "/", backLabel = "Menu", actions, childre
 
 export function Modal({ open, onClose, title, children, wide = false, xwide = false }) {
   const titleId = useId();
+
+  // A soft swoosh as the sheet comes in and goes out.
+  useEffect(() => {
+    if (!open) return undefined;
+    sfx("modalOpen");
+    return () => sfx("modalClose");
+  }, [open]);
 
   useEffect(() => {
     if (!open || !onClose) return;

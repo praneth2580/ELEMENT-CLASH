@@ -56,6 +56,8 @@ export const defaultSettings = () => ({
   lastOpponentId: "pip",
   sfxVolume: 0.7,
   musicVolume: 0.35,
+  voiceVolume: 0.8,
+  voiceMode: "spoken", // "spoken" (browser speech) | "babble" (character voices) | "off"
   muted: false,
   tutorialDone: false,
   tipsSeen: [],
@@ -70,6 +72,8 @@ function sanitizeSettings(raw = {}, stats) {
     lastOpponentId: isOpponentId(raw.lastOpponentId) ? raw.lastOpponentId : d.lastOpponentId,
     sfxVolume: volume(raw.sfxVolume, d.sfxVolume),
     musicVolume: volume(raw.musicVolume, d.musicVolume),
+    voiceVolume: volume(raw.voiceVolume, d.voiceVolume),
+    voiceMode: ["spoken", "babble", "off"].includes(raw.voiceMode) ? raw.voiceMode : d.voiceMode,
     muted: raw.muted === true,
     // Saves from before the tutorial existed: anyone who has played already knows the ropes.
     tutorialDone: typeof raw.tutorialDone === "boolean" ? raw.tutorialDone : stats.played > 0,

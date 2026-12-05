@@ -8,7 +8,9 @@ import useInstallPrompt from "../hooks/useInstallPrompt";
 import { InstallSteps } from "../components/InstallPrompt";
 import { isStandalone } from "../pwa";
 import useAppUpdate from "../hooks/useAppUpdate";
-import { audioSupported, sfx } from "../audio";
+import { VOICE_CAST, audioSupported, previewVoice, sfx, useSpokenAvailable, useVoiceSpeaking, voiceSample } from "../audio";
+import Portrait from "../components/Portrait";
+import { speakerInfo } from "../story/speakers";
 
 /** A bright icon tile with a dark outline and a darker lip. */
 function IconTile({ icon, color }) {
@@ -88,14 +90,60 @@ function VolumeSlider({ label, value, disabled, onChange, sample }) {
   );
 }
 
+/** Every character's voice, with a button to hear them say a line. */
+function VoiceCast({ disabled }) {
+  const [playingId, setPlayingId] = useState(null);
+  const speaking = useVoiceSpeaking();
+  return (
+    <ul className="grid gap-2 sm:grid-cols-2">
+      {VOICE_CAST.map((id) => {
+        const sample = voiceSample(id);
+        const who = speakerInfo(id);
+        const live = speaking && playingId === id;
+        return (
+          <li key={id}>
+            <button
+              type="button"
+              disabled={disabled}
+              data-sfx="none"
+              onClick={() => {
+                setPlayingId(id);
+                previewVoice(id);
+              }}
+              className={`flex w-full items-center gap-2.5 rounded-[0.9rem] border-[3px] border-outline px-2.5 py-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${live ? "bg-[#1f86ff]" : "bg-slate-950 hover:bg-slate-800"}`}
+              title={`“${sample.line}”`}
+            >
+              {who.portrait ? (
+                <Portrait portrait={who.portrait} size={36} title={sample.name} className="h-9 w-9 shrink-0" />
+              ) : (
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 border-outline bg-slate-800 text-white">
+                  <Icon name="book" />
+                </span>
+              )}
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-display text-sm text-white">{sample.name}</span>
+                <span className="block truncate text-xs font-extrabold text-slate-300">{sample.label}</span>
+              </span>
+              <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-outline text-white ${live ? "bg-amber-400" : "bg-slate-800"}`}>
+                <Icon name={live ? "sound" : "play"} strokeWidth={3} />
+              </span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 function SoundSettings({ settings, updateSettings }) {
-  const { muted, sfxVolume, musicVolume } = settings;
+  const { muted, sfxVolume, musicVolume, voiceVolume, voiceMode } = settings;
+  const spoken = useSpokenAvailable();
   return (
     <Section
       icon="sound"
       color="#1fc4e8"
       title="Sound"
-      text={audioSupported() ? "Effects and music are made live in your browser." : "Your browser can't play the game's sound."}
+      text={audioSupported() ? "Effects, music and voices are made live in your browser." : "Your browser can't play the game's sound."}
     >
       <div className="space-y-3">
         <Segmented
@@ -108,6 +156,27 @@ function SoundSettings({ settings, updateSettings }) {
         />
         <VolumeSlider label="Effects" value={sfxVolume} disabled={muted} onChange={(v) => updateSettings({ sfxVolume: v })} sample={() => sfx("combo")} />
         <VolumeSlider label="Music" value={musicVolume} disabled={muted} onChange={(v) => updateSettings({ musicVolume: v })} />
+        <VolumeSlider label="Voices" value={voiceVolume} disabled={muted || voiceMode === "off"} onChange={(v) => updateSettings({ voiceVolume: v })} sample={() => previewVoice("narrator")} />
+      </div>
+
+      <h3 className="ec-title mb-1 mt-5 text-base">Voices</h3>
+      <p className="mb-2 text-sm text-slate-300">
+        Every character speaks their lines in battle and in the story, in a voice that suits them, and it changes with their mood.{" "}
+        {spoken
+          ? "Spoken uses your device's speech voices; Character voices are made by the game, with effects."
+          : "Your browser has no English speech voices, so characters use the game's own character voices."}
+      </p>
+      <Segmented
+        value={voiceMode === "spoken" && !spoken ? "babble" : voiceMode}
+        onChange={(m) => updateSettings({ voiceMode: m })}
+        options={[
+          ...(spoken ? [{ value: "spoken", label: "Spoken" }] : []),
+          { value: "babble", label: "Character" },
+          { value: "off", label: "Off" },
+        ]}
+      />
+      <div className="mt-3">
+        <VoiceCast disabled={muted || voiceMode === "off"} />
       </div>
     </Section>
   );

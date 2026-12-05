@@ -27,13 +27,13 @@ function onTap(event) {
 
 export default function AudioDirector() {
   const { profile } = useProfile();
-  const { sfxVolume, musicVolume, muted } = profile.settings;
+  const { sfxVolume, musicVolume, voiceVolume, voiceMode, muted } = profile.settings;
   const { pathname } = useLocation();
 
   useEffect(() => {
-    configureSound({ sfxVolume, musicVolume, muted });
+    configureSound({ sfxVolume, musicVolume, voiceVolume, voiceMode, muted });
     refreshMusic();
-  }, [sfxVolume, musicVolume, muted]);
+  }, [sfxVolume, musicVolume, voiceVolume, voiceMode, muted]);
 
   useEffect(() => {
     window.addEventListener("pointerdown", onTap, true);
@@ -55,9 +55,9 @@ export default function AudioDirector() {
   return null;
 }
 
-/** For screens that pick their own music: sets it while mounted. */
-export function useMusic(mood, element) {
+/** For screens that pick their own music: sets it while mounted. `boss`: an opponent id that may have its own theme. */
+export function useMusic(mood, element, boss = null) {
   useEffect(() => {
-    setMusic(mood, element);
-  }, [mood, element]);
+    setMusic(mood, element, boss);
+  }, [mood, element, boss]);
 }

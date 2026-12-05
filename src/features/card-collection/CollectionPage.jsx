@@ -16,6 +16,7 @@ import { RARITY_ORDER, copyLimit, getCard } from "../../scripts/cardPool";
 import { FEATURES, isUnlocked } from "../../scripts/journey";
 import { PACK_COST, PACK_SIZE, PACK_WEIGHTS, canOpenPack } from "../../scripts/progression";
 import { useProfile } from "../../state/ProfileContext";
+import { sfx } from "../../audio";
 import Card from "../../components/Card";
 import CardDetailsModal from "../card-details/CardDetailsModal";
 import { GlossBar, HexIcon } from "./kit";
@@ -107,6 +108,14 @@ function PackPanel({ onOpen }) {
 
 export default function CollectionPage() {
   const { profile, registry, openPack, toggleFavourite } = useProfile();
+  // The foil rips, then each card is revealed in turn (grander the rarer it is), in step with its animation.
+  const openPackWithSound = () => {
+    const results = openPack();
+    sfx("packOpen");
+    results.forEach((r, i) => sfx("reveal", { rarity: getCard(r.id)?.rarity, delay: 0.35 + i * 0.25 }));
+    if (results.some((r) => r.refund)) sfx("shards", { delay: 0.35 + results.length * 0.25 });
+    setPackResults(results);
+  };
   const [filters, setFilters] = useState(EMPTY_COLLECTION_FILTERS);
   const [packResults, setPackResults] = useState(null);
   const [inspect, setInspect] = useState(null);
@@ -273,7 +282,7 @@ export default function CollectionPage() {
 
         {/* On phones this sits above the cards, pack first, so opening packs is one tap away */}
         <aside className="order-first grid min-w-0 gap-3 sm:grid-cols-2 lg:order-none lg:sticky lg:top-20 lg:grid-cols-1 lg:self-start">
-          <PackPanel onOpen={() => setPackResults(openPack())} />
+          <PackPanel onOpen={() => openPackWithSound()} />
           <Completion stats={stats} />
         </aside>
       </div>
@@ -300,7 +309,7 @@ export default function CollectionPage() {
               })}
             </div>
             <div className="mt-5 grid gap-2 sm:mt-6 sm:grid-cols-2">
-              <Button variant="primary" disabled={!canOpenPack(profile)} onClick={() => setPackResults(openPack())}>
+              <Button variant="primary" disabled={!canOpenPack(profile)} onClick={() => openPackWithSound()}>
                 {profile.freePacks > 0 ? `Open another free pack (${profile.freePacks})` : `Open another · ${PACK_COST}`}
               </Button>
               <Button variant="success" onClick={() => setPackResults(null)}>Done</Button>

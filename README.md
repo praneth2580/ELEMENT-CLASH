@@ -20,7 +20,11 @@ Welcome to **Element Clash**, a fast-paced 2D elemental card battler where you s
 - **Battlefields**: every journey and Rift duel is fought on one of ten battlefields with its own rule
 - **Ascension**: every card you play fills a meter; when it's full, evolve a card into an Ascendant (above Mythic) for one big play
 - **Elemental advantage**: Fire > Air > Earth > Water > Fire
-- **Sound and music, made live in the browser**: every effect (card plays per element, hits, shields, ascensions, traps, chests, level-ups) and the ambient music are synthesised with the Web Audio API — no audio files. The music changes with the screen and, in battle, with the opponent's element. Volume and mute are in Settings.
+- **Sound, music and voices, made live in the browser** (no audio files):
+  - **Effects** are layered synths through a shared reverb, echo and compressor: card plays per element, hits that scale with damage, shields, units arriving, striking and falling, gear, relics, fields, traps set and sprung, ascensions, raised stakes (a gong), cards dealt, a heartbeat when you're nearly out, pack reveals that grow with rarity, chests and level-ups.
+  - **Music** is a generative band (chords, bass, drums, arpeggios and a wandering lead) with a piece per screen. Battles take the opponent's element, Nyx and the Sovereign have boss themes, and the band plays harder as the duel gets close.
+  - **Voiceovers**: every character speaks their lines in battle and in the story, in a voice cast to their personality (Pip bright and breathless, Brakk a slow gravel growl, Nyx cold and echoing, the Sovereign vast and deep), and their mood changes the delivery as much as their temperament allows. *Spoken* uses the device's speech voices with an effects bed under each character; *Character* voices are synthesised with effects (growl, ring modulation, sub-octave, whisper, echo). Beasts growl, hiss and roar instead. The music dips under every line.
+  - Effects, music and voice volumes, voice style and a preview of every character's voice are in Settings. The code is in [`src/audio`](src/audio).
 - **Tutorial**: a new player's first duel is coached step by step (aura, playing cards, Ascension, ending the turn, rounds and fatigue). Replay it any time as a practice duel from How to Play or Settings; a few one-time tips explain the other screens.
 - Pause menu, forfeit, rematch, keyboard shortcuts (1–5 to play, A to ascend a card, E to end your turn, Esc for the menu)
 - Progress is saved in your browser (localStorage)

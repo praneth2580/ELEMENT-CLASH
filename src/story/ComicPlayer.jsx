@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import Icon from "../components/Icon";
 import Portrait from "../components/Portrait";
 import { Button } from "../components/ui";
-import { sfx } from "../audio";
+import { say, sfx, stopVoice, useVoiceSpeaking } from "../audio";
 import LegendArt from "./LegendArt";
 import SceneBackdrop from "./SceneBackdrop";
 import { speakerInfo } from "./speakers";
@@ -104,6 +104,15 @@ export default function ComicPlayer({ lines, playerName, element = "Neutral", se
   const finished = reachedEnd && last; // the last panel has played out
   const people = cast(lines, playerName);
 
+  // Each panel is voiced by its speaker (captions by the narrator), and the
+  // panel holds until the line has been said.
+  const speaking = useVoiceSpeaking();
+  const [speaker, spoken] = lines[i] ?? [];
+  useEffect(() => {
+    if (spoken) say(speaker, spoken);
+  }, [i, speaker, spoken]);
+  useEffect(() => () => stopVoice(), []);
+
   const next = useCallback(() => {
     sfx("tick");
     if (last) setFinished(true);
@@ -161,7 +170,7 @@ export default function ComicPlayer({ lines, playerName, element = "Neutral", se
           <div
             key={k === i ? `run-${i}` : "done"}
             className={`h-full rounded-full bg-amber-400 shadow-[inset_0_-2px_0_#d48a00,inset_0_1px_0_rgba(255,255,255,.45)] ${k < i || (k === i && finished) ? "w-full" : k === i ? "comic-progress-run" : "w-0"}`}
-            style={k === i && !finished ? { animationDuration: `${panelDuration(text, art)}ms`, animationPlayState: playing ? "running" : "paused" } : undefined}
+            style={k === i && !finished ? { animationDuration: `${panelDuration(text, art)}ms`, animationPlayState: playing && !speaking ? "running" : "paused" } : undefined}
             onAnimationEnd={k === i ? next : undefined}
           />
         </div>

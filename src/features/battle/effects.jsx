@@ -4,6 +4,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Icon from "../../components/Icon";
 import { lineFor } from "../../scripts/temperament";
+import { say as speak, stopVoice } from "../../audio/voice";
 
 let floaterId = 0;
 const LAND_MS = 270;
@@ -61,18 +62,29 @@ export function useChatter(state, opponent) {
   const saidLow = useRef(false);
   const timer = useRef(null);
 
+  // The mood the line is said in (a nervous Pip squeaks; Nyx never changes).
+  const mood = useRef(state.aiMood);
+  mood.current = state.aiMood;
+
   const say = useCallback(
     (event, hold = 4000) => {
       const text = lineFor(opponent, event);
       if (!text) return false;
       setLine(text);
+      speak(opponent, text, { mood: mood.current });
       clearTimeout(timer.current);
       timer.current = setTimeout(() => setLine(null), hold);
       return true;
     },
     [opponent]
   );
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current);
+      stopVoice();
+    },
+    []
+  );
 
   useEffect(() => {
     const p = prev.current;
